@@ -113,7 +113,7 @@
             <li><strong>+40,000</strong> for completing an eligible non-casino hand or round.</li>
             <li><strong>+150,000</strong> extra for a standard win, bringing the total to 190,000.</li>
             <li><strong>500,000 total</strong> for winning Monopoly, Life, Chutes and Ladders, Connect Four, Reversi, Chess, Checkers, Battleship, Yahtzee, Scrabble, Candy Land, or Go. This includes the completion reward.</li>
-            <li><strong>+500,000</strong> birthday gift for your first win that earns a winner celebration on your birthday or your first visit afterward each year. Save your birthdate in Shop → Profile.</li>
+            <li><strong>+500,000</strong> birthday gift for your first win that earns a winner celebration on your birthday or your first visit afterward each year. Save your birthdate in Shop → Backup.</li>
             <li><strong>+300,000</strong> at every third consecutive completed non-casino game win. A completed loss resets the streak.</li>
             <li><strong>Poker and Texas Hold’em:</strong> win the pot or a share of it.</li>
             <li><strong>Blackjack:</strong> a regular win pays 1:1 profit and a natural blackjack pays 3:2, plus the returned stake. A push returns the stake only.</li>
@@ -126,6 +126,11 @@
           <p>Play Solitaire on your own, practice against bots, or invite family to a room. The game selector lists the supported seats for each game. Select any of the 62 games or variants and open Help. Read the numbered steps to get started. Open Full rules for scoring and special cases, or use Rules topic to switch games.</p>
           <h4>Find a game</h4>
           <p>For dominoes, try Draw Dominoes, Block Dominoes, Bergen, Chicken Foot, Mexican Train, Muggins, or Fives and Threes. For specialty decks, try Take 5, Rat-a-Tat Cat, Sleeping Queens, Sushi Go!, UNO, or Skip-Bo. Rummy Kube has four tile modes with their own opening and joker rules.</p>
+          <h4>Version 5 · Find and practice a game</h4>
+          <p>Choose Find a game on Home or in the lobby. Filter by players, estimated time and learning curve. In the lobby each person can change their vote. The host selects Choose to set the game.</p>
+          <p>Choose Show me how, then Open practice table. Practice uses a separate wallet. Go includes a capture exercise and Cribbage lets you try a discard.</p>
+          <h4>Recover a room</h4><p>If the host disconnects, keep the other browsers open. Automatic recovery needs the standby guest and another connected guest, or a sole guest trusted by the host before opening the room. That trusted guest can access the private game state. The returning player uses the original browser and Rejoin last room. Leaving deliberately as host closes the room.</p>
+          <h4>Read your coin statement</h4><p>Open Shop → Coins → Coin statement. Read the latest entry first. Each entry shows the date, reason, amount and resulting balance. Up to 150 recent transactions are kept, starting with Version 5.</p>
           <h4>Play and talk together</h4>
           <p>Host an online room and share its invite link or room code. Chat with Everyone, one player, or a private group. Voice is shared with the online table. Use React for a quick cheer beside your seat.</p>
           <h4>Make the table yours</h4>
@@ -134,7 +139,7 @@
           <h4>Coins and awards</h4>
           <p>New profiles start with 500,000 coins. Claim 200,000 daily in Shop → Coins. Eligible non-casino completions earn 40,000. A standard win pays 190,000 total. The twelve themed board games pay 500,000 total. Every third straight completed win adds 300,000. Poker, Texas Hold’em, and Blackjack use coin wagers. Open Scrapbook to replay a medal you have earned.</p>
           <h4>Profiles and birthdays</h4>
-          <p>Use the same profile address on each device for your coins, purchases, and saved settings. Under Shop → Profile, enter your optional birthdate and select Save birthdate. To remove it, clear the date and save again.</p>
+          <p>Use the same profile address on each device for your coins, purchases, and saved settings. Under Shop → Backup, enter your optional birthdate and select Save birthdate. To remove it, clear the date and save again.</p>
           <p>A birthday greeting appears once a year when the main menu opens, on your birthday or your first visit afterward. If your browser pauses the music, select Play birthday music during the greeting.</p>
           <p>On that day, your first win in a game with a winner celebration earns you 500,000 Family Coins and brings out the cake. Everyone at your table sees the birthday winner’s name. Only the winner clicks the cake to make a wish. The candle goes out, the birthday tune plays, and fireworks, flowers, and confetti fill the screen for five seconds. Your birthdate stays in your profile.</p>
           <h4>After the match</h4>
@@ -163,6 +168,7 @@
       // Rewards are scaled at issuance. Stored wallet balances and receipts keep their value.
       .replace('wallet.coins += receipt.returned - (h.credit || 0);','recordCasinoReturn(wallet,receipt.returned,h.buy,h.credit); $&')
       .replace('wallet.coins += h.buy - (h.credit || 0);','recordCasinoReturn(wallet,h.buy,h.buy,h.credit); $&')
+      .replaceAll('same name &amp; room code','original browser &amp; room code')
       .replace('coins: 500,','coins: 500000,')
       .replaceAll('p.tableBank ?? 500)', 'p.tableBank ?? 500000)')
       .replaceAll('class="coin-balance-text">500<','class="coin-balance-text">500,000<')
