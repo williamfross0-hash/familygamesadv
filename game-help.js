@@ -1,6 +1,7 @@
 // These opening instructions follow the rules used at this table. The detailed
 // scoring rules and illustrated examples from each game remain available below.
 const familyTurnGuides = {
+  yahtzee:['Roll five dice. Tap the ones to keep, then roll the rest. You have up to three rolls.','Choose a score in an empty box. It stays there, even if it is zero.','Fill all thirteen boxes. Highest total wins. Open Full rules for bonuses and extra Yahtzees.'],
   chess:['Select your piece and then its destination. White starts.','Keep your king safe. If you promote a pawn, choose the new piece.','Checkmate the other king to win. Open Full rules for special moves and draws.'],
   checkers:['Select a marked piece and its diagonal destination.','Take a jump whenever possible. Continue a multiple jump with the same piece.','Reach the far edge to become a king. Leave your opponent without a legal move to win.'],
   battleship:['Use Show my fleet to see your ships. Return to Target sea to shoot.','Tap an untried square. A cross marks a hit. A dot marks a miss.','Sink the five opposing ships before your own fleet is sunk.'],
