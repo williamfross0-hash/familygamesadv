@@ -7,7 +7,12 @@
     ['riviera','Riviera Waterfront','#90c6ce','#164852'],
     ['alpine','Alpine Chalets','#c6b9a9','#41382e'],
     ['mesa','Adobe Courtyards','#df9c74','#663c30'],
-    ['london','London Townhouses','#aab9a2','#2b4037']
+    ['london','London Townhouses','#aab9a2','#2b4037'],
+    ['delft','Delft Canal Porcelain','#e8f0f6','#163b71','Cobalt brushwork on white porcelain along a Dutch canal.'],
+    ['havana','Havana in Stained Glass','#f8df93','#58303c','Leaded glass frames jewel-colored Havana townhouses.'],
+    ['kyoto','Kyoto Woodblock','#efdfbc','#6f302d','Kyoto’s wooden merchant houses in a traditional woodblock print.'],
+    ['painted','Painted Ladies in Watercolor','#f1deea','#59435f','Watercolor washes across San Francisco’s Victorian façades.'],
+    ['chicago','Chicago Blueprint','#cdeaf3','#103554','Cyan drafting lines trace Chicago skyscrapers on navy.']
   ];
   const pieces=['Building','Vehicle','Key','Hat','Bridge','Train','Lamp','Door'];
   const groups=['#8c5941','#73bade','#c26799','#f19a42','#d34c4b','#f0cd4b','#4e9865','#5279b4'];
@@ -177,6 +182,7 @@
   });
   function skin(el,theme){
     const [id,,light,dark]=theme;
+    el.dataset.estateTheme=id;
     el.style.setProperty('--estate-light',light);el.style.setProperty('--estate-dark',dark);
     el.style.setProperty('--estate-scene','url("estate-art/'+(id==='basic'?'civic':id)+'.webp")');
   }
@@ -197,6 +203,7 @@
       for(const theme of themes){
         const [id,name]=theme,row=cardElement(d,'section','','estate-offer');skin(row,theme);
         cardElement(row,'div','','estate-swatch');const info=cardElement(row,'div');cardElement(info,'strong',name);
+        if(theme[4])cardElement(info,'small',theme[4],'estate-description');
         const icons=cardElement(info,'div','','estate-examples');for(let i=0;i<8;i++)token(icons,theme,i);
         const owned=id==='basic'||(wallet.estateSets||[]).includes(id),active=currentTheme()[0]===id;
         const btn=cardElement(row,'button',active?'Equipped':owned?'Equip':'Buy & equip · '+cost+' coins','castle-action');
