@@ -45,7 +45,6 @@
   const player=s=>gameState.players[s];
   const seats=()=>gameState.players.map((_,i)=>i);
   const ownSet=(t,s,i)=>group(i)>=0&&lots[group(i)].every(j=>t.owner[j]===s&&!t.mortgage[j]);
-  const currentTheme=()=>themes.find(x=>x[0]===wallet.estateTheme&&(wallet.estateSets||[]).includes(x[0]))||themes[0];
   function deedRent(t,i){
     const own=t.owner[i];
     if(t.mortgage[i])return 0;
@@ -212,33 +211,7 @@
     icon.style.backgroundPosition=(i*100/7)+'% center';
     if(basic)icon.classList.add('estate-pewter');
   }
-  function themeShop(){
-    const d=document.createElement('dialog');d.className='estate-shop';document.body.append(d);
-    d.onclose=()=>d.remove();
-    function paint(){
-      d.replaceChildren();cardElement(d,'h2','Monopoly sets');
-      cardElement(d,'p','Your balance · '+wallet.coins+' coins. Equipped sets appear only on your screen.');
-      for(const theme of themes){
-        const [id,name]=theme,row=cardElement(d,'section','','estate-offer');skin(row,theme);
-        cardElement(row,'div','','estate-swatch');const info=cardElement(row,'div');cardElement(info,'strong',name);
-        if(theme[4])cardElement(info,'small',theme[4],'estate-description');
-        const icons=cardElement(info,'div','','estate-examples');for(let i=0;i<8;i++)token(icons,theme,i);
-        const owned=id==='basic'||(wallet.estateSets||[]).includes(id),active=currentTheme()[0]===id;
-        const btn=cardElement(row,'button',active?'Equipped':owned?'Equip':'Buy & equip · '+cost+' coins','castle-action');
-        btn.disabled=active||(!owned&&wallet.coins<cost);
-        btn.onclick=()=>{
-          wallet=loadWallet();if(id!=='basic'&&!(wallet.estateSets||[]).includes(id)){
-            if(wallet.coins<cost)return paint();wallet.coins-=cost;(wallet.estateSets||=[]).push(id);
-          }
-          wallet.estateTheme=id;saveWallet();updateWalletDisplays();paint();
-          if(gameState?.mode===mode)renderCurrentScreen();
-        };
-      }
-      cardElement(d,'button','Close','castle-action').onclick=()=>d.close();
-    }
-    paint();d.showModal();
-  }
-  const shopButton=cardElement(document.querySelector('.studio-tools'),'button','Monopoly sets');shopButton.onclick=themeShop;
+  const currentTheme=registerBoardShop({mode,title:'Monopoly sets',themes,ownedKey:'estateSets',selectedKey:'estateTheme',cost,skin,token});
   let lastRoll='',inspectIndex=null,lastGame='';
   function showDice(stage,t,id){
     if(!t.dice.length)return;
@@ -259,7 +232,7 @@
   const compactStats=matchMedia('(max-height:600px), (max-width:650px) and (max-height:899px)');
   let statsExpanded=false;
   compactStats.addEventListener('change',()=>{
-    const panel=document.querySelector('.estate-stats');
+    const panel=document.querySelector('.estate-game:not(.life-game) .estate-stats');
     if(panel)panel.open=!compactStats.matches||statsExpanded;
   });
   let diceLane;
