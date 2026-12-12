@@ -43,7 +43,7 @@
     registerTable(mode,{
       name:title,min:2,max:2,deck:0,description:guide[0],help:[
         ['Your turn',guide[0]],['How to play',guide[1]],['Finish the game',guide[2]],
-        ['Choose a set','Open Shop and choose '+title+' sets. Ten optional sets cost 300 coins each. Your choice changes the board and both players’ discs on your screen. A win pays 500 Family Coins.']
+        ['Choose a set','Open Shop and choose '+title+' sets. Ten optional sets cost 300 coins each. Your choice changes the board and both players’ discs on your screen. A win pays 500,000 Family Coins.']
       ],
       start(g) {
         g.stock=[];gameState.players.forEach(p=>p.rack=[]);

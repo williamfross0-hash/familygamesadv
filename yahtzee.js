@@ -38,7 +38,7 @@
     ['Score','Choose one unused box. The button shows the points you would receive. You can take zero. Aces through Sixes count only matching dice. Reach 63 upper points for 35 extra.'],
     ['Combinations','Three or four of a kind score the sum of all dice. Full house (three plus two) scores 25. Four consecutive values score 30 and five consecutive values score 40. Five alike score 50 in Yahtzee. Chance counts every die.'],
     ['Extra Yahtzees','If the Yahtzee box is filled, five alike uses the Joker rules. A prior 50 earns a 100-point bonus. A prior zero earns no bonus. Fill the matching upper box if open. Otherwise choose an open lower box, where full house and straights pay their fixed values. If all lower boxes are filled, choose an unused upper box.'],
-    ['Finish','After everyone fills 13 boxes, the highest total wins. Equal high scores share the win. A human winner earns 500 Family Coins.'],
+    ['Finish','After everyone fills 13 boxes, the highest total wins. Equal high scores share the win. A human winner earns 500,000 Family Coins.'],
     ['Choose a set','Open Shop → Yahtzee sets. Each 300-coin set changes your dice, tray and scorecard on your screen.']
   ];
   registerTable('yahtzee',{name:'Yahtzee',description:'Roll five dice and fill a thirteen-box scorecard.',min:2,max:8,deck:0,help:guide,
