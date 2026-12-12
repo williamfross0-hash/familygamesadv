@@ -81,7 +81,18 @@
 .estate-game[data-estate-theme="kyoto"] .estate-die {background:repeating-linear-gradient(5deg,#eddcb7 0 4px,#e4d0ad 5px);border:3px double #754239;color:#592925}
 .estate-game[data-estate-theme="painted"] .estate-die {background:radial-gradient(ellipse at 12% 85%,#e4bdd5,transparent 65%),linear-gradient(135deg,#dadcec,#fff1de,#f4c8b3);border:2px solid #866d87;color:#523654}
 .estate-game[data-estate-theme="chicago"] .estate-die {background-color:#133a58;background-image:linear-gradient(#b5ebff22 1px,transparent 1px),linear-gradient(90deg,#b5ebff22 1px,transparent 1px);background-size:7px 7px;color:#e0f7ff;border:3px double #a4e6ff}
-.estate-game:is([data-estate-theme="delft"],[data-estate-theme="havana"],[data-estate-theme="kyoto"],[data-estate-theme="painted"],[data-estate-theme="chicago"]) .estate-deed {
-  padding-left:clamp(1.6rem,4vw,4rem);
-  background:linear-gradient(to right,transparent calc(clamp(1.6rem,4vw,4rem) - .4rem),#fff9ee 0),var(--estate-scene) left center/auto 100%;
+
+.estate-space,.estate-square-preview {background-image:var(--estate-squares);background-size:800% 500%;background-repeat:no-repeat}
+.estate-space {padding:0;isolation:isolate}
+.estate-space > small {position:absolute;top:0;left:0;padding:1px 2px;background:#fff8e9ed;color:#162922;border-radius:0 0 .18rem 0}
+.estate-space > span {position:absolute;bottom:0;left:0;right:0;padding:2px 1px;background:#162721ed;color:white;font-weight:650;line-height:1.05;overflow-wrap:anywhere}
+.estate-space:has(.estate-token) .estate-markers {inset:16% 3% 23%;background:transparent}
+.estate-markers .estate-token {box-shadow:0 0 0 1px #494034;border-radius:20%}
+.estate-game .estate-deed {grid-template-columns:auto minmax(0,1fr);align-items:center;max-width:96%}
+.estate-square-preview {grid-column:1;grid-row:1 / span 5;width:clamp(2.5rem,6vmin,5rem);aspect-ratio:1;border:1px solid var(--estate-dark)}
+.estate-deed > :not(.estate-square-preview) {grid-column:2}
+@container (max-width:520px) {
+  .estate-space > span {display:none}
+  .estate-space:has(.estate-token) .estate-markers {inset:4%}
+  .estate-game .estate-deed {font-size:.72rem;line-height:1.15;gap:.15rem .3rem}
 }
