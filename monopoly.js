@@ -2,7 +2,7 @@
 (() => {
   const mode='monopoly', cost=300;
   const themes=[
-    ['basic','Municipal Standard','#d8d7ca','#454942'],
+    ['basic','Civic Exchange','#ecdfbd','#183e40'],
     ['metro','Manhattan Art Deco','#cfaa6f','#342c29'],
     ['riviera','Riviera Waterfront','#90c6ce','#164852'],
     ['alpine','Alpine Chalets','#c6b9a9','#41382e'],
@@ -10,7 +10,6 @@
     ['london','London Townhouses','#aab9a2','#2b4037']
   ];
   const pieces=['Building','Vehicle','Key','Hat','Bridge','Train','Lamp','Door'];
-  const glyphs=['▥','🚗','⚿','🎩','🌉','🚂','♜','▣'];
   const groups=['#8c5941','#73bade','#c26799','#f19a42','#d34c4b','#f0cd4b','#4e9865','#5279b4'];
   const streets=['GO','Mill Lane','Community','Foundry Row','Income Tax','North Station','Willow St','Chance','Birch St','Cedar St','Jail / Visiting','Rose Court','Electric Works','Lilac Court','Orchid Court','East Station','Market Lane','Community','Arcade Lane','Exchange St','Free Parking','Theater Row','Chance','Opera Row','Gallery Row','South Station','Marina Way','Harbor Way','Water Works','Beacon Way','Go to Jail','Garden Square','Park Square','Community','Embassy Square','West Station','Chance','Palace Drive','Luxury Tax','Crown Drive'];
   const lots=[[1,3],[6,8,9],[11,13,14],[16,18,19],[21,23,24],[26,27,29],[31,32,34],[37,39]];
@@ -179,12 +178,15 @@
   function skin(el,theme){
     const [id,,light,dark]=theme;
     el.style.setProperty('--estate-light',light);el.style.setProperty('--estate-dark',dark);
-    el.style.setProperty('--estate-scene',id==='basic'?'none':'url("estate-art/'+id+'.webp")');
+    el.style.setProperty('--estate-scene','url("estate-art/'+(id==='basic'?'civic':id)+'.webp")');
   }
   function token(el,theme,i){
-    const icon=cardElement(el,'span',theme[0]==='basic'?glyphs[i]:'','estate-token');
+    const basic=theme[0]==='basic';
+    const icon=cardElement(el,'span','','estate-token');
     icon.title=pieces[i];icon.setAttribute('aria-label',pieces[i]);
-    if(theme[0]!=='basic'){icon.style.backgroundImage='url("estate-art/'+theme[0]+'-pieces.webp")';icon.style.backgroundPosition=(i*100/7)+'% center';}
+    icon.style.backgroundImage='url("estate-art/'+(basic?'metro':theme[0])+'-pieces.webp")';
+    icon.style.backgroundPosition=(i*100/7)+'% center';
+    if(basic)icon.classList.add('estate-pewter');
   }
   function themeShop(){
     const d=document.createElement('dialog');d.className='estate-shop';document.body.append(d);
@@ -252,12 +254,27 @@
       cell.onclick=()=>{inspectIndex=i;inspect(i);};
     }
     const side=cardElement(layout,'div','','estate-side');
-    const roster=cardElement(side,'div','','estate-roster');
-    seats().forEach(s=>{const seat=cardElement(roster,'div','','extra-seat');seat.dataset.backOwner=player(s).id;
-      if(t.piece[s]!==null)token(seat,theme,t.piece[s]);cardElement(seat,'strong',player(s).name+(s===gameState.turnIndex?' ◀':''));
-      cardElement(seat,'small',t.out[s]?'Bankrupt':'$'+t.money[s]+' · '+streets[t.pos[s]]);
-      if(!player(s).connected&&isHost&&!player(s).isBot)appendBotTakeover(seat,player(s));});
-    cardElement(side,'small','Turn '+Math.min(turnLimit,1+t.turns[gameState.turnIndex])+' of '+turnLimit);
+    const ledger=cardElement(side,'table','','estate-ledger');
+    const caption=cardElement(ledger,'caption');
+    cardElement(caption,'strong','Players');
+    cardElement(caption,'span','Turn '+Math.min(turnLimit,1+t.turns[gameState.turnIndex])+' of '+turnLimit);
+    const head=ledger.createTHead().insertRow();
+    for(const label of ['Piece','Player','Balance','Location']){
+      const col=cardElement(head,'th',label);col.scope='col';
+    }
+    const body=ledger.createTBody();
+    seats().forEach(s=>{
+      const row=body.insertRow();
+      if(s===gameState.turnIndex && v.phase!=='Choose your piece')row.setAttribute('aria-current','true');
+      const piece=row.insertCell();
+      if(t.piece[s]!==null)token(piece,theme,t.piece[s]);else piece.textContent='—';
+      const nameCell=row.insertCell();
+      const seat=cardElement(nameCell,'div','','extra-seat estate-player-name');seat.dataset.backOwner=player(s).id;
+      cardElement(seat,'strong',player(s).name);
+      if(!player(s).connected&&isHost&&!player(s).isBot)appendBotTakeover(seat,player(s));
+      row.insertCell().textContent=t.out[s]?'—':'$'+t.money[s].toLocaleString('en-US');
+      row.insertCell().textContent=t.out[s]?'Bankrupt':t.jail[s]?'In jail':streets[t.pos[s]];
+    });
     if(t.card){const event=cardElement(side,'div','','estate-event');cardElement(event,'b',t.card.deck);cardElement(event,'span',t.card.label);}
     if(v.note)cardElement(side,'p',v.note);
     if(t.debt)cardElement(side,'p','Amount due · $'+t.debt.amount);
