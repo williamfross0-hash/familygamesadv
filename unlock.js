@@ -34,13 +34,39 @@
       });
     } finally { db.close(); }
   }
-  async function unlock(key) {
-    if (!window.supabase) throw Error('Sign-in could not load. Refresh the page to retry.');
+  async function legacyPack() {
     const response = await fetch('game-playerbacks.bundle.txt?v=1');
     if (!response.ok) throw Error('The game could not load. Please try again.');
     const payload = (await response.text()).match(/<script id="payload" type="application\/octet-stream">([^<]+)</);
     if (!payload) throw Error('The game could not load. Please try again.');
-    const clear = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes('4ifIHkdep73bVO6g')}, key, bytes(payload[1]));
+    return {iv:bytes('4ifIHkdep73bVO6g'), data:bytes(payload[1])};
+  }
+  async function loadPack() {
+    if (typeof DecompressionStream === 'function') {
+      try {
+        // Same game document, gzipped before encryption. The first 12 bytes are its IV.
+        const response = await fetch('game-core-42930f2c3f61.bin', {cache:'force-cache', integrity:'sha256-QpMPLD9h32TGBCP3wE1gGi6oY016NKm+dj3WVzIcons='});
+        if (response.ok) {
+          const body = new Uint8Array(await response.arrayBuffer());
+          return {iv:body.subarray(0,12), data:body.subarray(12), compressed:true};
+        }
+      } catch (_) { /* The original pack also works during a partial deployment. */ }
+    }
+    return legacyPack();
+  }
+  async function unlock(keyPromise) {
+    if (!window.supabase) throw Error('Sign-in could not load. Refresh the page to retry.');
+    const [key, pack] = await Promise.all([keyPromise, loadPack()]);
+    const decrypt = p => crypto.subtle.decrypt({name:'AES-GCM', iv:p.iv}, key, p.data);
+    let clear = await decrypt(pack);
+    if (pack.compressed) {
+      try {
+        const stream = new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'));
+        clear = await new Response(stream).arrayBuffer();
+      } catch (_) {
+        clear = await decrypt(await legacyPack());
+      }
+    }
     // Family photographs use the same access key as the game, including on remembered devices.
     window.readFamilyPhotoPack = async pack => {
       if (!/^(?:good-pictures\/(?:clubs|diamonds|hearts|spades|framed-(?:clubs|diamonds|hearts|spades)-(?:0[1-9]|1[0-3]))|christmas-2010\/back)$/.test(pack)) {
@@ -108,7 +134,7 @@
     button.disabled = true;
     try {
       const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);
-      const key = await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes(salt)},material,{name:'AES-GCM',length:256},false,['decrypt']);
+      const key = crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes(salt)},material,{name:'AES-GCM',length:256},false,['decrypt']);
       await unlock(key);
     } catch (e) { showLoading(false); message.textContent = e.name === 'OperationError' ? 'Check the family access code and try again.' : e.message; }
     finally { button.disabled = false; }
