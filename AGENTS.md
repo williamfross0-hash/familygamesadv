@@ -1,6 +1,6 @@
-# Version 3 development
+# Version 4 development
 
-Make future Family Games changes in `williamfross0-hash/familygamesadv`. GitHub Pages publishes this repository from the root of `main`.
+This is the active development repository for Version 4. GitHub Pages publishes its preview from the root of main. All further development belongs in `williamfross0-hash/familygamesadv`. The live Version 3 release is in `williamfross0-hash/familyrummykube` on `version-3-final`.
 
 Version 2 Final is preserved in `williamfross0-hash/familyrummykube` on `version-2-final` at commit `99a914dd9634b1ce32c49938b0288633a9caada2`.
 
