@@ -43,3 +43,34 @@
 .estate-occupants > span {display:inline-flex;align-items:center;gap:.18rem;font-size:.75rem;overflow-wrap:anywhere;min-width:0}
 .estate-occupants .estate-token {flex:none;width:1rem;height:1.2rem}
 #screen-game:has(.estate-game) #btn-toggle-chat::after {content:"Chat";margin-left:.18rem}
+
+/* Give the board its own viewport cell. The surrounding panels determine
+   the available rectangle, then the square uses its shorter dimension. */
+#screen-game:not(.hidden):has(.estate-game) {
+  display:grid; height:100dvh; min-height:0;
+  grid-template:"header header" auto "board info" minmax(0,1fr) "board actions" auto /
+    minmax(0,1fr) clamp(16rem,32vw,34rem);
+  gap:.25rem; padding:0 .25rem .25rem; box-sizing:border-box;
+}
+#screen-game:has(.estate-game) > header {grid-area:header}
+#screen-game:has(.estate-game) :is(#tabletop-area,#castle-table,.estate-game,.estate-layout) {display:contents}
+#screen-game .estate-game > h3 {display:none}
+#screen-game:has(.estate-game) #card-hand-dock {grid-area:actions;width:auto;min-width:0;height:auto;min-height:0;max-height:none}
+#screen-game:has(.estate-game) #card-hand-dock .stable-card-panel {min-height:0;height:auto;padding:.4rem}
+.estate-stage {grid-area:board;container-type:size;display:grid;place-items:center;min-width:0;min-height:0}
+.estate-stage .estate-board {width:min(100cqw,100cqh);height:min(100cqw,100cqh);margin:0}
+.estate-center {position:relative;min-height:0;min-width:0}
+.estate-center .estate-lane {position:absolute;pointer-events:none;left:0;right:0;top:0}
+.estate-side {grid-area:info;align-self:center;width:100%;margin:0}
+.estate-stats > summary {cursor:pointer;font-weight:700;padding:.25rem}
+.estate-picker {max-width:100%}
+@media(min-width:651px) and (min-height:601px),(max-width:650px) and (min-height:900px){
+  .estate-stats > summary {display:none}
+}
+@media(max-width:650px) and (orientation:portrait){
+  #screen-game:not(.hidden):has(.estate-game) {grid-template:"header" auto "board" minmax(0,1fr) "info" auto "actions" auto / minmax(0,1fr)}
+}
+@media(max-height:600px),(max-width:650px) and (max-height:899px){
+  .estate-stats[open] .estate-ledger {position:fixed;z-index:25;top:50%;left:50%;transform:translate(-50%,-50%);width:min(96vw,28rem);box-shadow:0 2px 8px #0008}
+  .estate-stats {position:relative}
+}

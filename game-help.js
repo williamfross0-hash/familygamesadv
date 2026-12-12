@@ -124,5 +124,5 @@ window.addEventListener('DOMContentLoaded', () => {
       tabs.querySelector('[data-tab="'+mode()+'"]')?.click();
     });
   }
-  $('help-panel-about').querySelector('h3').textContent='About 50 Family Games 5-95';
+  $('help-panel-about').querySelector('h3').textContent='About Family Games';
 });

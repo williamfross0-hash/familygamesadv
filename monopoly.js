@@ -231,12 +231,18 @@
     }
     lastRoll=key;
   }
+  const compactStats=matchMedia('(max-height:600px), (max-width:650px) and (max-height:899px)');
+  let statsExpanded=false;
+  compactStats.addEventListener('change',()=>{
+    const panel=document.querySelector('.estate-stats');
+    if(panel)panel.open=!compactStats.matches||statsExpanded;
+  });
   let diceLane;
   function render(root,me,v){
     const t=v.table,theme=currentTheme(),mine=gameState.players.indexOf(me);
-    if(lastGame!==v.id){lastGame=v.id;inspectIndex=null;diceLane=null;}
+    if(lastGame!==v.id){lastGame=v.id;inspectIndex=null;diceLane=null;statsExpanded=false;}
     const main=cardPanel(root,'Monopoly · '+theme[1]);main.classList.add('estate-game');skin(main,theme);
-    const layout=cardElement(main,'div','','estate-layout'),board=cardElement(layout,'div','','estate-board');
+    const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage'),board=cardElement(stage,'div','','estate-board');
     const center=cardElement(board,'div','','estate-center');
     const deed=cardElement(center,'div','','estate-deed');
     const occupants=i=>seats().filter(s=>t.pos[s]===i&&!t.out[s]&&t.piece[s]!==null);
@@ -268,7 +274,11 @@
       cell.onclick=()=>{inspectIndex=i;inspect(i);};
     }
     const side=cardElement(layout,'div','','estate-side');
-    const ledger=cardElement(side,'table','','estate-ledger');
+    const stats=cardElement(side,'details','','estate-stats');
+    stats.open=!compactStats.matches||statsExpanded;
+    stats.ontoggle=()=>{if(stats.isConnected&&compactStats.matches)statsExpanded=stats.open;};
+    cardElement(stats,'summary','Players · '+gameState.players.length);
+    const ledger=cardElement(stats,'table','','estate-ledger');
     const caption=cardElement(ledger,'caption');
     cardElement(caption,'strong','Players');
     cardElement(caption,'span','Turn '+Math.min(turnLimit,1+t.turns[gameState.turnIndex])+' of '+turnLimit);
@@ -293,7 +303,7 @@
     if(v.note)cardElement(side,'p',v.note);
     if(t.debt)cardElement(side,'p','Amount due · $'+t.debt.amount);
     if(t.auction)cardElement(side,'p','Auction · '+streets[t.auction.lot]+' · $'+t.auction.bid);
-    if(!diceLane)diceLane=cardElement(main,'div','','estate-lane');else main.append(diceLane);
+    if(!diceLane)diceLane=cardElement(center,'div','','estate-lane');else center.append(diceLane);
     showDice(diceLane,t,v.id);
     const controls=cardPanel(root,v.phase==='Choose your piece'?'Choose your playing piece':v.phase+' · '+player(gameState.turnIndex).name);
     skin(controls,theme);const actions=cardElement(controls,'div','','castle-row estate-actions');
