@@ -24,6 +24,31 @@
     const layout=cardElement(stage,'div','','y-layout'),tray=cardElement(layout,'div','','y-tray'),rack=cardElement(tray,'div','','y-rack');[2,2,2,5,5].forEach(n=>die(rack,n));
     const sheet=cardElement(layout,'div','','y-paper'),table=cardElement(sheet,'table');cardElement(table,'caption','Scorecard');for(const [label,score] of [['Twos','6'],['Full house','25'],['Chance','16']]){const row=table.insertRow();cardElement(row,'th',label);row.insertCell().textContent=score;}
   },token:(el,t,i)=>{if(i<5)die(el,i+1);if(i===5)cardElement(el,'small','Scorecard','y-paper');}});
+  let comparisonRound, comparisonPlayer;
+  function compareScorecards(sheet,table,viewer,round){
+    const others=gameState.players.filter(p=>p.id!==viewer);
+    if(others.length<2)return;
+    if(round!==comparisonRound || !others.some(p=>p.id===comparisonPlayer)){
+      comparisonRound=round;
+      comparisonPlayer=others[0].id;
+    }
+    const label=document.createElement('label');
+    label.className='y-compare';
+    label.textContent='Compare with';
+    const select=cardElement(label,'select');
+    for(const p of others)select.add(new Option(p.name,p.id));
+    select.value=comparisonPlayer;
+    function showColumns(){
+      for(const row of table.rows){
+        gameState.players.forEach((p,i)=>{
+          row.cells[i+1].classList.toggle('y-other',p.id!==viewer && p.id!==comparisonPlayer);
+        });
+      }
+    }
+    select.onchange=()=>{comparisonPlayer=select.value;showColumns();};
+    sheet.prepend(label);
+    showColumns();
+  }
   function total(sheet){const upper=sheet.boxes.slice(0,6).reduce((a,b)=>a+(b||0),0);return sheet.boxes.reduce((a,b)=>a+(b||0),0)+(upper>=63?35:0)+sheet.bonus;}
   function offers(dice,sheet){
     const counts=Array(7).fill(0);dice.forEach(n=>counts[n]++);
@@ -39,7 +64,7 @@
     ['Combinations','Three or four of a kind score the sum of all dice. Full house (three plus two) scores 25. Four consecutive values score 30 and five consecutive values score 40. Five alike score 50 in Yahtzee. Chance counts every die.'],
     ['Extra Yahtzees','If the Yahtzee box is filled, five alike uses the Joker rules. A prior 50 earns a 100-point bonus. A prior zero earns no bonus. Fill the matching upper box if open. Otherwise choose an open lower box, where full house and straights pay their fixed values. If all lower boxes are filled, choose an unused upper box.'],
     ['Finish','After everyone fills 13 boxes, the highest total wins. Equal high scores share the win. A human winner earns 500,000 Family Coins.'],
-    ['Choose a set','Open Shop → Yahtzee sets. Each 300-coin set changes your dice, tray and scorecard on your screen.']
+    ['Choose a set','Open Shop → Yahtzee sets. Each 300-coin set changes your dice, tray and scorecard on your screen. On a phone with three or more players, use Compare with to see another player’s scores beside yours.']
   ];
   registerTable('yahtzee',{name:'Yahtzee',description:'Roll five dice and fill a thirteen-box scorecard.',min:2,max:8,deck:0,help:guide,
     start(g){g.stock=[];gameState.players.forEach(p=>p.rack=[]);g.public={dice:Array(5).fill(0),held:Array(5).fill(false),rolls:0,sheets:gameState.players.map(()=>({boxes:Array(13).fill(null),bonus:0}))};gameState.turnIndex=0;g.phase='Roll or score';},
@@ -67,6 +92,7 @@
       gameState.players.forEach((p,i)=>{const th=cardElement(header,'th',p.name);th.dataset.backOwner=p.id;if(i===turn)th.setAttribute('aria-current','true');});
       const body=table.createTBody();names.forEach((name,i)=>{const row=body.insertRow();cardElement(row,'th',name);t.sheets.forEach((a,s)=>{const cell=row.insertCell(),key='box'+i;if(s===turn&&choices.has(key)){const label=v.choices[choices.get(key)].label;bind(cardElement(cell,'button',label.split(' · ').pop()),key);}else cell.textContent=a.boxes[i]??'—';});});
       for(const [label,fn] of [['Upper bonus',a=>a.boxes.slice(0,6).reduce((n,v)=>n+(v||0),0)>=63?35:0],['Extra Yahtzees',a=>a.bonus],['Total',total]]){const row=body.insertRow();cardElement(row,'th',label);t.sheets.forEach(a=>row.insertCell().textContent=fn(a));}
+      compareScorecards(sheet,table,me.id,v.id);
       const actions=cardPanel(root,v.choices.length?'Your turn':'Waiting for '+gameState.players[turn].name);cardElement(actions,'p',v.note||guide[0][1]);$('turn-status-text').textContent=gameState.players[turn].name+' · Roll or score';
     }
   });

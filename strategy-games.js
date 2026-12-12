@@ -94,6 +94,14 @@
         gameState.players.forEach((p,i)=>{const row=cardElement(side,'div','','disc-player');row.dataset.backOwner=p.id;token(row,t,i);cardElement(row,'strong',p.name);cardElement(row,'span',i===gameState.turnIndex?'Turn':'');if(!p.connected&&isHost&&!p.isBot)appendBotTakeover(row,p);});
         if(sea){const toggle=cardElement(side,'button',home?'Show target sea':'Show my fleet','castle-action');toggle.onclick=()=>{home=!home;redraw();};}
         const controls=cardPanel(root,gameState.players[gameState.turnIndex].name+' · '+(sea?(home?'My fleet':'Target sea'):'Move'));cardElement(controls,'small',v.note||guide[0]);
+        const sources=new Set(), destinations=new Map();
+        v.choices.forEach((move,index)=>{
+          const [from,to]=move.target;
+          sources.add(from);
+          if(!sea && from!==selected)return;
+          if(!destinations.has(to))destinations.set(to,[]);
+          destinations.get(to).push(index);
+        });
         for(let at=0;at<w*w;at++){const cell=cardElement(board,'button','','disc-cell strategy-cell');if((at%w+Math.floor(at/w))%2)cell.classList.add('shade');
           cell.style.gridArea=(1+Math.floor(at/w))+' / '+(1+at%w);
           const pos=mode==='chess'?String.fromCharCode(97+at%8)+(8-(at>>3)):square(at,w);
@@ -104,8 +112,8 @@
             if(mode==='chess')artwork(cell,'♙♖♘♗♕♔♟♜♞♝♛♚'.indexOf(value));
             else artwork(cell,12+(value<0?2:0)+(Math.abs(value)===2?1:0));
           }
-          const indexes=[];v.choices.forEach((m,i)=>{if(m.target[1]===at&&(sea||m.target[0]===selected))indexes.push(i);});
-          const source=v.choices.some(m=>m.target[0]===at);cell.disabled=isHostDisconnected||(sea?home||!indexes.length:!indexes.length&&!source);
+          const indexes=destinations.get(at)||[];
+          const source=sources.has(at);cell.disabled=isHostDisconnected||(sea?home||!indexes.length:!indexes.length&&!source);
           cell.setAttribute('aria-label',pos+' '+(symbol||'empty'));cell.classList.toggle('disc-legal',!sea&&indexes.length>0&&!symbol);cell.classList.toggle('strategy-capture',!sea&&indexes.length>0&&!!symbol);cell.classList.toggle('strategy-selected',at===selected);if(source&&!sea)cell.classList.add('strategy-source');
           cell.onclick=()=>{if(indexes.length===1)return send(indexes[0]);if(indexes.length>1){controls.querySelector('.promotion')?.remove();const picker=cardElement(controls,'div','','promotion');indexes.forEach(i=>{cardElement(picker,'button',v.choices[i].label,'castle-action').onclick=()=>send(i)});return;}selected=selected===at?-1:at;redraw();};
         }
