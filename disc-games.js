@@ -15,6 +15,7 @@
     ['painted','Pastel Promenade','Watercolor Terrace','#946e87','#ffead1','#564575','❖'],
     ['chicago','Blueprint Works','Midnight Drafting','#3e6879','#baf7fb','#182f53','✧']
   ];
+  window.familyStrategySets=sets;
   function setup(mode, title, cols, rows, rules, guide) {
     const drop = mode === 'connectfour';
     const themes = sets.map(([id,a,b,frame,light,dark,mark]) => [

@@ -1,6 +1,9 @@
 // These opening instructions follow the rules used at this table. The detailed
 // scoring rules and illustrated examples from each game remain available below.
 const familyTurnGuides = {
+  chess:['Select your piece and then its destination. White starts.','Keep your king safe. If you promote a pawn, choose the new piece.','Checkmate the other king to win. Open Full rules for special moves and draws.'],
+  checkers:['Select a marked piece and its diagonal destination.','Take a jump whenever possible. Continue a multiple jump with the same piece.','Reach the far edge to become a king. Leave your opponent without a legal move to win.'],
+  battleship:['Use Show my fleet to see your ships. Return to Target sea to shoot.','Tap an untried square. A cross marks a hit. A dot marks a miss.','Sink the five opposing ships before your own fleet is sunk.'],
   connectfour:['Choose any column with room. Your disc drops to the bottom or lands on the disc beneath it.','Take turns. Connect four of your discs across, down, or diagonally.','A full board without four in a row is a draw.'],
   reversi:['Tap a marked square to trap opposing discs between two of yours.','Trapped discs flip in every straight line you complete. If a player has no move, their turn passes.','When neither side can play, the player with more discs wins. Equal counts are a draw.'],
   chutes:['Choose an available animal and wait for everyone to pick.','Tap Spin. Move forward 1–6 squares. Land on a ladder to climb or on a chute to slide down. Follow the arrow to your new square.','Reach 100 first to win 500 Family Coins. If your spin goes past 100, stay put. A ladder ending on 100 also wins.'],
