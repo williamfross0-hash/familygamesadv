@@ -1,6 +1,7 @@
 // These opening instructions follow the rules used at this table. The detailed
 // scoring rules and illustrated examples from each game remain available below.
 const familyTurnGuides = {
+  monopoly:['Pick an available piece. The first player to claim it keeps it for the match.','Roll two dice and move around the board. Buy a vacant deed or auction it. Collect rent, build on complete colors, and mortgage deeds when you need cash.','Win 500 Family Coins by staying solvent after everyone else goes bankrupt, or by having the highest net worth after 40 turns each. Shop → Monopoly sets changes the board, cards, dice and pieces on your own screen.'],
   bergen: ['Make the two ends of the domino chain show the same number.', 'Place a tile on a matching end. If neither end fits, draw until you can play or only two tiles remain. Then pass.', 'Matching ends earns points during play. With two players race to 15. With three or four race to 10.'],
   blackjack: ['Beat the dealer’s total without going over 21.', 'Bet at least one coin. Choose Hit for another card or Stand to keep your total. Aces count as 1 or 11. Jacks, queens and kings count as 10.', 'Over 21 loses immediately. Otherwise you win if the dealer goes over 21 or finishes below you.'],
   blockdominoes: ['Be the first to use all your dominoes.', 'Match the number on one half of your tile to an open end. If it fits both ends, choose one. If nothing fits, pass.', 'An empty rack ends the hand. If everyone passes, compare the dots left in each rack. Fewer is better.'],

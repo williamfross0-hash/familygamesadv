@@ -1,7 +1,7 @@
 // Use the local player's view for action hints and settlement details.
 function roundRewardText() {
   if (!lastRoundCoinsEarned) return '';
-  const parts = ['40 for completing the hand'];
+  const parts = lastRoundCoinsEarned-lastStreakBonus===500 ? ['500 for winning Monopoly'] : ['40 for completing the hand'];
   if (lastRoundCoinsEarned - lastStreakBonus === 190) parts.push('150 for winning');
   if (lastStreakBonus) parts.push(lastStreakBonus + ' for three consecutive wins');
   return '+' + lastRoundCoinsEarned + ' Family Coins · ' + parts.join(' + ') + ' · Balance ' + wallet.coins;
