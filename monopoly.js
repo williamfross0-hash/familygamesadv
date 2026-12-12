@@ -239,9 +239,18 @@
     const layout=cardElement(main,'div','','estate-layout'),board=cardElement(layout,'div','','estate-board');
     const center=cardElement(board,'div','','estate-center');
     const deed=cardElement(center,'div','','estate-deed');
+    const occupants=i=>seats().filter(s=>t.pos[s]===i&&!t.out[s]&&t.piece[s]!==null);
     function inspect(i){
       const owner=t.owner[i];deed.replaceChildren();cardElement(deed,'small','SPACE '+(i+1));cardElement(deed,'strong',streets[i]);
       if(value(i))cardElement(deed,'span',owner===null?'Price $'+value(i):player(owner).name+' · '+(t.mortgage[i]?'Mortgaged':'Rent $'+deedRent(t,i))+(t.level[i]?' · '+(t.level[i]===5?'Hotel':t.level[i]+' houses'):''));
+      const present=occupants(i);
+      if(present.length){
+        const list=cardElement(deed,'div','','estate-occupants');
+        for(const s of present){
+          const item=cardElement(list,'span');
+          token(item,theme,t.piece[s]);cardElement(item,'span',player(s).name);
+        }
+      }
     }
     inspect(inspectIndex??t.pos[gameState.turnIndex]);
     for(let i=0;i<40;i++){
@@ -250,7 +259,12 @@
       cell.style.borderTopColor=groups[group(i)]||theme[3];cell.title=streets[i];cell.setAttribute('aria-label',streets[i]);
       cardElement(cell,'small',String(i+1));cardElement(cell,'span',streets[i]);
       const markers=cardElement(cell,'div','','estate-markers');
-      seats().filter(s=>t.pos[s]===i&&!t.out[s]&&t.piece[s]!==null).forEach(s=>token(markers,theme,t.piece[s]));
+      const present=occupants(i);
+      if(present.length){
+        markers.style.setProperty('--columns',Math.ceil(Math.sqrt(present.length)));
+        cell.setAttribute('aria-label',streets[i]+' · '+present.map(s=>player(s).name+' ('+pieces[t.piece[s]]+')').join(', '));
+        present.forEach(s=>token(markers,theme,t.piece[s]));
+      }
       cell.onclick=()=>{inspectIndex=i;inspect(i);};
     }
     const side=cardElement(layout,'div','','estate-side');
