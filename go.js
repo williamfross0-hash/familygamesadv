@@ -111,7 +111,7 @@
       point.onclick=()=>play(options.get(p));
     });
   }
-  const current=registerBoardShop({mode:'go',title:'Go sets',themes,ownedKey:'goSets',selectedKey:'goTheme',cost:300,skin,
+  const current=registerBoardShop({mode:'go',title:'Go sets',themes,ownedKey:'goSets',selectedKey:'goTheme',cost:300000,skin,
     token:(el,t,i)=>stone(el,1+i%2),preview(stage){
       const b=Array(count).fill(0);[20,21,29,38,48,49].forEach(p=>b[p]=1);[22,30,39,40,47,57].forEach(p=>b[p]=2);
       boardAt(stage,b,57);
@@ -122,7 +122,7 @@
       ['Capture','Stones of one color touching up, down, left or right form a group. The empty points touching it are its liberties. Fill the last liberty to capture the entire opposing group. Diagonals do not connect.'],
       ['Legal plays','A move must leave your group with at least one liberty after captures. A stone placement cannot recreate any earlier board position. You may always pass.'],
       ['Finish','Play out disputed groups before passing. Two passes in a row end the game immediately. Each stone on the board and each empty point surrounded only by your color scores one. Shared empty space scores nothing. Captures add no separate points. White gets 6.5 extra points for moving second. Highest score wins.'],
-      ['Sets and coins','The winner earns 500,000 Family Coins before separate bonuses. In Shop → Go sets, preview ten optional sets at 300 coins each. Each set changes the board, bowls and both colors of stone on your own screen.']],
+      ['Sets and coins','The winner earns 500,000 Family Coins before separate bonuses. In Shop → Go sets, preview ten optional sets at 300,000 coins each. Each set changes the board, bowls and both colors of stone on your own screen.']],
     start(g){g.stock=[];gameState.players.forEach(p=>p.rack=[]);
       const cells=Array(count).fill(0);g.positions=[cells.join('')];g.public={cells,last:-1,moves:0,passes:0,taken:[0,0]};g.phase='Place or pass';gameState.turnIndex=0;},
     moves(g,s,r,add){
