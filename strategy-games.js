@@ -70,7 +70,17 @@
       icon.setAttribute('aria-hidden','true');return icon;
     }
     function token(el,t,i){artwork(el,sea?16+i%5:mode==='chess'?(i%6)+(i%2)*6:12+(i%4));}
-    const current=registerBoardShop({mode,title:name+' sets',themes,ownedKey:mode+'Sets',selectedKey:mode+'Theme',cost:300,skin,token});
+    function preview(stage){
+      const board=cardElement(stage,'div','','estate-board disc-board strategy-board');board.style.setProperty('--cols',w);board.style.setProperty('--rows',w);
+      const chessRow=[1,2,3,4,5,3,2,1];
+      for(let i=0;i<w*w;i++){const x=i%w,y=Math.floor(i/w),cell=cardElement(board,'div','','disc-cell strategy-cell');cell.style.gridArea=(y+1)+' / '+(x+1);if((x+y)%2)cell.classList.add('shade');
+        if(mode==='chess'&&(y<2||y>5))artwork(cell,(y<2?6:0)+(y===0||y===7?chessRow[x]:0));
+        if(mode==='checkers'&&(x+y)%2&&(y<3||y>4))artwork(cell,y<3?14:12);
+        if(sea&&[25,26,74].includes(i))cardElement(cell,'b',i===74?'·':'×','fleet-shot');
+      }
+      if(sea)for(const [i,len,ship] of [[23,5,16],[51,4,17],[65,3,18],[82,3,19],[7,2,20]]){const hull=cardElement(board,'div','','fleet-hull');hull.style.gridArea=(1+Math.floor(i/10))+' / '+(1+i%10)+' / span 1 / span '+len;artwork(hull,ship);}
+    }
+    const current=registerBoardShop({mode,title:name+' sets',themes,ownedKey:mode+'Sets',selectedKey:mode+'Theme',cost:300,skin,token,preview});
     let selected=-1,home=false,last='';
     registerTable(mode,{name,min:2,max:2,deck:0,description:guide[0],help:[...guide.map((x,i)=>[['Start','Play','Finish'][i],x]),['Themes and coins','Shop has ten optional sets for 300 coins each. Your theme changes only your screen. A winner earns 500 coins.']],
       start(g){g.stock=[];gameState.players.forEach(p=>p.rack=[]);gameState.turnIndex=0;g.phase=sea?'Fire':'Move';rules.start(g);},moves:(g,s,r,add)=>rules.moves(g,s,add),

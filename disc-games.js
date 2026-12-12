@@ -34,7 +34,12 @@
       const piece=cardElement(el,'span','','disc-piece '+(dark?'disc-dark':'disc-light'));
       piece.setAttribute('aria-hidden','true');
     }
-    const current=registerBoardShop({mode,title:title+' sets',themes,ownedKey:mode+'Sets',selectedKey:mode+'Theme',cost:300,skin,token});
+    function preview(stage,theme){
+      const board=cardElement(stage,'div','','estate-board disc-board'+(drop?' disc-drop':''));board.style.setProperty('--cols',cols);board.style.setProperty('--rows',rows);
+      const sample=drop?{23:1,29:1,30:2,31:2,35:2,36:1,37:2,38:1,39:1}:{19:1,26:2,27:1,28:1,35:2,36:2,44:1};
+      for(let i=0;i<cols*rows;i++){const cell=cardElement(board,'div','','disc-cell');if(sample[i])token(cell,theme,sample[i]-1);}
+    }
+    const current=registerBoardShop({mode,title:title+' sets',themes,ownedKey:mode+'Sets',selectedKey:mode+'Theme',cost:300,skin,token,preview});
     registerTable(mode,{
       name:title,min:2,max:2,deck:0,description:guide[0],help:[
         ['Your turn',guide[0]],['How to play',guide[1]],['Finish the game',guide[2]],

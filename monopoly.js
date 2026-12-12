@@ -211,7 +211,12 @@
     icon.style.backgroundPosition=(i*100/7)+'% center';
     if(basic)icon.classList.add('estate-pewter');
   }
-  const currentTheme=registerBoardShop({mode,title:'Monopoly sets',themes,ownedKey:'estateSets',selectedKey:'estateTheme',cost,skin,token});
+  function preview(stage,theme){
+    const board=cardElement(stage,'div','','estate-board'),center=cardElement(board,'div','','estate-center');
+    const deed=cardElement(center,'div','','estate-deed');squareArt(cardElement(deed,'div','','estate-square-preview'),1);cardElement(deed,'strong',streets[1]);cardElement(deed,'span','Price $'+value(1));
+    for(let i=0;i<40;i++){const cell=cardElement(board,'div','','estate-space');cell.style.gridArea=(i<=10?11:i<20?21-i:i<=30?1:i-29)+' / '+(i<=10?11-i:i<20?1:i<=30?i-19:11);squareArt(cell,i);cardElement(cell,'small',String(i+1));if(i===1||i===11)token(cell,theme,i===1?0:1);}
+  }
+  const currentTheme=registerBoardShop({mode,title:'Monopoly sets',themes,ownedKey:'estateSets',selectedKey:'estateTheme',cost,skin,token,preview});
   let lastRoll='',inspectIndex=null,lastGame='';
   function showDice(stage,t,id){
     if(!t.dice.length)return;

@@ -72,7 +72,11 @@
     icon.style.backgroundPosition=(i*100/7)+'% center';icon.title=pawns[i];icon.setAttribute('aria-label',pawns[i]);
     return icon;
   }
-  const currentTheme=registerBoardShop({mode:'chutes',title:'Chutes and Ladders sets',themes,ownedKey:'chutesSets',selectedKey:'chutesTheme',cost:300,skin,token});
+  function preview(stage,theme){
+    const board=cardElement(stage,'div','','estate-board chutes-board');routes(board,null);
+    for(let n=1;n<=100;n++){const {x,y}=coords(n),cell=cardElement(board,'div','','chutes-cell');cell.style.gridArea=(y+1)+' / '+(x+1);cardElement(cell,'small',String(n),'chutes-label');if(n===22||n===37)token(cell,theme,n===22?0:2);}
+  }
+  const currentTheme=registerBoardShop({mode:'chutes',title:'Chutes and Ladders sets',themes,ownedKey:'chutesSets',selectedKey:'chutesTheme',cost:300,skin,token,preview});
   function svg(parent,tag,attrs){
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
     Object.entries(attrs).forEach(([key,value])=>el.setAttribute(key,value));parent.append(el);return el;

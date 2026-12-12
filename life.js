@@ -125,7 +125,12 @@
     const icon=cardElement(el,'span','','estate-token life-token');
     icon.title=vehicles[i];icon.setAttribute('aria-label',vehicles[i]);art(icon,32+i);
   }
-  const currentTheme=registerBoardShop({mode:'life',title:'Life sets',themes,ownedKey:'lifeSets',selectedKey:'lifeTheme',cost:300,skin,token});
+  function preview(stage,theme){
+    const board=cardElement(stage,'div','','estate-board life-board'),center=cardElement(board,'div','','estate-center life-center');
+    const dial=cardElement(center,'div','','life-spinner');for(let n=1;n<=10;n++)cardElement(dial,'span',String(n),'life-number').style.setProperty('--angle',(n-1)*36+'deg');cardElement(dial,'i','','life-needle');cardElement(dial,'b','4');
+    stops.forEach(([name],i)=>{const cell=cardElement(board,'div','','estate-space');cell.style.gridArea=(i<9?9-i:i<17?1:i<25?i-15:9)+' / '+(i<9?1:i<17?i-7:i<25?9:33-i);art(cell,i);cell.title=name;cardElement(cell,'small',String(i+1));if(i===2||i===11)token(cell,theme,i===2?0:2);});
+  }
+  const currentTheme=registerBoardShop({mode:'life',title:'Life sets',themes,ownedKey:'lifeSets',selectedKey:'lifeTheme',cost:300,skin,token,preview});
   const compact=matchMedia('(max-height:600px), (max-width:650px) and (max-height:899px)');
   let expanded=false,roundId=null,inspected=null,lastSpin=-1;
   compact.addEventListener('change',()=>{

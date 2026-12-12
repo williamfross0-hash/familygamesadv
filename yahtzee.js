@@ -20,7 +20,10 @@
   }
   const patterns=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   function die(el,value){const face=cardElement(el,'span','','y-die');for(const p of patterns[value]){const pip=cardElement(face,'i');pip.style.gridArea=(1+Math.floor(p/3))+' / '+(1+p%3);}return face;}
-  const current=registerBoardShop({mode:'yahtzee',title:'Yahtzee sets',themes,ownedKey:'yahtzeeSets',selectedKey:'yahtzeeTheme',cost:300,skin,token:(el,t,i)=>{if(i<5)die(el,i+1);if(i===5)cardElement(el,'small','Scorecard','y-paper');}});
+  const current=registerBoardShop({mode:'yahtzee',title:'Yahtzee sets',themes,ownedKey:'yahtzeeSets',selectedKey:'yahtzeeTheme',cost:300,skin,preview(stage){
+    const layout=cardElement(stage,'div','','y-layout'),tray=cardElement(layout,'div','','y-tray'),rack=cardElement(tray,'div','','y-rack');[2,2,2,5,5].forEach(n=>die(rack,n));
+    const sheet=cardElement(layout,'div','','y-paper'),table=cardElement(sheet,'table');cardElement(table,'caption','Scorecard');for(const [label,score] of [['Twos','6'],['Full house','25'],['Chance','16']]){const row=table.insertRow();cardElement(row,'th',label);row.insertCell().textContent=score;}
+  },token:(el,t,i)=>{if(i<5)die(el,i+1);if(i===5)cardElement(el,'small','Scorecard','y-paper');}});
   function total(sheet){const upper=sheet.boxes.slice(0,6).reduce((a,b)=>a+(b||0),0);return sheet.boxes.reduce((a,b)=>a+(b||0),0)+(upper>=63?35:0)+sheet.bonus;}
   function offers(dice,sheet){
     const counts=Array(7).fill(0);dice.forEach(n=>counts[n]++);
