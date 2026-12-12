@@ -63,8 +63,13 @@
       battleship:['Training Fleet','Golden Armada','Riviera Patrol','Arctic Convoy','Copper Coast','Channel Squadron','Cobalt Flotilla','Coral Reef Fleet','Lantern Harbor','Painted Pacific','Blueprint Navy']
     };
     const themes=window.familyStrategySets.map(([id,a,b,frame,light,dark,mark],i)=>[id,titles[mode][i],light,dark,name+' board and matching pieces.',frame,mark]);
-    function skin(el,t){el.style.setProperty('--estate-scene','url("'+(sea?'estate-art/'+(t[0]==='basic'?'civic':t[0]):mode==='checkers'?'chutes-art/'+t[0]+'-board':'life-art/'+t[0])+'.webp")');el.style.setProperty('--estate-light',t[2]);el.style.setProperty('--estate-dark',t[3]);el.style.setProperty('--disc-frame',t[5]);el.style.setProperty('--disc-mark',JSON.stringify(t[6]));}
-    function token(el,t,i){const n=cardElement(el,'span',mode==='chess'?'♞':sea?'⚓':'','disc-piece '+(i%2?'disc-dark':'disc-light'));if(mode!=='checkers')n.classList.add('strategy-token');}
+    function skin(el,t){el.style.setProperty('--strategy-atlas','url("strategy-art/'+t[0]+'.webp")');el.style.setProperty('--estate-scene','url("'+(sea?'estate-art/'+(t[0]==='basic'?'civic':t[0]):mode==='checkers'?'chutes-art/'+t[0]+'-board':'life-art/'+t[0])+'.webp")');el.style.setProperty('--estate-light',t[2]);el.style.setProperty('--estate-dark',t[3]);el.style.setProperty('--disc-frame',t[5]);el.style.setProperty('--disc-mark',JSON.stringify(t[6]));}
+    function artwork(el,index){
+      const icon=cardElement(el,'span','','strategy-artwork');
+      icon.style.backgroundPosition=(index%7*100/6)+'% '+(Math.floor(index/7)*50)+'%';
+      icon.setAttribute('aria-hidden','true');return icon;
+    }
+    function token(el,t,i){artwork(el,sea?16+i%5:mode==='chess'?(i%6)+(i%2)*6:12+(i%4));}
     const current=registerBoardShop({mode,title:name+' sets',themes,ownedKey:mode+'Sets',selectedKey:mode+'Theme',cost:300,skin,token});
     let selected=-1,home=false,last='';
     registerTable(mode,{name,min:2,max:2,deck:0,description:guide[0],help:[...guide.map((x,i)=>[['Start','Play','Finish'][i],x]),['Themes and coins','Shop has ten optional sets for 300 coins each. Your theme changes only your screen. A winner earns 500 coins.']],
@@ -80,14 +85,29 @@
         if(sea){const toggle=cardElement(side,'button',home?'Show target sea':'Show my fleet','castle-action');toggle.onclick=()=>{home=!home;redraw();};}
         const controls=cardPanel(root,gameState.players[gameState.turnIndex].name+' · '+(sea?(home?'My fleet':'Target sea'):'Move'));cardElement(controls,'small',v.note||guide[0]);
         for(let at=0;at<w*w;at++){const cell=cardElement(board,'button','','disc-cell strategy-cell');if((at%w+Math.floor(at/w))%2)cell.classList.add('shade');
+          cell.style.gridArea=(1+Math.floor(at/w))+' / '+(1+at%w);
           const pos=mode==='chess'?String.fromCharCode(97+at%8)+(8-(at>>3)):square(at,w);
           const value=sea?v.table.shots[home?1-seat:seat][at]:v.table.cells[at];
           const symbol=sea?(['','·','×'][value]||(home&&v.fleet[at]?'▰':'')):mode==='chess'?value:value?(Math.abs(value)===2?'♛':'●'):'';
-          if(symbol){const piece=cardElement(cell,'span',symbol,'strategy-piece');piece.classList.toggle('dark',mode==='chess'?'♚♛♜♝♞♟'.includes(symbol):mode==='checkers'?value<0:value===2);}
+          if(sea&&value)cardElement(cell,'b',value===2?'×':'·','fleet-shot');
+          if(!sea&&value){
+            if(mode==='chess')artwork(cell,'♙♖♘♗♕♔♟♜♞♝♛♚'.indexOf(value));
+            else artwork(cell,12+(value<0?2:0)+(Math.abs(value)===2?1:0));
+          }
           const indexes=[];v.choices.forEach((m,i)=>{if(m.target[1]===at&&(sea||m.target[0]===selected))indexes.push(i);});
           const source=v.choices.some(m=>m.target[0]===at);cell.disabled=isHostDisconnected||(sea?home||!indexes.length:!indexes.length&&!source);
           cell.setAttribute('aria-label',pos+' '+(symbol||'empty'));cell.classList.toggle('disc-legal',!sea&&indexes.length>0&&!symbol);cell.classList.toggle('strategy-capture',!sea&&indexes.length>0&&!!symbol);cell.classList.toggle('strategy-selected',at===selected);if(source&&!sea)cell.classList.add('strategy-source');
           cell.onclick=()=>{if(indexes.length===1)return send(indexes[0]);if(indexes.length>1){controls.querySelector('.promotion')?.remove();const picker=cardElement(controls,'div','','promotion');indexes.forEach(i=>{cardElement(picker,'button',v.choices[i].label,'castle-action').onclick=()=>send(i)});return;}selected=selected===at?-1:at;redraw();};
+        }
+        if(sea&&home){
+          for(let ship=1;ship<=5;ship++){
+            const cells=v.fleet.map((n,i)=>n===ship?i:-1).filter(i=>i>=0);
+            const first=cells[0],last=cells[cells.length-1],vertical=last-first>=10;
+            const hull=cardElement(board,'div','','fleet-hull');
+            hull.style.gridArea=(1+Math.floor(first/10))+' / '+(1+first%10)+' / '+(2+Math.floor(last/10))+' / '+(2+last%10);
+            const art=artwork(hull,15+ship);
+            if(vertical){art.style.width=(cells.length*100)+'%';art.style.height=(100/cells.length)+'%';art.style.transform='rotate(90deg)';}
+          }
         }
         $('turn-status-text').textContent=gameState.players[gameState.turnIndex].name+' · '+v.phase;
       }});
