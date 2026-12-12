@@ -1,6 +1,7 @@
 // These opening instructions follow the rules used at this table. The detailed
 // scoring rules and illustrated examples from each game remain available below.
 const familyTurnGuides = {
+  candyland:['Pick a candy pawn. Tap Draw card when your name is shown.','Move to the next matching color, or the second match for a double. Picture cards go straight to the named landmark.','Arrows give shortcuts. Sticky licorice costs one turn. Reach Candy Castle first to win.'],
   scrabble:['Choose the first square and direction. Type the whole word, including letters already on the board.','Cover the center on the first move. After that, connect to existing tiles. Every word formed must be in the ENABLE word list.','Use premium squares to score more. You may pass or select rack tiles to exchange. Open Full rules for scoring and the endgame.'],
   yahtzee:['Roll five dice. Tap the ones to keep, then roll the rest. You have up to three rolls.','Choose a score in an empty box. It stays there, even if it is zero.','Fill all thirteen boxes. Highest total wins. Open Full rules for bonuses and extra Yahtzees.'],
   chess:['Select your piece and then its destination. White starts.','Keep your king safe. If you promote a pawn, choose the new piece.','Checkmate the other king to win. Open Full rules for special moves and draws.'],
