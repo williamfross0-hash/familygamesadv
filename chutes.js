@@ -75,7 +75,7 @@
   }
   function preview(stage,theme){
     const board=cardElement(stage,'div','','estate-board chutes-board');routes(board,null);
-    const sample=cardElement(board,'div','','life-spinner chutes-spinner');sample.style.cssText='grid-area:4 / 4 / span 4 / span 4;z-index:4;place-self:center;width:85%';FGSpinner.mount(sample,6,3,'preview',false);
+    const sample=cardElement(stage,'div','','life-spinner chutes-spinner');sample.style.cssText='width:4rem;margin:6px auto';FGSpinner.mount(sample,6,3,'preview',false);
     for(let n=1;n<=100;n++){const {x,y}=coords(n),cell=cardElement(board,'div','','chutes-cell');cell.style.gridArea=(y+1)+' / '+(x+1);cardElement(cell,'small',String(n),'chutes-label');if(n===22||n===37)token(cell,theme,n===22?0:2);}
   }
   const currentTheme=registerBoardShop({mode:'chutes',title:'Chutes and Ladders sets',themes,ownedKey:'chutesSets',selectedKey:'chutesTheme',cost:300000,skin,token,preview});
@@ -89,13 +89,13 @@
       const from=coords(a),to=coords(b),x=from.x*10+6,y=from.y*10+6,dx=(to.x-from.x)*10,dy=(to.y-from.y)*10;
       const length=Math.hypot(dx,dy);
       const g=svg(drawing,'g',{transform:'translate('+x+' '+y+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')',class:a===lastLink?'chutes-traveled':''});
-      if(b>a){
-        for(const h of [-.64,.64])svg(g,'line',{x1:0,y1:h,x2:length,y2:h,class:'chutes-rail'});
-        for(let i=1;i<length;i+=1.8)svg(g,'line',{x1:i,y1:-.65,x2:i,y2:.65,class:'chutes-rung'});
-      }else{
-        const d='M0,0 C'+length*.32+',4 '+length*.65+',-4 '+length+',0';
-        svg(g,'path',{d,class:'chutes-slide'});svg(g,'path',{d,class:'chutes-stripe'});
-      }
+      const id=board.closest('[data-chutes-theme],[data-cartoon-set]')?.dataset.chutesTheme;
+      const cool=['alpine','delft','chicago','riviera'].includes(id);
+      const up=b>a,material=up?(cool?'steel':'oak'):(cool?'aqua':'red');
+      const height=Math.min(up?3.75:4.8,length*.27);
+      g.style.filter=a===lastLink?'drop-shadow(0 0 0.5px #fffbc2)':'drop-shadow(0 .19px .14px #0009)';
+      const img=svg(g,'image',{href:'chutes-art/'+material+'.webp',x:-.65,y:-height/2,width:length+1.3,height,preserveAspectRatio:'none'});
+      if(!up)img.setAttribute('transform','translate('+length+' 0) scale(-1 1)');
     }
   }
   const compact=matchMedia('(max-height:600px), (max-width:650px) and (max-height:899px)');
