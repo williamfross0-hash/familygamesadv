@@ -7,3 +7,10 @@
 .help-reader li { margin: .6rem 0; padding-inline-start: .3rem; }
 .help-reader summary { cursor: pointer; font-weight: 700; padding-block: .65rem; }
 .help-reader details > :is(h3,h4,p,div) { margin-block: .65rem; }
+
+#modal-rules .phone-picker select,
+#modal-rules .phone-picker option {
+  color-scheme: light;
+  color: #17231d;
+  background-color: #fff;
+}
