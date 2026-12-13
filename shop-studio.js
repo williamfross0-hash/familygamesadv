@@ -16,6 +16,10 @@
   };
   const mascotIds=[...Object.keys(dolls),...animals,...cartoonById.keys()];
   const knownPet=id=>Object.hasOwn(dolls,id)||animals.includes(id)||cartoonById.has(id);
+  function seatPets(ids,legacy){
+    return [...new Set(Array.isArray(ids)?ids:[legacy])].filter(knownPet).slice(0,4);
+  }
+  const myPets=()=>seatPets(wallet.mascots,wallet.mascot);
   function mascotName(id){return cartoonById.get(id)?.name || dolls[id] || id[0].toUpperCase()+id.slice(1);}
   function paintMascot(el,id){
     if(el.dataset.pet===id)return;
@@ -64,11 +68,13 @@
   mascotIds.forEach(id=>catalogItem('Mascot',{id,name:mascotName(id),cost:200000},'ownedMascots'));
   function owned(item){return wallet[item.key]?.includes(item.id);}
   function myStudio(){
-    return {design:design(wallet.monogram),pet:knownPet(wallet.mascot)?wallet.mascot:'',still:!!wallet.stillMascot,
+    const pets=myPets();
+    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
-    return {design:design(s?.design),pet:knownPet(s?.pet)?s.pet:'',still:!!s?.still,
+    const pets=seatPets(s?.pets,s?.pet);
+    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
   function sync(){
@@ -159,23 +165,28 @@
   }
   function mascots(){
     panel('Seat mascots');
+    const pets=myPets();
+    dlg.append(node('p',pets.length+' of 4 equipped. Select an equipped mascot to remove it.'));
     for(const id of mascotIds){
       if(id===mascotIds[0])dlg.append(node('h3','Troll dolls'));
       if(id===cartoonCollections[0].id)dlg.append(node('h3','Cartoon characters'));
       if(id==='fox')dlg.append(node('h3','Animals'));
       const item=catalog.get('Mascot/'+id);
-      const b=button(item.name+' · '+(wallet.mascot===id?'Equipped':owned(item)?'Equip':'Adopt for 200,000 coins'),()=>{
+      const equipped=pets.includes(id);
+      const full=pets.length===4;
+      const b=button(item.name+' · '+(equipped?'Unequip':owned(item)?'Equip':'Adopt for 200,000 coins'),()=>{
         if(!owned(item)){if(wallet.coins<item.cost)return showToast('You need 200,000 coins.','info');wallet.coins-=item.cost;(wallet.ownedMascots||=[]).push(id);}
-        wallet.mascot=id;save();sync();decorate();mascots();
+        if(!equipped && full){save();sync();mascots();return;}
+        wallet.mascots=equipped?pets.filter(pet=>pet!==id):[...pets,id];
+        wallet.mascot=wallet.mascots[0]||'';dismiss();save();sync();decorate();mascots();
       });
       const sample=node('span',null,'mascot-sample');
       paintMascot(sample,id);sample.setAttribute('aria-hidden','true');
-      b.prepend(sample);b.disabled=wallet.mascot===id;dlg.append(b);
+      b.prepend(sample);b.disabled=!equipped && full && owned(item);dlg.append(b);
     }
-    const still=field('Keep my mascot still',node('input'));still.type='checkbox';still.checked=!!wallet.stillMascot;
+    const still=field('Keep my mascots still',node('input'));still.type='checkbox';still.checked=!!wallet.stillMascot;
     dlg.classList.toggle('mascots-still',still.checked);
     still.onchange=()=>{dlg.classList.toggle('mascots-still',still.checked);wallet.stillMascot=still.checked;save();sync();decorate();};
-    if(wallet.mascot)dlg.append(button('Remove from seat',()=>{wallet.mascot='';save();sync();decorate();mascots();}));
   }
   function decorate(){
     if(!gameState)return;
@@ -192,14 +203,24 @@
       }
     }
     for(const [i,p] of gameState.players.entries()){
-      const s=p.id===myPlayerId?{pet:wallet.mascot,still:wallet.stillMascot}:p.studio;
+      const s=p.id===myPlayerId?{pets:myPets(),still:wallet.stillMascot}:p.studio;
+      const pets=seatPets(s?.pets,s?.pet);
       const containers=lobby?[$('lobby-players-list').children[i]]:seatsByOwner.get(String(p.id)) || [];
       for(const el of containers){
         if(!el)continue;
         let badge=el.querySelector(':scope > .studio-pet');
-        if(!s?.pet||!knownPet(s.pet)){badge?.remove();continue;}
+        if(!pets.length){badge?.remove();continue;}
         if(!badge){badge=node('span',null,'studio-pet');el.classList.add('studio-seat');el.append(badge);}
-        paintMascot(badge,s.pet);badge.title=p.name+' · '+mascotName(s.pet);
+        if(badge.dataset.team!==pets.join(' ')){
+          badge.dataset.team=pets.join(' ');
+          badge.dataset.count=pets.length;
+          badge.replaceChildren(...pets.map(id=>{
+            const portrait=node('span',null,'seat-portrait');
+            paintMascot(portrait,id);
+            return portrait;
+          }));
+          badge.title=p.name+' · '+pets.map(mascotName).join(', ');
+        }
         badge.dataset.motion=s.still?'still':gameState.status==='round_end'?'cheer':!lobby&&i===gameState.turnIndex?'active':'wait';
       }
     }
@@ -211,9 +232,10 @@
     'Stay curious!', 'Keep it up!', 'I’m on your team!', 'Go for it!',
     'I believe in you!', 'You’re doing great!', 'Hang in there!', 'Think big!'
   ];
-  let nextCheer, endCheer, previousCheer, popup;
+  let nextCheer, endCheer, lastSpeaker, popup;
+  let unusedCheers=[],lastTimedLine;
   function playing(){
-    if(!gameState || document.hidden || !knownPet(wallet.mascot))return false;
+    if(!gameState || document.hidden || !myPets().length)return false;
     if(gameState.mode==='solitaire')return $('screen-solitaire')?.hidden===false;
     return gameState.status==='playing' && !$('screen-game').classList.contains('hidden');
   }
@@ -250,15 +272,57 @@
     if(!playing())return;
     scheduleCheer();
     if(document.querySelector('dialog[open],.deal-flight'))return;
-    const choices=cheers.filter(line=>line!==previousCheer);
-    previousCheer=choices[Math.floor(Math.random()*choices.length)];
+    if(popup)return;
+    const pets=myPets();
+    const id=pets[(pets.indexOf(lastSpeaker)+1)%pets.length];
+    if(!unusedCheers.length)unusedCheers=[...cheers];
+    const choices=unusedCheers.filter(line=>line!==lastTimedLine);
+    const line=choices[Math.floor(Math.random()*choices.length)];
+    unusedCheers.splice(unusedCheers.indexOf(line),1);
+    lastTimedLine=line;
+    lastSpeaker=id;
+    displayCheers([{id,line}]);
+  }
+  function reactTogether(lines){
+    const offset=Math.floor(Math.random()*lines.length);
+    displayCheers(myPets().map((id,i)=>({id,line:lines[(offset+i)%lines.length]})),true);
+  }
+  function displayCheers(replies,event=false){
+    dismiss();
     popup=node('aside',null,'mascot-cheer');
+    popup.dataset.count=replies.length;
     popup.setAttribute('role','status');
     popup.dataset.still=String(!!wallet.stillMascot);
-    const pet=node('span',null,'cheer-pet');
-    paintMascot(pet,wallet.mascot);
-    pet.setAttribute('aria-hidden','true');
-    popup.append(node('span',previousCheer,'cheer-words'),pet);
+    let track;
+    if(event){
+      popup.classList.add('event-cheer');
+      const floor=node('div',null,'cheer-floor');
+      track=node('div',null,'cheer-track');floor.append(track);popup.append(floor);
+    }
+    for(const [i,{id,line}] of replies.entries()){
+      const reply=node('span',null,'mascot-reply');
+      const pet=node('span',null,'cheer-pet');
+      paintMascot(pet,id);
+      pet.firstElementChild.alt=mascotName(id);
+      const words=node('span',line,'cheer-words');
+      reply.append(words);
+      if(track){
+        words.title=mascotName(id);words.setAttribute('aria-label',mascotName(id)+' says '+line);
+        const corners=[[0,0],[100,0],[100,100],[0,100]];
+        const home=replies.length===1?[50,50]:replies.length===2?[i*100,50]:
+          replies.length===3&&i===2?[50,100]:[[0,0],[100,0],[0,100],[100,100]][i];
+        pet.style.left=home[0]+'%';pet.style.top=home[1]+'%';track.append(pet);
+        if(!wallet.stillMascot && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+          const jumps=4+i,frames=[];
+          for(let n=0;n<=jumps*2;n++)frames.push({transform:'translateY('+(n%2?-(18+i*2):0)+'%)',offset:n/(jumps*2)});
+          pet.firstElementChild.animate(frames,{duration:3000,easing:'linear'});
+          const start=[0,1,3,2][i],direction=i%2?-1:1;
+          const route=[home,...Array.from({length:4},(_,n)=>corners[(start+direction*(n+1)+8)%4]),home];
+          pet.animate(route.map(([x,y])=>({left:x+'%',top:y+'%'})),{delay:3000,duration:3000,easing:'linear'});
+        }
+      }else reply.append(pet);
+      popup.append(reply);
+    }
     document.body.append(popup);
     positionCheer();
     endCheer=setTimeout(dismiss,7000);
@@ -267,7 +331,7 @@
     if(!playing()){
       clearTimeout(nextCheer);
       nextCheer=null;
-      dismiss();
+      if(document.hidden || !popup?.dataset.settlement || gameState?.status!=='round_end')dismiss();
     }else if(!nextCheer){
       nextCheer=setTimeout(showCheer,90000+Math.floor(Math.random()*60001));
     }
@@ -317,13 +381,46 @@
   const toolbar=node('div',null,'studio-tools');toolbar.append(button('Design card back',studio),button('Seat mascots',mascots));$('shop-content').before(toolbar);
   const giftButton=button('Send a gift',gifts);$('round-end-scores').after(giftButton);
   const lobbyGift=button('Send a gift',gifts);$('btn-open-shop-lobby').after(lobbyGift);
+  const milestoneLines={
+    qwirkle:['All six!','That line is perfect!','A full set!','What a Qwirkle!'],
+    ticket:['We made it!','Right on track!','Ticket complete!','All aboard!'],
+    carcassonne:['Look at those walls!','A city worth cheering!','What a citadel!','Ten points or more!']
+  };
+  let previousPlay;
+  function observePlay(){
+    const g=gameState;
+    const prior=previousPlay;
+    previousPlay=null;
+    if(!g || document.hidden || !myPets().length)return;
+    const me=g.players.find(p=>p.id===myPlayerId);
+    if(!me)return;
+    const count=me.rack?.length;
+    const moment=(isHost?g.family?.mascotMoments?.[g.players.indexOf(me)]:g.family?.mascotMoment)||0;
+    if(g.status==='playing'){
+      previousPlay={moment,deal:g.family?.id,code:g.code,round:g.roundNumber,mode:g.mode,count,
+        tile:$('screen-game').dataset.pieceType==='tile'};
+    }
+    if(!prior || prior.code!==g.code || prior.round!==g.roundNumber || prior.mode!==g.mode)return;
+    if(g.status==='round_end' && (g.lastRoundSummary?.winnerId===myPlayerId || g.lastRoundSummary?.scores?.some(row=>row.id===myPlayerId && row.isWinner && row.eligible!==false)) && !casinoModes.has(g.mode)){
+      reactTogether(prior.tile && count===0
+        ? ['Where’d they all go?','Clean sweep!','Every tile down!','Empty rack!']
+        : ['You won that one!','Take a bow!','What a finish!','Bravo!']);
+      popup.dataset.settlement='true';
+    }else if(milestoneLines[g.mode] && prior.deal===g.family?.id && moment>prior.moment && (playing()||g.status==='round_end')){
+      reactTogether(milestoneLines[g.mode]);if(g.status==='round_end')popup.dataset.settlement='true';
+    }else if(playing() && prior.count>1 && count===1 && g.mode==='uno'){
+      reactTogether(['One card to go!','So close!','Make it count!','Down to one!']);
+    }else if(playing() && prior.tile && count>0 && prior.count-count>=3){
+      reactTogether(['Look at that rack shrink!','Nice tile run!','Room to spare!','Big move!']);
+    }
+  }
   let lastRoom=null,completed=false;
   const previousLobby=renderLobby, previousTable=renderGameTable;
   renderLobby=function(){previousLobby();decorate();};
   renderGameTable=function(){previousTable();decorate();scheduleCheer();if(popup)positionCheer();};
   const render=renderCurrentScreen;
   renderCurrentScreen=function(){
-    render();if(!gameState)return;
+    render();observePlay();if(!gameState)return;
     if(gameState.code!==lastRoom){lastRoom=gameState.code;completed=false;}
     if(gameState.status==='round_end')completed=true;
     const available=!isOfflineMode&&gameState.players.some(p=>p.id!==myPlayerId&&seat(p.id));

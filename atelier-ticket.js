@@ -86,6 +86,9 @@
     if(winners.some(i=>lengths[i]===max))winners=winners.filter(i=>lengths[i]===max);
     A.finish(g,score,'Destination tickets scored · longest railway '+max+' trains',winners);
   }
+  function completedTickets(g,s){
+    return g.tickets[s].filter(i=>{const [a,b]=tickets[i];return Number.isFinite(distances(a,j=>g.public.owner[j]===s)[b]);}).length;
+  }
   function next(g,s){
     const t=g.public;g.second=false;g.phase='Choose an action';
     if(t.final!==null){if(--t.final===0)return settle(g);}else if(t.trains[s]<=2)t.final=gameState.players.length;
@@ -104,7 +107,7 @@
     moves(g,s,r,add){const t=g.public,rack=g.racks[s],offer=g.offers[s];
       if(offer.length){for(let mask=1;mask<2**offer.length;mask++){
         const kept=offer.filter((_,j)=>mask&(1<<j));if(g.setup&&kept.length<2)continue;
-        A.add(add,'Keep '+kept.map(ticketName).join(' / '),()=>{g.tickets[s].push(...kept);g.ticketBag.unshift(...offer.filter(i=>!kept.includes(i)));g.offers[s]=[];
+        A.add(add,'Keep '+kept.map(ticketName).join(' / '),()=>{const before=completedTickets(g,s);g.tickets[s].push(...kept);if(completedTickets(g,s)>before)A.cheer(g,s);g.ticketBag.unshift(...offer.filter(i=>!kept.includes(i)));g.offers[s]=[];
           if(g.setup){tableNext(s);if(gameState.turnIndex===0){g.setup=false;g.phase='Choose an action';}}
           else next(g,s);},-kept.length-kept.reduce((n,i)=>n+tickets[i][2]/1000,0));}return;}
       let count=0;
@@ -128,7 +131,7 @@
             const cardName=w===n?'locomotives':colors[suit]+(w?' + '+w+' wild':'');
             A.add(add,'Claim '+routeName(e)+' · '+n+' '+cardName,()=>{
               for(let j=0;j<n;j++){const k=rack.indexOf(j<w?8:suit);g.used.push(rack.splice(k,1)[0]);}
-              t.owner[i]=s;t.trains[s]-=n;t.totals[s]+=routePoints[n];t.passes=0;market(g);
+              const before=completedTickets(g,s);t.owner[i]=s;if(completedTickets(g,s)>before)A.cheer(g,s);t.trains[s]-=n;t.totals[s]+=routePoints[n];t.passes=0;market(g);
               g.note=gameState.players[s].name+' claimed '+routeName(e)+'.';next(g,s);},6+n-w*.1+priorities[i]);count++;
           }
         }

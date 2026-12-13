@@ -45,7 +45,8 @@
   }
   function abbey(t,k){const [x,y]=A.point(k);let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(t.cells[A.key(x+i,y+j)])n++;return n;}
   function followers(t,net){return net.parts.flatMap(([k,f])=>{const p=t.cells[k];return p.follower?.f===f?[p.follower.s]:[];});}
-  function score(t,k,f,final){
+  function score(g,k,f,final){
+    const t=g.public;
     const p=t.cells[k],feat=spec(p).features[f],net=network(t,k,f),who=followers(t,net);
     if(!who.length)return;
     let pts=0;
@@ -60,7 +61,7 @@
       pts=net.cells.size+(feat.kind==='C'?net.shields:0);if(feat.kind==='C'&&!net.open)pts*=2;
     }
     const counts=fgZeros();who.forEach(s=>counts[s]++);const max=Math.max(...counts);
-    counts.forEach((n,s)=>{if(n===max)t.totals[s]+=pts;});
+    counts.forEach((n,s)=>{if(n===max){t.totals[s]+=pts;if(feat.kind==='C'&&!net.open&&pts>=10)A.cheer(g,s);}});
     for(const [at,i] of net.parts){const tile=t.cells[at];if(tile.follower?.f===i){t.supply[tile.follower.s]++;delete tile.follower;}}
   }
   function options(t,type){
@@ -71,12 +72,12 @@
   }
   function draw(g){
     const t=g.public;while(g.bag.length){t.draw=g.bag.pop();t.left=g.bag.length;if(options(t,t.draw).length){g.phase='Place landscape tile';return;}}
-    for(const [k,p] of Object.entries(t.cells))if(p.follower)score(t,k,p.follower.f,true);
+    for(const [k,p] of Object.entries(t.cells))if(p.follower)score(g,k,p.follower.f,true);
     A.finish(g,t.totals,'Landscape complete · unfinished features and farms scored');
   }
   function resolve(g,s){
-    const t=g.public,k=t.last,p=t.cells[k];spec(p).features.forEach((feat,i)=>{if(feat.kind==='R'||feat.kind==='C')score(t,k,i,false);});
-    const [x,y]=A.point(k);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const n=A.key(x+i,y+j),tile=t.cells[n];if(tile?.follower&&spec(tile).features[tile.follower.f].kind==='M')score(t,n,tile.follower.f,false);}
+    const t=g.public,k=t.last,p=t.cells[k];spec(p).features.forEach((feat,i)=>{if(feat.kind==='R'||feat.kind==='C')score(g,k,i,false);});
+    const [x,y]=A.point(k);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const n=A.key(x+i,y+j),tile=t.cells[n];if(tile?.follower&&spec(tile).features[tile.follower.f].kind==='M')score(g,n,tile.follower.f,false);}
     tableNext(s);draw(g);
   }
   function desc(feat){

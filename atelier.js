@@ -51,7 +51,7 @@ const atelier = (() => {
     let selection='',stamp='';
     registerTable(mode,{name:cfg.name,min:cfg.min,max:cfg.max,deck:0,description:cfg.help[0][1],help:[...cfg.help,['Table sets','Open Shop and choose '+cfg.name+' sets to preview and equip a finish for your board.']],
       start(g){g.stock=[];gameState.players.forEach(p=>p.rack=[]);gameState.turnIndex=0;g.score=fgZeros();cfg.start(g);},
-      moves:cfg.moves,privateView:cfg.privateView,
+      moves:cfg.moves,privateView:(g,s)=>({...cfg.privateView?.(g,s),mascotMoment:g.mascotMoments?.[s]||0}),
       render(root,me,v){
         const shell=el(root,'section','','at-table at-'+mode),theme=current();skin(shell,theme);
         const head=el(shell,'header','','at-head');el(head,'h3',cfg.name);el(head,'small',theme[1]);
@@ -81,5 +81,6 @@ const atelier = (() => {
         $('turn-status-text').textContent=actor.name+' · '+v.phase;
       }});
   }
-  return {el,text,dirs,key,point,neighbor,frontier,grid,mix,finish:format,add:addMove,register,colors:dirt};
+  function cheer(g,seat){g.mascotMoments??=fgZeros();g.mascotMoments[seat]++;}
+  return {cheer,el,text,dirs,key,point,neighbor,frontier,grid,mix,finish:format,add:addMove,register,colors:dirt};
 })();

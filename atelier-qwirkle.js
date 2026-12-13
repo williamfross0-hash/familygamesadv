@@ -59,7 +59,9 @@
       }
       if(t.pending.length){
         A.add(add,'Undo last tile',()=>{const k=t.pending.pop();rack.push(t.cells[k]);delete t.cells[k];},-10);
-        if(t.pending.length>=t.need)A.add(add,'Finish turn · '+points(t)+' points',()=>{const p=points(t);t.totals[s]+=p;t.need=0;g.note=gameState.players[s].name+' scored '+p+'.';advance(g,s,true);},5);
+        if(t.pending.length>=t.need)A.add(add,'Finish turn · '+points(t)+' points',()=>{const p=points(t);
+          if(t.pending.some(k=>[1,2].some(d=>line(t.cells,k,d).length===6)))A.cheer(g,s);
+          t.totals[s]+=p;t.need=0;g.note=gameState.players[s].name+' scored '+p+'.';advance(g,s,true);},5);
       }else if(!t.need){
         if(g.bag.length)A.add(add,'Exchange first tile',()=>{const old=rack.shift();rack.push(g.bag.pop());g.bag.push(old);A.mix(g.bag);advance(g,s,false);},2);
         if(g.bag.length)A.add(add,'Exchange tiles',()=>{g.phase='Exchange tiles';g.swap=[];},-1);
