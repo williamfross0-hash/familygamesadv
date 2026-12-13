@@ -73,6 +73,19 @@ for (const [id, opening, special] of [
 ];
 
 window.addEventListener('DOMContentLoaded', () => {
+  const guide=$('help-panel-guide');
+  // Keep the PDF out of startup and normal rule lookups.
+  const guideObserver=new MutationObserver(()=>{
+    if(guide.classList.contains('hidden'))return;
+    guideObserver.disconnect();
+    if(navigator.pdfViewerEnabled===false)return;
+    const frame=document.createElement('iframe');
+    frame.title='Illustrated Player Guide PDF';
+    frame.style.cssText='width:100%;height:55vh;border:0;border-radius:.6rem';
+    frame.src=$('guide-open').href+'#view=FitH';
+    guide.append(frame);
+  });
+  guideObserver.observe(guide,{attributes:true,attributeFilter:['class']});
   const options=Array.from($('select-game-mode').options);
   const modal=$('modal-rules'), reader=$('help-panel-howto').parentElement;
   reader.classList.add('help-reader');
