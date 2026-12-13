@@ -65,11 +65,20 @@
     const themes=window.familyStrategySets.map(([id,a,b,frame,light,dark,mark],i)=>[id,titles[mode][i],light,dark,name+' board and matching pieces.',frame,mark]);
     function skin(el,t){
       if(sea)el.dataset.fleetStyle=t[0];
+      else el.dataset.court=t[0];
       if (paintCartoonBoard(el,t[0])) return;
       el.style.setProperty('--strategy-atlas','url("strategy-art/'+t[0]+'.webp")');el.style.setProperty('--estate-scene','url("'+(sea?'estate-art/'+(t[0]==='basic'?'civic':t[0]):mode==='checkers'?'chutes-art/'+t[0]+'-board':'life-art/'+t[0])+'.webp")');el.style.setProperty('--estate-light',t[2]);el.style.setProperty('--estate-dark',t[3]);el.style.setProperty('--disc-frame',t[5]);el.style.setProperty('--disc-mark',JSON.stringify(t[6]));}
     function artwork(el,index){
       const icon=cardElement(el,'span','','strategy-artwork');
       icon.style.backgroundPosition=(index%7*100/6)+'% '+(Math.floor(index/7)*50)+'%';
+      if(!sea){
+        const id=el.closest('[data-court]').dataset.court;
+        const col=index<12?index%6:6+index%2;
+        const dark=index<12?index>=6:index>=14;
+        icon.style.background='url("court-art/'+id+'.webp") '+(col*100/7)+'% '+(dark?100:0)+'% / 800% 200% no-repeat';
+        icon.style.filter='drop-shadow(0 0 1px '+(dark?'#fff9dd':'#241400')+') drop-shadow(0 2px 1px #130a0599)';
+        icon.style.animation='none';
+      }
       if(sea && index>=16){
         const id=el.closest('[data-fleet-style]')?.dataset.fleetStyle||'basic';
         icon.style.background='url("fleet-art/'+id+'.webp") center '+((index-16)*25)+'% / 100% 500% no-repeat';
@@ -78,13 +87,13 @@
       }
       icon.setAttribute('aria-hidden','true');return icon;
     }
-    function token(el,t,i){artwork(el,sea?16+i%5:mode==='chess'?(i%6)+(i%2)*6:12+(i%4));}
+    function token(el,t,i){artwork(el,sea?16+i%5:mode==='chess'?5+(i%2)*6:12+2*(i%2));}
     function preview(stage){
       const board=cardElement(stage,'div','','estate-board disc-board strategy-board');board.style.setProperty('--cols',w);board.style.setProperty('--rows',w);
       const chessRow=[1,2,3,4,5,3,2,1];
       for(let i=0;i<w*w;i++){const x=i%w,y=Math.floor(i/w),cell=cardElement(board,'div','','disc-cell strategy-cell');cell.style.gridArea=(y+1)+' / '+(x+1);if((x+y)%2)cell.classList.add('shade');
         if(mode==='chess'&&(y<2||y>5))artwork(cell,(y<2?6:0)+(y===0||y===7?chessRow[x]:0));
-        if(mode==='checkers'&&(x+y)%2&&(y<3||y>4))artwork(cell,y<3?14:12);
+        if(mode==='checkers'&&(x+y)%2&&(y<3||y>4))artwork(cell,(y<3?14:12)+(i===1||i===62?1:0));
         if(sea&&[25,26,74].includes(i))cardElement(cell,'b',i===74?'·':'×',i===74?'fleet-shot':'fleet-shot hit');
       }
       if(sea)for(const [i,len,ship] of [[23,5,16],[51,4,17],[65,3,18],[82,3,19],[7,2,20]]){const hull=cardElement(board,'div','','fleet-hull');hull.style.gridArea=(1+Math.floor(i/10))+' / '+(1+i%10)+' / span 1 / span '+len;artwork(hull,ship);}
