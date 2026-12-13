@@ -75,6 +75,7 @@
   }
   function preview(stage,theme){
     const board=cardElement(stage,'div','','estate-board chutes-board');routes(board,null);
+    const sample=cardElement(board,'div','','life-spinner chutes-spinner');sample.style.cssText='grid-area:4 / 4 / span 4 / span 4;z-index:4;place-self:center;width:85%';FGSpinner.mount(sample,6,3,'preview',false);
     for(let n=1;n<=100;n++){const {x,y}=coords(n),cell=cardElement(board,'div','','chutes-cell');cell.style.gridArea=(y+1)+' / '+(x+1);cardElement(cell,'small',String(n),'chutes-label');if(n===22||n===37)token(cell,theme,n===22?0:2);}
   }
   const currentTheme=registerBoardShop({mode:'chutes',title:'Chutes and Ladders sets',themes,ownedKey:'chutesSets',selectedKey:'chutesTheme',cost:300000,skin,token,preview});
@@ -98,11 +99,11 @@
     }
   }
   const compact=matchMedia('(max-height:600px), (max-width:650px) and (max-height:899px)');
-  let expanded=false,lastRound=null,lastSerial=0;
+  let expanded=false,lastRound=null;
   compact.addEventListener('change',()=>{const el=document.querySelector('.chutes-stats');if(el)el.open=!compact.matches||expanded;});
   function render(root,me,v){
     const theme=currentTheme(),t=v.table,mine=gameState.players.indexOf(me),picking=v.phase==='Choose a piece';
-    if(lastRound!==v.id){lastRound=v.id;expanded=false;lastSerial=0;}
+    if(lastRound!==v.id){lastRound=v.id;expanded=false;}
     const submit=i=>sendAction({type:'familyMove',round:v.id,turn:v.turn,choice:i});
     const main=cardPanel(root,'Chutes and Ladders · '+theme[1]);main.classList.add('estate-game','chutes-game');skin(main,theme);
     const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage');
@@ -148,10 +149,7 @@
       const starts=t.pos.map((pos,s)=>pos===0?s:-1).filter(s=>s>=0);
       if(starts.length){const strip=cardElement(actions,'div','','chutes-start');cardElement(strip,'small','Start');starts.forEach(s=>{token(strip,theme,t.piece[s]).title=gameState.players[s].name;});}
       const dial=cardElement(actions,'div','','life-spinner chutes-spinner');
-      for(let n=1;n<=6;n++)cardElement(dial,'span',String(n),'life-number').style.setProperty('--angle',(n-1)*60+'deg');
-      const angle=Math.max(0,t.spin-1)*60,needle=cardElement(dial,'i','','life-needle');needle.style.transform='rotate('+angle+'deg)';
-      if(t.serial!==lastSerial&&!matchMedia('(prefers-reduced-motion:reduce)').matches)needle.animate([{transform:'rotate('+(angle-720)+'deg)'},{transform:'rotate('+angle+'deg)'}],{duration:650,easing:'ease-out'});
-      lastSerial=t.serial;cardElement(dial,'b',t.spin?String(t.spin):'•');dial.setAttribute('aria-label','Spinner'+(t.spin?' · '+t.spin:''));
+      FGSpinner.mount(dial,6,t.spin,v.id+'/'+t.serial,!!t.serial);
       if(v.choices.length){const btn=cardElement(actions,'button','Spin','castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>submit(0);}
     }
     $('turn-status-text').textContent=picking?'Choose your piece':gameState.players[gameState.turnIndex].name+' · Spin';
