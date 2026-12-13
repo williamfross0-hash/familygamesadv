@@ -343,19 +343,25 @@
       return {sprite,cx,cy,size,...path,bend:lane-cross};
     });
     let frame;
-    const hideBalloon=setTimeout(()=>balloon.remove(),2000);
+    const endVisit=setTimeout(stop,4000);
     function stop(){
-      clearTimeout(hideBalloon);
+      clearTimeout(endVisit);
       cancelAnimationFrame(frame);
       layer.remove();
       document.body.classList.remove('poke-rolling');
       activePoke=null;
     }
     activePoke={stop};
-    const began=performance.now(),impact=850;
+    const began=performance.now(),impact=850,rollDuration=1800;
     function tick(now){
       const elapsed=now-began;
-      if(document.hidden||width!==innerWidth||height!==innerHeight||elapsed>=(still?2000:3500))return stop();
+      if(document.hidden||width!==innerWidth||height!==innerHeight)return stop();
+      if(elapsed>=impact+rollDuration){
+        document.body.classList.remove("poke-rolling");
+        for(const {sprite} of rolling)sprite.remove();
+        visitor.remove();
+        return; // Leave the balloon up until the four-second timer ends.
+      }
       if(!still){
         const approach=clamp((elapsed-520)/(impact-520),0,1);
         const recoil=clamp((elapsed-impact)/410,0,1);
@@ -365,7 +371,7 @@
         visitor.style.opacity=1-recoil;
         if(elapsed>=impact){
           document.body.classList.add('poke-rolling');
-          const progress=1-(1-(elapsed-impact)/2650)**1.45;
+          const progress=1-(1-(elapsed-impact)/rollDuration)**1.45;
           for(const {sprite,cx,cy,size,horizontal,sign,limit,first,bend} of rolling){
             sprite.hidden=false;
             const span=limit+size;
@@ -378,7 +384,7 @@
       }
       frame=requestAnimationFrame(tick);
     }
-    frame=requestAnimationFrame(tick);
+    if(!still)frame=requestAnimationFrame(tick);
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)activePoke?.stop();});
   // Each device cheers for its own player. Table redraws never restart the clock.
