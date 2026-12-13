@@ -1,4 +1,4 @@
-# Version 5 development
+# Version 6 development
 
 ## Handoff and release workflow
 
