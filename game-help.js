@@ -117,15 +117,48 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     panel.append(title,list,details);
   }
+  function mascotHelp(parent) {
+    for(const [heading,copy] of [
+  [
+    "Send a Poke",
+    "Equip at least one mascot in Shop → Seat mascots. During online play, look beside React. Leave All players selected for every connected human opponent, or choose one name. Press Poke once. The game picks one of your equipped mascots at random for that visit."
+  ],
+  [
+    "When you get booped",
+    "A visitor appears near your mascots. Its balloon reads “Booped by” with the sender’s name underneath for two seconds. The visitor charges from the short side. Your mascots fan out along separate curves, each rolling toward its farthest screen edge first. They can share an exit edge. Each reappears on the opposite side and rolls back to its own spot."
+  ],
+  [
+    "If nothing moves",
+    "The sender sees a confirmation. The visit plays on the recipients’ screens. You can receive a visit without a mascot, but only equipped mascots roll. Poke needs a connected opponent during play. Keep my mascots still or your device’s reduced motion setting leaves the visitor and balloon visible without the charge or roll."
+  ],
+  [
+    "Seat mascots",
+    "Adopt a mascot for 200,000 Family Coins. Choose Equip or Unequip to group up to four in the space of one. Everyone sees the group. Only you see its encouragement. About every 90–150 seconds, one mascot speaks for seven seconds."
+  ],
+  [
+    "Group cheers",
+    "Reach one card in UNO, play at least three tiles from your rack in one move, or win a non-casino round. A tile win with an empty rack gets its own cheer. You can also complete a six-tile Qwirkle, connect a private destination ticket in Ticket to Ride, or score a completed city worth at least 10 points in Carcassonne. A win takes priority."
+  ],
+  [
+    "What you’ll see",
+    "Your mascots start together, jump high at different rhythms for three seconds, run around the grid for three seconds and regroup for the last second. They may briefly cross in front of their words. Each event rotates through 16 lines so the mascots say different things. With motion paused, you still see the words."
+  ]
+]) {
+      cardElement(parent,'h4',heading);
+      cardElement(parent,'p',copy);
+    }
+  }
+  mascotHelp($('about-mascot-help'));
   const commonTopics = {
     howto: ['Tile basics', 'Start with 14 tiles. A group is three or four tiles with the same number, each a different color. A run is at least three numbers in order, all one color. For example, a blue 4, 5 and 6 make a run.'],
     modes: ['Choose a tile game', 'Start with Classic to learn groups and runs. Choose Twist for special jokers, Tournament Pro for a timed turn, or Mega Wrap to build runs that go from 13 back to 1. Choose each game in Rules topic for its opening score and examples.'],
-    controls: ['Playing together', 'To play online, host a room and share its invite link or room code. Join Voice to talk. For a written message, open Chat and check who will receive it before sending. Equip up to four companions in Shop → Seat mascots. They take turns offering encouragement and celebrate special plays together. They start in a tight group. Each jumps at a different rhythm for three seconds and runs around the grid for three seconds before returning to the group. The words stay still. Complete a six-tile Qwirkle, connect a private destination ticket, or score a completed Carcassonne city worth at least 10 points to see a celebration. Each event cycles through 16 different lines. Equipped mascots have different words, and the same event gets fresh lines the next time. The winning cheer takes priority. Choose Keep my mascots still for words only.']
+    controls: ['Playing together', 'To play online, host a room and share its invite link or room code. Join Voice to talk. For a written message, open Chat and check who will receive it before sending. Use React for a quick cheer beside your seat.']
   };
   for (const [id,[heading,copy]] of Object.entries(commonTopics)) {
     const intro=document.createElement('section');
     cardElement(intro,'h3',heading);
     cardElement(intro,'p',copy);
+    if(id==='controls') mascotHelp(intro);
     $('help-panel-'+id).prepend(intro);
   }
   const tabs=modal.querySelector('.rules-tabs');
