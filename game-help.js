@@ -125,7 +125,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ],
   [
     "When you get booped",
-    "A visitor appears near your mascots. Its balloon reads “Booped by” with the sender’s name underneath for two seconds. The visitor charges from the short side. Your mascots fan out along separate curves, each rolling toward its farthest screen edge first. They can share an exit edge. Each reappears on the opposite side and rolls back to its own spot."
+    "A visitor appears near your mascots. Its balloon reads “Booped by” with the sender’s name underneath for two seconds. The visitor charges from the short side. One mascot rolls toward the farthest edge first. With two to four, each flies off a different random edge. Each reappears on the opposite side and rolls back to its own spot."
   ],
   [
     "If nothing moves",

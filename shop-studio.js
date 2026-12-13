@@ -315,6 +315,17 @@
     balloon.style.top=clamp(startY>balloon.offsetHeight+42?startY-balloon.offsetHeight-36:startY+36,5,height-balloon.offsetHeight-5)+'px';
     const still=wallet.stillMascot||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pets=still?[]:myPets();
+    // Draw without replacement so a group always scatters to distinct edges.
+    const edges=['left','right','top','bottom'];
+    function rollPath(cx,cy){
+      if(pets.length===1)return longPath(cx,cy);
+      const [edge]=edges.splice(Math.floor(Math.random()*edges.length),1);
+      const horizontal=edge==='left'||edge==='right';
+      const sign=edge==='left'||edge==='top'?-1:1;
+      const limit=horizontal?width:height;
+      const origin=horizontal?cx:cy;
+      return {horizontal,sign,limit,first:sign>0?limit-origin:origin};
+    }
     const rolling=pets.map((pet,i)=>{
       const sprite=node('span',null,'poke-roller');
       paintMascot(sprite,pet);
@@ -325,11 +336,10 @@
       layer.append(sprite);
       const cx=rect?rect.left+rect.width/2:x+(pets.length===1?0:(i%2-.5)*size);
       const cy=rect?rect.top+rect.height/2:y+(pets.length<=2?0:(Math.floor(i/2)-.5)*size);
-      const path=longPath(cx,cy);
+      const path=rollPath(cx,cy);
       const cross=path.horizontal?cy:cx;
       const crossLimit=path.horizontal?height:width;
-      // Fan out toward separate lanes while taking the far edge first.
-      const lane=pets.length===1?cross:crossLimit*(.12+.76*i/(pets.length-1));
+      const lane=pets.length===1?cross:clamp(cross+Math.random()*140-70,size,crossLimit-size);
       return {sprite,cx,cy,size,...path,bend:lane-cross};
     });
     let frame;
