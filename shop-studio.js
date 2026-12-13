@@ -110,6 +110,12 @@
   const inbox=()=>wallet.giftReceipts||[];
   async function receive(from,p){
     if(!seat(from)||!p||typeof p.id!=='string'||!/^[0-9a-f-]{36}$/i.test(p.id))return;
+    if(p.kind==='poke'){
+      const sender=seat(from);
+      if(p.mode===gameState.mode && p.round===gameState.roundNumber && from!==myPlayerId &&
+         seatPets(sender.studio?.pets,sender.studio?.pet).includes(p.pet))showPoke(sender.name,p.pet);
+      return;
+    }
     const item=catalog.get(p.key);if(!item)return;
     if(p.kind==='offer'){
       let receipt=inbox().find(e=>e.id===p.id&&e.from===from);
@@ -211,6 +217,7 @@
         let badge=el.querySelector(':scope > .studio-pet');
         if(!pets.length){badge?.remove();continue;}
         if(!badge){badge=node('span',null,'studio-pet');el.classList.add('studio-seat');el.append(badge);}
+        badge.toggleAttribute('data-local-pet',p.id===myPlayerId);
         if(badge.dataset.team!==pets.join(' ')){
           badge.dataset.team=pets.join(' ');
           badge.dataset.count=pets.length;
@@ -225,6 +232,129 @@
       }
     }
   }
+  const pokeTools=node('span',null,'poke-tools');
+  const target=node('select');
+  target.setAttribute('aria-label','Poke recipient');
+  const poke=button('Poke',sendPoke);
+  pokeTools.append(poke,target);
+  $('btn-toggle-chat').before(pokeTools);
+  let rosterKey='',activePoke=null;
+  const review=!!window.practiceStore && new URLSearchParams(location.search).get('mascotReview')==='1';
+  function opponents(){
+    return gameState.players.filter(p=>p.id!==myPlayerId && (review || seat(p.id)));
+  }
+  function refreshPoke(){
+    if(!gameState || gameState.status!=='playing'){
+      activePoke?.stop();
+      rosterKey='';
+      return;
+    }
+    const players=opponents();
+    const key=JSON.stringify([gameState.code,...players.map(p=>[p.id,p.name])]);
+    if(key!==rosterKey){
+      const previous=rosterKey?target.value:'';
+      target.replaceChildren(new Option('All players',''));
+      for(const p of players)target.add(new Option(p.name,p.id));
+      target.value=players.some(p=>p.id===previous)?previous:'';
+      rosterKey=key;
+    }
+    poke.disabled=target.disabled=!players.length || isHostDisconnected;
+    poke.title=review?'Preview a poke from your practice opponent':'Send a mascot to another player';
+  }
+  function sendPoke(){
+    if(gameState?.status!=='playing'||poke.disabled)return;
+    const pets=myPets();
+    if(!pets.length)return showToast('Equip a mascot in Shop → Seat mascots first.','info');
+    const players=opponents().filter(p=>!target.value||p.id===target.value);
+    const pet=pets[Math.floor(Math.random()*pets.length)];
+    if(review && players.length)return showPoke(players[0].name,pet);
+    const packet={kind:'poke',id:crypto.randomUUID(),pet,round:gameState.roundNumber,mode:gameState.mode};
+    for(const player of players)route(myPlayerId,player.id,packet);
+    if(players.length)showToast('Poke sent to '+(target.value?players[0].name:'all opponents')+'.','info');
+  }
+  function localBadge(){
+    return Array.from($('screen-game').querySelectorAll('.studio-pet[data-local-pet]')).find(el=>{
+      const r=el.getBoundingClientRect();
+      return r.width && r.height && r.bottom>0 && r.right>0 && r.left<innerWidth && r.top<innerHeight;
+    });
+  }
+  function showPoke(name,id){
+    if(document.hidden||!knownPet(id)||gameState?.status!=='playing')return;
+    activePoke?.stop();
+    const layer=node('div',null,'poke-layer');
+    const balloon=node('div','Booped by','poke-balloon');
+    balloon.setAttribute('role','status');
+    balloon.append(node('strong',name));
+    const visitor=node('span',null,'poke-visitor');
+    paintMascot(visitor,id);
+    layer.append(visitor,balloon);
+    document.body.append(layer);
+    const width=innerWidth,height=innerHeight;
+    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    const badge=localBadge();
+    const anchor=badge?.getBoundingClientRect();
+    const x=anchor?clamp(anchor.left+anchor.width/2,28,width-28):width/2;
+    const y=anchor?clamp(anchor.top+anchor.height/2,28,height-28):height*.48;
+    const side=x<width/2?1:-1;
+    const start=x+side*Math.min(128,width*.28);
+    const place=(el,cx,cy,angle=0)=>{
+      el.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%) rotate('+angle+'deg)';
+    };
+    place(visitor,start,y);
+    balloon.style.left=clamp(start-balloon.offsetWidth/2,5,width-balloon.offsetWidth-5)+'px';
+    balloon.style.top=(y>balloon.offsetHeight+42?y-balloon.offsetHeight-36:y+36)+'px';
+    const still=wallet.stillMascot||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pets=still?[]:myPets();
+    const directions=[[1,0],[0,-1],[-1,0],[0,1]];
+    const rolling=pets.map((pet,i)=>{
+      const sprite=node('span',null,'poke-roller');
+      paintMascot(sprite,pet);
+      const rect=badge?.children[i]?.getBoundingClientRect();
+      const size=rect?.width||(pets.length===1?48:26);
+      sprite.style.width=size+'px';
+      sprite.hidden=true;
+      layer.append(sprite);
+      const cx=rect?rect.left+rect.width/2:x+(pets.length===1?0:(i%2-.5)*size);
+      const cy=rect?rect.top+rect.height/2:y+(pets.length<=2?0:(Math.floor(i/2)-.5)*size);
+      const [dx,dy]=directions[i];
+      return {sprite,cx,cy,size,dx:-side*dx,dy};
+    });
+    let frame;
+    const hideBalloon=setTimeout(()=>balloon.remove(),2000);
+    function stop(){
+      clearTimeout(hideBalloon);
+      cancelAnimationFrame(frame);
+      layer.remove();
+      document.body.classList.remove('poke-rolling');
+      activePoke=null;
+    }
+    activePoke={stop};
+    const began=performance.now(),impact=850;
+    function tick(now){
+      const elapsed=now-began;
+      if(document.hidden||width!==innerWidth||height!==innerHeight||elapsed>=(still?2000:3500))return stop();
+      if(!still){
+        const approach=clamp((elapsed-520)/(impact-520),0,1);
+        const recoil=clamp((elapsed-impact)/410,0,1);
+        place(visitor,start+(x-start)*approach**3+side*40*recoil,y-18*Math.sin(Math.PI*recoil),side*12*recoil);
+        visitor.style.opacity=1-recoil;
+        if(elapsed>=impact){
+          document.body.classList.add('poke-rolling');
+          const progress=1-(1-(elapsed-impact)/2650)**1.45;
+          for(const {sprite,cx,cy,size,dx,dy} of rolling){
+            sprite.hidden=false;
+            const span=(dx?width:height)+size;
+            const distance=span*progress;
+            const wrap=n=>((n+size/2)%span+span)%span-size/2;
+            place(sprite,dx?wrap(cx+dx*distance):cx,dy?wrap(cy+dy*distance):cy,(dx||dy)*progress*1440);
+          }
+        }
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)activePoke?.stop();});
   // Each device cheers for its own player. Table redraws never restart the clock.
   const cheers=[
     'You’ve got this!', 'Keep going!', 'Trust your gut!', 'Take your time.',
@@ -478,7 +608,7 @@
   renderGameTable=function(){previousTable();decorate();scheduleCheer();if(popup)positionCheer();};
   const render=renderCurrentScreen;
   renderCurrentScreen=function(){
-    render();observePlay();if(!gameState)return;
+    render();refreshPoke();observePlay();if(!gameState)return;
     if(gameState.code!==lastRoom){lastRoom=gameState.code;completed=false;}
     if(gameState.status==='round_end')completed=true;
     const available=!isOfflineMode&&gameState.players.some(p=>p.id!==myPlayerId&&seat(p.id));
