@@ -295,17 +295,26 @@
     const anchor=badge?.getBoundingClientRect();
     const x=anchor?clamp(anchor.left+anchor.width/2,28,width-28):width/2;
     const y=anchor?clamp(anchor.top+anchor.height/2,28,height-28):height*.48;
-    const side=x<width/2?1:-1;
-    const start=x+side*Math.min(128,width*.28);
+    // Charge along the axis with the most room beyond the target.
+    function longPath(cx,cy){
+      const horizontal=Math.max(cx,width-cx)>=Math.max(cy,height-cy);
+      const origin=horizontal?cx:cy;
+      const limit=horizontal?width:height;
+      const sign=origin<limit/2?1:-1;
+      return {horizontal,sign,limit,first:sign>0?limit-origin:origin};
+    }
+    const charge=longPath(x,y);
+    const runUp=Math.min(128,Math.max(48,charge.limit-charge.first-32));
+    const startX=x-(charge.horizontal?charge.sign*runUp:0);
+    const startY=y-(charge.horizontal?0:charge.sign*runUp);
     const place=(el,cx,cy,angle=0)=>{
       el.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%) rotate('+angle+'deg)';
     };
-    place(visitor,start,y);
-    balloon.style.left=clamp(start-balloon.offsetWidth/2,5,width-balloon.offsetWidth-5)+'px';
-    balloon.style.top=(y>balloon.offsetHeight+42?y-balloon.offsetHeight-36:y+36)+'px';
+    place(visitor,startX,startY);
+    balloon.style.left=clamp(startX-balloon.offsetWidth/2,5,width-balloon.offsetWidth-5)+'px';
+    balloon.style.top=clamp(startY>balloon.offsetHeight+42?startY-balloon.offsetHeight-36:startY+36,5,height-balloon.offsetHeight-5)+'px';
     const still=wallet.stillMascot||matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pets=still?[]:myPets();
-    const directions=[[1,0],[0,-1],[-1,0],[0,1]];
     const rolling=pets.map((pet,i)=>{
       const sprite=node('span',null,'poke-roller');
       paintMascot(sprite,pet);
@@ -316,8 +325,12 @@
       layer.append(sprite);
       const cx=rect?rect.left+rect.width/2:x+(pets.length===1?0:(i%2-.5)*size);
       const cy=rect?rect.top+rect.height/2:y+(pets.length<=2?0:(Math.floor(i/2)-.5)*size);
-      const [dx,dy]=directions[i];
-      return {sprite,cx,cy,size,dx:-side*dx,dy};
+      const path=longPath(cx,cy);
+      const cross=path.horizontal?cy:cx;
+      const crossLimit=path.horizontal?height:width;
+      // Fan out toward separate lanes while taking the far edge first.
+      const lane=pets.length===1?cross:crossLimit*(.12+.76*i/(pets.length-1));
+      return {sprite,cx,cy,size,...path,bend:lane-cross};
     });
     let frame;
     const hideBalloon=setTimeout(()=>balloon.remove(),2000);
@@ -336,17 +349,20 @@
       if(!still){
         const approach=clamp((elapsed-520)/(impact-520),0,1);
         const recoil=clamp((elapsed-impact)/410,0,1);
-        place(visitor,start+(x-start)*approach**3+side*40*recoil,y-18*Math.sin(Math.PI*recoil),side*12*recoil);
+        const gap=runUp*(1-approach**3)+40*recoil;
+        place(visitor,x-(charge.horizontal?charge.sign*gap:0),
+          y-(charge.horizontal?0:charge.sign*gap)-18*Math.sin(Math.PI*recoil),-charge.sign*12*recoil);
         visitor.style.opacity=1-recoil;
         if(elapsed>=impact){
           document.body.classList.add('poke-rolling');
           const progress=1-(1-(elapsed-impact)/2650)**1.45;
-          for(const {sprite,cx,cy,size,dx,dy} of rolling){
+          for(const {sprite,cx,cy,size,horizontal,sign,limit,first,bend} of rolling){
             sprite.hidden=false;
-            const span=(dx?width:height)+size;
+            const span=limit+size;
             const distance=span*progress;
-            const wrap=n=>((n+size/2)%span+span)%span-size/2;
-            place(sprite,dx?wrap(cx+dx*distance):cx,dy?wrap(cy+dy*distance):cy,(dx||dy)*progress*1440);
+            const travel=sign*(distance<=first+size/2?distance:distance-span);
+            const drift=bend*Math.sin(Math.PI*progress);
+            place(sprite,cx+(horizontal?travel:drift),cy+(horizontal?drift:travel),sign*progress*1440);
           }
         }
       }
