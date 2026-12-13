@@ -3,3 +3,28 @@
 .at-words{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.at-word small{display:block;font:9px system-ui}.at-word[data-agent="0"]{background:#9e3b32;color:#fff}.at-word[data-agent="1"]{background:#29567d;color:#fff}.at-word[data-agent="2"]{background:#b8ab93;color:#211}.at-word[data-agent="3"]{background:#222;color:white}
 .at-land-sample{width:4rem;height:4rem;background:url(atelier-art/oak.webp) center/cover;margin:.4rem}.at-grid .at-cell svg{position:absolute;inset:0}
 .at-gem{background:linear-gradient(135deg,#ffffff12,transparent 45%,#0006),url(atelier-art/ebony.webp) center/cover}.at-word:not([data-agent]){background:linear-gradient(150deg,#fff7e44d,#d2bf9a22),url(atelier-art/dossier.webp) center/cover}.at-stage{border:3px solid var(--at-edge);background:linear-gradient(#30261684,#241c148c),var(--estate-scene) center/cover}.at-table[data-cartoon-set] .at-stage{background:var(--estate-scene) center/cover}
+/* These five games render a complete tabletop inside the shared action host. */
+#screen-game:has(.at-table) #tabletop-area{display:none}
+#screen-game:has(.at-table) #card-hand-dock{flex:1 1 0;min-height:0;max-height:none;height:auto;display:flex;align-items:stretch;padding:.45rem;overflow:auto}
+#screen-game #card-hand-dock>.at-table{zoom:1!important;flex:1;min-width:0;width:100%;display:flex;flex-direction:column}
+#card-hand-dock .at-head{min-height:clamp(3.7rem,11vh,7rem);padding:.55rem 1rem}
+#card-hand-dock .at-head h3{font:700 clamp(1.15rem,2vw,1.9rem) Georgia,serif}
+#card-hand-dock .at-head .action-prompt{display:none}
+#card-hand-dock .at-layout{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(15rem,26vw,28rem)}
+#card-hand-dock .at-stage{container-type:size;display:grid;align-content:stretch;align-items:center;justify-items:center}
+#card-hand-dock .at-grid{width:min(98cqw,calc(97cqh * var(--cols) / var(--rows)),calc(var(--cols) * 4.5rem))}
+#card-hand-dock .at-grid:has(.at-acrylic),#card-hand-dock .at-blokus .at-grid{width:min(98cqw,97cqh)}
+#card-hand-dock .at-map{width:100%;height:100%;max-height:none}
+#card-hand-dock .at-words{width:96%;gap:clamp(3px,1vw,12px)}
+#card-hand-dock .at-word{min-height:clamp(2.5rem,9cqh,5rem);font-size:clamp(.65rem,1.7cqw,1.5rem)}
+#card-hand-dock .at-side{padding:.75rem;max-height:100%;background:#181812e8;border-radius:7px;font-size:clamp(.87rem,1vw,1.05rem)}
+#card-hand-dock .at-side strong{font-size:1.08em;color:#ffe7b2}.at-seats{padding:.45rem 0}
+@media(max-width:650px){
+#screen-game:has(.at-table) #card-hand-dock{display:block;padding:.2rem}
+#screen-game #card-hand-dock>.at-table{min-height:100%;display:block}
+#card-hand-dock .at-layout{display:flex;flex-direction:column}
+#card-hand-dock .at-stage{container-type:inline-size;min-height:12rem;padding:.25rem}
+#card-hand-dock .at-grid,#card-hand-dock .at-blokus .at-grid,#card-hand-dock .at-grid:has(.at-acrylic){width:min(98cqw,calc(var(--cols) * 3rem))}
+#card-hand-dock .at-map{height:auto}#card-hand-dock .at-word{min-height:2.5rem;font-size:.67rem}
+#card-hand-dock .at-side{max-height:none}#card-hand-dock .at-head{min-height:3.5rem}
+}

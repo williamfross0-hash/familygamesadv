@@ -70,7 +70,7 @@ const atelier = (() => {
         if(groups.length>1){
           const label=el(controls,'label',cfg.pick||'Piece or orientation'),sel=el(label,'select');
           groups.forEach(g=>sel.add(new Option(g,g)));sel.value=selection;
-          sel.onchange=()=>{selection=sel.value;renderFamily(me);};
+          sel.onchange=()=>{selection=sel.value;renderGameTable();};
         }else if(groups.length)text(controls,selection);
         const active=located.filter(c=>c.label===selection),map=new Map(active.map(c=>[c.target,c.i]));
         cfg.board(stage,side,v,[...map.keys()],k=>move(map.get(k)),selection);
