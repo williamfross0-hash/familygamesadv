@@ -172,7 +172,8 @@ function approach(scene, x, y, seatY, waves, bend) {
 }
 
 function themedVisit(id,label,caption,waves,bend) {
-  mascotPokes.register(id,{label,caption,stillDuration:7000,flightMs:5000,
+  const flightMs=3000, totalMs=flightMs+2000;
+  mascotPokes.register(id,{label,caption,stillDuration:totalMs,flightMs,
     play(scene){
       const target=scene.targets[0];
       const x=target?.cx??scene.x, y=target?.cy??scene.y;
@@ -181,8 +182,8 @@ function themedVisit(id,label,caption,waves,bend) {
       scene.layer.classList.add('poke-trick-'+id);
       scene.visitor.classList.add('poke-prop');
       scene.move(scene.visitor,x,contact);
-      scene.visitor.animate(approach(scene,x,contact,y,waves,bend),{duration:5000});
-      scene.after(5000,()=>{
+      scene.visitor.animate(approach(scene,x,contact,y,waves,bend),{duration:flightMs});
+      scene.after(flightMs,()=>{
         scene.impact();
         scene.visitor.classList.remove('poke-prop');
         scene.move(scene.visitor,x,y);
@@ -201,7 +202,7 @@ function themedVisit(id,label,caption,waves,bend) {
           {transform:scene.pose(x+side*scene.width*.32,-size*2,16*bend)}
         ],{duration:1900,fill:'forwards',easing:'linear'});
       });
-      scene.after(7000,scene.stop);
+      scene.after(totalMs,scene.stop);
     }
   });
 }

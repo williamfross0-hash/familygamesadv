@@ -13,11 +13,11 @@ for(const id of ['bubble','twirl','tada','ufo','photo','popcorn','yoyo']){
   const timers=[],classList={add(){}};
   const scene={width:900,height:600,x:125,y:350,visitorsize:60,layer:{classList},targets:[],
     move(){},pose(x,y){return [x,y]},visitor:{classList,animate(frames,options){
-      assert.equal(options.duration,5000);
+      assert.equal(options.duration,3000);
       assert.equal(frames[0].transform[0],900);
       assert.equal(frames.at(-1).offset,1);
     }},after(ms){timers.push(ms)},stop(){}};
-  effects.get(id).play(scene);assert.deepEqual(timers,[5000,7000]);
+  effects.get(id).play(scene);assert.deepEqual(timers,[3000,5000]);
 }
 const extra={label:'Visit',caption:'Visited by',play(){}};
 effects.register('visit',extra);
