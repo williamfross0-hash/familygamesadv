@@ -185,3 +185,63 @@ registerShortVisit('tada','Ta-da','Upstaged by',scene=>{
     {transform:scene.pose(scene.x,scene.y)}
   ],{duration:800,easing:'ease-out'});
 });
+
+registerShortVisit('ufo','UFO','Beamed up by',scene=>{
+  for(const {sprite,cx,cy} of scene.targets){
+    sprite.animate([
+      {transform:scene.pose(cx,cy)},
+      {offset:.35,transform:scene.pose(cx,cy-8,-9)},
+      {transform:scene.pose(scene.x,scene.y-25)+' scale(.05)',opacity:0}
+    ],{duration:680,fill:'forwards',easing:'ease-in'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x+72,scene.y-32,15),opacity:0},
+    {offset:.6,transform:scene.pose(scene.x-6,scene.y-12,-9),opacity:1},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:680,easing:'ease-out'});
+});
+
+registerShortVisit('photo','Photo Bomb','Photobombed by',scene=>{
+  for(const {sprite,cx,cy} of scene.targets){
+    sprite.animate([
+      {transform:scene.pose(cx,cy),filter:'grayscale(0)'},
+      {offset:.3,transform:scene.pose(cx,cy,-6),filter:'grayscale(1)'},
+      {transform:scene.pose(scene.x+45,scene.y+32,25)+' scale(.13)',opacity:0}
+    ],{duration:520,fill:'forwards'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x-60,scene.y+40,-22)+' scale(.7)',opacity:0},
+    {offset:.75,transform:scene.pose(scene.x+3,scene.y-3,8),opacity:1},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:550,easing:'ease-out'});
+});
+
+registerShortVisit('popcorn','Popcorn','Outpopped by',scene=>{
+  for(const [i,{sprite,cx,cy}] of scene.targets.entries()){
+    sprite.animate([
+      {transform:scene.pose(cx,cy)},
+      {offset:.4,transform:scene.pose(cx+(i%2?12:-12),cy-26,(i%2?1:-1)*36)},
+      {transform:scene.pose(scene.x,scene.y+10)+' scale(.08)',opacity:0}
+    ],{duration:630,fill:'forwards'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x,scene.y+12)+' scale(.2)'},
+    {offset:.58,transform:scene.pose(scene.x,scene.y-15)+' scale(1.12)'},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:610,easing:'ease-out'});
+});
+
+registerShortVisit('yoyo','Yo-yo','Taken for a spin by',scene=>{
+  for(const {sprite,cx,cy} of scene.targets){
+    sprite.animate([
+      {transform:scene.pose(cx,cy)},
+      {offset:.48,transform:scene.pose(cx,cy+16,95)+' scale(.8)'},
+      {transform:scene.pose(scene.x,scene.y-40,350)+' scale(.1)',opacity:0}
+    ],{duration:650,fill:'forwards',easing:'ease-in'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x,scene.y-50, -100),opacity:0},
+    {offset:.72,transform:scene.pose(scene.x,scene.y+8,18),opacity:1},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:620,easing:'ease-out'});
+});

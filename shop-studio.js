@@ -246,6 +246,29 @@
   pokeTools.append(poke,animation,target);
   $('btn-toggle-chat').before(pokeTools);
   let rosterKey='',activePoke=null;
+  const incoming=node('div',null,'visit-preferences');
+  incoming.id='incoming-mascot-visits';
+  incoming.setAttribute('popover','auto');
+  incoming.setAttribute('role','group');
+  incoming.setAttribute('aria-label','Incoming mascot visits');
+  incoming.append(node('strong','Incoming mascot visits'));
+  const preferences=node('button','Incoming visits','social-button');
+  preferences.type='button';
+  preferences.setAttribute('popovertarget',incoming.id);
+  pokeTools.after(preferences);document.body.append(incoming);
+  for(const [key,title] of [['receivePokes','Receive Pokes'],['receiveReactions','Receive reactions']]){
+    const label=node('label'),box=node('input');box.type='checkbox';
+    label.append(box,document.createTextNode(title));incoming.append(label);
+    incoming.addEventListener('beforetoggle',e=>{if(e.newState==='open')box.checked=wallet[key]!==false;});
+    box.onchange=()=>{
+      wallet=loadWallet();wallet[key]=box.checked;saveWallet();
+      if(box.checked)return;
+      if(key==='receivePokes')activePoke?.stop();
+      else discardIncomingReactions();
+    };
+  }
+  const done=button('Done',()=>incoming.hidePopover());incoming.append(done);
+
   const review=!!window.practiceStore && new URLSearchParams(location.search).get('mascotReview')==='1';
   function opponents(){
     return gameState.players.filter(p=>p.id!==myPlayerId && (review || seat(p.id)));
@@ -296,17 +319,23 @@
     layer.append(balloon);document.body.append(layer);
     return {layer,visitor,balloon};
   }
-  const reactions=[];
+  let reactions=[];
   let reactionLayer=null,reactionTimer=null,reactionRoom=null;
   function clearReactions(){
     clearTimeout(reactionTimer);
     reactions.length=0;reactionLayer?.remove();reactionLayer=null;reactionRoom=null;
   }
+  function discardIncomingReactions(){
+    reactions=reactions.filter(item=>item.sender===myPlayerId);
+    if(reactionLayer && reactionLayer.dataset.sender!==myPlayerId){
+      clearTimeout(reactionTimer);reactionLayer.remove();reactionLayer=null;nextReaction();
+    }
+  }
   function nextReaction(){
     const item=reactions.shift();
     if(!item)return;
     const {layer}=createVisit(item.name,item.pet,item.phrase);
-    layer.classList.add('mascot-reaction');
+    layer.classList.add('mascot-reaction');layer.dataset.sender=item.sender;
     if(!item.pet)layer.classList.add('words-only');
     reactionLayer=layer;
     reactionTimer=setTimeout(()=>{
@@ -318,16 +347,17 @@
     pick(player){return onePet(equippedPets(player));},
     react(player,phrase,selected){
       if(document.hidden || gameState?.status!=='playing')return;
+      if(player.id!==myPlayerId && wallet.receiveReactions===false)return;
       if(reactionRoom!==gameState.code)clearReactions();
       reactionRoom=gameState.code;
       // Older hosts omit the selection. Their first equipped portrait is stable across seats.
       const pet=selected===undefined?equippedPets(player)[0]:knownPet(selected)?selected:null;
-      reactions.push({name:player.name,pet,phrase});
+      reactions.push({sender:player.id,name:player.name,pet,phrase});
       if(!reactionLayer)nextReaction();
     }
   };
   function showPoke(name,id,effectId){
-    if(document.hidden||!knownPet(id)||gameState?.status!=='playing')return;
+    if(wallet.receivePokes===false||document.hidden||!knownPet(id)||gameState?.status!=='playing')return;
     activePoke?.stop();
     const effect=mascotPokes.get(effectId);
     const {layer,visitor,balloon}=createVisit(name,id,effect.caption);

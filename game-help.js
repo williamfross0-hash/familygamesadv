@@ -139,7 +139,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ],
   [
     "Three ways to Poke",
-    "Beside Poke, select Boop, Beep or Squish, then choose who to visit. Boop bumps mascots and sends them rolling. Beep launches the visitor from a cannon, knocks your mascots offscreen and says Beeped by at impact. Squish drops the visitor straight down and says Squished by. Each balloon names the sender. Bubble floats the mascots away, Twirl spins them onto a record, and Ta-da puts on a top-hat trick. The visitor takes their spot for five seconds. Its balloon names the sender for three seconds."
+    "Beside Poke, select Boop, Beep or Squish, then choose who to visit. Boop bumps mascots and sends them rolling. Beep launches the visitor from a cannon, knocks your mascots offscreen and says Beeped by at impact. Squish drops the visitor straight down and says Squished by. Each balloon names the sender. Bubble floats the mascots away, Twirl spins them onto a record, and Ta-da puts on a top-hat trick. UFO beams them aboard, Photo Bomb steals the picture, Popcorn brings out a striped snack tub, and Yo-yo reels them in. The visitor takes their spot for five seconds. Its balloon names the sender for three seconds."
   ],
   [
     "After impact",
@@ -166,7 +166,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const commonTopics = {
     howto: ['Tile basics', 'Start with 14 tiles. A group is three or four tiles with the same number, each a different color. A run is at least three numbers in order, all one color. For example, a blue 4, 5 and 6 make a run.'],
     modes: ['Choose a tile game', 'Start with Classic to learn groups and runs. Choose Twist for special jokers, Tournament Pro for a timed turn, or Mega Wrap to build runs that go from 13 back to 1. Choose each game in Rules topic for its opening score and examples.'],
-    controls: ['Playing together', 'To play online, host a room and share its invite link or room code. Join Voice to talk. For a written message, open Chat and check who will receive it before sending. Choose React to show your mascot in the center of everyone’s screen for three seconds. Your words appear in a balloon above your name. For React and Poke, everyone receiving a visit sees the same randomly chosen equipped mascot at its usual single-mascot size. Choose I’m thrilled!, What a relief!, or Oh no! to share how you feel.']
+    controls: ['Playing together', 'To play online, host a room and share its invite link or room code. Join Voice to talk. For a written message, open Chat and check who will receive it before sending. Choose React to show your mascot in the center of everyone’s screen for three seconds. Your words appear in a balloon above your name. Open Incoming visits beside Poke to turn receiving Pokes and reactions on or off independently. For React and Poke, everyone receiving a visit sees the same randomly chosen equipped mascot at its usual single-mascot size. Choose I’m thrilled!, What a relief!, or Oh no! to share how you feel. You can also choose Plot twist!, I’m on the edge of my seat!, You got me laughing!, or That made my day!.']
   };
   for (const [id,[heading,copy]] of Object.entries(commonTopics)) {
     const intro=document.createElement('section');

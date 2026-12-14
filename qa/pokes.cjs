@@ -9,7 +9,7 @@ const ids=effects.ids();
 assert.deepEqual(Array.from(ids.slice(0,3),id=>effects.get(id).label),['Boop','Beep','Squish']);
 assert.equal(effects.get('cannon').caption,'Beeped by');
 assert.strictEqual(effects.get('unrecognized'),effects.get('bump'));
-for(const id of ['bubble','twirl','tada']){
+for(const id of ['bubble','twirl','tada','ufo','photo','popcorn','yoyo']){
   const effect=effects.get(id);
   const timers=[];
   const scene={layer:{classList:{add(){}}},targets:[],visitor:{animate(){}},pose(){return '';},
