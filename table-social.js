@@ -7,7 +7,7 @@ function fitsMultiplayerTable(id,n){
 }
 // Host-owned ballots use room snapshots. Reactions are transient room messages.
 (() => {
-  const phrases=['Nice play!','So close!','👏 Applause','Good game!'];
+  const phrases=['Nice play!','So close!','👏 Applause','Good game!','I’m thrilled!','What a relief!','Oh no!'];
   const choices={rematch:'Rematch',pick:'Pick another game',surprise:'Surprise me'};
   function button(parent,label,fn){
     const b=document.createElement('button');b.type='button';b.textContent=label;b.className='social-button';
@@ -18,9 +18,12 @@ function fitsMultiplayerTable(id,n){
   document.body.append(menu);
   const react=button($('btn-toggle-chat').parentElement,'React',()=>{
     const rect=react.getBoundingClientRect();
-    menu.style.left=Math.max(4,Math.min(innerWidth-200,rect.left))+'px';
-    menu.style.top=Math.min(rect.bottom+3,innerHeight-175)+'px';
     menu.showPopover();
+    const gap=4;
+    const below=rect.bottom+gap;
+    const top=below+menu.offsetHeight<=innerHeight-gap ? below : rect.top-menu.offsetHeight-gap;
+    menu.style.left=Math.max(gap,Math.min(innerWidth-menu.offsetWidth-gap,rect.left))+'px';
+    menu.style.top=Math.max(gap,Math.min(innerHeight-menu.offsetHeight-gap,top))+'px';
   });
   $('btn-toggle-chat').before(react);
   phrases.forEach((label,i)=>button(menu,label,()=>{
