@@ -11,3 +11,4 @@ jobs:
       - run: node qa/regression.cjs
       - run: node qa/loader.cjs
       - run: node qa/recovery.cjs
+      - run: node qa/pokes.cjs

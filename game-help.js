@@ -138,12 +138,12 @@ window.addEventListener('DOMContentLoaded', () => {
     "Equip at least one mascot in Shop → Seat mascots. During online play, look beside React. Leave All players selected for every connected human opponent, or choose one name. Press Poke once. The game picks one of your equipped mascots at random for that visit."
   ],
   [
-    "When you get booped",
-    "The “Booped by” balloon shows the sender’s name for four seconds. The visitor charges from the short side. One mascot rolls toward the farthest edge first. With two to four, each flies off a different random edge. They reappear opposite their exits and roll home in 1.8 seconds from impact."
+    "Three ways to Poke",
+    "Each press chooses a bump, a drop or a cannon launch. A bump sends mascots rolling. A drop lands on your mascots with a Squished by balloon. The cannon fires the visitor in an arc and knocks your mascots offscreen."
   ],
   [
-    "If nothing moves",
-    "The sender sees a confirmation. The visit plays on the recipients’ screens. You can receive a visit without a mascot, but only equipped mascots roll. Poke needs a connected opponent during play. Keep my mascots still or your device’s reduced motion setting leaves the visitor and balloon visible without the charge or roll."
+    "After impact",
+    "After a drop or cannon hit, the visitor holds its place for five seconds. Two seconds after it disappears, your mascots pop back, jump and run home. With mascot motion paused, you see a still visitor and the sender's name."
   ],
   [
     "Seat mascots",

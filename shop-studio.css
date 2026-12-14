@@ -153,3 +153,13 @@
 .poke-balloon strong{display:block;font-size:1.12rem}
 .poke-rolling #screen-game [data-local-pet]{visibility:hidden}
 @media(max-width:950px){#screen-game>header:has(.poke-tools),#screen-game>header :has(>.poke-tools){flex-wrap:wrap;max-width:100%;height:auto;gap:3px} .poke-tools .social-button{padding:.3rem .4rem}}
+.poke-recovery{position:absolute}
+.poke-cannon{position:absolute;width:74px;height:48px;transform:translate(-50%,-50%) scaleX(var(--face));filter:drop-shadow(0 4px 3px #0008)}
+.poke-carriage{position:absolute;bottom:5px;left:4px;width:58px;height:13px;border:2px solid #422a15;border-radius:65% 20% 35% 20%;background:linear-gradient(#b77b38,#74401e 45%,#452918)}
+.poke-barrel{position:absolute;left:13px;top:10px;width:55px;height:17px;border:1px solid #383423;border-radius:40% 12% 12% 35%;background:linear-gradient(#514932,#ead28e 16%,#9d8144 35%,#4a4532 62%,#292b25 85%,#867443);box-shadow:inset -5px 0 #332e23,inset -8px 0 #d3b76a;transform:rotate(-24deg)}
+.poke-wheel{position:absolute;width:27px;height:27px;left:21px;bottom:0;border:3px solid #45331c;border-radius:100%;background:radial-gradient(circle,#c9ad72 0 16%,transparent 18%),repeating-conic-gradient(#62421f 0 12deg,#bb9357 13deg 22deg,#493018 23deg 45deg);box-shadow:0 0 0 2px #716345}
+.poke-flash{position:absolute;left:62px;top:-6px;width:26px;height:20px;opacity:0;background:radial-gradient(ellipse at left,#fffbd9,#ffcd60 44%,#f0822b 58%,transparent 74%);transform:rotate(-24deg)}
+.poke-cannon.fired .poke-flash{animation:poke-flash .19s ease-out}
+.poke-cannon.fired .poke-barrel{animation:poke-kick .23s ease-out}
+@keyframes poke-flash{0%,40%{opacity:1}100%{opacity:0}}
+@keyframes poke-kick{30%{transform:translate(-6px,3px) rotate(-24deg)}}

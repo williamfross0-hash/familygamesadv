@@ -1,0 +1,21 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const context=vm.createContext({Math:Object.create(Math)});
+vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../mascot-pokes.js'),'utf8'),context);
+const effects=vm.runInContext('mascotPokes',context);
+const ids=effects.ids();
+for(const required of ['bump','cannon','drop'])assert(ids.includes(required));
+ids.forEach((id,index)=>{
+  context.Math.random=()=>(index+.5)/ids.length;
+  assert.equal(effects.choose(),id);
+});
+assert.strictEqual(effects.get('unrecognized'),effects.get('bump'));
+const extra={caption:'Visited by',play(){}};
+effects.register('visit',extra);
+context.Math.random=()=>.9999;
+assert.equal(effects.choose(),'visit');
+assert.strictEqual(effects.get('visit'),extra);
+assert.throws(()=>effects.register('visit',extra));
+console.log('Uniform selection, compatibility fallback and new-effect registration passed');
