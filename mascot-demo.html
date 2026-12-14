@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Games · Mascot demo</title><link rel="stylesheet" href="shop-studio.css"><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Games · Mascot demo</title><link rel="stylesheet" href="shop-studio.css?v=contact2"><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#205747,#0b2521);color:#fff7df;font:16px system-ui;min-height:100svh}header{background:#132822;padding:16px clamp(14px,5vw,70px);position:relative;z-index:1000000}h1{font:600 24px Georgia;margin:0 0 10px}label,button,select{font:inherit}select,button{padding:8px;border-radius:5px;margin:3px}button{cursor:pointer}.demo-seat{position:fixed;top:65%;left:50%;transform:translate(-50%,-50%);text-align:center}.demo-seat .studio-pet{position:static;width:80px;height:80px;margin:0 auto 6px}.demo-seat img{width:80px;height:80px;object-fit:contain}.poke-rolling .demo-seat img{visibility:hidden}#now{margin:6px 0 0;font-size:14px}
-</style><header><h1>Family Games mascot demo</h1><label>Visit <select id="choice"></select></label><button id="play">Play</button><button id="all">Play all 21</button><button id="four">Play four Pokes</button><button id="stop">Stop</button><p id="now" role="status">Choose a visit to preview.</p></header><main id="screen-game"><div class="demo-seat"><div class="studio-pet" data-local-pet><img src="mascot-art/animals/rabbit.webp" alt="Rabbit mascot"></div>Your seat</div></main><script src="mascot-pokes.js?v=classic850"></script><script>
+</style><header><h1>Family Games mascot demo</h1><label>Visit <select id="choice"></select></label><button id="play">Play</button><button id="all">Play all 21</button><button id="four">Play four Pokes</button><button id="stop">Stop</button><p id="now" role="status">Choose a visit to preview.</p></header><main id="screen-game"><div class="demo-seat"><div class="studio-pet" data-local-pet><img id="resident" data-pet="rabbit" src="mascot-art/animals/rabbit.webp" alt="Rabbit mascot"></div>Your seat</div></main><script src="mascot-pokes.js?v=contact2"></script><script>
 const $=id=>document.getElementById(id);
 const gameState={status:'playing',code:'demo'},wallet={},myPlayerId='host';
-const myPets=()=>['rabbit'],knownPet=id=>['fox','rabbit'].includes(id);
+const myPets=()=>[$('resident').dataset.pet],knownPet=id=>['fox','rabbit'].includes(id);
 let activePoke=null;
 function paintMascot(el,id){el.dataset.pet=id;el.style.setProperty("--animal-motion-image","url(mascot-art/motion/"+id+".webp)");const img=new Image();img.src='mascot-art/animals/'+id+'.webp';img.alt=id;el.replaceChildren(img);}
   function node(tag,text,cls){
@@ -190,7 +190,10 @@ function stop(){watch?.disconnect();activePoke?.stop();clearReactions();}
 function play(sequence=false, playlist=null){
  stop();const index=Number(choice.value),item=visits[index];
  $('now').textContent=item.type+' · '+item.label+' ('+(index+1)+' of '+visits.length+')';
+ const resident=item.id==='bubble'?'fox':'rabbit';
+ const badge=$('resident');badge.dataset.pet=resident;badge.src='mascot-art/animals/'+resident+'.webp';badge.alt=resident+' mascot';
  if(item.type==='React'){reactions.push({sender:'fox',name:'Fox',pet:'fox',phrase:item.label});nextReaction();}
+ else if(item.id==='bubble')showPoke('Rabbit','rabbit',item.id);
  else showPoke('Fox','fox',item.id);
  const layer=document.querySelector('.poke-layer');
  watch=new MutationObserver(()=>{if(layer.isConnected)return;watch.disconnect();

@@ -173,12 +173,12 @@
 
 /* Short mascot visits. Props are attached to the sprite so the seat can
    move between desktop and mobile layouts without a second set of offsets. */
-.poke-trick-bubble :is(.poke-visitor,.poke-roller)::after{
+.poke-trick-bubble .poke-roller.trapped::after{
   content:'';position:absolute;inset:-12%;border-radius:50%;border:1px solid #d8fbff;
   background:radial-gradient(ellipse at 27% 18%,#fff 0 3%,#fff8 4% 7%,transparent 11%),radial-gradient(ellipse at 73% 79%,#ffb5ff5e,transparent 28%);
   box-shadow:inset 2px -4px 7px #91e1ffbb,inset -4px 2px 5px #e5afff99,0 1px 4px #284a6577
 }
-.poke-trick-bubble .poke-visitor{animation:bubble-wobble 1.1s .45s ease-in-out infinite alternate}
+.poke-trick-bubble .poke-roller.trapped{animation:bubble-wobble 1.1s .45s ease-in-out infinite alternate}
 @keyframes bubble-wobble{from{translate:-3px 2px}to{translate:3px -6px}}
 .poke-trick-twirl .poke-visitor::before{
   content:'';position:absolute;z-index:-1;inset:66% -18% -6%;border:2px solid #b3a47a;border-radius:50%;
