@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const gameState={status:'playing',code:'demo'},wallet={},myPlayerId='host';
 const myPets=()=>['rabbit'],knownPet=id=>['fox','rabbit'].includes(id);
 let activePoke=null;
-function paintMascot(el,id){const img=new Image();img.src='mascot-art/animals/'+id+'.webp';img.alt=id;el.replaceChildren(img);}
+function paintMascot(el,id){el.dataset.pet=id;el.style.setProperty("--animal-motion-image","url(mascot-art/motion/"+id+".webp)");const img=new Image();img.src='mascot-art/animals/'+id+'.webp';img.alt=id;el.replaceChildren(img);}
   function node(tag,text,cls){
     const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;
   }
@@ -15,13 +15,22 @@ function paintMascot(el,id){const img=new Image();img.src='mascot-art/animals/'+
       return r.width && r.height && r.bottom>0 && r.right>0 && r.left<innerWidth && r.top<innerHeight;
     });
   }
-  function createVisit(name,id,caption){
+  function createVisit(name,id,caption,seated=false,still=false){
     const layer=node('div',null,'poke-layer');
     const visitor=node('span',null,'poke-visitor');
     const balloon=node('div',caption,'poke-balloon');
     balloon.setAttribute('role','status');
     balloon.append(node('strong',name));
-    if(id){paintMascot(visitor,id);layer.append(visitor);}
+    if(id){
+      if(seated){
+        visitor.classList.add('studio-pet');
+        visitor.dataset.motion=still || wallet.stillMascot ? 'still' : 'wait';
+        const portrait=node('span',null,'seat-portrait');
+        paintMascot(portrait,id);
+        visitor.append(portrait);
+      }else paintMascot(visitor,id);
+      layer.append(visitor);
+    }
     layer.append(balloon);document.body.append(layer);
     return {layer,visitor,balloon};
   }
@@ -40,7 +49,7 @@ function paintMascot(el,id){const img=new Image();img.src='mascot-art/animals/'+
   function nextReaction(){
     const item=reactions.shift();
     if(!item)return;
-    const {layer}=createVisit(item.name,item.pet,item.phrase);
+    const {layer}=createVisit(item.name,item.pet,item.phrase,true,item.still);
     layer.classList.add('mascot-reaction');layer.dataset.sender=item.sender;
     if(!item.pet)layer.classList.add('words-only');
     reactionLayer=layer;
@@ -198,6 +207,7 @@ function playFour(){choice.value=landingPlaylist[0];play(true,landingPlaylist);}
 $('four').onclick=playFour;
 const requested=new URLSearchParams(location.search).get('poke');
 const preview=visits.findIndex(item=>item.id && item.id===requested);
-if(requested==='landing-four')window.addEventListener('load',playFour,{once:true});
+if(new URLSearchParams(location.search).get('react')==='nice-play')window.addEventListener('load',()=>{choice.value=0;play();},{once:true});
+else if(requested==='landing-four')window.addEventListener('load',playFour,{once:true});
 else if(preview>=0){choice.value=preview;window.addEventListener('load',()=>play(),{once:true});}
 </script></html>
