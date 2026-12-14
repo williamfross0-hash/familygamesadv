@@ -287,16 +287,27 @@
     tools.append(label,replay,note);$('screen-game').querySelector('header').after(tools);prepare();
   }
   window.addEventListener('DOMContentLoaded',()=>{
-    const adventure = make('a','The Lantern Chronicles');
-    adventure.href = 'https://lantern-chronicles-family-games.precision-co-1669.chatgpt.site';
-    adventure.className = 'family-tool-link';
-    adventure.target = '_blank';
-    adventure.rel = 'noopener';
-    $('btn-show-rules-home').before(adventure);
+    const gameSelector = $('select-game-mode');
+    const adventure = new Option('The Lantern Chronicles', 'lantern-chronicles');
+    const nextGame = Array.from(gameSelector.options).find(option =>
+      option.text.localeCompare(adventure.text, 'en') > 0
+    );
+    gameSelector.add(adventure, nextGame || null);
+    let lastTableGame = gameSelector.value;
+    gameSelector.addEventListener('change', event => {
+      if (gameSelector.value !== adventure.value) {
+        lastTableGame = gameSelector.value;
+        return;
+      }
+      // Table controls expect a local rules engine. Restore the table choice for Back.
+      event.stopImmediatePropagation();
+      gameSelector.value = lastTableGame;
+      location.assign('https://lantern-chronicles-family-games.precision-co-1669.chatgpt.site');
+    }, true);
     const guidePanel = $('help-panel-howto');
     guidePanel.prepend(
       make('h3','The Lantern Chronicles'),
-      make('p','Open The Lantern Chronicles from Home. Choose Play modes, then Solo for one adventurer or Solo with bots to race up to seven opponents. Choose one of ten stories. Explore rooms and hallways, examine items for clues, and solve the puzzles to complete the story’s goal.'),
+      make('p','On Home, select The Lantern Chronicles under Game Mode. The adventure opens immediately. Choose Play modes, then Solo for one adventurer or Solo with bots to race up to seven opponents. Choose one of ten stories. Explore rooms and hallways, examine items for clues, and solve the puzzles to complete the story’s goal.'),
       make('h4','Host or join a race'),
       make('p','The host chooses Play modes → Host multiplayer, selects an adventure, enters a player name, and selects Create room. Share the room code. Each guest opens The Lantern Chronicles, chooses Play modes → Join multiplayer, enters their name and the code, then selects Join room.'),
       make('p','Up to eight players wait at the same entrance. When everyone is ready, the host presses Start. Explore independently. The first player to complete the story’s goal wins.')
