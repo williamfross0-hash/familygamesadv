@@ -29,34 +29,11 @@ function fitsMultiplayerTable(id,n){
     if(isHost) relay(myPlayerId,i);
     else sendPeerMessage(hostConn,{type:'room_react',reaction:i});
   }));
-  const active=new Map(),last=new Map();
-  let animation=0;
-  function place(){
-    animation=0;
-    for(const [id,item] of active){
-      if(performance.now()>=item.until || gameState?.status!=='playing' || gameState.code!==item.room){
-        item.bubble.remove();active.delete(id);continue;
-      }
-      const selector='[data-back-owner="'+CSS.escape(id)+'"]';
-      if(!item.seat?.isConnected || !item.seat.offsetWidth || !item.seat.offsetHeight){
-        item.seat=Array.from($('screen-game').querySelectorAll(selector)).find(el=>el.offsetWidth && el.offsetHeight);
-      }
-      const rect=(item.seat || react).getBoundingClientRect();
-      const b=item.bubble;
-      b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,rect.left+(rect.width-b.offsetWidth)/2))+'px';
-      b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,rect.top-b.offsetHeight+3))+'px';
-    }
-    // A speech bubble follows a seat for less than three seconds.
-    if(active.size)animation=setTimeout(place,80);
-  }
+  const last=new Map();
   function showReaction(id,index){
-    const p=gameState?.players.find(p=>p.id===id);
-    if(!p || !Number.isInteger(index) || !phrases[index] || gameState.status!=='playing')return;
-    active.get(id)?.bubble.remove();
-    const bubble=document.createElement('span');bubble.className='seat-reaction';bubble.setAttribute('role','status');
-    bubble.textContent=p.name+' · '+phrases[index];document.body.append(bubble);
-    active.set(id,{bubble,room:gameState.code,until:performance.now()+2800});
-    if(!animation)place();
+    const player=gameState?.players.find(p=>p.id===id);
+    if(player && Number.isInteger(index) && phrases[index] && gameState.status==='playing')
+      window.mascotVisits.react(player,phrases[index]);
   }
   window.showRoomReaction=showReaction;
   function relay(id,index){
@@ -67,7 +44,7 @@ function fitsMultiplayerTable(id,n){
     for(const conn of Object.values(guestConns))if(conn?.open)sendPeerMessage(conn,{type:'seat_reaction',id,reaction:index});
   }
   const clearNetwork=cleanupNetworking;
-  cleanupNetworking=function(){clearTimeout(animation);animation=0;last.clear();for(const item of active.values())item.bubble.remove();active.clear();return clearNetwork();};
+  cleanupNetworking=function(){last.clear();window.mascotVisits?.clearReactions();return clearNetwork();};
 
   const voters=()=>gameState.players.filter(p=>p.connected && !p.isBot);
   function options(poll){

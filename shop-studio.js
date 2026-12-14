@@ -283,17 +283,49 @@
       return r.width && r.height && r.bottom>0 && r.right>0 && r.left<innerWidth && r.top<innerHeight;
     });
   }
+  function createVisit(name,id,caption){
+    const layer=node('div',null,'poke-layer');
+    const visitor=node('span',null,'poke-visitor');
+    const balloon=node('div',caption,'poke-balloon');
+    balloon.setAttribute('role','status');
+    balloon.append(node('strong',name));
+    if(id){paintMascot(visitor,id);layer.append(visitor);}
+    layer.append(balloon);document.body.append(layer);
+    return {layer,visitor,balloon};
+  }
+  const reactions=[];
+  let reactionLayer=null,reactionTimer=null,reactionRoom=null;
+  function clearReactions(){
+    clearTimeout(reactionTimer);
+    reactions.length=0;reactionLayer?.remove();reactionLayer=null;reactionRoom=null;
+  }
+  function nextReaction(){
+    const item=reactions.shift();
+    if(!item)return;
+    const {layer}=createVisit(item.name,item.pet,item.phrase);
+    layer.classList.add('mascot-reaction');
+    if(!item.pet)layer.classList.add('words-only');
+    reactionLayer=layer;
+    reactionTimer=setTimeout(()=>{
+      layer.remove();reactionLayer=null;nextReaction();
+    },3000);
+  }
+  window.mascotVisits={
+    clearReactions,
+    react(player,phrase){
+      if(document.hidden || gameState?.status!=='playing')return;
+      if(reactionRoom!==gameState.code)clearReactions();
+      reactionRoom=gameState.code;
+      const pets=player.id===myPlayerId?myPets():seatPets(player.studio?.pets,player.studio?.pet);
+      reactions.push({name:player.name,pet:pets[0],phrase});
+      if(!reactionLayer)nextReaction();
+    }
+  };
   function showPoke(name,id,effectId){
     if(document.hidden||!knownPet(id)||gameState?.status!=='playing')return;
     activePoke?.stop();
     const effect=mascotPokes.get(effectId);
-    const layer=node('div',null,'poke-layer');
-    const visitor=node('span',null,'poke-visitor');
-    const balloon=node('div',effect.caption,'poke-balloon');
-    balloon.setAttribute('role','status');
-    balloon.append(node('strong',name));
-    paintMascot(visitor,id);
-    layer.append(visitor,balloon);document.body.append(layer);
+    const {layer,visitor,balloon}=createVisit(name,id,effect.caption);
     const width=innerWidth,height=innerHeight,badge=localBadge(),anchor=badge?.getBoundingClientRect();
     const x=anchor?anchor.left+anchor.width/2:width/2,y=anchor?anchor.top+anchor.height/2:height*.48;
     const visitorsize=visitor.offsetWidth;
@@ -358,7 +390,7 @@
     }
     effect.play({layer,visitor,balloon,stop,visitorsize,targets,x,y,width,height,move,pose,after,impact,holdAndRecover});
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)activePoke?.stop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){activePoke?.stop();clearReactions();}});
   // Each device cheers for its own player. Table redraws never restart the clock.
   const cheers=[
     'You’ve got this!', 'Keep going!', 'Trust your gut!', 'Take your time.',
@@ -612,7 +644,7 @@
   renderGameTable=function(){previousTable();decorate();scheduleCheer();if(popup)positionCheer();};
   const render=renderCurrentScreen;
   renderCurrentScreen=function(){
-    render();refreshPoke();observePlay();if(!gameState)return;
+    render();if(reactionRoom && (gameState?.status!=='playing' || gameState.code!==reactionRoom))clearReactions();refreshPoke();observePlay();if(!gameState)return;
     if(gameState.code!==lastRoom){lastRoom=gameState.code;completed=false;}
     if(gameState.status==='round_end')completed=true;
     const available=!isOfflineMode&&gameState.players.some(p=>p.id!==myPlayerId&&seat(p.id));

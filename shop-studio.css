@@ -165,3 +165,8 @@
 @keyframes poke-kick{30%{transform:translate(-6px,3px) rotate(-24deg)}}
 
 .poke-tools select[aria-label='Poke animation']{width:5.2rem;max-width:21vw}
+
+.mascot-reaction{--portrait:clamp(84px,13vmin,152px)}
+.mascot-reaction .poke-visitor{width:var(--portrait);left:50%;top:50%;transform:translate(-50%,-50%)}
+.mascot-reaction .poke-balloon{left:50%;bottom:calc(50% + var(--portrait)/2 + 6px);transform:translateX(-50%);width:max-content}
+.mascot-reaction.words-only .poke-balloon{bottom:50%;transform:translate(-50%,50%)}
