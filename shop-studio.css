@@ -213,6 +213,7 @@
 }
 .poke-trick-photo .poke-prop img{animation:poke-photo-pose 1.45s .5s ease-in-out infinite alternate}
 @keyframes poke-photo-pose{0%,20%{transform:rotate(-9deg) translateX(-3%)}80%,100%{transform:rotate(11deg) translateX(4%)}}
+.burst-petal{position:absolute;aspect-ratio:1;pointer-events:none;background:url("award-art.webp") left bottom / 200% 200% no-repeat}
 .burst-kernel{position:absolute;aspect-ratio:1;pointer-events:none;border-radius:46% 58% 48% 60%;
   background:radial-gradient(circle at 56% 62%,#925620 0 9%,transparent 18%),
     radial-gradient(circle at 30% 34%,#fffdf1 12%,#f5dc93 36%,#cd9550 85%);

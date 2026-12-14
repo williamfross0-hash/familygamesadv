@@ -62,46 +62,28 @@ mascotPokes.register('drop', {
 mascotPokes.register('cannon', {
   label: 'Beep', order: 2, caption: 'Beeped by', flightMs:pokeImpactMs, stillDuration:pokeEndMs,
   play(scene) {
-    const {x,y,width,height,visitor,targets,after} = scene;
-    const direction = x < width/2 ? -1 : 1;
-    after(pokeEndMs,scene.stop);
-    const flightMs = 740;
-    const cannonX = direction > 0 ? 46 : width-46;
-    const cannonY = Math.min(height-40, Math.max(72,y+90));
-    const gun = document.createElement('div');
-    gun.className = 'poke-cannon';
-    gun.innerHTML = '<i class="poke-carriage"></i><i class="poke-barrel"></i><i class="poke-wheel"></i><i class="poke-flash"></i>';
-    gun.style.left=cannonX+'px';
-    gun.style.top=cannonY+'px';
-    gun.style.setProperty('--face',direction);
-    scene.layer.prepend(gun);
-    visitor.hidden=true;
-    after(pokeImpactMs-flightMs, () => {
-      gun.classList.add('fired');
-      visitor.hidden=false;
-      const fromX=cannonX+direction*27, fromY=cannonY-19;
-      const arc=Math.min(height*.27,Math.max(52,Math.abs(x-fromX)*.27));
-      const frames=Array.from({length:33},(_,i)=>{
-        const t=i/32;
-        return {offset:t, transform:scene.pose(fromX+(x-fromX)*t,
-          fromY+(y-fromY)*t-4*arc*t*(1-t), direction*360*t)};
-      });
-      scene.move(visitor,x,y);
-      visitor.animate(frames,{duration:flightMs});
-      after(flightMs, () => {
-        gun.remove();
-        scene.impact();
-        for (const [i,{sprite,cx,cy,size}] of targets.entries()) {
-          const exit=direction>0 ? width+size : -size;
-          sprite.animate([
-            {transform:scene.pose(cx,cy)},
-            {offset:.45,transform:scene.pose(cx+(exit-cx)*.5,cy-42-i*12,direction*145)},
-            {transform:scene.pose(exit,cy+30+i*12,direction*360)}
-          ],{duration:350,fill:'forwards',easing:'ease-out'});
-        }
-
-      });
+    const target=scene.targets[0];
+    const x=target?.cx??scene.x, y=target?.cy??scene.y;
+    const size=target?.size??scene.visitorsize;
+    const contact=y-(scene.visitorsize+size)/2;
+    scene.move(scene.visitor,x,contact);
+    scene.visitor.animate([
+      {transform:scene.pose(x,-scene.visitorsize)},
+      {transform:scene.pose(x,contact)}
+    ],{duration:pokeImpactMs,easing:'cubic-bezier(.4,0,.7,.5)'});
+    scene.after(pokeImpactMs,()=>{
+      scene.impact();
+      scene.move(scene.visitor,x,y);
+      scene.visitor.animate([{transform:scene.pose(x,contact)},{transform:scene.pose(x,y)}],
+        {duration:240,easing:'ease-out'});
+      if(target){
+        target.sprite.style.transformOrigin='center bottom';
+        target.sprite.animate([{transform:scene.pose(x,y)},
+          {transform:scene.pose(x,y)+' scale(1.3,.2)'}],{duration:240,fill:'forwards'});
+      }
+      screenBurst(scene,x,y,'petals');
     });
+    scene.after(pokeEndMs,scene.stop);
   }
 });
 
@@ -178,13 +160,14 @@ function approach(scene, x, y, seatY, waves, bend, twirl) {
   return frames;
 }
 
-function popcornBurst(scene, x, y) {
+function screenBurst(scene, x, y, material) {
+  const petals=material==='petals';
   // Spread the burst across the viewport even when the seat is near a corner.
   const columns=8, rows=6;
   const batch=document.createDocumentFragment();
   for(let i=0;i<columns*rows;i++){
     const kernel=document.createElement('i');
-    kernel.className='burst-kernel';
+    kernel.className=petals?'burst-petal':'burst-kernel';
     kernel.setAttribute('aria-hidden','true');
     kernel.style.left=x+'px';
     kernel.style.top=y+'px';
@@ -195,7 +178,8 @@ function popcornBurst(scene, x, y) {
     const spin=(Math.random()-.5)*600;
     const frames=Array.from({length:25},(_,j)=>{
       const t=j/24;
-      return {transform:'translate('+dx*t+'px,'+(dy*t-4*loft*t*(1-t))+'px) rotate('+spin*t+'deg)',
+      const drift=petals?20*Math.sin(3*Math.PI*t+i)*Math.sin(Math.PI*t):0;
+      return {transform:'translate('+(dx*t+drift)+'px,'+(dy*t-4*loft*t*(1-t))+'px) rotate('+spin*t+'deg)',
         opacity:Math.min(1,(1-t)*8)};
     });
     batch.append(kernel);
@@ -228,7 +212,7 @@ function themedVisit(id,label,caption,waves,bend) {
           sprite.style.transformOrigin='center bottom';
           sprite.animate([{transform:scene.pose(x,y)},
             {transform:scene.pose(x,y)+' scale(1.35,.18)'}],{duration:240,fill:'forwards'});
-          scene.after(240,()=>{sprite.hidden=true;popcornBurst(scene,x,y);});
+          scene.after(240,()=>{sprite.hidden=true;screenBurst(scene,x,y,'popcorn');});
           return;
         }
         sprite.classList.add('poke-prop','trapped');
