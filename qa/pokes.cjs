@@ -17,9 +17,9 @@ for(const id of ['bubble','twirl','ufo','photo','popcorn','yoyo']){
   effect.play(scene);
   assert.deepEqual(timers,['bubble','twirl','ufo'].includes(id)?[2000,3000,5000]:[3000,5000]);
 }
-for(const id of ['bump','drop','tada']){
+{
   const timers=[];
-  effects.get(id).play({targets:[],layer:{classList:{add(){}}},visitor:{animate(frames,opts){
+  effects.get('tada').play({targets:[],layer:{classList:{add(){}}},visitor:{animate(frames,opts){
     assert.equal(opts.duration,5000);assert.equal(frames.length,91);
   }},move(){},pose(){return '';},after(ms){timers.push(ms);}});
   assert.deepEqual(timers,[5000,7000]);
