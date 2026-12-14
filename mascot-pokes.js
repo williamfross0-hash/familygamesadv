@@ -150,7 +150,7 @@ mascotPokes.register('bump', {
 
 // Sample a curved flight, then time each segment by its length so the
 // visitor keeps an even pace through the bends on either screen shape.
-function approach(scene, x, y, seatY, waves, bend) {
+function approach(scene, x, y, seatY, waves, bend, twirl) {
   const {width:w,height:h,visitorsize:size}=scene;
   const distances=[x,w-x,seatY,h-seatY];
   const edge=distances.indexOf(Math.max(...distances));
@@ -171,7 +171,10 @@ function approach(scene, x, y, seatY, waves, bend) {
     frames.push({offset:length,transform:scene.pose(px,py,12*sweep)});
     lastX=px;lastY=py;
   }
-  for(const frame of frames)frame.offset/=length;
+  for(const frame of frames){
+    frame.offset/=length;
+    if(twirl)frame.transform+=' rotate('+(720*frame.offset)+'deg)';
+  }
   return frames;
 }
 
@@ -212,7 +215,7 @@ function themedVisit(id,label,caption,waves,bend) {
       scene.layer.classList.add('poke-trick-'+id);
       scene.visitor.classList.add('poke-prop');
       scene.move(scene.visitor,x,contact);
-      scene.visitor.animate(approach(scene,x,contact,y,waves,bend),{duration:flightMs});
+      scene.visitor.animate(approach(scene,x,contact,y,waves,bend,id==='twirl'),{duration:flightMs});
       scene.after(flightMs,()=>{
         scene.impact();
         scene.visitor.classList.remove('poke-prop');
