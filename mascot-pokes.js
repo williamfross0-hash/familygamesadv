@@ -69,9 +69,9 @@ mascotPokes.register('cannon', {
     const contact=y-(scene.visitorsize+size)/2;
     scene.move(scene.visitor,x,contact);
     scene.visitor.animate([
-      {transform:scene.pose(x,-scene.visitorsize)},
+      {transform:scene.pose(x,scene.visitorsize/2)},
       {transform:scene.pose(x,contact)}
-    ],{duration:pokeImpactMs,easing:'cubic-bezier(.4,0,.7,.5)'});
+    ],{duration:pokeImpactMs,easing:'linear'});
     scene.after(pokeImpactMs,()=>{
       scene.impact();
       scene.move(scene.visitor,x,y);
@@ -97,9 +97,9 @@ mascotPokes.register('bump', {
     const limit=horizontal?width:height,center=horizontal?x:y;
     const sign=center<limit/2?1:-1;
     const runUp=Math.min(128,Math.max(48,(sign>0?center:limit-center)-32));
-    const offset=distance=>scene.pose(x-(horizontal?sign*distance:0),y-(horizontal?0:sign*distance));
+    const offset=distance=>scene.pose(x+(horizontal?sign*distance:0),y+(horizontal?0:sign*distance));
 
-    visitor.animate([{transform:offset(runUp)},{offset:520/850,transform:offset(runUp),easing:'ease-in'},
+    visitor.animate([{transform:offset(runUp)},
       {transform:offset(0)}],{duration:pokeImpactMs});
     after(pokeImpactMs,()=>{
       scene.impact();
@@ -168,12 +168,13 @@ function screenBurst(scene, x, y, material) {
   const batch=document.createDocumentFragment();
   for(let i=0;i<columns*rows;i++){
     const kernel=document.createElement('i');
-    kernel.className=petals?'burst-petal':material==='confetti'?'burst-confetti':'burst-kernel';
+    kernel.className=({petals:'burst-petal',confetti:'burst-confetti',balls:'burst-ball',popcorn:'burst-kernel'})[material];
+    if(material==='balls')kernel.style.setProperty('--hue',String(i*137.5%360));
     if(material==='confetti')kernel.style.filter='hue-rotate('+(i*47%360)+'deg)';
     kernel.setAttribute('aria-hidden','true');
     kernel.style.left=x+'px';
     kernel.style.top=y+'px';
-    kernel.style.width=(10+Math.random()*12)+'px';
+    kernel.style.width=(material==='balls'?5+Math.random()*7:10+Math.random()*12)+'px';
     const dx=(i%columns+.15+.7*Math.random())*scene.width/columns-x;
     const dy=(Math.floor(i/columns)+.15+.7*Math.random())*scene.height/rows-y;
     const loft=scene.height*(.08+.2*Math.random());
@@ -181,7 +182,7 @@ function screenBurst(scene, x, y, material) {
     const frames=Array.from({length:25},(_,j)=>{
       const t=j/24;
       const drift=petals?20*Math.sin(3*Math.PI*t+i)*Math.sin(Math.PI*t):0;
-      return {transform:'translate('+(dx*t+drift)+'px,'+(dy*t-4*loft*t*(1-t))+'px) rotate('+spin*t+'deg)',
+      return {transform:'translate('+(dx*t+drift)+'px,'+(dy*t-4*loft*t*(1-t))+'px) rotate('+(material==='balls'?0:spin*t)+'deg)',
         opacity:Math.min(1,(1-t)*8)};
     });
     batch.append(kernel);
@@ -210,6 +211,7 @@ function themedVisit(id,label,caption,waves,bend) {
           {duration:240,easing:'ease-out'});
         if(!target)return;
         const {sprite}=target;
+        if(id==='tada')screenBurst(scene,x,y,'balls');
         if(id==='popcorn'){
           sprite.style.transformOrigin='center bottom';
           sprite.animate([{transform:scene.pose(x,y)},
