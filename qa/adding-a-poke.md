@@ -1,6 +1,6 @@
 # Add a mascot Poke
 
-Register a unique ID, a balloon caption and a play function in `mascot-pokes.js`. Every registered ID has the same chance of being picked. The sender picks once for all recipients. Older packets and unknown IDs use the bump. Put the sender's name in the shared balloon by supplying only the caption.
+Register a unique ID, a selector label, a balloon caption and a play function in `mascot-pokes.js`. Each registration automatically adds a choice between the Poke button and the recipient selector. Set an optional numeric order to position the choice. The sender selects one effect for all recipients. Older packets and unknown IDs use the bump. Put the sender's name in the shared balloon by supplying only the caption.
 
 The drop and cannon are working examples. Position the visiting mascot with `scene.move(visitor, x, y)`. Each local target has a sprite, center coordinates and size. Add any props to `scene.layer` and schedule callbacks with `scene.after(milliseconds, callback)`. The controller removes the layer and cancels pending callbacks if a new poke arrives, the game ends or the viewport changes.
 

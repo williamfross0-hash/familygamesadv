@@ -1,27 +1,23 @@
-// Add an effect with mascotPokes.register(id, {caption, play(scene)}).
+// Add an effect with mascotPokes.register(id, {label, caption, play(scene)}).
 // Use scene.after() for timers and attach visuals to scene.layer for cleanup.
 // Call scene.holdAndRecover() when the impact motion finishes.
 const mascotPokes = (() => {
   const effects = new Map();
   function register(id, effect) {
-    if (effects.has(id) || typeof effect.play !== 'function' || !effect.caption) {
+    if (effects.has(id) || !effect.label || typeof effect.play !== 'function' || !effect.caption) {
       throw new Error('Invalid or duplicate mascot poke: ' + id);
     }
     effects.set(id, effect);
   }
   return {
     register,
-    ids: () => [...effects.keys()],
-    choose() {
-      const ids = [...effects.keys()];
-      return ids[Math.floor(Math.random() * ids.length)];
-    },
+    ids: () => [...effects.keys()].sort((a,b)=>(effects.get(a).order??100)-(effects.get(b).order??100)),
     get(id) { return effects.get(id) || effects.get('bump'); }
   };
 })();
 
 mascotPokes.register('drop', {
-  caption: 'Squished by',
+  label: 'Squish', order: 3, caption: 'Squished by',
   play(scene) {
     const {visitor, x, y, visitorsize, targets, after} = scene;
     const landing = y - visitorsize * .25;
@@ -44,7 +40,7 @@ mascotPokes.register('drop', {
 });
 
 mascotPokes.register('cannon', {
-  caption: 'Launched by',
+  label: 'Beep', order: 2, caption: 'Beeped by',
   play(scene) {
     const {x,y,width,height,visitor,targets,after} = scene;
     const direction = x < width/2 ? -1 : 1;
@@ -88,7 +84,7 @@ mascotPokes.register('cannon', {
 });
 
 mascotPokes.register('bump', {
-  caption:'Booped by',
+  label:'Boop', order:1, caption:'Booped by',
   stillDuration:4000,
   play(scene) {
     const {visitor,balloon,targets,x,y,width,height,after}=scene;

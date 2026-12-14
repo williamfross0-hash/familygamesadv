@@ -139,7 +139,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ],
   [
     "Three ways to Poke",
-    "Each press chooses a bump, a drop or a cannon launch. A bump sends mascots rolling. A drop lands on your mascots with a Squished by balloon. The cannon fires the visitor in an arc and knocks your mascots offscreen."
+    "Beside Poke, select Boop, Beep or Squish, then choose who to visit. Boop bumps mascots and sends them rolling. Beep launches the visitor from a cannon, knocks your mascots offscreen and says Beeped by at impact. Squish drops the visitor straight down and says Squished by. Each balloon names the sender."
   ],
   [
     "After impact",

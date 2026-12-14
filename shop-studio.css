@@ -163,3 +163,5 @@
 .poke-cannon.fired .poke-barrel{animation:poke-kick .23s ease-out}
 @keyframes poke-flash{0%,40%{opacity:1}100%{opacity:0}}
 @keyframes poke-kick{30%{transform:translate(-6px,3px) rotate(-24deg)}}
+
+.poke-tools select[aria-label='Poke animation']{width:5.2rem;max-width:21vw}

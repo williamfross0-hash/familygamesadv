@@ -236,7 +236,11 @@
   const target=node('select');
   target.setAttribute('aria-label','Poke recipient');
   const poke=button('Poke',sendPoke);
-  pokeTools.append(poke,target);
+  const animation=node('select');
+  animation.setAttribute('aria-label','Poke animation');
+  for(const id of mascotPokes.ids())animation.add(new Option(mascotPokes.get(id).label,id));
+  animation.value='bump';
+  pokeTools.append(poke,animation,target);
   $('btn-toggle-chat').before(pokeTools);
   let rosterKey='',activePoke=null;
   const review=!!window.practiceStore && new URLSearchParams(location.search).get('mascotReview')==='1';
@@ -258,7 +262,7 @@
       target.value=players.some(p=>p.id===previous)?previous:'';
       rosterKey=key;
     }
-    poke.disabled=target.disabled=!players.length || isHostDisconnected;
+    poke.disabled=animation.disabled=target.disabled=!players.length || isHostDisconnected;
     poke.title=review?'Preview a poke from your practice opponent':'Send a mascot to another player';
   }
   function sendPoke(){
@@ -267,7 +271,7 @@
     if(!pets.length)return showToast('Equip a mascot in Shop → Seat mascots first.','info');
     const players=opponents().filter(p=>!target.value||p.id===target.value);
     const pet=pets[Math.floor(Math.random()*pets.length)];
-    const effect=mascotPokes.choose();
+    const effect=animation.value;
     if(review && players.length)return showPoke(players[0].name,pet,effect);
     const packet={kind:'poke',id:crypto.randomUUID(),pet,effect,round:gameState.roundNumber,mode:gameState.mode};
     for(const player of players)route(myPlayerId,player.id,packet);
