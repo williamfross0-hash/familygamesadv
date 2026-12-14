@@ -60,8 +60,10 @@ mascotPokes.register('drop', {
   }
 });
 
+const quickApproachMs=2000, quickEndMs=quickApproachMs+2000;
+
 mascotPokes.register('cannon', {
-  label: 'Beep', order: 2, caption: 'Beeped by', flightMs:pokeImpactMs, stillDuration:pokeEndMs,
+  label: 'Beep', order: 2, caption: 'Beeped by', flightMs:quickApproachMs, stillDuration:quickEndMs,
   play(scene) {
     const target=scene.targets[0];
     const x=target?.cx??scene.x, y=target?.cy??scene.y;
@@ -71,8 +73,8 @@ mascotPokes.register('cannon', {
     scene.visitor.animate([
       {transform:scene.pose(x,scene.visitorsize/2)},
       {transform:scene.pose(x,contact)}
-    ],{duration:pokeImpactMs,easing:'linear'});
-    scene.after(pokeImpactMs,()=>{
+    ],{duration:quickApproachMs,easing:'linear'});
+    scene.after(quickApproachMs,()=>{
       scene.impact();
       scene.move(scene.visitor,x,y);
       scene.visitor.animate([{transform:scene.pose(x,contact)},{transform:scene.pose(x,y)}],
@@ -84,13 +86,13 @@ mascotPokes.register('cannon', {
       }
       screenBurst(scene,x,y,'petals');
     });
-    scene.after(pokeEndMs,scene.stop);
+    scene.after(quickEndMs,scene.stop);
   }
 });
 
 mascotPokes.register('bump', {
   label:'Boop', order:1, caption:'Booped by',
-  flightMs:pokeImpactMs, stillDuration:7000,
+  flightMs:quickApproachMs, stillDuration:quickEndMs,
   play(scene) {
     const {visitor,width,after}=scene;
     const target=scene.targets[0];
@@ -100,25 +102,25 @@ mascotPokes.register('bump', {
     const edge=fromLeft?0:width;
     const pose=(cx,angle=0)=>scene.pose(cx,y,angle);
     scene.move(visitor,x,y);
-    visitor.animate([{transform:pose(edge)},{transform:pose(x)}],{duration:pokeImpactMs});
-    after(pokeImpactMs,()=>{
+    visitor.animate([{transform:pose(edge)},{transform:pose(x)}],{duration:quickApproachMs});
+    after(quickApproachMs,()=>{
       scene.impact();
       if(!target)return;
       const exit=fromLeft?width+target.size:-target.size;
       target.sprite.animate([{transform:pose(x)},{transform:pose(exit,direction*720)}],
-        {duration:2000,fill:'forwards'});
+        {duration:1000,fill:'forwards'});
     });
-    after(5000,()=>{
-      scene.balloon.hidden=true;
+    after(quickApproachMs+1000,()=>{
+
       if(target){
         const entry=fromLeft?-target.size:width+target.size;
         target.sprite.animate([{transform:pose(entry,-direction*360)},{transform:pose(x)}],
-          {duration:2000,fill:'forwards',easing:'ease-out'});
+          {duration:1000,fill:'forwards',easing:'ease-out'});
       }
       visitor.animate([{opacity:1},{offset:.72,opacity:1},{opacity:0}],
-        {duration:2000,fill:'forwards'});
+        {duration:1000,fill:'forwards'});
     });
-    after(7000,scene.stop);
+    after(quickEndMs,scene.stop);
   }
 });
 
