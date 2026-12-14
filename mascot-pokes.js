@@ -125,3 +125,63 @@ mascotPokes.register('bump', {
     after(4000,scene.stop);
   }
 });
+
+// A short visit hides the hosts, keeps the visitor in their seat for five
+// seconds, then restores the live badges. Coordinates come from each host.
+function registerShortVisit(id,label,caption,choreograph){
+  mascotPokes.register(id,{
+    label,caption,captionDuration:3000,stillDuration:5000,
+    play(scene){
+      scene.layer.classList.add('poke-trick-'+id);
+      scene.impact();
+      choreograph(scene);
+      scene.after(3000,()=>scene.balloon.remove());
+      scene.after(5000,scene.stop);
+    }
+  });
+}
+
+registerShortVisit('bubble','Bubble','Bubbled away by',scene=>{
+  for(const [i,{sprite,cx,cy}] of scene.targets.entries()){
+    sprite.animate([
+      {transform:scene.pose(cx,cy)},
+      {offset:.55,transform:scene.pose(cx+(i%2?20:-20),cy-35,12)},
+      {transform:scene.pose(cx,cy-82,-12)+' scale(.1)',opacity:0}
+    ],{duration:700,fill:'forwards',easing:'ease-in'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x,scene.y+24)+' scale(.12)'},
+    {offset:.7,transform:scene.pose(scene.x,scene.y-5)+' scale(1.08)'},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:480,easing:'ease-out'});
+});
+
+registerShortVisit('twirl','Twirl','Spun silly by',scene=>{
+  for(const {sprite,cx,cy} of scene.targets){
+    sprite.animate([
+      {transform:scene.pose(cx,cy)},
+      {offset:.5,transform:scene.pose(scene.x,scene.y,210)+' scale(.7)'},
+      {transform:scene.pose(scene.x,scene.y,540)+' scale(.03)',opacity:0}
+    ],{duration:570,fill:'forwards',easing:'ease-in'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x,scene.y, -280)+' scale(.1)'},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:560,easing:'ease-out'});
+});
+
+registerShortVisit('tada','Ta-da','Upstaged by',scene=>{
+  for(const {sprite,cx,cy} of scene.targets){
+    sprite.animate([
+      {transform:scene.pose(cx,cy)},
+      {offset:.32,transform:scene.pose(cx,cy-14,-10)},
+      {transform:scene.pose(scene.x,scene.y+15,24)+' scale(.04)',opacity:0}
+    ],{duration:510,fill:'forwards',easing:'ease-in'});
+  }
+  scene.visitor.animate([
+    {transform:scene.pose(scene.x,scene.y+18)+' scale(.03)',opacity:0},
+    {offset:.4,transform:scene.pose(scene.x,scene.y+16)+' scale(.07)',opacity:0},
+    {offset:.78,transform:scene.pose(scene.x,scene.y-15,-8)+' scale(1.08)',opacity:1},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:800,easing:'ease-out'});
+});

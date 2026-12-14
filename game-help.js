@@ -139,7 +139,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ],
   [
     "Three ways to Poke",
-    "Beside Poke, select Boop, Beep or Squish, then choose who to visit. Boop bumps mascots and sends them rolling. Beep launches the visitor from a cannon, knocks your mascots offscreen and says Beeped by at impact. Squish drops the visitor straight down and says Squished by. Each balloon names the sender."
+    "Beside Poke, select Boop, Beep or Squish, then choose who to visit. Boop bumps mascots and sends them rolling. Beep launches the visitor from a cannon, knocks your mascots offscreen and says Beeped by at impact. Squish drops the visitor straight down and says Squished by. Each balloon names the sender. Bubble floats the mascots away, Twirl spins them onto a record, and Ta-da puts on a top-hat trick. The visitor takes their spot for five seconds. Its balloon names the sender for three seconds."
   ],
   [
     "After impact",

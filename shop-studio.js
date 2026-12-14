@@ -346,6 +346,10 @@
     activePoke={stop};
     window.addEventListener('resize',stop);
     if(wallet.stillMascot||matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(effect.captionDuration){
+        document.body.classList.add('poke-rolling');
+        after(effect.captionDuration,()=>balloon.remove());
+      }
       after(effect.stillDuration||5000,stop);return;
     }
     balloon.hidden=true;
