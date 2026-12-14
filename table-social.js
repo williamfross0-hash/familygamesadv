@@ -33,18 +33,21 @@ function fitsMultiplayerTable(id,n){
     else sendPeerMessage(hostConn,{type:'room_react',reaction:i});
   }));
   const last=new Map();
-  function showReaction(id,index){
+  function showReaction(id,index,pet){
     const player=gameState?.players.find(p=>p.id===id);
     if(player && Number.isInteger(index) && phrases[index] && gameState.status==='playing')
-      window.mascotVisits.react(player,phrases[index]);
+      window.mascotVisits.react(player,phrases[index],pet);
   }
   window.showRoomReaction=showReaction;
   function relay(id,index){
     if(gameState.status!=='playing' || !Number.isInteger(index) || !phrases[index])return;
     const now=performance.now();
     if(now-(last.get(id)??-Infinity)<900)return;
-    last.set(id,now);showReaction(id,index);
-    for(const conn of Object.values(guestConns))if(conn?.open)sendPeerMessage(conn,{type:'seat_reaction',id,reaction:index});
+    const player=gameState.players.find(p=>p.id===id);
+    if(!player)return;
+    const pet=window.mascotVisits.pick(player);
+    last.set(id,now);showReaction(id,index,pet);
+    for(const conn of Object.values(guestConns))if(conn?.open)sendPeerMessage(conn,{type:'seat_reaction',id,reaction:index,pet});
   }
   const clearNetwork=cleanupNetworking;
   cleanupNetworking=function(){last.clear();window.mascotVisits?.clearReactions();return clearNetwork();};

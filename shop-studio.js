@@ -20,6 +20,9 @@
     return [...new Set(Array.isArray(ids)?ids:[legacy])].filter(knownPet).slice(0,4);
   }
   const myPets=()=>seatPets(wallet.mascots,wallet.mascot);
+  const equippedPets=player=>player.id===myPlayerId?myPets():seatPets(player.studio?.pets,player.studio?.pet);
+  const onePet=pets=>pets.length?pets[Math.floor(Math.random()*pets.length)]:null;
+
   function mascotName(id){return cartoonById.get(id)?.name || dolls[id] || id[0].toUpperCase()+id.slice(1);}
   function paintMascot(el,id){
     if(el.dataset.pet===id)return;
@@ -270,7 +273,7 @@
     const pets=myPets();
     if(!pets.length)return showToast('Equip a mascot in Shop → Seat mascots first.','info');
     const players=opponents().filter(p=>!target.value||p.id===target.value);
-    const pet=pets[Math.floor(Math.random()*pets.length)];
+    const pet=onePet(pets);
     const effect=animation.value;
     if(review && players.length)return showPoke(players[0].name,pet,effect);
     const packet={kind:'poke',id:crypto.randomUUID(),pet,effect,round:gameState.roundNumber,mode:gameState.mode};
@@ -312,12 +315,14 @@
   }
   window.mascotVisits={
     clearReactions,
-    react(player,phrase){
+    pick(player){return onePet(equippedPets(player));},
+    react(player,phrase,selected){
       if(document.hidden || gameState?.status!=='playing')return;
       if(reactionRoom!==gameState.code)clearReactions();
       reactionRoom=gameState.code;
-      const pets=player.id===myPlayerId?myPets():seatPets(player.studio?.pets,player.studio?.pet);
-      reactions.push({name:player.name,pet:pets[0],phrase});
+      // Older hosts omit the selection. Their first equipped portrait is stable across seats.
+      const pet=selected===undefined?equippedPets(player)[0]:knownPet(selected)?selected:null;
+      reactions.push({name:player.name,pet,phrase});
       if(!reactionLayer)nextReaction();
     }
   };
