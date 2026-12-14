@@ -161,7 +161,7 @@ function screenBurst(scene, x, y, material) {
   const batch=document.createDocumentFragment();
   for(let i=0;i<columns*rows;i++){
     const kernel=document.createElement('i');
-    kernel.className=({petals:'burst-petal',confetti:'burst-confetti',balls:'burst-ball',popcorn:'burst-kernel'})[material];
+    kernel.className=({petals:'burst-petal',confetti:'burst-confetti',balls:'burst-ball',water:'burst-water',popcorn:'burst-kernel'})[material];
     if(material==='balls')kernel.style.setProperty('--hue',String(i*137.5%360));
     if(material==='confetti')kernel.style.filter='hue-rotate('+(i*47%360)+'deg)';
     kernel.setAttribute('aria-hidden','true');
@@ -233,4 +233,27 @@ themedVisit('tada','Ta-da','Upstaged by',1,-.65);
 themedVisit('ufo','UFO','Flattened by',2,.85);
 themedVisit('photo','Photo Bomb','Photobombed by',1.5,.55);
 themedVisit('popcorn','Popcorn','Outpopped by',3,.7);
-themedVisit('yoyo','Yo-yo','Taken for a spin by',3,-.85);
+const yoYoDropMs=2500;
+mascotPokes.register('yoyo',{
+  label:'Yo-yo',caption:'Taken for a spin by',flightMs:yoYoDropMs,stillDuration:yoYoDropMs+2000,
+  play(scene){
+    const target=scene.targets[0];
+    const x=target?.cx??scene.x, y=target?.cy??scene.y;
+    const contact=y-((target?.size??scene.visitorsize)+scene.visitorsize)/2;
+    scene.layer.classList.add('poke-trick-yoyo');
+    scene.visitor.classList.add('poke-prop');
+    scene.move(scene.visitor,x,contact);
+    scene.visitor.animate([
+      {transform:scene.pose(x,-scene.visitorsize/2)},
+      {transform:scene.pose(x,contact)}
+    ],{duration:yoYoDropMs,easing:'cubic-bezier(.3,.22,.7,.64)'});
+    scene.after(yoYoDropMs,()=>{
+      scene.impact();
+      if(target)target.sprite.hidden=true;
+      scene.visitor.classList.remove('poke-prop');
+      scene.move(scene.visitor,x,y);
+      screenBurst(scene,x,y,'water');
+    });
+    scene.after(yoYoDropMs+2000,scene.stop);
+  }
+});
