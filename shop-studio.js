@@ -390,7 +390,10 @@
     activePoke={stop};
     window.addEventListener('resize',stop);
     if(wallet.stillMascot||matchMedia('(prefers-reduced-motion: reduce)').matches){
-      if(effect.captionDuration){
+      if(effect.flightMs){
+        visitor.hidden=balloon.hidden=true;
+        after(effect.flightMs,()=>{visitor.hidden=balloon.hidden=false;document.body.classList.add('poke-rolling');});
+      }else if(effect.captionDuration){
         document.body.classList.add('poke-rolling');
         after(effect.captionDuration,()=>balloon.remove());
       }

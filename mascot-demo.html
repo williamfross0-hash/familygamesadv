@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Games · Mascot demo</title><link rel="stylesheet" href="shop-studio.css?v=contact2"><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Family Games · Mascot demo</title><link rel="stylesheet" href="shop-studio.css?v=edge-flight"><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#205747,#0b2521);color:#fff7df;font:16px system-ui;min-height:100svh}header{background:#132822;padding:16px clamp(14px,5vw,70px);position:relative;z-index:1000000}h1{font:600 24px Georgia;margin:0 0 10px}label,button,select{font:inherit}select,button{padding:8px;border-radius:5px;margin:3px}button{cursor:pointer}.demo-seat{position:fixed;top:65%;left:50%;transform:translate(-50%,-50%);text-align:center}.demo-seat .studio-pet{position:static;width:80px;height:80px;margin:0 auto 6px}.demo-seat img{width:80px;height:80px;object-fit:contain}.poke-rolling .demo-seat img{visibility:hidden}#now{margin:6px 0 0;font-size:14px}
-</style><header><h1>Family Games mascot demo</h1><label>Visit <select id="choice"></select></label><button id="play">Play</button><button id="all">Play all 21</button><button id="four">Play four Pokes</button><button id="stop">Stop</button><p id="now" role="status">Choose a visit to preview.</p></header><main id="screen-game"><div class="demo-seat"><div class="studio-pet" data-local-pet><img id="resident" data-pet="rabbit" src="mascot-art/animals/rabbit.webp" alt="Rabbit mascot"></div>Your seat</div></main><script src="mascot-pokes.js?v=contact4"></script><script>
+</style><header><h1>Family Games mascot demo</h1><label>Visit <select id="choice"></select></label><button id="play">Play</button><button id="all">Play all 21</button><button id="pokes">Play all 10 Pokes</button><button id="four">Play four Pokes</button><button id="stop">Stop</button><p id="now" role="status">Choose a visit to preview.</p></header><main id="screen-game"><div class="demo-seat"><div class="studio-pet" data-local-pet><img id="resident" data-pet="rabbit" src="mascot-art/animals/rabbit.webp" alt="Rabbit mascot"></div>Your seat</div></main><script src="mascot-pokes.js?v=edge-flight"></script><script>
 const $=id=>document.getElementById(id);
 const gameState={status:'playing',code:'demo'},wallet={},myPlayerId='host';
 const myPets=()=>[$('resident').dataset.pet],knownPet=id=>['fox','rabbit'].includes(id);
@@ -82,7 +82,10 @@ function paintMascot(el,id){el.dataset.pet=id;el.style.setProperty("--animal-mot
     activePoke={stop};
     window.addEventListener('resize',stop);
     if(wallet.stillMascot||matchMedia('(prefers-reduced-motion: reduce)').matches){
-      if(effect.captionDuration){
+      if(effect.flightMs){
+        visitor.hidden=balloon.hidden=true;
+        after(effect.flightMs,()=>{visitor.hidden=balloon.hidden=false;document.body.classList.add('poke-rolling');});
+      }else if(effect.captionDuration){
         document.body.classList.add('poke-rolling');
         after(effect.captionDuration,()=>balloon.remove());
       }
@@ -199,7 +202,7 @@ function play(sequence=false, playlist=null){
  watch=new MutationObserver(()=>{if(layer.isConnected)return;watch.disconnect();
  const next=playlist ? playlist[playlist.indexOf(index)+1] : index+1;
  if(sequence && next!==undefined && next<visits.length){choice.value=next;play(true,playlist);}
- else $('now').textContent=sequence?(playlist?'All four Pokes finished.':'All 21 visits finished.'):item.label+' finished.';});
+ else $('now').textContent=sequence?(playlist?'All '+playlist.length+' Pokes finished.':'All 21 visits finished.'):item.label+' finished.';});
  watch.observe(document.body,{childList:true});
 }
 $('play').onclick=()=>play();choice.onchange=()=>play();
@@ -208,9 +211,15 @@ $('stop').onclick=()=>{stop();$('now').textContent='Stopped.';};
 const landingPlaylist=['bump','cannon','drop','tada'].map(id=>visits.findIndex(item=>item.id===id));
 function playFour(){choice.value=landingPlaylist[0];play(true,landingPlaylist);}
 $('four').onclick=playFour;
+function playPokes(){
+ const pokes=visits.map((item,index)=>item.id?index:-1).filter(index=>index>=0);
+ choice.value=pokes[0];play(true,pokes);
+}
+$('pokes').onclick=playPokes;
 const requested=new URLSearchParams(location.search).get('poke');
 const preview=visits.findIndex(item=>item.id && item.id===requested);
 if(new URLSearchParams(location.search).get('react')==='nice-play')window.addEventListener('load',()=>{choice.value=0;play();},{once:true});
+else if(requested==='all')window.addEventListener('load',playPokes,{once:true});
 else if(requested==='landing-four')window.addEventListener('load',playFour,{once:true});
 else if(preview>=0){choice.value=preview;window.addEventListener('load',()=>play(),{once:true});}
 </script></html>
