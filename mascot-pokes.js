@@ -22,7 +22,7 @@ function registerLandingVisit(id, label, caption, order, entrance) {
       const target = scene.targets[0];
       const x = target?.cx ?? scene.x, y = target?.cy ?? scene.y;
       const size = scene.visitorsize;
-      const perch = Math.max(size / 2, y - ((target?.size ?? size) + size) * .33);
+      const perch = y - (target?.size ?? size)/2 - size*.45;
       const side = x < scene.width / 2 ? 1 : -1;
       const run = side * Math.min(265, scene.width * .44);
       const lift = Math.max(0, Math.min(150, perch - size / 2));
@@ -32,11 +32,7 @@ function registerLandingVisit(id, label, caption, order, entrance) {
       scene.visitor.animate(frames, {duration:5000, fill:'backwards'});
       scene.after(5000, () => {
         scene.impact();
-        if (target) {
-          target.sprite.style.transformOrigin = 'center bottom';
-          target.sprite.animate([{scale:'1 1'}, {scale:'1.17 .77'}, {scale:'1.08 .9'}],
-            {duration:300, fill:'forwards'});
-        }
+        squashUnderVisitor(scene, 2000);
       });
       scene.after(7000, scene.stop);
     }
@@ -165,30 +161,17 @@ mascotPokes.register('bump', {
 function flyToSeat(scene, style) {
   const target = scene.targets[0];
   const x = target?.cx ?? scene.x, y = target?.cy ?? scene.y;
-  if (style === 'bubble' || style === 'ufo') {
-    const size=target?.size ?? scene.visitorsize;
-    const contactY=y-size/2-scene.visitorsize*.45;
-    const hoverY=Math.max(scene.visitorsize/2,contactY-Math.min(110,scene.height*.15));
-    const side=x<scene.width/2?1:-1, span=side*Math.min(scene.width*.38,240);
-    scene.visitor.animate([
-      {transform:scene.pose(x+span,hoverY+35,-12)},
-      {offset:.4,transform:scene.pose(x+span*.66,hoverY-12,9)},
-      {offset:.72,transform:scene.pose(x,hoverY)},
-      {transform:scene.pose(x,contactY)}
-    ],{duration:2000,easing:'ease-in-out',fill:'forwards'});
-    return;
-  }
-  const dx = (x < scene.width / 2 ? 1 : -1) * Math.min(scene.width * .42, 300);
-  const dy = (y < scene.height / 2 ? 1 : -1) * Math.min(scene.height * .28, 135);
-  const frames = Array.from({length:61}, (_, i) => {
-    const t = i / 60, angle = t * Math.PI * 2;
-    const waves = style === 'ufo' ? 2 : 1;
-    const px = x + dx * (1-t) * (.74 + .26 * Math.cos(angle));
-    const py = y + dy * (1-t) * (.57 + .41 * Math.sin(angle * waves));
-    const rotation = style === 'twirl' ? 360*t : 12*Math.sin(angle);
-    return {offset:t,transform:scene.pose(px,py,rotation)};
-  });
-  scene.visitor.animate(frames,{duration:2000,easing:'ease-in-out'});
+  const size=target?.size ?? scene.visitorsize;
+  const contactY=y-size/2-scene.visitorsize*.45;
+  const hoverY=Math.max(scene.visitorsize/2,contactY-Math.min(110,scene.height*.15));
+  const side=x<scene.width/2?1:-1, span=side*Math.min(scene.width*.38,240);
+  const spin=style==='twirl';
+  scene.visitor.animate([
+    {transform:scene.pose(x+span,hoverY+35,spin?0:-12)},
+    {offset:.4,transform:scene.pose(x+span*.66,hoverY-12,spin?170:9)},
+    {offset:.72,transform:scene.pose(x,hoverY,spin?310:0)},
+    {transform:scene.pose(x,contactY,spin?360:0)}
+  ],{duration:2000,easing:'ease-in-out',fill:'forwards'});
 }
 function registerShortVisit(id,label,caption,choreograph){
   const flies = ['bubble','twirl','ufo'].includes(id);
@@ -210,14 +193,6 @@ function registerShortVisit(id,label,caption,choreograph){
   });
 }
 
-function settleVisitor(scene) {
-  const target = scene.targets[0];
-  scene.visitor.animate([
-    {transform:scene.pose(target?.cx ?? scene.x,target?.cy ?? scene.y)},
-    {transform:scene.pose(scene.x,scene.y)}
-  ],{duration:450,easing:'ease-out'});
-}
-
 registerShortVisit('bubble','Bubble','Bubbled away by',scene=>{
   const target=scene.targets[0];
   if(!target)return;
@@ -237,14 +212,7 @@ registerShortVisit('bubble','Bubble','Bubbled away by',scene=>{
 });
 
 registerShortVisit('twirl','Twirl','Spun silly by',scene=>{
-  for(const {sprite,cx,cy} of scene.targets){
-    sprite.animate([
-      {transform:scene.pose(cx,cy)},
-      {offset:.5,transform:scene.pose(scene.x,scene.y,210)+' scale(.7)'},
-      {transform:scene.pose(scene.x,scene.y,540)+' scale(.03)',opacity:0}
-    ],{duration:570,fill:'forwards',easing:'ease-in'});
-  }
-  settleVisitor(scene);
+  squashUnderVisitor(scene,5000);
 });
 
 registerLandingVisit('tada','Ta-da','Upstaged by',100,(scene,{x,perch,run,lift,side}) =>
@@ -255,7 +223,7 @@ registerLandingVisit('tada','Ta-da','Upstaged by',100,(scene,{x,perch,run,lift,s
   })
 );
 
-registerShortVisit('ufo','UFO','Flattened by',scene=>{
+function squashUnderVisitor(scene, holdMs, liftOff=false) {
   const target=scene.targets[0];
   if(!target)return;
   const {sprite,cx,cy,size}=target;
@@ -267,14 +235,20 @@ registerShortVisit('ufo','UFO','Flattened by',scene=>{
     {offset:.8,transform:scene.pose(cx,cy)+' scale(1.25,.21)',opacity:1},
     {transform:scene.pose(cx,cy)+' scale(1.3,.06)',opacity:0}
   ],{duration:680,fill:'forwards'});
-  scene.visitor.animate([
+  const frames=[
     {transform:scene.pose(cx,contactY)},
-    {offset:.136,transform:scene.pose(cx,pressedY)},
+    {offset:680/holdMs,transform:scene.pose(cx,pressedY)}
+  ];
+  if(liftOff)frames.push(
     {offset:.66,transform:scene.pose(cx,pressedY)},
     {offset:.78,transform:scene.pose(cx,contactY-20)},
     {transform:scene.pose(cx,-scene.visitorsize*2,-10)}
-  ],{duration:5000,fill:'forwards'});
-});
+  );
+  else frames.push({transform:scene.pose(cx,pressedY)});
+  scene.visitor.animate(frames,{duration:holdMs,fill:'forwards'});
+}
+
+registerShortVisit('ufo','UFO','Flattened by',scene=>squashUnderVisitor(scene,5000,true));
 
 registerShortVisit('photo','Photo Bomb','Photobombed by',scene=>{
   for(const {sprite,cx,cy} of scene.targets){
