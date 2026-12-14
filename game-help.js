@@ -133,18 +133,22 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   function mascotHelp(parent) {
     for(const [heading,copy] of [
-  [
-    "Send a Poke",
-    "Equip at least one mascot in Shop → Seat mascots. During online play, look beside React. Leave All players selected for every connected human opponent, or choose one name. Press Poke once. The game picks one of your equipped mascots at random for that visit."
-  ],
-  [
-    "Three ways to Poke",
-    "Beside Poke, select Boop, Beep or Squish, then choose who to visit. Boop bumps mascots and sends them rolling. Beep launches the visitor from a cannon, knocks your mascots offscreen and says Beeped by at impact. Squish drops the visitor straight down and says Squished by. Each balloon names the sender. Bubble floats the mascots away, Twirl spins them onto a record, and Ta-da puts on a top-hat trick. UFO beams them aboard, Photo Bomb steals the picture, Popcorn brings out a striped snack tub, and Yo-yo reels them in. The visitor takes their spot for five seconds. Its balloon names the sender for three seconds."
-  ],
-  [
-    "After impact",
-    "After a drop or cannon hit, the visitor holds its place for five seconds. Two seconds after it disappears, your mascots pop back, jump and run home. With mascot motion paused, you see a still visitor and the sender's name."
-  ],
+  ["React at the table", "During play, choose React and a phrase. Players receiving reactions see your phrase above your name and your mascot at the center of their screen for three seconds. You see your own reaction too. Without an equipped mascot, the balloon appears on its own."],
+  ["Reaction choices", "Nice play! · So close! · 👏 Applause · Good game! · I’m thrilled! · What a relief! · Oh no! · Plot twist! · I’m on the edge of my seat! · You got me laughing! · That made my day!"],
+  ["Which mascot visits?", "For either action, the game picks one of your equipped mascots at random per press. All recipients see the same visitor at its usual single-mascot size, even when you have four equipped. Your seat still shows your group."],
+  ["Send a Poke", "Equip a mascot in Shop → Seat mascots. During online play, select an animation beside Poke, select All players or one opponent, then press Poke. Only the chosen opponents who have incoming Pokes enabled see the visit."],
+  ["Boop · Booped by", "Bump the mascots and send them rolling home."],
+  ["Beep · Beeped by", "Launch from a cannon and knock the mascots offscreen."],
+  ["Squish · Squished by", "Drop straight down and flatten the mascots."],
+  ["Bubble · Bubbled away by", "Float the mascots away in bubbles."],
+  ["Twirl · Spun silly by", "Spin the mascots away and dance on a record."],
+  ["Ta-da · Upstaged by", "Pull off a top-hat trick and take a bow."],
+  ["UFO · Beamed up by", "Beam the mascots up and hover in a saucer."],
+  ["Photo Bomb · Photobombed by", "Steal the picture and pose in an instant-photo frame."],
+  ["Popcorn · Outpopped by", "Pop the mascots into a striped popcorn tub."],
+  ["Yo-yo · Taken for a spin by", "Reel the mascots in and bounce on a yo-yo string."],
+  ["How long visits last", "Boop shows its balloon for four seconds. After Beep or Squish lands and settles, the visitor stays five seconds, disappears, then the other mascots recover two seconds later and jump and run home. Bubble through Yo-yo each last five seconds, with the balloon visible for the first three. Keep my mascots still and your device’s reduced-motion setting use a still visit."],
+  ["Incoming visits", "During play, open Incoming visits beside the recipient selector. Uncheck Receive Pokes, Receive reactions, or both. Switching one off ends that incoming display immediately. You can still send both and see your own React balloon. Choose Done to close. Your profile remembers each setting after a reload or reconnect. Recheck a box to receive future visits."],
   [
     "Seat mascots",
     "Adopt a mascot for 200,000 Family Coins. Choose Equip or Unequip to group up to four in the space of one. Everyone sees the group. Only you see its encouragement. About every 90–150 seconds, one mascot speaks for seven seconds."
@@ -166,7 +170,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const commonTopics = {
     howto: ['Tile basics', 'Start with 14 tiles. A group is three or four tiles with the same number, each a different color. A run is at least three numbers in order, all one color. For example, a blue 4, 5 and 6 make a run.'],
     modes: ['Choose a tile game', 'Start with Classic to learn groups and runs. Choose Twist for special jokers, Tournament Pro for a timed turn, or Mega Wrap to build runs that go from 13 back to 1. Choose each game in Rules topic for its opening score and examples.'],
-    controls: ['Playing together', 'To play online, host a room and share its invite link or room code. Join Voice to talk. For a written message, open Chat and check who will receive it before sending. Choose React to show your mascot in the center of everyone’s screen for three seconds. Your words appear in a balloon above your name. Open Incoming visits beside Poke to turn receiving Pokes and reactions on or off independently. For React and Poke, everyone receiving a visit sees the same randomly chosen equipped mascot at its usual single-mascot size. Choose I’m thrilled!, What a relief!, or Oh no! to share how you feel. You can also choose Plot twist!, I’m on the edge of my seat!, You got me laughing!, or That made my day!.']
+    controls: ['Playing together', 'To play online, host a room and share its invite link or room code. Join Voice to talk. For a written message, open Chat and check who will receive it before sending.']
   };
   for (const [id,[heading,copy]] of Object.entries(commonTopics)) {
     const intro=document.createElement('section');
