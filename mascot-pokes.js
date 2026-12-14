@@ -1,6 +1,8 @@
 // Add an effect with mascotPokes.register(id, {label, caption, play(scene)}).
 // Use scene.after() for timers and attach visuals to scene.layer for cleanup.
 // Call scene.holdAndRecover() when the impact motion finishes.
+const pokeImpactMs=3000;
+const pokeEndMs=pokeImpactMs+2000;
 const mascotPokes = (() => {
   const effects = new Map();
   function register(id, effect) {
@@ -17,9 +19,10 @@ const mascotPokes = (() => {
 })();
 
 mascotPokes.register('drop', {
-  label: 'Squish', order: 3, caption: 'Squished by',
+  label: 'Squish', order: 3, caption: 'Squished by', flightMs:pokeImpactMs, stillDuration:pokeEndMs,
   play(scene) {
     const {visitor, x, y, visitorsize, targets, after} = scene;
+    after(pokeEndMs,scene.stop);
     const landing = y - visitorsize * .25;
     scene.move(visitor, x, landing);
     const direction=x<scene.width/2?-1:1;
@@ -40,9 +43,9 @@ mascotPokes.register('drop', {
         const fromX=gunX+direction*27,fromY=gunY-19;
         return {transform:scene.pose(fromX+(x-fromX)*Math.sin(t*Math.PI/2),
           fromY+(landing-fromY)*t-Math.min(scene.height*.35,220)*4*t*(1-t))};
-      }),{duration:850});
+      }),{duration:pokeImpactMs-700});
     });
-    after(1550, () => {
+    after(pokeImpactMs, () => {
       gun.remove();
       scene.impact();
       for (const {sprite,cx,cy,size} of targets) {
@@ -51,17 +54,18 @@ mascotPokes.register('drop', {
           {transform:scene.pose(cx,cy+size*.33)+' scale(1.25,.34)'}
         ], {duration:110, fill:'forwards', easing:'ease-out'});
       }
-      after(110, () => scene.holdAndRecover({squished:true}));
+
     });
   }
 });
 
 mascotPokes.register('cannon', {
-  label: 'Beep', order: 2, caption: 'Beeped by',
+  label: 'Beep', order: 2, caption: 'Beeped by', flightMs:pokeImpactMs, stillDuration:pokeEndMs,
   play(scene) {
     const {x,y,width,height,visitor,targets,after} = scene;
     const direction = x < width/2 ? -1 : 1;
-    const flightMs = 850;
+    after(pokeEndMs,scene.stop);
+    const flightMs = 740;
     const cannonX = direction > 0 ? 46 : width-46;
     const cannonY = Math.min(height-40, Math.max(72,y+90));
     const gun = document.createElement('div');
@@ -72,7 +76,7 @@ mascotPokes.register('cannon', {
     gun.style.setProperty('--face',direction);
     scene.layer.prepend(gun);
     visitor.hidden=true;
-    after(380, () => {
+    after(pokeImpactMs-flightMs, () => {
       gun.classList.add('fired');
       visitor.hidden=false;
       const fromX=cannonX+direction*27, fromY=cannonY-19;
@@ -95,7 +99,7 @@ mascotPokes.register('cannon', {
             {transform:scene.pose(exit,cy+30+i*12,direction*360)}
           ],{duration:350,fill:'forwards',easing:'ease-out'});
         }
-        after(350,scene.holdAndRecover);
+
       });
     });
   }
@@ -103,7 +107,7 @@ mascotPokes.register('cannon', {
 
 mascotPokes.register('bump', {
   label:'Boop', order:1, caption:'Booped by',
-  stillDuration:4000,
+  flightMs:pokeImpactMs, stillDuration:pokeEndMs,
   play(scene) {
     const {visitor,balloon,targets,x,y,width,height,after}=scene;
     const horizontal=Math.max(x,width-x)>=Math.max(y,height-y);
@@ -111,10 +115,10 @@ mascotPokes.register('bump', {
     const sign=center<limit/2?1:-1;
     const runUp=Math.min(128,Math.max(48,(sign>0?center:limit-center)-32));
     const offset=distance=>scene.pose(x-(horizontal?sign*distance:0),y-(horizontal?0:sign*distance));
-    balloon.hidden=false;
+
     visitor.animate([{transform:offset(runUp)},{offset:520/850,transform:offset(runUp),easing:'ease-in'},
-      {transform:offset(0)}],{duration:850});
-    after(850,()=>{
+      {transform:offset(0)}],{duration:pokeImpactMs});
+    after(pokeImpactMs,()=>{
       scene.impact();
       visitor.animate([{transform:offset(0),opacity:1},{transform:offset(40),opacity:0}],{duration:410,fill:'forwards'});
       const edges=['left','right','top','bottom'];
@@ -140,7 +144,7 @@ mascotPokes.register('bump', {
         document.body.classList.remove('poke-rolling');
       });
     });
-    after(4000,scene.stop);
+    after(pokeEndMs,scene.stop);
   }
 });
 
@@ -198,7 +202,7 @@ function popcornBurst(scene, x, y) {
 }
 
 function themedVisit(id,label,caption,waves,bend) {
-  const flightMs=3000, totalMs=flightMs+2000;
+  const flightMs=pokeImpactMs, totalMs=pokeEndMs;
   mascotPokes.register(id,{label,caption,stillDuration:totalMs,flightMs,
     play(scene){
       const target=scene.targets[0];
