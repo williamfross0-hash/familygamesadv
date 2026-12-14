@@ -38,6 +38,7 @@ mascotPokes.register('drop', {
     visitor.hidden=true;
     after(700,()=>{
       visitor.hidden=false;gun.classList.add('fired');
+      screenBurst(scene,gunX+direction*27,gunY-19,'confetti');
       visitor.animate(Array.from({length:41},(_,i)=>{
         const t=i/40;
         const fromX=gunX+direction*27,fromY=gunY-19;
@@ -167,7 +168,8 @@ function screenBurst(scene, x, y, material) {
   const batch=document.createDocumentFragment();
   for(let i=0;i<columns*rows;i++){
     const kernel=document.createElement('i');
-    kernel.className=petals?'burst-petal':'burst-kernel';
+    kernel.className=petals?'burst-petal':material==='confetti'?'burst-confetti':'burst-kernel';
+    if(material==='confetti')kernel.style.filter='hue-rotate('+(i*47%360)+'deg)';
     kernel.setAttribute('aria-hidden','true');
     kernel.style.left=x+'px';
     kernel.style.top=y+'px';
