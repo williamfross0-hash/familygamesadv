@@ -13,9 +13,9 @@ for(const id of ['bubble','twirl','tada','ufo','photo','popcorn','yoyo']){
   const effect=effects.get(id);
   const timers=[];
   const scene={layer:{classList:{add(){}}},targets:[],visitor:{animate(){}},pose(){return '';},
-    impact(){},after(ms){timers.push(ms);},stop(){}};
+    impact(){},after(ms,fn){timers.push(ms);if(ms===2000)fn();},stop(){}};
   effect.play(scene);
-  assert.deepEqual(timers,[3000,5000]);
+  assert.deepEqual(timers,['bubble','twirl','ufo'].includes(id)?[2000,3000,5000]:[3000,5000]);
 }
 const extra={label:'Visit',caption:'Visited by',play(){}};
 effects.register('visit',extra);

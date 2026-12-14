@@ -126,19 +126,48 @@ mascotPokes.register('bump', {
   }
 });
 
-// A short visit hides the hosts, keeps the visitor in their seat for five
-// seconds, then restores the live badges. Coordinates come from each host.
+// Fly toward the recipient from the side with more open space.
+function flyToSeat(scene, style) {
+  const target = scene.targets[0];
+  const x = target?.cx ?? scene.x, y = target?.cy ?? scene.y;
+  const dx = (x < scene.width / 2 ? 1 : -1) * Math.min(scene.width * .42, 300);
+  const dy = (y < scene.height / 2 ? 1 : -1) * Math.min(scene.height * .28, 135);
+  const frames = Array.from({length:61}, (_, i) => {
+    const t = i / 60, angle = t * Math.PI * 2;
+    const waves = style === 'ufo' ? 2 : 1;
+    const px = x + dx * (1-t) * (.74 + .26 * Math.cos(angle));
+    const py = y + dy * (1-t) * (.57 + .41 * Math.sin(angle * waves));
+    const rotation = style === 'twirl' ? 360*t : 12*Math.sin(angle);
+    return {offset:t,transform:scene.pose(px,py,rotation)};
+  });
+  scene.visitor.animate(frames,{duration:2000,easing:'ease-in-out'});
+}
 function registerShortVisit(id,label,caption,choreograph){
+  const flies = ['bubble','twirl','ufo'].includes(id);
   mascotPokes.register(id,{
     label,caption,captionDuration:3000,stillDuration:5000,
     play(scene){
       scene.layer.classList.add('poke-trick-'+id);
-      scene.impact();
-      choreograph(scene);
-      scene.after(3000,()=>scene.balloon.remove());
-      scene.after(5000,scene.stop);
+      function land(){
+        scene.impact();
+        choreograph(scene);
+        scene.after(3000,()=>scene.balloon.remove());
+        scene.after(5000,scene.stop);
+      }
+      if(flies){
+        flyToSeat(scene,id);
+        scene.after(2000,land);
+      }else land();
     }
   });
+}
+
+function settleVisitor(scene) {
+  const target = scene.targets[0];
+  scene.visitor.animate([
+    {transform:scene.pose(target?.cx ?? scene.x,target?.cy ?? scene.y)},
+    {transform:scene.pose(scene.x,scene.y)}
+  ],{duration:450,easing:'ease-out'});
 }
 
 registerShortVisit('bubble','Bubble','Bubbled away by',scene=>{
@@ -149,11 +178,7 @@ registerShortVisit('bubble','Bubble','Bubbled away by',scene=>{
       {transform:scene.pose(cx,cy-82,-12)+' scale(.1)',opacity:0}
     ],{duration:700,fill:'forwards',easing:'ease-in'});
   }
-  scene.visitor.animate([
-    {transform:scene.pose(scene.x,scene.y+24)+' scale(.12)'},
-    {offset:.7,transform:scene.pose(scene.x,scene.y-5)+' scale(1.08)'},
-    {transform:scene.pose(scene.x,scene.y)}
-  ],{duration:480,easing:'ease-out'});
+  settleVisitor(scene);
 });
 
 registerShortVisit('twirl','Twirl','Spun silly by',scene=>{
@@ -164,10 +189,7 @@ registerShortVisit('twirl','Twirl','Spun silly by',scene=>{
       {transform:scene.pose(scene.x,scene.y,540)+' scale(.03)',opacity:0}
     ],{duration:570,fill:'forwards',easing:'ease-in'});
   }
-  scene.visitor.animate([
-    {transform:scene.pose(scene.x,scene.y, -280)+' scale(.1)'},
-    {transform:scene.pose(scene.x,scene.y)}
-  ],{duration:560,easing:'ease-out'});
+  settleVisitor(scene);
 });
 
 registerShortVisit('tada','Ta-da','Upstaged by',scene=>{
@@ -194,11 +216,7 @@ registerShortVisit('ufo','UFO','Beamed up by',scene=>{
       {transform:scene.pose(scene.x,scene.y-25)+' scale(.05)',opacity:0}
     ],{duration:680,fill:'forwards',easing:'ease-in'});
   }
-  scene.visitor.animate([
-    {transform:scene.pose(scene.x+72,scene.y-32,15),opacity:0},
-    {offset:.6,transform:scene.pose(scene.x-6,scene.y-12,-9),opacity:1},
-    {transform:scene.pose(scene.x,scene.y)}
-  ],{duration:680,easing:'ease-out'});
+  settleVisitor(scene);
 });
 
 registerShortVisit('photo','Photo Bomb','Photobombed by',scene=>{
