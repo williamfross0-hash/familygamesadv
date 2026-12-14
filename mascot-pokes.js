@@ -171,6 +171,32 @@ function approach(scene, x, y, seatY, waves, bend) {
   return frames;
 }
 
+function popcornBurst(scene, x, y) {
+  // Spread the burst across the viewport even when the seat is near a corner.
+  const columns=8, rows=6;
+  const batch=document.createDocumentFragment();
+  for(let i=0;i<columns*rows;i++){
+    const kernel=document.createElement('i');
+    kernel.className='burst-kernel';
+    kernel.setAttribute('aria-hidden','true');
+    kernel.style.left=x+'px';
+    kernel.style.top=y+'px';
+    kernel.style.width=(10+Math.random()*12)+'px';
+    const dx=(i%columns+.15+.7*Math.random())*scene.width/columns-x;
+    const dy=(Math.floor(i/columns)+.15+.7*Math.random())*scene.height/rows-y;
+    const loft=scene.height*(.08+.2*Math.random());
+    const spin=(Math.random()-.5)*600;
+    const frames=Array.from({length:25},(_,j)=>{
+      const t=j/24;
+      return {transform:'translate('+dx*t+'px,'+(dy*t-4*loft*t*(1-t))+'px) rotate('+spin*t+'deg)',
+        opacity:Math.min(1,(1-t)*8)};
+    });
+    batch.append(kernel);
+    kernel.animate(frames,{duration:1400+Math.random()*240,delay:Math.random()*70,fill:'both'});
+  }
+  scene.layer.prepend(batch);
+}
+
 function themedVisit(id,label,caption,waves,bend) {
   const flightMs=3000, totalMs=flightMs+2000;
   mascotPokes.register(id,{label,caption,stillDuration:totalMs,flightMs,
@@ -191,6 +217,13 @@ function themedVisit(id,label,caption,waves,bend) {
           {duration:240,easing:'ease-out'});
         if(!target)return;
         const {sprite}=target;
+        if(id==='popcorn'){
+          sprite.style.transformOrigin='center bottom';
+          sprite.animate([{transform:scene.pose(x,y)},
+            {transform:scene.pose(x,y)+' scale(1.35,.18)'}],{duration:240,fill:'forwards'});
+          scene.after(240,()=>{sprite.hidden=true;popcornBurst(scene,x,y);});
+          return;
+        }
         sprite.classList.add('poke-prop','trapped');
         sprite.style.transformOrigin='center bottom';
         const side=x<scene.width/2?1:-1;
