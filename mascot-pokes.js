@@ -257,3 +257,70 @@ mascotPokes.register('yoyo',{
     scene.after(yoYoDropMs+2000,scene.stop);
   }
 });
+
+mascotPokes.register('lightning', {
+  label:'Lightning Bolt', caption:'Zapped by', flightMs:pokeImpactMs, stillDuration:pokeEndMs,
+  play(scene) {
+    const {visitor,visitorsize,layer,after}=scene;
+    const target=scene.targets[0];
+    const x=target?.cx??scene.x, y=target?.cy??scene.y, size=target?.size??visitorsize;
+    const side=x<scene.width/2?1:-1;
+    const from=Math.max(visitorsize/2,Math.min(scene.width-visitorsize/2,
+      x+side*(size/2+visitorsize*.95)));
+    const launch=from-side*visitorsize*.30;
+    const boltY=y-visitorsize*.10;
+    const castMs=500;
+    scene.move(visitor,from,y);
+    visitor.animate([
+      {transform:scene.pose(from,y)+' scale(.72)',opacity:0},
+      {offset:.24,transform:scene.pose(from,y),opacity:1},
+      {offset:.77,transform:scene.pose(from,y)},
+      {offset:.91,transform:scene.pose(from+side*visitorsize*.1,y,side*12)},
+      {transform:scene.pose(from-side*visitorsize*.12,y,-side*14)}
+    ],{duration:pokeImpactMs-castMs,fill:'backwards'});
+
+    function graphic(left,top,width,height,viewBox,art) {
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox',viewBox);
+      svg.setAttribute('preserveAspectRatio','none');
+      svg.setAttribute('aria-hidden','true');
+      Object.assign(svg.style,{position:'absolute',left:left+'px',top:top+'px',
+        width:width+'px',height:height+'px',overflow:'visible',pointerEvents:'none',zIndex:'2'});
+      svg.innerHTML=art;
+      layer.append(svg);
+      return svg;
+    }
+    after(pokeImpactMs-castMs,()=>{
+      const h=Math.max(12,size*.47);
+      const bolt=graphic(Math.min(launch,x),boltY-h/2,Math.max(1,Math.abs(launch-x)),h,'0 0 100 30',
+        '<path fill="#fdf7ad" stroke="#7bbdff" stroke-width="2" d="M0 17 39 4 33 14 69 6 58 16 100 14 47 27 53 18 23 24 28 15Z"/>');
+      bolt.style.transformOrigin=launch<x?'left center':'right center';
+      bolt.firstElementChild.setAttribute('transform',launch<x?'translate(0)':'translate(100 0) scale(-1 1)');
+      bolt.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+        {duration:castMs,easing:'ease-in',fill:'both'});
+      after(castMs+90,()=>bolt.remove());
+    });
+    after(pokeImpactMs,()=>{
+      scene.impact();
+      const w=Math.max(26,size*1.25),h=w*1.18;
+      const flames=graphic(x-w/2,y+size*.50-h,w,h,'0 0 80 100',
+        '<path fill="#ff752d" d="M8 81Q1 66 14 43Q14 55 23 55Q18 31 36 6Q32 31 45 43Q53 32 56 18Q68 37 60 59Q72 53 74 40Q85 72 71 87Q45 108 16 91Z"/>'+
+        '<path fill="#ffd358" d="M21 82Q15 68 28 54Q28 64 35 63Q32 47 43 34Q42 51 51 61Q58 57 61 49Q67 72 58 84Q40 99 21 82Z"/>');
+      flames.style.transformOrigin='center bottom';
+      flames.animate([{opacity:0,transform:'scale(.55,.35)'},{offset:.28,opacity:1,transform:'scale(1,1.05)'},
+        {offset:.52,opacity:1,transform:'scale(.9,1.12) skewX(-5deg)'},
+        {offset:.76,opacity:.85,transform:'scale(.82,.84) skewX(5deg)'},
+        {opacity:0,transform:'translateY(-18%) scale(.5,.6)'}],{duration:520,fill:'both'});
+      target?.sprite.animate([{opacity:1},{offset:.45,opacity:1},{opacity:0}],
+        {duration:240,fill:'forwards'});
+      after(240,()=>{
+        if(target)target.sprite.hidden=true;
+        scene.move(visitor,x,y);
+        visitor.animate([{transform:scene.pose(from,y)},{transform:scene.pose(x,y)}],
+          {duration:280,easing:'ease-out'});
+      });
+      after(520,()=>flames.remove());
+    });
+    after(pokeEndMs,scene.stop);
+  }
+});
