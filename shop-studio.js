@@ -343,10 +343,10 @@
   function nextReaction(){
     const item=reactions.shift();
     if(!item)return;
-    const gift=item.phrase==='For You!!!';
+    const gift=item.phrase==='For You!!!'||item.phrase==='HUG';
     const visit=createVisit(item.name,item.pet,item.phrase,!gift,item.still);
     const {layer}=visit;
-    if(gift)beachCocktailVisit(visit,localBadge(),item.still||wallet.stillMascot);
+    if(gift)handGiftVisit(visit,localBadge(),item.still||wallet.stillMascot,item.phrase);
     else layer.classList.add('mascot-reaction');
     layer.dataset.sender=item.sender;
     if(!item.pet)layer.classList.add('words-only');

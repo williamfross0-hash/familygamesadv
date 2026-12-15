@@ -293,7 +293,7 @@ mascotPokes.register('lightning', {
     after(pokeImpactMs-castMs,()=>{
       const h=Math.max(12,size*.47);
       const bolt=graphic(Math.min(launch,x),boltY-h/2,Math.max(1,Math.abs(launch-x)),h,'0 0 100 30',
-        '<path fill="#fdf7ad" stroke="#7bbdff" stroke-width="2" d="M0 17 39 4 33 14 69 6 58 16 100 14 47 27 53 18 23 24 28 15Z"/>');
+        '<g fill="none" stroke-linejoin="round" style="filter:drop-shadow(0 0 2px #62aaff)"><path stroke="#e8faff" stroke-width="1.8" d="M0 16 10 12 17 15 24 9 31 13 44 7 40 14 54 12 60 17 66 12 76 16 82 12 90 15 100 14"/><path stroke="#b9d9ff" stroke-width=".75" d="m17 15 7 5 7-1 9 6m14-13 5-6 5 1 7-5m5 14 5 4 5-1 6 4"/></g>');
       bolt.style.transformOrigin=launch<x?'left center':'right center';
       bolt.firstElementChild.setAttribute('transform',launch<x?'translate(0)':'translate(100 0) scale(-1 1)');
       bolt.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
@@ -303,9 +303,10 @@ mascotPokes.register('lightning', {
     after(pokeImpactMs,()=>{
       scene.impact();
       const w=Math.max(26,size*1.25),h=w*1.18;
-      const flames=graphic(x-w/2,y+size*.50-h,w,h,'0 0 80 100',
-        '<path fill="#ff752d" d="M8 81Q1 66 14 43Q14 55 23 55Q18 31 36 6Q32 31 45 43Q53 32 56 18Q68 37 60 59Q72 53 74 40Q85 72 71 87Q45 108 16 91Z"/>'+
-        '<path fill="#ffd358" d="M21 82Q15 68 28 54Q28 64 35 63Q32 47 43 34Q42 51 51 61Q58 57 61 49Q67 72 58 84Q40 99 21 82Z"/>');
+      const flames=document.createElement('i');
+      flames.className='poke-fire';
+      Object.assign(flames.style,{left:(x-w/2)+'px',top:(y+size*.50-h)+'px',width:w+'px',height:h+'px'});
+      layer.append(flames);
       flames.style.transformOrigin='center bottom';
       flames.animate([{opacity:0,transform:'scale(.55,.35)'},{offset:.28,opacity:1,transform:'scale(1,1.05)'},
         {offset:.52,opacity:1,transform:'scale(.9,1.12) skewX(-5deg)'},
@@ -335,10 +336,9 @@ mascotPokes.register('gem-grenade', {
     const from=Math.max(visitorsize/2,Math.min(scene.width-visitorsize/2,x+side*(size*.6+visitorsize)));
     const flight=700, throwAt=pokeImpactMs-flight;
     const arc=Math.max(0,Math.min(76,y-visitorsize*.35-8));
-    const grenade=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    grenade.setAttribute('viewBox','0 0 48 56');
+    const grenade=document.createElement('span');
+    grenade.className='poke-grenade';
     grenade.setAttribute('aria-hidden','true');
-    grenade.innerHTML='<ellipse cx="24" cy="35" rx="16" ry="19" fill="#536739" stroke="#202d20" stroke-width="2"/><path d="M12 28q13 5 25-1m-28 12q14 6 30-1M20 18q-5 18 0 34m8-34q6 18 1 34" fill="none" stroke="#384727" stroke-width="2"/><path d="M18 18V9l8-4 9 4 6 20-4 2-8-18-4-1v6Z" fill="#abaf96" stroke="#33382e" stroke-width="2"/><circle cx="16" cy="9" r="5" fill="none" stroke="#c9cabc" stroke-width="2"/><path d="m24 24 5 8-5 8-5-8Z" fill="#d3ffe7"/>';
     const diameter=Math.max(22,Math.min(42,visitorsize*.5));
     Object.assign(grenade.style,{position:'absolute',left:'0',top:'0',width:diameter+'px',height:diameter+'px',zIndex:'2',pointerEvents:'none',display:'none'});
     layer.append(grenade);
