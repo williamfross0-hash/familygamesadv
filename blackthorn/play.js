@@ -1,7 +1,8 @@
 const game = Blackthorn;
 const byId = id => document.getElementById(id);
 const key = 'lantern.blackthorn.prototype.2';
-const recordKey = 'lantern.blackthorn.best-time';
+const recordKey = 'lantern.blackthorn.personal-best.2';
+const legacyRecordKey = 'lantern.blackthorn.best-time';
 let state = loadRun();
 let panel = {id: 'intro'};
 let journalIndex = 0;
@@ -26,15 +27,19 @@ function act(type, target) {
   state = next;
   if (justFinished && state.mode === 'race') {
     const elapsed = Math.max(0, state.finished - state.started);
-    try { if (elapsed < bestTime()) localStorage.setItem(recordKey, String(elapsed)); }
+    try { if (elapsed < bestRecord().total) localStorage.setItem(recordKey, JSON.stringify({total: elapsed, splits: state.splits})); }
     catch { /* A private browsing session can still display the finish time. */ }
   }
   saveRun();
 }
 
-function bestTime() {
-  try { return Number(localStorage.getItem(recordKey) ?? Infinity); }
-  catch { return Infinity; }
+function bestRecord() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(recordKey) ?? 'null');
+    if (Number.isFinite(stored?.total)) return {total: stored.total, splits: stored.splits ?? {}};
+    const legacy = Number(localStorage.getItem(legacyRecordKey));
+    return Number.isFinite(legacy) ? {total: legacy, splits: {}} : {total: Infinity, splits: {}};
+  } catch { return {total: Infinity, splits: {}}; }
 }
 
 function clockText(milliseconds) {
@@ -44,14 +49,30 @@ function clockText(milliseconds) {
 
 function renderClock() {
   const clock = byId('race-clock');
+  const splits = byId('race-splits');
   clock.hidden = state.mode !== 'race';
+  splits.hidden = clock.hidden;
   byId('trap-clock').hidden = clock.hidden;
   if (clock.hidden) return;
   const elapsed = (state.finished ?? Date.now()) - state.started;
-  const best = bestTime();
+  const best = bestRecord().total;
   clock.textContent = (state.finished ? 'Finished ' : 'Time ') + clockText(elapsed) +
     (Number.isFinite(best) ? ' · Best ' + clockText(best) : '');
   byId('trap-clock').textContent = 'Time ' + clockText(elapsed);
+  renderSplits();
+}
+
+function renderSplits() {
+  const target = byId('race-splits');
+  const record = bestRecord();
+  const lines = [['bridge', 'Bridge'], ['choir', 'Choir'], ['bell', 'Bell']].map(([id, label]) => {
+    const time = state.splits?.[id];
+    const prior = record.splits?.[id];
+    const delta = Number.isFinite(time) && Number.isFinite(prior)
+      ? ' ' + (time - prior <= 0 ? '−' : '+') + clockText(Math.abs(time - prior)) : '';
+    return label + ' ' + (Number.isFinite(time) ? clockText(time) : '—') + delta;
+  });
+  target.textContent = lines.join(' · ');
 }
 
 function button(label, handler, primary = false) {
@@ -107,6 +128,42 @@ function photo(src, alt, caption) {
   byId('detail-visual').append(figure);
 }
 
+function signalVisual(label = 'Three short strokes') {
+  const figure = document.createElement('figure');
+  figure.className = 'visual signal-visual';
+  const line = document.createElement('div');
+  line.className = 'signal-strokes';
+  for (let i = 0; i < 3; i++) {
+    const stroke = document.createElement('span');
+    stroke.style.animationDelay = (i * .32) + 's';
+    stroke.textContent = '●';
+    line.append(stroke);
+  }
+  const caption = document.createElement('figcaption');
+  caption.textContent = label + ' · short, short, short';
+  figure.append(line, caption);
+  byId('detail-visual').append(figure);
+}
+
+function playSignal() {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    const audio = new Audio();
+    const now = audio.currentTime;
+    [0, .32, .64].forEach(offset => {
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.frequency.value = 690;
+      gain.gain.setValueAtTime(.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(.055, now + offset + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + offset + .18);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(now + offset); oscillator.stop(now + offset + .2);
+    });
+  } catch { /* Visual strokes and the announcement provide the same rule without audio. */ }
+  byId('announcement').textContent = 'Three short bell strokes: short, short, short.';
+}
+
 function ledger() {
   const figure = document.createElement('figure');
   figure.className = 'visual parish-page';
@@ -133,12 +190,15 @@ function narrate() {
     return game.traps[id].choices.find(([choice]) => choice === option)[2] + ' You come to in the nave.';
   }
   if (state.room === 'choir' && f.freed) return 'The gauntlet opens. The boy slips free of the hollow armor, leaving two wet footprints on the stair to the belfry well.';
+  if (state.room === 'vestry' && state.era === 'flood') return 'Flood night. The water is higher against the desk, and a little brass bell waits beside the register.';
+  if (state.room === 'vestry' && f.freed && !f.floodcache) return 'Mara has gone ahead to the vestry. She waits by the waterline mark, watching the old desk.';
   if (state.room === 'belfry' && f.silenced) return 'The last stroke sounds like a knuckle against a door. The boy gets both hands around a lantern and carries it toward the gate.';
   if (state.room === 'gate' && f.remembered) return 'A seventh flame answers from the valley. The boy counts the windows this time. When he reaches seven, he says his own name without anyone’s voice coming out of his mouth.';
   return game.rooms[state.room].prose;
 }
 
 function sceneArt() {
+  if (state.room === 'vestry' && state.era === 'flood') return 'art/vestry-flood.jpg';
   if (state.room === 'choir' && state.flags.freed) return 'art/freed.jpg';
   if (state.room === 'choir' && state.catch === 'weight') return 'art/slack.jpg';
   return game.rooms[state.room].art;
@@ -149,7 +209,8 @@ function renderScene() {
   byId('scene').dataset.room = state.room;
   const illustration = byId('illustration');
   illustration.alt = state.room === 'choir' && state.flags.freed ? 'Empty armor and the cut rope lie beside the grate' :
-    state.room === 'choir' && state.catch === 'weight' ? 'The rope hangs slack between the wrist loop and the wall' : room.alt;
+    state.room === 'choir' && state.catch === 'weight' ? 'The rope hangs slack between the wrist loop and the wall' :
+      state.room === 'vestry' && state.era === 'flood' ? 'The vestry during the flood at night, with a brass signal bell and sealed tube on the desk' : room.alt;
   if (illustration.getAttribute('src') !== sceneArt()) illustration.src = sceneArt();
   byId('location').textContent = room.title;
   byId('narration').textContent = narrate();
@@ -179,6 +240,9 @@ function renderScene() {
   }
   const person = game.witness(state);
   if (person) objects.append(button('Speak to ' + person.name.split(',')[0], () => update('listen', null, 'witness')));
+  const mover = game.movingWitness(state);
+  if (mover && state.room === mover.room) objects.append(button('Follow ' + mover.name.split(',')[0], () => show('moving-witness')));
+  if (state.lastDeath) objects.append(button('Ask the sexton at the door', () => show('sexton-warning')));
   const story = button('Read scene', () => show('prose'));
   story.className = 'compact-story';
   objects.append(story);
@@ -215,6 +279,50 @@ function renderPanel() {
       detail('EVIDENCE', 'The seventh entry', 'Someone struck out the last name with two deliberate strokes. The little house mark is still legible.');
       ledger();
       break;
+    case 'eras': {
+      const flood = state.era === 'flood';
+      detail('TWO ERAS', flood ? 'Flood night' : 'The present vestry', flood
+        ? 'Rain hammers the leaded glass. The waterline has climbed the desk. A brass signal bell and a sealed tube appear exactly where the dry room holds only stains.'
+        : 'The desk is dry enough to compare against flood night. The tide mark lines up with a gap beneath the register’s lower rail.');
+      if (flood) {
+        photo('art/vestry-flood.jpg', 'The vestry on flood night with a bell and a sealed tube on the desk', 'The same desk, same angle: water, bell, and tube tell a different story.');
+        signalVisual(state.flags.signal ? 'The rule is recorded' : 'Listen for the flood signal');
+        if (!state.flags.signal) choice('Ring three short warning strokes', () => { act('learn-signal'); playSignal(); show('eras'); }, true);
+        choice('Inspect the present vestry', () => update('set-era', 'present', 'eras'));
+      } else {
+        if (state.flags.freed && !state.flags.floodcache) choice(state.flags.signal ? 'Sound the three-stroke warning for Mara' : 'Learn the flood signal on flood night', () => {
+          if (state.flags.signal) { act('reuse-signal'); playSignal(); show('moving-witness'); }
+          else update('set-era', 'flood', 'eras');
+        }, true);
+        choice('Inspect flood night', () => update('set-era', 'flood', 'eras'));
+      }
+      break;
+    }
+    case 'moving-witness': {
+      const mover = game.movingWitness(state);
+      detail('MOVING WITNESS', mover?.name ?? 'Mara’s flood cache', state.flags.floodcache
+        ? 'Mara unties the sealed tube from the desk rail. Inside is the seventh candle plate, wrapped in oilskin. “I kept it dry because his mother did,” she says.'
+        : mover?.account ?? 'The witness has returned to the chapel door.');
+      if (!state.flags.floodcache) {
+        if (state.flags.signal) choice('Use the three-stroke warning', () => { act('reuse-signal'); playSignal(); show('moving-witness'); }, true);
+        else choice('Compare flood night and learn the signal', () => update('set-era', 'flood', 'eras'));
+      } else signalVisual('Mara answers the warning');
+      break;
+    }
+    case 'satchel':
+      detail('OPTIONAL KEEPSAKE', state.flags.satchelReturned ? 'Returned to its owner' : 'Stitched initials', state.flags.satchelReturned
+        ? game.notes.satchelReturned
+        : 'The waterproof flap is stitched M.R. The parish register may tell you which household keeps those initials.');
+      if (!state.flags.register) choice('Read the parish register', () => inspect('register'), true);
+      else if (!state.flags.satchelIdentified) {
+        for (const name of game.householdNames) choice('Match it to ' + name, () => update('identify-satchel', name, 'satchel', name === 'Reed' ? '' : 'The initials do not match that household’s entry.'));
+      } else choice('Return the satchel to Nell', () => update('return-satchel', null, 'satchel'), true);
+      break;
+    case 'sexton-warning': {
+      const trap = state.lastDeath && game.traps[state.lastDeath.id];
+      detail('A WORD FROM THE SEXTON', trap ? trap.title : 'The chapel door', trap?.advice ?? 'He points back toward the chapel and tells you to trust what the stone and iron are already showing you.');
+      break;
+    }
     case 'warning':
       detail('EVIDENCE', 'The flood warning', 'The note is signed “the keeper’s boy.” It says he rang three quick strokes when the water took the lower road. He stayed until the upstairs windows were lit, so he could count who was awake.');
       break;
@@ -387,6 +495,10 @@ function renderTrap() {
         playDeathReplay();
       }));
     }
+    choices.append(button('Read the keeper’s warning', () => {
+      byId('trap-outcome').textContent = trap.advice;
+      byId('trap-outcome').hidden = false;
+    }));
   } else {
     choices.append(button('Continue', () => {
       act('trap-continue');

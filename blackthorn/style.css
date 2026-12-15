@@ -78,6 +78,11 @@ summary { cursor: pointer; color: var(--gold); font-size: 1.02rem; padding-block
 .truth-light.lit { background: #ffe6a6; color: #ffd986; border-color: #fff6d5; box-shadow: 0 0 8px #edb851, 0 0 13px #c57b2855; }
 #earned-points { margin-left: auto; color: var(--gold); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #race-clock { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: bold; }
+.race-splits { margin-top: 3px; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.signal-visual { background: linear-gradient(110deg, #1a211d, #2e2518); }
+.signal-strokes { display: flex; justify-content: center; gap: 15px; padding: 9px 8px 2px; color: #f7d480; font-size: 1.65rem; letter-spacing: .18em; }
+.signal-strokes span { display: inline-block; animation: bell-stroke 1.08s ease-in-out both; text-shadow: 0 0 12px #f2be5d; }
+@keyframes bell-stroke { 0%, 18% { transform: scale(.55); opacity: .35; } 32%, 55% { transform: scale(1.15); opacity: 1; } 70%, 100% { transform: scale(.72); opacity: .55; } }
 footer { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between; color: var(--muted); margin-block: 24px 0; padding-block: 12px; border-top: 1px solid var(--line); font-size: .9rem; }
 a { color: var(--gold); }
 dialog { color: var(--cream); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; max-width: min(440px, 94vw); padding: 22px; }
