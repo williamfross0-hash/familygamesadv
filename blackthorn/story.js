@@ -93,11 +93,43 @@ const Blackthorn = (() => {
     nave: ['vestry', 'choir'], vestry: ['nave'], choir: ['nave', 'stair', 'belfry'],
     stair: ['choir'], belfry: ['choir', 'ossuary', 'gate'], ossuary: ['belfry'], gate: ['belfry'],
   };
+  const traps = {
+    bridge: {
+      title: 'The rotten crossing', art: 'art/trap-bridge.jpg', destination: 'choir',
+      warning: 'The bell stirs the floodwater below the choir bridge. The center boards are split. A stone ledge hugs the wall, and the keeper left a stout staff by the outer beam.',
+      choices: [
+        ['ledge', 'Follow the stone ledge', 'You pass sideways along the stone. The flood has washed away the mortar below it, but the ledge itself holds.'],
+        ['beam', 'Test the outer beam with the staff', 'The staff finds sound timber at the edge. You cross along the beam and leave the staff for the next traveler.'],
+        ['jump', 'Jump onto the split center boards', 'The split boards break beneath you. The current takes you under the crossing.'],
+      ],
+      fatal: 'jump',
+    },
+    gate: {
+      title: 'The dropping gate', art: 'art/trap-gate.jpg', destination: 'belfry',
+      warning: 'Each toll jerks the gate up its grooves. It falls when the line goes slack. The keeper’s stair goes around it, and the iron wall catch is within reach from here.',
+      choices: [
+        ['dash', 'Dash under the falling gate', 'The gate comes down before you clear the threshold.'],
+        ['stair', 'Take the keeper’s side stair', 'You duck through the side arch and descend intact. The gate strikes stone behind you.'],
+        ['catch', 'Set the wall catch before crossing', 'The catch seats and takes the weight. You wait until the gate stands still, then cross.'],
+      ],
+      fatal: 'dash',
+    },
+    swing: {
+      title: 'The bell’s sweep', art: 'art/trap-swing.jpg', destination: null,
+      warning: 'The clapper sweeps across the foot of the bell. A hollow in the wall sits beyond its reach, and a narrow path follows the outside of the bronze rim.',
+      choices: [
+        ['rim', 'Go around the outside of the rim', 'You follow the rim beyond the clapper’s reach. The boy sees you and points to the folded cloth.'],
+        ['reach', 'Step straight into the clapper’s swing', 'The clapper catches you in its sweep. The lantern goes out.'],
+        ['wait', 'Wait in the recess for the swing to slow', 'You shelter in the stone recess. As the swing narrows, you reach the boy from the side.'],
+      ],
+      fatal: 'reach',
+    },
+  };
   const journalOrder = ['candles', 'register', 'rubbing', 'slack', 'freed', 'warning', 'decree', 'felt', 'silenced', 'linked', 'remembered'];
   const truth = [
     ['The missing light', state => state.flags.candles && state.flags.register],
     ['The boy’s household', state => state.flags.register && state.flags.rubbing],
-    ['The rope’s purpose', state => state.flags.slack || state.flags.freed || state.heard.includes('choir')],
+    ['The rope’s purpose', state => state.flags.sawSlack || state.flags.slack || state.flags.freed || state.heard.includes('choir')],
     ['The first toll', state => state.flags.warning || state.heard.includes('stair')],
     ['The steward’s order', state => state.flags.decree || state.heard.includes('ossuary')],
   ];
@@ -108,16 +140,31 @@ const Blackthorn = (() => {
       const choices = people.map((_, index) => index).filter(index => index !== previous?.[room]);
       cast[room] = choices[Math.floor(roll() * choices.length)];
     }
-    return {version: 2, room: 'nave', cast, heard: [], flags: {}, catch: 'bell',
-      mode, started: mode === 'race' ? now : null, finished: null};
+    return {version: 3, room: 'nave', cast, heard: [], flags: {}, catch: 'bell',
+      mode, started: mode === 'race' ? now : null, finished: null, clearedTraps: {}, encounter: null, lastDeath: null, deaths: 0};
   }
 
   function restore(value) {
-    if (value?.version !== 2 || !rooms[value.room] || !['explore', 'race'].includes(value.mode) ||
+    if (![2, 3].includes(value?.version) || !rooms[value.room] || !['explore', 'race'].includes(value.mode) ||
       (value.mode === 'race' && !Number.isFinite(value.started)) ||
       !value.flags || !Array.isArray(value.heard) || !['bell', 'grate', 'weight'].includes(value.catch) ||
       !Object.keys(witnesses).every(room => witnesses[room][value.cast?.[room]])) return newRun();
-    return value;
+    if (value.version === 3 && value.clearedTraps && Number.isInteger(value.deaths)) {
+      const encounter = value.encounter;
+      if (!encounter) return {...value, encounter: null};
+      const trap = traps[encounter.id];
+      const choice = trap?.choices.some(([id]) => id === encounter.option);
+      if (trap && (encounter.status === 'decision' ||
+        (choice && encounter.option !== trap.fatal && encounter.status === 'passed'))) return value;
+      return {...value, encounter: null};
+    }
+    const pastChoir = ['choir', 'stair', 'belfry', 'ossuary', 'gate'].includes(value.room) || value.flags.rubbing || value.flags.freed;
+    const pastGate = ['belfry', 'ossuary', 'gate'].includes(value.room) || value.flags.felt;
+    return {...value, version: 3, encounter: null, lastDeath: null, deaths: 0, clearedTraps: {
+      bridge: pastChoir ? 'ledge' : null,
+      gate: pastGate ? 'stair' : null,
+      swing: value.flags.felt || value.flags.silenced ? 'rim' : null,
+    }};
   }
 
   function witness(state, room = state.room) {
@@ -135,26 +182,50 @@ const Blackthorn = (() => {
     return true;
   }
 
+  function points(state) {
+    return Object.values(state.clearedTraps).filter(Boolean).length * 10;
+  }
+
   function transition(state, action) {
     const {type, target, now = Date.now()} = action;
     const room = state.room;
     const flag = key => ({...state, flags: {...state.flags, [key]: true}});
+    const startTrap = id => ({...state, lastDeath: null, encounter: {id, status: 'decision'}});
+    if (state.encounter) {
+      const {id, status} = state.encounter;
+      const trap = traps[id];
+      if (type === 'trap-choice' && status === 'decision' && trap.choices.some(([choice]) => choice === target)) {
+        if (target === trap.fatal) {
+          return {...state, room: 'nave', encounter: null, lastDeath: {id, option: target}, deaths: state.deaths + 1};
+        }
+        return {...state, encounter: {id, option: target, status: 'passed'}};
+      }
+      if (type === 'trap-continue' && status === 'passed') {
+        return {...state, room: trap.destination ?? room, encounter: null, clearedTraps: {...state.clearedTraps, [id]: state.encounter.option}};
+      }
+      return state;
+    }
     if (type === 'travel' && available(state, target)) {
-      return {...state, room: target};
+      if (room === 'nave' && target === 'choir' && !state.clearedTraps.bridge) return startTrap('bridge');
+      if (room === 'choir' && target === 'belfry' && !state.clearedTraps.gate) return startTrap('gate');
+      return {...state, room: target, lastDeath: null};
     }
     if (type === 'listen' && witness(state) && !state.heard.includes(room)) {
       return {...state, heard: [...state.heard, room]};
     }
     if (type === 'inspect' && (Object.hasOwn(rooms[room].spots, target) || (room === 'belfry' && target === 'felt'))) {
+      if (room === 'belfry' && target === 'underbell' && !state.clearedTraps.swing) return startTrap('swing');
+      if (target === 'felt' && !state.clearedTraps.swing) return state;
       if (['candles', 'register', 'felt', 'warning', 'decree'].includes(target)) return flag(target);
       if (target === 'wrist') return flag('rubbing');
     }
     if (room === 'choir' && type === 'set-catch' && !state.flags.freed && ['bell', 'grate', 'weight'].includes(target)) {
-      const next = target === 'weight' ? flag('slack') : {...state, flags: {...state.flags, slack: false}};
+      const next = {...state, flags: {...state.flags, slack: target === 'weight',
+        sawSlack: target === 'weight' || state.flags.sawSlack}};
       return {...next, catch: target};
     }
     if (room === 'choir' && type === 'cut' && state.catch === 'weight' && !state.flags.freed) return flag('freed');
-    if (room === 'belfry' && type === 'muffle' && state.flags.felt && !state.flags.silenced) return {...flag('silenced'), finished: now};
+    if (room === 'belfry' && type === 'muffle' && state.clearedTraps.swing && state.flags.felt && !state.flags.silenced) return {...flag('silenced'), finished: now};
     if (room === 'gate' && type === 'name' && target === 'Reed' && hasEvidence(state)) return flag('linked');
     if (room === 'gate' && type === 'remember' && state.flags.linked) return flag('remembered');
     return state;
@@ -181,7 +252,7 @@ const Blackthorn = (() => {
     return f.freed ? 'Follow the boy down to the belfry well.' : 'Continue to the drowned choir. The knight is caught on the bell rope.';
   }
 
-  return {rooms, roomOrder, houseMarks, householdNames, notes, journalOrder, truth, newRun, restore, witness, hasEvidence, available, transition, hint};
+  return {rooms, roomOrder, traps, houseMarks, householdNames, notes, journalOrder, truth, newRun, restore, witness, hasEvidence, available, points, transition, hint};
 })();
 
 if (typeof module !== 'undefined') module.exports = Blackthorn;

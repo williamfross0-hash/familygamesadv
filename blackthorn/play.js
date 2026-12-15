@@ -7,6 +7,7 @@ let panel = {id: 'intro'};
 let journalIndex = 0;
 let journalOpen = false;
 let previousFocus = null;
+let deathReplayTimeout = 0;
 
 function loadRun() {
   try { return game.restore(JSON.parse(localStorage.getItem(key))); }
@@ -44,11 +45,13 @@ function clockText(milliseconds) {
 function renderClock() {
   const clock = byId('race-clock');
   clock.hidden = state.mode !== 'race';
+  byId('trap-clock').hidden = clock.hidden;
   if (clock.hidden) return;
   const elapsed = (state.finished ?? Date.now()) - state.started;
   const best = bestTime();
   clock.textContent = (state.finished ? 'Finished ' : 'Time ') + clockText(elapsed) +
     (Number.isFinite(best) ? ' · Best ' + clockText(best) : '');
+  byId('trap-clock').textContent = 'Time ' + clockText(elapsed);
 }
 
 function button(label, handler, primary = false) {
@@ -76,12 +79,14 @@ function show(id, message, moveFocus = true) {
 function visit(room) {
   if (state.room === room) return;
   act('travel', room);
+  if (state.encounter) { render(); return; }
   show('intro', '', false);
   byId('location').focus();
 }
 
 function inspect(id) {
   act('inspect', id);
+  if (state.encounter) { render(); return; }
   show(id);
 }
 
@@ -123,6 +128,10 @@ function ledger() {
 
 function narrate() {
   const f = state.flags;
+  if (state.room === 'nave' && state.lastDeath) {
+    const {id, option} = state.lastDeath;
+    return game.traps[id].choices.find(([choice]) => choice === option)[2] + ' You come to in the nave.';
+  }
   if (state.room === 'choir' && f.freed) return 'The gauntlet opens. The boy slips free of the hollow armor, leaving two wet footprints on the stair to the belfry well.';
   if (state.room === 'belfry' && f.silenced) return 'The last stroke sounds like a knuckle against a door. The boy gets both hands around a lantern and carries it toward the gate.';
   if (state.room === 'gate' && f.remembered) return 'A seventh flame answers from the valley. The boy counts the windows this time. When he reaches seven, he says his own name without anyone’s voice coming out of his mouth.';
@@ -146,7 +155,11 @@ function renderScene() {
   byId('narration').textContent = narrate();
   byId('objective').textContent = state.flags.remembered ? 'Quest complete · The Reed name is restored.' :
     state.flags.silenced ? 'Quest complete · The bell is silent. Reward earned · Bellkeeper’s Lantern.' :
+      state.lastDeath ? 'Back at the nave. Your discoveries and points are safe.' :
       'Still the drowned bell before it summons the village dead.';
+  const score = game.points(state);
+  byId('earned-points').hidden = score === 0;
+  byId('earned-points').textContent = score + ' pts';
   const targets = byId('targets');
   const objects = byId('objects');
   targets.replaceChildren();
@@ -290,6 +303,9 @@ function renderPanel() {
 
 function renderJournal() {
   const entries = game.journalOrder.filter(id => state.flags[id]).map(id => game.notes[id]);
+  for (const [id, option] of Object.entries(state.clearedTraps)) {
+    if (option) entries.push(game.traps[id].choices.find(([choice]) => choice === option)[2]);
+  }
   for (const room of state.heard) {
     const person = game.witness(state, room);
     if (person) entries.push(person.account);
@@ -328,7 +344,77 @@ function render() {
   renderJournal();
   renderTruth();
   renderClock();
+  renderTrap();
 }
+
+const trapDialog = byId('trap-dialog');
+let visibleTrap = '';
+
+function renderTrap() {
+  const encounter = state.encounter;
+  if (!encounter) {
+    if (trapDialog.open) trapDialog.close();
+    if (visibleTrap) BlackthornMotion.stop();
+    visibleTrap = '';
+    return;
+  }
+  const signature = [encounter.id, encounter.status, encounter.option].join(':');
+  if (signature === visibleTrap) return;
+  byId('death-replay').hidden = true;
+  clearTimeout(deathReplayTimeout);
+  visibleTrap = signature;
+  const trap = game.traps[encounter.id];
+  const deciding = encounter.status === 'decision';
+  const illustration = byId('trap-art');
+  if (illustration.getAttribute('src') !== trap.art) illustration.src = trap.art;
+  illustration.alt = trap.title + '. ' + trap.warning;
+  byId('trap-title').textContent = trap.title;
+  byId('trap-label').textContent = deciding ? 'DANGER' : 'SAFE PASSAGE';
+  byId('trap-warning').textContent = trap.warning;
+  byId('trap-warning').hidden = !deciding;
+  byId('trap-outcome').textContent = deciding ? '' : trap.choices.find(([id]) => id === encounter.option)[2];
+  byId('trap-outcome').hidden = deciding;
+  const choices = byId('trap-choices');
+  choices.replaceChildren();
+  if (deciding) {
+    for (const [id, label] of trap.choices) {
+      choices.append(button(label, () => {
+        act('trap-choice', id);
+        if (!state.lastDeath) { render(); return; }
+        show('intro', '', false);
+        byId('announcement').textContent = 'Fatal choice. Back at the nave. Your discoveries and points are safe.';
+        byId('location').focus();
+        playDeathReplay();
+      }));
+    }
+  } else {
+    choices.append(button('Continue', () => {
+      act('trap-continue');
+      show(trap.destination ? 'intro' : 'underbell', '', !trap.destination);
+      if (trap.destination) byId('location').focus();
+    }, true));
+  }
+  if (!trapDialog.open) trapDialog.showModal();
+  BlackthornMotion.show(byId('trap-motion'), illustration, encounter);
+  byId('trap-title').focus();
+}
+
+function playDeathReplay() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const event = state.lastDeath;
+  const replay = byId('death-replay');
+  const photo = byId('death-art');
+  photo.src = game.traps[event.id].art;
+  replay.hidden = false;
+  BlackthornMotion.show(byId('death-motion'), photo, {...event, status: 'failed'});
+  clearTimeout(deathReplayTimeout);
+  deathReplayTimeout = setTimeout(() => {
+    replay.hidden = true;
+    if (!state.encounter) BlackthornMotion.stop();
+  }, 1350);
+}
+
+trapDialog.addEventListener('cancel', event => event.preventDefault());
 
 byId('hint').addEventListener('click', () => show('hint'));
 byId('show-journal').addEventListener('click', () => {

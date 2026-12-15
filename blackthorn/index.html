@@ -7,9 +7,10 @@
   <meta name="robots" content="noindex">
   <meta name="description" content="Explore a drowned chapel, free a bound knight, and discover whose name the village forgot.">
   <title>The Bell Beneath Blackthorn · The Lantern Chronicles</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="story.js" defer></script>
-  <script src="play.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=traps">
+  <script src="story.js?v=traps" defer></script>
+  <script src="trap-motion.js?v=1" defer></script>
+  <script src="play.js?v=traps" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -26,6 +27,7 @@
     </header>
     <div class="truth-bar">
       <div id="truth-meter" class="truth-meter" aria-label="Truth meter"></div>
+      <p id="earned-points" hidden></p>
       <button id="show-journal" class="minor">Journal</button>
     </div>
     <div class="layout">
@@ -34,6 +36,7 @@
           <img id="illustration" src="art/nave.webp" width="1097" height="478" alt="">
           <div class="scene-shade"></div>
           <div id="targets" class="targets"></div>
+          <div id="death-replay" hidden aria-hidden="true"><img id="death-art" alt=""><canvas id="death-motion"></canvas></div>
           <div class="scene-caption"><h2 id="location" tabindex="-1">Flooded nave</h2></div>
         </section>
         <nav id="travel" aria-label="Chapel locations"></nav>
@@ -66,6 +69,17 @@
     <noscript>Enable JavaScript to play Blackthorn.</noscript>
   </main>
   <footer><span>Family Games · The Lantern Chronicles</span><a href="../">Back to Family Games</a></footer>
+  <dialog id="trap-dialog" aria-labelledby="trap-title">
+    <header class="trap-header"><p id="trap-label" class="series">DANGER</p><h2 id="trap-title" tabindex="-1"></h2><p id="trap-clock" hidden></p></header>
+    <div class="trap-layout">
+      <div class="trap-stage"><img id="trap-art" alt=""><canvas id="trap-motion" width="960" height="420" aria-hidden="true"></canvas></div>
+      <section class="trap-details" aria-label="What will you do?">
+        <p id="trap-warning"></p>
+        <p id="trap-outcome" role="status" hidden></p>
+        <div id="trap-choices" class="choices"></div>
+      </section>
+    </div>
+  </dialog>
   <dialog id="restart-dialog">
     <form method="dialog">
       <h2>Choose your playthrough</h2>
