@@ -37,7 +37,7 @@ function bestRecord() {
   try {
     const stored = JSON.parse(localStorage.getItem(recordKey) ?? 'null');
     if (Number.isFinite(stored?.total)) return {total: stored.total, splits: stored.splits ?? {}};
-    const legacy = Number(localStorage.getItem(legacyRecordKey));
+    const legacy = Number(localStorage.getItem(legacyRecordKey) ?? Infinity);
     return Number.isFinite(legacy) ? {total: legacy, splits: {}} : {total: Infinity, splits: {}};
   } catch { return {total: Infinity, splits: {}}; }
 }
