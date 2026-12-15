@@ -134,7 +134,8 @@ window.addEventListener('DOMContentLoaded', () => {
   function mascotHelp(parent) {
     for(const [heading,copy] of [
   ["React at the table", "Choose React and a phrase during play. Opponents who receive Reacts see your words and name for three seconds. One of your equipped mascots appears at its seated idle animation. If you have none equipped, they see the words alone."],
-  ["Reaction choices", "Nice play! · So close! · 👏 Applause · Good game! · I’m thrilled! · What a relief! · Oh no! · Plot twist! · I’m on the edge of my seat! · You got me laughing! · That made my day!"],
+  ["For You!!!", "Your mascot brings the recipient a tropical drink with a paper umbrella. The handoff takes three seconds, then the balloon and drink stay for two seconds."],
+  ["Reaction choices", "Nice play! · So close! · 👏 Applause · Good game! · I’m thrilled! · What a relief! · Oh no! · Plot twist! · I’m on the edge of my seat! · You got me laughing! · That made my day! · For You!!!"],
   ["Which mascot visits?", "For either action, the game picks one of your equipped mascots at random per press. All recipients see the same visitor at its usual single-mascot size, even when you have four equipped. Your seat still shows your group."],
   ["Send a Poke", "Equip a mascot in Shop → Seat mascots. During online play, select an animation beside Poke, select All players or one opponent, then press Poke. Only the chosen opponents who have incoming Pokes enabled see the visit."],
   ["Boop · Booped by", "Enter from the nearer side, bump the opponent off the far edge, then fade as it rolls home."],
