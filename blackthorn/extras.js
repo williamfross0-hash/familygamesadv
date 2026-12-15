@@ -88,9 +88,9 @@
     if (actions && run.flags?.rubbing && !document.getElementById('archivist-open')) { const button=document.createElement('button');button.id='archivist-open';button.className='minor';button.textContent='Archivist';button.onclick=visitArchivist;actions.append(button); }
     if (run.flags?.remembered && actions && !document.getElementById('after-blackthorn')) { const button=document.createElement('button');button.id='after-blackthorn';button.className='minor';button.textContent='Afterward';button.onclick=showEpilogue;actions.append(button); }
     if (run.flags?.remembered && choices && !choices.querySelector('[data-epilogue-choice]')) { const button=document.createElement('button');button.type='button';button.dataset.epilogueChoice='true';button.textContent=read(epilogueKey,{}).choice?'Read the village aftermath':'Decide how to deliver the steward’s order';button.onclick=showEpilogue;choices.append(button); }
-    if (location.hash==='#archivist') document.getElementById('announcement').textContent='The archivist is waiting in another Lantern tale. Find the forked reed rubbing at the knight’s wrist, then use Archivist in the masthead.';
   }
   new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true,characterData:true});
+    if (location.hash==='#archivist') document.getElementById('announcement').textContent='The archivist is waiting in another Lantern tale. Find the forked reed rubbing at the knight’s wrist, then use Archivist in the masthead.';
   document.addEventListener('DOMContentLoaded',decorate); setTimeout(decorate,0);
 })();
 
