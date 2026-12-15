@@ -324,3 +324,72 @@ mascotPokes.register('lightning', {
     after(pokeEndMs,scene.stop);
   }
 });
+
+mascotPokes.register('gem-grenade', {
+  label:'Gem Grenade', caption:'Bedazzled by', flightMs:pokeImpactMs, stillDuration:pokeEndMs,
+  play(scene) {
+    const {visitor,visitorsize,layer,after}=scene;
+    const target=scene.targets[0];
+    const x=target?.cx??scene.x, y=target?.cy??scene.y, size=target?.size??visitorsize;
+    const side=x<scene.width/2?1:-1;
+    const from=Math.max(visitorsize/2,Math.min(scene.width-visitorsize/2,x+side*(size*.6+visitorsize)));
+    const flight=700, throwAt=pokeImpactMs-flight;
+    const arc=Math.max(0,Math.min(76,y-visitorsize*.35-8));
+    const grenade=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    grenade.setAttribute('viewBox','0 0 48 56');
+    grenade.setAttribute('aria-hidden','true');
+    grenade.innerHTML='<ellipse cx="24" cy="35" rx="16" ry="19" fill="#536739" stroke="#202d20" stroke-width="2"/><path d="M12 28q13 5 25-1m-28 12q14 6 30-1M20 18q-5 18 0 34m8-34q6 18 1 34" fill="none" stroke="#384727" stroke-width="2"/><path d="M18 18V9l8-4 9 4 6 20-4 2-8-18-4-1v6Z" fill="#abaf96" stroke="#33382e" stroke-width="2"/><circle cx="16" cy="9" r="5" fill="none" stroke="#c9cabc" stroke-width="2"/><path d="m24 24 5 8-5 8-5-8Z" fill="#d3ffe7"/>';
+    const diameter=Math.max(22,Math.min(42,visitorsize*.5));
+    Object.assign(grenade.style,{position:'absolute',left:'0',top:'0',width:diameter+'px',height:diameter+'px',zIndex:'2',pointerEvents:'none',display:'none'});
+    layer.append(grenade);
+
+    const shards=[];
+    for(let i=0;i<24;i++){
+      const gem=document.createElement('i');
+      const edge=Math.max(13,Math.min(35,size*(.31+.25*Math.random())));
+      gem.setAttribute('aria-hidden','true');
+      Object.assign(gem.style,{position:'absolute',left:x+'px',top:y+'px',width:edge+'px',height:edge+'px',
+        opacity:0,pointerEvents:'none',zIndex:'2',backgroundImage:'url("mascot-art/poke-gemstones.webp")',
+        backgroundSize:'800% 100%',backgroundPosition:(i%8)*100/7+'% center',backgroundRepeat:'no-repeat',
+        filter:'drop-shadow(0 2px 2px rgba(0,0,0,.42))'});
+      shards.push({gem,edge});layer.append(gem);
+    }
+    scene.move(visitor,from,y);
+    visitor.animate([{opacity:0,transform:scene.pose(from,y)+' scale(.8)'},
+      {offset:.22,opacity:1,transform:scene.pose(from,y)},
+      {offset:.76,transform:scene.pose(from,y)},
+      {offset:.91,transform:scene.pose(from+side*visitorsize*.10,y,side*13)},
+      {transform:scene.pose(from-side*visitorsize*.13,y,-side*16)}],{duration:throwAt});
+    after(throwAt,()=>{
+      grenade.style.display='block';
+      const hand=from-side*visitorsize*.3;
+      const frames=Array.from({length:31},(_,i)=>{
+        const t=i/30;
+        return {transform:scene.pose(hand+(x-hand)*t,y-visitorsize*.2*(1-t)-4*arc*t*(1-t),side*330*t)};
+      });
+      grenade.animate(frames,{duration:flight,fill:'both'});
+    });
+    after(pokeImpactMs,()=>{
+      scene.impact();grenade.remove();
+      if(target)target.sprite.hidden=true;
+      for(const [i,{gem,edge}] of shards.entries()){
+        const angle=(i+Math.random()*.6)*Math.PI*2/shards.length;
+        const radius=Math.min(scene.width*.32,scene.height*.29)*( .42+.58*Math.random());
+        const dx=Math.max(edge/2-x,Math.min(scene.width-edge/2-x,Math.cos(angle)*radius));
+        const dy=Math.max(edge/2-y,Math.min(scene.height-edge/2-y,Math.sin(angle)*radius+radius*.29));
+        const loft=Math.min(Math.max(0,y-edge/2),radius*(.35+Math.random()*.45));
+        const spin=(Math.random()-.5)*380;
+        const frames=Array.from({length:25},(_,j)=>{
+          const t=j/24;
+          return {opacity:Math.min(1,(1-t)*5),transform:scene.pose(dx*t,dy*t-4*loft*t*(1-t),spin*t)+' scale('+(.42+.58*Math.min(1,t*5))+')'};
+        });
+        gem.animate(frames,{duration:1000+Math.random()*500,fill:'both'});
+      }
+      after(180,()=>{
+        scene.move(visitor,x,y);
+        visitor.animate([{transform:scene.pose(from,y)},{transform:scene.pose(x,y)}],{duration:300,easing:'ease-out'});
+      });
+    });
+    after(pokeEndMs,scene.stop);
+  }
+});

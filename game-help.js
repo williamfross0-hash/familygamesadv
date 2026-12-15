@@ -146,6 +146,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ["UFO · Flattened by", "Land on the opponent and flatten it before it flies away on the saucer."],
   ["Photo Bomb · Photobombed by", "Land on the opponent and send it offscreen in the photo frame."],
   ["Popcorn · Outpopped by", "Squash the opponent and burst it into popcorn across the screen."],
+  ["Gem Grenade · Bedazzled by", "Your mascot tosses a grenade. The opponent bursts into assorted gemstones, and your mascot takes its place until the seat resets."],
   ["Lightning Bolt · Zapped by", "Your mascot throws a bolt. The opponent disappears in flames, and your mascot takes its place until the seat resets."],
   ["Yo-yo · Taken for a spin by", "Drop on a lengthening string. The opponent disappears in a splash of water."],
   ["How long visits last", "Boop and Beep land after 2 seconds. Yo-yo lands after 2.5 seconds. The other Pokes land after 3 seconds. Each caption stays for 2 seconds, then the seat returns to normal."],
