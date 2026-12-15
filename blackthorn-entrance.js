@@ -14,9 +14,7 @@
     candle.id = 'home-candle';
     candle.className = 'home-candle';
     candle.href = 'blackthorn/';
-    candle.target = '_blank';
-    candle.rel = 'noopener';
-    candle.setAttribute('aria-label', 'Follow the candlelight (opens in a new tab)');
+    candle.setAttribute('aria-label', 'Follow the candlelight');
     candle.setAttribute('aria-describedby', clue.id);
 
     const flame = document.createElement('span');
@@ -32,3 +30,4 @@
     addCandle();
   }
 })();
+
