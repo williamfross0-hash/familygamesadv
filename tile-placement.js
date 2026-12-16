@@ -6,6 +6,15 @@
     !gameState.tableWait && !isHostDisconnected && gameState.players[gameState.turnIndex]?.id===myPlayerId;
   const tabletop=$('tabletop-area'), board=$('board-sets-container'), rack=$('player-rack'), newSet=$('new-set-dropzone');
   if(!tabletop||!board||!rack||!newSet)return;
+  // Keep the compatibility element for the shared engine but remove it
+  // from layout, interaction, and the accessibility tree.
+  newSet.hidden=true;newSet.tabIndex=-1;newSet.setAttribute('aria-hidden','true');
+  board.setAttribute('role','region');
+  board.setAttribute('aria-description','Select a tile, then press Enter or Space here to start a set.');
+  board.addEventListener('keydown',e=>{
+    if(e.target!==board||e.repeat||!['Enter',' '].includes(e.key)||!active()||!selectedTile)return;
+    e.preventDefault();place(selectedTile,{type:'new_set'});
+  });
   const payloadFrom=tile=>{
     const raw=tile.dataset.piece;
     if(!raw)return null;
@@ -118,6 +127,7 @@
   const render=renderGameTable;
   renderGameTable=function(...args){
     const result=render.apply(this,args);
+    board.tabIndex=active()?0:-1;
     if(active()&&selectedTile)board.classList.add('direct-placement-select');
     else board.classList.remove('direct-placement-select');
     return result;
