@@ -136,7 +136,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   function mascotHelp(parent) {
     for(const [heading,copy] of [
-  ["React at the table", "Choose React and a phrase during play. Opponents who receive Reacts see your words and name for three seconds. One randomly chosen equipped mascot appears beside the recipient’s rightmost mascot. If you have none equipped, they see the words alone."],
+  ["React at the table", "Choose React and a phrase during play. Opponents who receive Reacts see your words and name for three seconds. One randomly chosen equipped mascot appears in a compact size immediately beside the recipient’s rightmost mascot, with a small speech bubble pointing toward the visitor. If you have none equipped, they see the words alone."],
   ["For You!!!", "Your mascot brings the recipient a tropical drink with a paper umbrella. The handoff takes three seconds, then the balloon and drink stay for two seconds."],
   ["HUG", "Your mascot hands the recipient a bouquet of red roses. The HUG balloon and roses stay for two seconds after the handoff."],
   ["Reaction choices", "Nice play! · So close! · 👏 Applause · Good game! · I’m thrilled! · What a relief! · Oh no! · Plot twist! · I’m on the edge of my seat! · You got me laughing! · That made my day! · For You!!! · HUG"],
