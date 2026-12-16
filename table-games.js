@@ -124,6 +124,14 @@ function paintDomino(el, tile, player) {
       if(style) node.classList.add(style);
       if(art) {const image=cardElement(node,'img');image.src=art;image.alt='';}
       if(active && i>=0){node.onclick=()=>submit(i);node.title=g.choices[i].label;}
+      if(active&&gameState.mode==='kingscorners'&&key!=null){
+        const legal=g.choices.flatMap((m,i)=>Array.isArray(m.target)&&m.target[0]===key?[{to:m.target[1],i}]:[]);
+        if(legal.length)FGDrag.bind(node,hit=>{
+          const dest=hit?.closest('[data-drop-target]');
+          return dest&&board.contains(dest)&&legal.some(m=>String(m.to)===dest.dataset.dropTarget)?dest:null;
+        },dest=>submit(legal.find(m=>String(m.to)===dest.dataset.dropTarget).i));
+      }
+
     }
     if(rules.summary) cardElement(table,'p',rules.summary(g));
     if(g.note) cardElement(table,'p',g.note);
@@ -137,10 +145,10 @@ function paintDomino(el, tile, player) {
       if(rules.pips) paintDomino(el,c,me);
       if(!rules.domino && [1,2].includes(c.suit)) el.classList.add('red');
       if(active && i>=0){el.onclick=()=>submit(i);el.title=g.choices[i].label;}
-      if(active&&i>=0&&rules.domino){
+      if(active&&i>=0&&(rules.domino||['sequence','kingscorners'].includes(gameState.mode))){
         const legal=g.choices.filter(m=>m.card===c.id&&m.target!=null);
-        FGDrag.bind(el,hit=>{
-          if(!table.contains(hit))return null;
+        if(legal.length)FGDrag.bind(el,hit=>{
+          if(!hit||!table.contains(hit))return null;
           const cell=hit.closest('[data-drop-target]');
           if(cell)return legal.some(m=>String(m.target)===cell.dataset.dropTarget)?cell:null;
           if(rules.pips){
@@ -149,7 +157,7 @@ function paintDomino(el, tile, player) {
             const chain=hit.closest('.domino-chain');
             if(chain&&legal.length===1)return chain;
           }
-          return legal.length===1?table:null;
+          return rules.domino&&legal.length===1?table:null;
         },hit=>{
           const target=hit.dataset.dropTarget,choice=g.choices.findIndex(m=>m.card===c.id&&m.target!=null&&(target!=null?String(m.target)===target:legal.length===1&&m.target===legal[0].target));
           if(choice>=0)submit(choice);
@@ -235,19 +243,20 @@ function paintDomino(el, tile, player) {
     moves(g,s,r,add){
       const piles=g.public.piles;
       function destinations(c,src){return piles.map((pile,i)=>i!==src && fits(c,pile,i) && (src===null || pile.length || (i>=4 && src<4))?i:-1).filter(i=>i>=0);}
-      if(g.selected){
-        const {card,src}=g.selected,c=src===null?r.find(x=>x.id===card):piles[src][0];
-        for(const i of destinations(c,src))add('Place on '+label(i),()=>{
+      function place(c,src,i){
           if(src===null){fgRemove(r,[c]);piles[i].push(c);}else piles[i].push(...piles[src].splice(0));
           g.selected=null;g.played=true;g.phase='Choose a card or pile';
           if(!r.length)tableWin(g,s,'Empty hand');
-        },10+(piles[i].length?3:0)+(i>=4?2:0),null,i);
+      }
+      if(g.selected){
+        const {card,src}=g.selected,c=src===null?r.find(x=>x.id===card):piles[src][0];
+        for(const i of destinations(c,src))add('Place on '+label(i),()=>place(c,src,i),10+(piles[i].length?3:0)+(i>=4?2:0),null,i);
         add('Cancel',()=>{g.selected=null;g.phase='Choose a card or pile';},-1);
         return;
       }
       const select=(card,src)=>{g.selected={card:card.id,src};g.phase='Choose a destination';};
-      for(const c of r)if(destinations(c,null).length)add('Play '+fgName(c),()=>select(c,null),20+fgLow(c),c);
-      for(const [i,p] of piles.entries())if(p.length && destinations(p[0],i).length)add('Move '+label(i),()=>select(p[0],i),5,null,i);
+      for(const c of r)if(destinations(c,null).length){add('Play '+fgName(c),()=>select(c,null),20+fgLow(c),c);for(const i of destinations(c,null))add('Place '+fgName(c)+' on '+label(i),()=>place(c,null,i),-100,c,i);}
+      for(const [i,p] of piles.entries())if(p.length && destinations(p[0],i).length){add('Move '+label(i),()=>select(p[0],i),5,null,i);for(const j of destinations(p[0],i))add('Move '+label(i)+' to '+label(j),()=>place(p[0],i,j),-100,null,[i,j]);}
       add(g.stock.length?'Draw and end turn':'End turn',()=>{
         if(g.stock.length){r.push(g.stock.pop());g.passes=0;}else g.passes=g.played?0:g.passes+1;
         g.played=false;tableNext(s);
@@ -354,9 +363,7 @@ function paintDomino(el, tile, player) {
       t.chips=Array(100).fill(null);t.locked=[];t.lines=[[],[],[]];g.selected=null;g.phase='Select a card';g.passes=0;
     },moves(g,s,r,add){
       const t=g.public,side=team(s);
-      if(g.selected!==null){
-        const c=r.find(x=>x.id===g.selected);
-        for(const i of targets(t,c,side))add('Choose '+t.faces[i],()=>{
+      function place(c,i){
           replaceCard(g,r,c);g.passes=0;
           if(oneEye(c))t.chips[i]=null;
           else{
@@ -373,7 +380,10 @@ function paintDomino(el, tile, player) {
             const winners=gameState.players.flatMap((_,j)=>team(j)===side?[j]:[]);
             fgFinish(g,fgZeros().map((_,j)=>Number(winners.includes(j))),true,colors[side]+' completed the required lines',false,winners);
           }
-        },1+strength(t,i,side),null,i);
+      }
+      if(g.selected!==null){
+        const c=r.find(x=>x.id===g.selected);
+        for(const i of targets(t,c,side))add('Choose '+t.faces[i],()=>place(c,i),1+strength(t,i,side),null,i);
         add('Cancel',()=>{g.selected=null;g.phase='Select a card';},-1);
         return;
       }
@@ -382,7 +392,7 @@ function paintDomino(el, tile, player) {
         const spots=targets(t,c,side);
         if(spots.length){
           playable=true;
-          add('Play '+fgName(c),()=>{g.selected=c.id;g.phase='Choose a highlighted space';},2+Math.max(...spots.map(i=>strength(t,i,side))),c);
+          add('Play '+fgName(c),()=>{g.selected=c.id;g.phase='Choose a highlighted space';},2+Math.max(...spots.map(i=>strength(t,i,side))),c);for(const i of spots)add('Place '+fgName(c)+' at '+i,()=>place(c,i),-100,c,i);
         }else if(!g.swapped && c.rank!==11){
           add('Exchange dead '+fgName(c),()=>{replaceCard(g,r,c);g.swapped=true;g.note='Dead card exchanged.';},1,c);
         }

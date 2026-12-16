@@ -62,6 +62,44 @@
       });
     }
   });
+  // Pinochle transfer is private and reversible until Send four cards.
+  const apply=applyFamilyAction;
+  applyFamilyAction=function(pid,a){
+    if(a?.type!=='pinoStage')return apply.apply(this,arguments);
+    const g=gameState.family,seat=gameState.players.findIndex(p=>p.id===pid);
+    if(gameState.mode!=='pinochle'||gameState.status!=='playing'||seat!==gameState.turnIndex||
+       !gameState.players[seat]?.connected||!['Pass four to bidder','Return four'].includes(g.phase)||
+       a.round!==g.id||a.turn!==g.turn||!Array.isArray(a.ids)||!a.ids.length||a.ids.length>4||
+       new Set(a.ids).size!==a.ids.length||typeof a.back!=='boolean')return;
+    const rack=gameState.players[seat].rack,from=a.back?g.transfer:rack,to=a.back?rack:g.transfer;
+    if(!a.back&&to.length+a.ids.length>4)return;
+    const items=a.ids.map(id=>from.find(c=>c.id===id));if(items.some(c=>!c))return;
+    for(const c of items){from.splice(from.indexOf(c),1);to.push(c);}
+    g.turn++;broadcastState();scheduleBotIfNeeded();
+  };
+  function pinoDraft(me,v){
+    const h=hand(),row=h.querySelector('.castle-row'),rack=me.rack.slice().sort((a,b)=>a.suit-b.suit||a.rank-b.rank);
+    const visible=[...row.querySelectorAll('.castle-card')],picked=new Set();
+    if(visible.length!==rack.length)return;
+    const draft=cardElement(h,'div','','castle-row pino-draft');
+    draft.style.cssText='min-height:3rem;padding:.4rem;border:1px dashed #e9d290;border-radius:8px;';
+    cardElement(draft,'strong','Pass cards · '+v.selectedPass.length+'/4');
+    function send(ids,back){if(ids.length)sendAction({type:'pinoStage',round:v.id,turn:v.turn,ids,back});}
+    const refresh=()=>visible.forEach((b,i)=>{b.toggleAttribute('data-fg-selected',picked.has(rack[i].id));b.setAttribute('aria-pressed',String(picked.has(rack[i].id)));});
+    visible.forEach((old,i)=>{
+      const c=rack[i];let b=old;if(old.tagName!=='BUTTON'){b=document.createElement('button');b.className=old.className;b.innerHTML=old.innerHTML;old.replaceWith(b);visible[i]=b;}
+      b.type='button';b.onclick=()=>{if(picked.has(c.id))picked.delete(c.id);else if(picked.size+v.selectedPass.length<4)picked.add(c.id);refresh();};
+      FGDrag.bind(b,el=>within(el,draft),()=>send(picked.has(c.id)?[...picked]:[c.id],false),()=>picked.has(c.id)?visible.filter((_,j)=>picked.has(rack[j].id)):[b]);
+    });
+    v.selectedPass.forEach(c=>{
+      const b=cardElement(draft,'button',fgName(c),'castle-card'+([1,2].includes(c.suit)?' red':''));
+      b.type='button';b.title='Return '+fgName(c)+' to hand';b.onclick=()=>send([c.id],true);
+      FGDrag.bind(b,el=>el&&!draft.contains(el)?(within(el,h)||within(el,$("card-hand-dock"))):null,()=>send([c.id],true));
+    });
+    const stage=cardElement(draft,'button','Stage selected','castle-action');stage.onclick=()=>send([...picked],false);
+    for(const p of h.querySelectorAll('p,small'))if(/^(Selected \d+ of 4|Select by selecting)/.test(text(p)))p.remove();
+    action(h,/^Reset selection$/)?.remove();
+  }
   let key='',chosen=[];
   const groupModes=new Set(['president','yaniv','rummy500','canasta']);
   const original=renderFamily;
@@ -70,6 +108,16 @@
     if(!me||gameState.status!=='playing'||isHostDisconnected||gameState.tableWait||casinoModes.has(gameState.mode))return result;
     const mode=gameState.mode,view=isHost?fgView(gameState.players.indexOf(me)):gameState.family;
     if(!view?.choices?.length||!hand()||!table()||hand()===table())return result;
+    if(mode==='pinochle'&&['Pass four to bidder','Return four'].includes(view.phase)){pinoDraft(me,view);return result;}
+    if(mode==='oldmaid'){
+      for(const b of buttons(table()).filter(b=>b.classList.contains('back')&&b.title))FGDrag.bind(b,hit=>within(hit,$('card-hand-dock'))||within(hit,hand()),()=>b.click());
+      return result;
+    }
+    if(mode==='war'||mode==='slapjack'){
+      const own=table().querySelector('[data-back-owner="'+CSS.escape(myPlayerId)+'"] .status-deck'),flip=action(hand(),/^Flip/);
+      if(own&&flip)FGDrag.bind(own,el=>within(el,table())&&!own.contains(el)?table():null,()=>flip.click());
+      return result;
+    }
     if(groupModes.has(mode)&&view.choices.some(m=>/^(?:Play|Discard|Meld|Open ·) /.test(m.label))){
       const k=[gameState.code,mode,view.id,view.turn].join('/');
       if(key!==k){key=k;chosen=[];}

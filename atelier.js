@@ -73,12 +73,12 @@ const atelier = (() => {
         const located=choices.filter(c=>typeof c.target==='string'&&c.target.includes(','));
         const groups=[...new Set(located.map(c=>c.label))];
         if(!groups.includes(selection))selection=groups[0]||'';
-        if(mode==='qwirkle'&&groups.length){const preview=el(controls,'div',selection,'at-rack-preview');preview.setAttribute('aria-label','Selected tile '+selection);}
-        if(groups.length>1){
+
+        if(mode!=='qwirkle'&&groups.length>1){
           const label=el(controls,'label',cfg.pick||'Piece or orientation'),sel=el(label,'select');
           groups.forEach(g=>sel.add(new Option(g,g)));sel.value=selection;
           sel.onchange=()=>{selection=sel.value;renderGameTable();};
-        }else if(groups.length)text(controls,selection);
+        }else if(mode!=='qwirkle'&&groups.length)text(controls,selection);
         const active=located.filter(c=>c.label===selection),map=new Map(active.map(c=>[c.target,c.i]));
         cfg.board(stage,side,v,[...map.keys()],k=>move(map.get(k)),selection);
         if(['blokus','carcassonne','qwirkle'].includes(mode)&&map.size){
@@ -96,7 +96,7 @@ const atelier = (() => {
         const ordinary=choices.filter(c=>typeof c.target!=='string'||!c.target.includes(','));
         const claims=ordinary.filter(c=>c.label.startsWith('Claim '));
         if(claims.length){const label=el(controls,'label','Available routes'),select=el(label,'select');claims.forEach(c=>select.add(new Option(c.label.slice(6),c.i)));const b=el(controls,'button','Claim selected route','castle-action');b.disabled=isHostDisconnected;b.onclick=()=>move(Number(select.value));}
-        for(const c of ordinary.filter(c=>!c.label.startsWith('Claim '))){const b=el(controls,'button',c.label,'castle-action');b.type='button';b.disabled=isHostDisconnected;b.onclick=()=>move(c.i);}
+        for(const c of ordinary.filter(c=>!c.label.startsWith('Claim ')&&!(mode==='ticket'&&c.target?.kind==='draw'))){const b=el(controls,'button',c.label,'castle-action');b.type='button';b.disabled=isHostDisconnected;b.onclick=()=>move(c.i);}
         $('turn-status-text').textContent=actor.name+' · '+v.phase;
       }});
   }

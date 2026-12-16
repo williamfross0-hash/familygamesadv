@@ -16,3 +16,14 @@ Direct drag is a gesture alternative to an existing legal action, not an overrid
 
 ## Verification
 Local Chromium fixture using current development extension scripts: actual successful drops in chess, checkers, UNO, Draw Dominoes, Hearts three-card pass, Scrabble multi-tile draft and return, Qwirkle placement and return, Blokus, Carcassonne, Go, Connect Four and Reversi. Phone-size synthetic touch checks passed in UNO, Qwirkle and Draw Dominoes on a repeat; an initial Draw Dominoes touch attempt failed. Solitaire source registration verified, but a full drag game was not tested. Other modes received launch/source checks or code inspection only. No WAN multiplayer or live deployment test is implied by these results.
+
+## Direct destinations, second pass
+- Kings in the Corners and Sequence offer card-to-pile and card-to-square destinations, respectively; Rat-a-Tat Cat offers discard pickup and held-card-to-slot movement.
+- Pinochle has a private selected-card staging area. A group of up to four cards can be placed at once and reviewed before sending; staged cards can return individually.
+- Qwirkle uses actual selectable rack tiles, with horizontal or vertical group placement validated atomically by the host. The most recent draft tile can be returned. The redundant tile selector is removed.
+- Azul, Clue, Labyrinth, Sorry and Catan use generated legal moves at actual board destinations; former text-only choices are removed when represented by unambiguous direct moves. Multi-part or ambiguous moves retain an explicit selector.
+- Ticket to Ride uses selectable payment cards and route targets. The route selector remains an accessible alternative; train-card draws can be dragged to the hand.
+- War and Slapjack use a face-down deck gesture to flip; timed slap remains an explicit response.
+- The hidden Lantern Chronicles is unchanged.
+
+Any irreversible turn action is not a draft and cannot be dragged back. The host checks every new group action for current round, turn, actor, piece ownership, count and legal placement before mutating state.
