@@ -318,26 +318,24 @@
     if(!dockedSeat?.isConnected||!rackArea)return;
     const seat=dockedSeat;
     seat.style.top='0px';
+    seat.style.gridColumnStart=matchMedia('(min-width: 1100px) and (min-height: 650px)').matches?'1':'auto';
     const bottom=seat.getBoundingClientRect().bottom;
-    const available=rackArea.getBoundingClientRect().top-bottom;
+    // Compact layouts keep every seat in the normal grid above the board.
+    if (!matchMedia('(min-width: 1100px) and (min-height: 650px)').matches) return;
+    const available=rackArea.getBoundingClientRect().top-bottom-4;
     // Table zoom scales CSS offsets while DOM rectangles use viewport pixels.
     seat.style.top='100px';
     const scale=(seat.getBoundingClientRect().bottom-bottom)/100;
     // Its natural grid row is below all opponents, even on a crowded table.
     seat.style.top=Math.max(0,available/(scale||1))+'px';
-    // On narrow tables the board and the dock share the same horizontal space.
-    board.style.marginInlineStart='';
-    const box=board.getBoundingClientRect(),local=seat.getBoundingClientRect();
-    if(local.top<box.bottom && local.bottom>box.top && local.right>box.left && local.left<box.right)
-      board.style.marginInlineStart=(local.right-box.left+4)/(scale||1)+'px';
   }
   function dockLocalSeat(){
     if(!roster||!tileGame()){board.style.marginInlineStart='';dockedSeat=null;return;}
     const marker=[...roster.querySelectorAll('[data-back-owner]')].find(el=>el.dataset.backOwner===String(myPlayerId));
     dockedSeat=marker?.closest('.table-seat');
     if(!dockedSeat)return;
+    dockedSeat.dataset.localSeat='';
     dockedSeat.style.order='1';
-    dockedSeat.style.gridColumnStart='1';
     dockedSeat.style.position='relative';
     roster.style.overflow='visible';
     alignLocalSeat();
