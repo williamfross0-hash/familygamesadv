@@ -166,7 +166,8 @@
 /* The roster grid positions both opponents and the separately docked local seat.
    Paint the stat cards themselves so the grid's unused space stays invisible. */
 #screen-game[data-piece-type="tile"] #tabletop-area #table-seats {
-  background: transparent;
+  position: relative;
+  background: var(--opponent-outline, none) left top / auto no-repeat padding-box;
   border-color: transparent;
   box-shadow: none;
 }

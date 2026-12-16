@@ -314,8 +314,39 @@
   },true);
   const roster=$('table-seats');
   let dockedSeat=null;
+  // Follow the occupied rows, including the short last row on a full table.
+  // Seat offsets are in the roster's coordinate system at every table zoom.
+  function outlineOpponents(){
+    const rows=new Map();
+    for(const seat of roster.querySelectorAll('.table-seat:not([data-local-seat])')){
+      if(!seat.offsetWidth)continue;
+      const y=seat.offsetTop;
+      const row=rows.get(y)||{top:y,left:Infinity,right:0,bottom:0};
+      row.left=Math.min(row.left,seat.offsetLeft);
+      row.right=Math.max(row.right,seat.offsetLeft+seat.offsetWidth);
+      row.bottom=Math.max(row.bottom,y+seat.offsetHeight);
+      rows.set(y,row);
+    }
+    const bands=[...rows.values()].sort((a,b)=>a.top-b.top);
+    if(!bands.length){roster.style.removeProperty('--opponent-outline');return;}
+    const points=[];
+    const gap=2;
+    const edge=i=>i?(bands[i-1].bottom+bands[i].top)/2:bands[0].top-gap;
+    const end=i=>i+1<bands.length?edge(i+1):bands[i].bottom+gap;
+    for(let i=0;i<bands.length;i++){
+      const x=bands[i].right+gap;
+      points.push([x,edge(i)],[x,end(i)]);
+    }
+    for(let i=bands.length-1;i>=0;i--){
+      const x=bands[i].left-gap;
+      points.push([x,end(i)],[x,edge(i)]);
+    }
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+roster.clientWidth+'" height="'+roster.clientHeight+'"><polygon points="'+points.join(' ')+'" fill="none" stroke="#b1c7b6" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    roster.style.setProperty('--opponent-outline','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+  }
   function alignLocalSeat(){
     if(!dockedSeat?.isConnected||!rackArea)return;
+    outlineOpponents();
     const seat=dockedSeat;
     seat.style.top='0px';
     seat.style.gridColumnStart=matchMedia('(min-width: 1100px) and (min-height: 650px)').matches?'1':'auto';
