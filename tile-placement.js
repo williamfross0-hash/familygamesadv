@@ -78,15 +78,98 @@
     }
     return null;
   }
+  let sortKind=null;
+  const sortedSets=new Map();
+  for(const [id,kind] of [['btn-sort-runs','run'],['btn-sort-groups','group']]){
+    $(id)?.addEventListener('click',()=>{
+      sortKind=kind;
+      clearSelection();
+      // Run after the ordinary sort handler, including when a guest awaits a state update.
+      queueMicrotask(()=>{if(tileGame())renderGameTable();});
+    },true);
+  }
+  function layoutSortedRack(){
+    sortedSets.clear();
+    if(!tileGame()){sortKind=null;return;}
+    if(!sortKind)return;
+    const player=gameState.players.find(p=>p.id===myPlayerId);
+    if(!Array.isArray(player?.rack))return;
+    const nodes=[...rack.querySelectorAll('.rummy-tile[data-piece]')];
+    const byId=new Map(player.rack.map(t=>[t.id,t]));
+    const buckets=new Map(), jokers=[];
+    for(const node of nodes){
+      const tile=byId.get(node.dataset.piece);
+      if(!tile)continue;
+      if(tile.jokerType){jokers.push(tile);continue;}
+      const key=sortKind==='run'?tile.color:tile.number;
+      if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push(tile);
+    }
+    const sets=[];
+    function accept(tiles){
+      if(tiles.length<3||!validateSet(tiles,gameState.mode).valid)return false;
+      const ids=tiles.map(t=>t.id);
+      sets.push(ids);
+      for(const id of ids)sortedSets.set(id,ids);
+      return true;
+    }
+    // Take natural sets first. Duplicate copies remain available for another set.
+    for(const bucket of buckets.values()){
+      const lanes=[];
+      for(const tile of [...bucket].sort((a,b)=>a.number-b.number)){
+        const value=sortKind==='run'?tile.number:tile.color;
+        let lane=lanes.find(l=>!l.has(value));
+        if(!lane){lane=new Map();lanes.push(lane);}
+        lane.set(value,tile);
+      }
+      for(const lane of lanes){
+        const tiles=[...lane.values()];
+        for(let i=0;i<tiles.length;){
+          let end=tiles.length;
+          while(end>=i+3&&!accept(tiles.slice(i,end)))end--;
+          i=end>=i+3?end:i+1;
+        }
+      }
+    }
+    // Try a remaining joker with unmatched pairs, in each legal position.
+    for(const bucket of buckets.values()){
+      const rest=bucket.filter(t=>!sortedSets.has(t.id)).sort((a,b)=>a.number-b.number);
+      for(let i=0;i<rest.length&&jokers.length;i++){
+        if(sortedSets.has(rest[i].id))continue;
+        for(let j=i+1;j<rest.length;j++){
+          if(sortedSets.has(rest[j].id))continue;
+          const k=jokers.findIndex(joker=>[0,1,2].some(pos=>{
+            const candidate=[rest[i],rest[j]];
+            candidate.splice(pos,0,joker);
+            const result=validateSet(candidate,gameState.mode);
+            return result.valid&&result.type===sortKind&&accept(candidate);
+          }));
+          if(k>=0){jokers.splice(k,1);break;}
+        }
+      }
+    }
+    const lookup=new Map(nodes.map(n=>[n.dataset.piece,n]));
+    const loose=nodes.filter(n=>!sortedSets.has(n.dataset.piece)).map(n=>n.dataset.piece);
+    const sections=loose.length?[...sets,loose]:sets;
+    sections.forEach((ids,index)=>ids.forEach((id,i)=>{
+      const node=lookup.get(id);
+      node.style.marginInlineStart=index&&i===0?'clamp(7px, 1vw, 16px)':'';
+      rack.appendChild(node);
+    }));
+  }
   function selectionPayload(p){
-    return p?.source==='rack'&&chosen.includes(p.tileId)?{...p,tileIds:[...chosen]}:p;
+    if(p?.source!=='rack')return p;
+    const ids=sortedSets.get(p.tileId)||(chosen.includes(p.tileId)?chosen:null);
+    return ids?{...p,tileIds:[...ids]}:p;
   }
   function select(p){
     if(!active()||!p)return;
     reconcile();
     if(p.source==='rack'){
       if(selectedTile?.source!=='rack')chosen=[];
-      chosen=chosen.includes(p.tileId)?chosen.filter(id=>id!==p.tileId):[...chosen,p.tileId];
+      const set=sortedSets.get(p.tileId);
+      if(set)chosen=set.every(id=>chosen.includes(id))?[]:[...set];
+      else chosen=chosen.includes(p.tileId)?chosen.filter(id=>id!==p.tileId):[...chosen.filter(id=>!sortedSets.has(id)),p.tileId];
       selectedTile=chosen.length?{source:'rack',tileId:chosen[0]}:null;
     }else{
       chosen=[];
@@ -229,10 +312,37 @@
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&active()&&selectedTile){clearSelection();renderGameTable();}
   },true);
+  const roster=$('table-seats');
+  let dockedSeat=null;
+  function alignLocalSeat(){
+    if(!dockedSeat?.isConnected||!rackArea)return;
+    const seat=dockedSeat;
+    seat.style.top='0px';
+    const available=rackArea.getBoundingClientRect().top-seat.getBoundingClientRect().bottom;
+    // Its natural grid row is below all opponents, even on a crowded table.
+    seat.style.top=Math.max(0,available)+'px';
+  }
+  function dockLocalSeat(){
+    if(!roster||!tileGame())return;
+    const marker=[...roster.querySelectorAll('[data-back-owner]')].find(el=>el.dataset.backOwner===String(myPlayerId));
+    dockedSeat=marker?.closest('.table-seat');
+    if(!dockedSeat)return;
+    dockedSeat.style.order='1';
+    dockedSeat.style.gridColumnStart='1';
+    dockedSeat.style.position='relative';
+    roster.style.overflow='visible';
+    alignLocalSeat();
+  }
+  if(roster&&rackArea){
+    const observer=new ResizeObserver(alignLocalSeat);
+    for(const el of [roster,tabletop,rackArea])observer.observe(el);
+  }
   const render=renderGameTable;
   renderGameTable=function(...args){
     reconcile();
     const result=render.apply(this,args);
+    layoutSortedRack();
+    dockLocalSeat();
     board.tabIndex=active()?0:-1;
     board.classList.toggle('direct-placement-select',!!(active()&&selectedTile));
     if(active()){
