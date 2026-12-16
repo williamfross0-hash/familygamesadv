@@ -344,11 +344,24 @@
     const observer=new ResizeObserver(alignLocalSeat);
     for(const el of [roster,tabletop,rackArea])observer.observe(el);
   }
+  const turnLabel=document.createElement('span');
+  turnLabel.className='tile-turn-label';
+  turnLabel.setAttribute('role','status');
+  turnLabel.hidden=true;
+  $('btn-sort-groups')?.after(turnLabel);
+  function updateTurnLabel(){
+    if(!rackArea)return;
+    rackArea.toggleAttribute('data-tile-turn-label',!!tileGame());
+    const mine=!!active();
+    turnLabel.hidden=!mine;
+    turnLabel.textContent=mine?'It’s your turn!':'';
+  }
   const render=renderGameTable;
   renderGameTable=function(...args){
     reconcile();
     const result=render.apply(this,args);
     layoutSortedRack();
+    updateTurnLabel();
     dockLocalSeat();
     board.tabIndex=active()?0:-1;
     board.classList.toggle('direct-placement-select',!!(active()&&selectedTile));
