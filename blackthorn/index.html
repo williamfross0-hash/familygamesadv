@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex">
   <meta name="description" content="Explore a drowned chapel, free a bound knight, and discover whose name the village forgot.">
   <title>The Bell Beneath Blackthorn · The Lantern Chronicles</title>
-  <link rel="stylesheet" href="style.css?v=lantern-rollout">
+  <link rel="stylesheet" href="style.css?v=viewport-3">
   <script src="story.js?v=lantern-rollout" defer></script>
   <script src="trap-motion.js?v=1" defer></script>
   <script src="play.js?v=lantern-rollout-2" defer></script>
-  <script src="extras.js?v=route-map-epilogue-1" defer></script>
+  <script src="extras.js?v=archivist-2" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -33,13 +33,13 @@
     </div>
     <div class="layout">
       <div class="primary">
-        <section id="scene" class="scene" aria-labelledby="location">
+        <div class="scene-frame"><section id="scene" class="scene" aria-labelledby="location">
           <img id="illustration" src="art/nave.webp" width="1097" height="478" alt="">
           <div class="scene-shade"></div>
           <div id="targets" class="targets"></div>
           <div id="death-replay" hidden aria-hidden="true"><img id="death-art" alt=""><canvas id="death-motion"></canvas></div>
           <div class="scene-caption"><h2 id="location" tabindex="-1">Flooded nave</h2></div>
-        </section>
+        </section></div>
         <nav id="travel" aria-label="Chapel locations"></nav>
         <section class="story" aria-label="Current scene">
           <p id="narration"></p>
