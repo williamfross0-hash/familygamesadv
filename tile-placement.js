@@ -54,7 +54,7 @@
   newSet.hidden=true;newSet.tabIndex=-1;newSet.setAttribute('aria-hidden','true');
   board.setAttribute('role','region');
   board.setAttribute('aria-description','Select one or more rack tiles, then press Enter or Space here to start a set.');
-  rack.setAttribute('aria-description','Select tiles in playing order, then drag any selected tile. Select again to deselect. Return tiles placed this turn by dragging them here.');
+  rack.setAttribute('aria-description','Click a tile in a sorted set to select it alone. Hold for half a second to select the whole sorted set. Drag any highlighted tile to move the selection. Select a loose tile again to deselect it. Return tiles placed this turn by dragging them here.');
   let chosen=[], key=null, drag=null, gesture=null, blocked=null, blockUntil=0;
   const turnKey=()=>active() ? [gameState.code,gameState.tileRoundId,gameState.tilePlacementToken,gameState.turnIndex].join('|') : null;
   function clearSelection(){chosen=[];selectedTile=null;dragPayload=null;}
@@ -159,7 +159,7 @@
   }
   function selectionPayload(p){
     if(p?.source!=='rack')return p;
-    const ids=sortedSets.get(p.tileId)||(chosen.includes(p.tileId)?chosen:null);
+    const ids=chosen.includes(p.tileId)?chosen:null;
     return ids?{...p,tileIds:[...ids]}:p;
   }
   function select(p){
@@ -168,7 +168,7 @@
     if(p.source==='rack'){
       if(selectedTile?.source!=='rack')chosen=[];
       const set=sortedSets.get(p.tileId);
-      if(set)chosen=set.every(id=>chosen.includes(id))?[]:[...set];
+      if(set)chosen=[p.tileId];
       else chosen=chosen.includes(p.tileId)?chosen.filter(id=>id!==p.tileId):[...chosen.filter(id=>!sortedSets.has(id)),p.tileId];
       selectedTile=chosen.length?{source:'rack',tileId:chosen[0]}:null;
     }else{
@@ -232,7 +232,7 @@
     reconcile();
     const tile=e.target.closest('.rummy-tile[data-piece]'),p=payloadFrom(tile);
     if(!p)return;
-    cleanDrag();
+    cleanTouch();cleanDrag();
     drag={payload:selectionPayload(p),key:turnKey(),ghost:null};
     e.dataTransfer.setData('text/plain',p.tileId);e.dataTransfer.effectAllowed='move';
     if(drag.payload.tileIds?.length>1){
@@ -280,17 +280,51 @@
     if(e.target!==board||e.repeat||!['Enter',' '].includes(e.key)||!active()||!selectedTile)return;
     e.preventDefault();place(selectionPayload(selectedTile),{type:'new_set'});
   });
-  function cleanTouch(){gesture?.ghost?.remove();gesture=null;clearHighlight();}
+  function paintSelection(){
+    if(active()){
+      for(const tile of rack.querySelectorAll('.rummy-tile')){
+        const i=chosen.indexOf(tile.dataset.piece);
+        tile.classList.toggle('selected',i>=0);
+        tile.setAttribute('aria-pressed',String(i>=0));
+        if(i>=0)tile.dataset.selectionOrder=String(i+1);
+        else delete tile.dataset.selectionOrder;
+      }
+      if(chosen.length>1)$('turn-status-text').textContent=chosen.length+' tiles selected — drag any selected tile onto the table, or use a set’s + button.';
+    }
+  }
+  function cleanTouch(){clearTimeout(gesture?.holdTimer);gesture?.ghost?.remove();gesture=null;clearHighlight();}
   document.addEventListener('pointerdown',e=>{
-    if(e.pointerType!=='touch'||!e.isPrimary||!active())return;
+    if(!e.isPrimary||e.button!==0||!active())return;
     const tile=e.target.closest('.rummy-tile[data-piece]'),p=payloadFrom(tile);if(!p)return;
     reconcile();cleanTouch();
-    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,tile,payload:selectionPayload(p),single:p,key:turnKey(),ghost:null};
+    blocked=null;blockUntil=0;
+    const set=p.source==='rack'&&sortedSets.get(p.tileId);
+    if(e.pointerType==='mouse'&&!set)return;
+    gesture={native:e.pointerType==='mouse',held:false,id:e.pointerId,x:e.clientX,y:e.clientY,tile,payload:selectionPayload(p),single:p,key:turnKey(),ghost:null};
+    if(set){
+      const press=gesture;
+      press.holdTimer=setTimeout(()=>{
+        const current=sortedSets.get(p.tileId);
+        if(gesture!==press||press.key!==turnKey()||!current||
+           current.length!==set.length||!current.every((id,i)=>id===set[i]))return;
+        chosen=[...current];
+        selectedTile={source:'rack',tileId:p.tileId};
+        press.payload=selectionPayload(p);
+        press.held=true;
+        // Keep the pressed DOM node attached for the browser's native drag.
+        paintSelection();
+      },500);
+    }
+  },true);
+  document.addEventListener('contextmenu',e=>{
+    if(gesture&&!gesture.native&&gesture.tile.contains(e.target))e.preventDefault();
   },true);
   document.addEventListener('pointermove',e=>{
     if(!gesture||gesture.id!==e.pointerId)return;
     if(!active()||gesture.key!==turnKey()){cleanTouch();return;}
     if(!gesture.ghost&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<9)return;
+    clearTimeout(gesture.holdTimer);
+    if(gesture.native)return;
     if(!gesture.ghost){
       try{gesture.tile.setPointerCapture(e.pointerId)}catch{}
       const g=ghostFor(gesture.tile,gesture.payload);document.body.appendChild(g);gesture.ghost=g;
@@ -302,13 +336,18 @@
   },{capture:true,passive:false});
   document.addEventListener('pointerup',e=>{
     if(!gesture||gesture.id!==e.pointerId)return;
-    const {ghost,payload,tile,single,key:gkey}=gesture,el=document.elementFromPoint(e.clientX,e.clientY);
+    if(gesture.native){
+      if(gesture.held){blocked=gesture.tile.dataset.piece;blockUntil=performance.now()+350;}
+      cleanTouch();return;
+    }
+    const {ghost,payload,tile,single,held,key:gkey}=gesture,el=document.elementFromPoint(e.clientX,e.clientY);
     const valid=active()&&gkey===turnKey(),d=ghost&&valid?destination(el,e.clientX,payload):null;
     cleanTouch();blocked=tile.dataset.piece;blockUntil=performance.now()+350;e.preventDefault();
     if(ghost){if(d)place(payload,d);}
-    else if(valid)select(single);
+    else if(valid&&!held)select(single);
   },true);
-  document.addEventListener('pointercancel',cleanTouch,true);
+  document.addEventListener('pointercancel',e=>{if(gesture?.id===e.pointerId)cleanTouch();},true);
+  window.addEventListener('blur',cleanTouch);
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&active()&&selectedTile){clearSelection();renderGameTable();}
   },true);
@@ -396,16 +435,8 @@
     dockLocalSeat();
     board.tabIndex=active()?0:-1;
     board.classList.toggle('direct-placement-select',!!(active()&&selectedTile));
-    if(active()){
-      for(const tile of rack.querySelectorAll('.rummy-tile')){
-        const i=chosen.indexOf(tile.dataset.piece);
-        tile.classList.toggle('selected',i>=0);
-        tile.setAttribute('aria-pressed',String(i>=0));
-        if(i>=0)tile.dataset.selectionOrder=String(i+1);
-        else delete tile.dataset.selectionOrder;
-      }
-      if(chosen.length>1)$('turn-status-text').textContent=chosen.length+' tiles selected — drag any selected tile onto the table, or use a set’s + button.';
-    }
+    paintSelection();
     return result;
   };
 })();
+
