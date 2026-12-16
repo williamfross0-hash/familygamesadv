@@ -5,6 +5,7 @@ Direct drag is a gesture alternative to an existing legal action, not an overrid
 - Four tile editions retain the existing atomic multi-tile placement and individual rack return.
 - Chess/checkers: drag one legal piece onto a legal square; pawn promotion still prompts for the promotion piece.
 - Solitaire: drag a legal card or ordered run to a column or foundation; undo remains available.
+- Go, Connect Four and Reversi: drag a stone/disc from your own supply to a legal intersection, column or square.
 - Domino variants: drop a playable domino on a legal end, branch or train; the host recomputes legal choices.
 - Hearts/Castle/Cribbage: use the existing legal multi-card selection and drag to commit the group. Trick and pegging phases use single-card play.
 - UNO, Spades, Gin, Skip-Bo and eligible card-based Family table renderers: drag playable cards onto the table or pile; some staged actions still require a destination choice.
@@ -14,4 +15,4 @@ Direct drag is a gesture alternative to an existing legal action, not an overrid
 - Automatic movement, hidden-card picking, bidding, dice, voting, memory matching, and adventure interactions retain their existing rule-specific controls.
 
 ## Verification
-Local Chromium fixture using current development extension scripts: actual successful drops in chess, checkers, UNO, Draw Dominoes, Hearts three-card pass, Scrabble multi-tile draft and return, Qwirkle placement and return, Blokus, and Carcassonne. Solitaire source registration verified, but a full drag game was not tested. Other modes received launch/source checks or code inspection only. No WAN multiplayer or live deployment test is implied by these results.
+Local Chromium fixture using current development extension scripts: actual successful drops in chess, checkers, UNO, Draw Dominoes, Hearts three-card pass, Scrabble multi-tile draft and return, Qwirkle placement and return, Blokus, Carcassonne, Go, Connect Four and Reversi. Phone-size synthetic touch checks passed in UNO, Qwirkle and Draw Dominoes on a repeat; an initial Draw Dominoes touch attempt failed. Solitaire source registration verified, but a full drag game was not tested. Other modes received launch/source checks or code inspection only. No WAN multiplayer or live deployment test is implied by these results.
