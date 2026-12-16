@@ -318,9 +318,13 @@
     if(!dockedSeat?.isConnected||!rackArea)return;
     const seat=dockedSeat;
     seat.style.top='0px';
-    const available=rackArea.getBoundingClientRect().top-seat.getBoundingClientRect().bottom;
+    const bottom=seat.getBoundingClientRect().bottom;
+    const available=rackArea.getBoundingClientRect().top-bottom;
+    // Table zoom scales CSS offsets while DOM rectangles use viewport pixels.
+    seat.style.top='100px';
+    const scale=(seat.getBoundingClientRect().bottom-bottom)/100;
     // Its natural grid row is below all opponents, even on a crowded table.
-    seat.style.top=Math.max(0,available)+'px';
+    seat.style.top=Math.max(0,available/(scale||1))+'px';
   }
   function dockLocalSeat(){
     if(!roster||!tileGame())return;
