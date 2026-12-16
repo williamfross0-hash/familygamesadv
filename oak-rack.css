@@ -32,3 +32,9 @@
   }
   #screen-game[data-piece-type="tile"] #player-rack {border-radius:5px}
 }
+/* The empty tabletop is a large, forgiving placement target. */
+#screen-game[data-piece-type="tile"] #board-sets-container.direct-placement-select {cursor:copy}
+#screen-game[data-piece-type="tile"] #board-sets-container.direct-placement-ready {outline:2px dashed #ffd88a;outline-offset:-2px;border-radius:.6rem}
+#screen-game[data-piece-type="tile"] #board-sets-container .direct-placement-target {outline:3px solid #ffda82;outline-offset:-2px}
+#screen-game[data-piece-type="tile"] :is(#board-sets-container,#player-rack) .rummy-tile[draggable="true"] {touch-action:none}
+.tile-drag-ghost {position:fixed!important;z-index:99999!important;pointer-events:none!important;transform:translate(-50%,-70%)!important;opacity:.92;box-shadow:0 5px 12px #0007!important}
