@@ -297,7 +297,8 @@
   }
   const done=button('Done',()=>incoming.hidePopover());incoming.append(done);
 
-  const review=!!window.practiceStore && new URLSearchParams(location.search).get('mascotReview')==='1';
+  const reviewMode=window.practiceStore && new URLSearchParams(location.search).get('mascotReview');
+  const review=reviewMode==='1' || reviewMode==='eight';
   function opponents(){
     return gameState.players.filter(p=>p.id!==myPlayerId && (review || seat(p.id)));
   }
@@ -577,6 +578,18 @@
     positionCheer();
     endCheer=setTimeout(dismiss,7000);
     return popup;
+  }
+  if(reviewMode==='eight'){
+    let effect=0;
+    setInterval(()=>{
+      if(document.hidden || !playing())return;
+      const opponent=gameState.players.find(p=>p.id!==myPlayerId);
+      if(!opponent)return;
+      if(effect===0)showPoke(opponent.name,'fox','boop',opponent.id);
+      if(effect===1)window.mascotVisits.react(opponent,'Nice play!','fox');
+      if(effect===2)displayCheer();
+      effect=(effect+1)%3;
+    },9000);
   }
   function scheduleCheer(){
     if(!playing()){
