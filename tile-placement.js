@@ -325,9 +325,14 @@
     const scale=(seat.getBoundingClientRect().bottom-bottom)/100;
     // Its natural grid row is below all opponents, even on a crowded table.
     seat.style.top=Math.max(0,available/(scale||1))+'px';
+    // On narrow tables the board and the dock share the same horizontal space.
+    board.style.marginInlineStart='';
+    const box=board.getBoundingClientRect(),local=seat.getBoundingClientRect();
+    if(local.top<box.bottom && local.bottom>box.top && local.right>box.left && local.left<box.right)
+      board.style.marginInlineStart=(local.right-box.left+4)/(scale||1)+'px';
   }
   function dockLocalSeat(){
-    if(!roster||!tileGame())return;
+    if(!roster||!tileGame()){board.style.marginInlineStart='';dockedSeat=null;return;}
     const marker=[...roster.querySelectorAll('[data-back-owner]')].find(el=>el.dataset.backOwner===String(myPlayerId));
     dockedSeat=marker?.closest('.table-seat');
     if(!dockedSeat)return;
