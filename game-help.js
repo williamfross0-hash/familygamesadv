@@ -64,13 +64,15 @@ const familyTurnGuides = {
 
 for (const [id, opening, special] of [
   ['classic',30,'A regular joker can fill a missing tile.'],
-  ['twist',30,'A double joker fills two consecutive numbers. A color-change joker switches the color of a run. A mirror joker lets the tiles on one side reflect the other.'],
-  ['tournament',40,'You have 60 seconds per turn. Running out of time draws three penalty tiles. Each joker left on your rack costs 50 points.'],
+  ['twist',30,'A double joker fills two consecutive numbers in a run or two missing colors in a group. A color-change joker switches the color of a run. A mirror joker lets the tiles on one side reflect the other.'],
+  ['tournament',40,'You have 60 seconds per turn. If no legal play remains at timeout, draw three penalty tiles. Each joker left on your rack costs 50 points.'],
   ['megawrap',30,'A run can continue from 13 back to 1. For example, 12, 13, 1 and 2 in the same color form a run.']
 ]) familyTurnGuides[id]=[
   'Empty your rack. Make groups of three or four equal numbers in different colors, or runs of at least three consecutive numbers in one color.',
   'For your first play, use only your own tiles and put down at least '+opening+' points in valid sets. After that you may add tiles or rearrange sets. Leave every set valid when you end your turn.',
-  special+' If you cannot play, choose Draw Tile. Draw one and your turn ends.'
+  special+' If you cannot play, choose Draw Tile. Draw one and your turn ends.',
+  'At timeout, completed legal independent sets stay. Unfinished moves return or are restored. The opening points still apply. If no legal play remains, '+(id==='tournament'?'draw three tiles.':'draw one tile, or three for an unfinished or insufficient meld.'),
+  'When nobody can play and the pool is empty, the lowest rack value wins. Each opponent loses only the difference from the winner’s rack value.'
 ];
 
 window.addEventListener('DOMContentLoaded', () => {
