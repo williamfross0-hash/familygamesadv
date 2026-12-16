@@ -245,7 +245,8 @@
 #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .studio-seat > .studio-pet {
   position: relative;
   inset: auto !important;
-  margin: 0;
+  align-self: flex-end;
+  margin: 0 2px 0 0;
   height: min(var(--portrait-side),calc((var(--seat-side) - 12px) / var(--seat-pet-count,1)));
   flex: none;
 }
