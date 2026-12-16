@@ -386,28 +386,15 @@
     const gift=item.phrase==='For You!!!'||item.phrase==='HUG';
     const visit=createVisit(item.name,item.pet,item.phrase,!gift,item.still);
     const {layer}=visit;
-    if(gift)handGiftVisit(visit,rightmostPortrait(),item.still||wallet.stillMascot,item.phrase);
+    layer.classList.add('compact-reaction');
+    const portrait=rightmostPortrait(),placement=reactionPlacement(portraitBounds(portrait));
+    if(gift)handGiftVisit(visit,portrait,item.still||wallet.stillMascot,item.phrase,placement);
     else {
-      layer.classList.add('mascot-reaction');
-      const portrait=rightmostPortrait(),rect=portraitBounds(portrait);
-      if(rect){
-        // Place the reaction immediately to the right of the last mascot,
-        // or above/below it when the right edge is too close.
-        const size=rect.width;
-        const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
-        const bound=(v,min,max)=>Math.max(min,Math.min(max,v));
-        const fitsRight=rect.right+size+8<=innerWidth;
-        const cx=fitsRight?rect.right+size/2+5:x;
-        const cy=fitsRight?y:(rect.bottom+size+8<=innerHeight?rect.bottom+size/2+5:rect.top-size/2-5);
-        layer.classList.add('seat-reaction');
-        layer.style.setProperty('--reaction-x',bound(cx,size/2,innerWidth-size/2)+'px');
-        layer.style.setProperty('--reaction-y',bound(cy,size/2,innerHeight-size/2)+'px');
-        layer.style.setProperty('--portrait',size+'px');
-        const bx=bound(cx-visit.balloon.offsetWidth/2,4,innerWidth-visit.balloon.offsetWidth-4);
-        const by=bound(cy-size/2-visit.balloon.offsetHeight-6>=4?cy-size/2-visit.balloon.offsetHeight-6:cy+size/2+6,4,innerHeight-visit.balloon.offsetHeight-4);
-        layer.style.setProperty('--reaction-balloon-x',bx+'px');
-        layer.style.setProperty('--reaction-balloon-y',by+'px');
-      }
+      layer.classList.add('mascot-reaction','seat-reaction');
+      layer.style.setProperty('--reaction-x',placement.cx+'px');
+      layer.style.setProperty('--reaction-y',placement.cy+'px');
+      layer.style.setProperty('--portrait',placement.size+'px');
+      positionReactionBubble(visit.balloon,placement);
     }
     layer.dataset.sender=item.sender;
     if(!item.pet)layer.classList.add('words-only');
