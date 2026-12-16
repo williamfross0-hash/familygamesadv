@@ -184,3 +184,14 @@
   font:bold .8rem/1.2 system-ui;
   white-space:nowrap;
 }
+
+/* Give the rack owner's card a little more room inside its grid track. */
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats .table-seat[data-local-seat] {
+  padding-block: calc(.3rem + 3px);
+}
+@media (min-width:1100px) and (min-height:650px) {
+  #screen-game[data-piece-type="tile"] #table-seats:has(.table-seat:nth-child(5)) .table-seat[data-local-seat] {
+    width:110%;
+    justify-self:start;
+  }
+}
