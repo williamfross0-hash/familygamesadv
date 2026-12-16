@@ -378,6 +378,9 @@
         startOfflineRoom();
         for(let n=gameState.players.length;n<8;n++)$('btn-add-bot').click();
         wallet.mascots=['dragon','fox','penguin'];wallet.mascot=wallet.mascots[0];saveWallet();
+        for(const p of gameState.players.filter(p=>p.isBot)){
+          p.studio={...p.studio,pets:['fox','rabbit'],pet:'fox'};
+        }
         startNewRound();
         return;
       }
