@@ -16,12 +16,16 @@
   restoreTurnSnapshot=function(...args){const r=restore.apply(this,args);renewToken();return r;};
   sanitizeStateForPlayer=function(...args){
     const state=sanitize.apply(this,args);
-    if(tileGame())state.tilePlacementToken=gameState.tilePlacementToken;
+    if(tileGame()){
+      state.tilePlacementToken=gameState.tilePlacementToken;
+      state.turnPlacedTileIds=[...(gameState.turnPlacedTileIds||[])];
+    }
     return state;
   };
   const apply=applyMoveAction;
   applyMoveAction=function(playerId,action){
-    if(action?.type!=='place_rack_group')return apply.apply(this,arguments);
+    const returning=action?.type==='return_board_group';
+    if(!returning&&action?.type!=='place_rack_group')return apply.apply(this,arguments);
     if(!isHost||!tileGame()||gameState.status!=='playing'||gameState.tableWait)return;
     const player=gameState.players[gameState.turnIndex];
     if(!player||player.id!==playerId)return sendToastToPlayer(playerId,'It is not your turn right now.','warn');
@@ -29,9 +33,22 @@
     const ids=action.tileIds;
     if(!gameState.tilePlacementToken||action.turnToken!==gameState.tilePlacementToken)
       return reject('This selection belongs to an earlier turn. Select your tiles again.');
-    if(!Array.isArray(ids)||ids.length<2||ids.length>player.rack.length||
+    if(!Array.isArray(ids)||ids.length<2||(!returning&&ids.length>player.rack.length)||
        ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)
       return reject('Invalid tile selection.');
+    if(returning){
+      const set=gameState.board.find(s=>s.uid===action.fromSetUid);
+      const eligible=returnableTiles(set);
+      if(ids.length!==eligible.length||!eligible.every((id,i)=>id===ids[i]))
+        return reject('The table set changed. Select it again.');
+      const moved=new Set(ids);
+      player.rack.push(...set.tiles.filter(t=>moved.has(t.id)));
+      set.tiles=set.tiles.filter(t=>!moved.has(t.id));
+      if(!set.tiles.length)gameState.board=gameState.board.filter(s=>s!==set);
+      gameState.turnPlacedTileIds=gameState.turnPlacedTileIds.filter(id=>!moved.has(id));
+      broadcastState();
+      return;
+    }
     const lookup=new Map(player.rack.map(t=>[t.id,t]));
     if(ids.some(id=>!lookup.has(id)))return reject('Some selected tiles are no longer on your rack.');
     let target=null;
@@ -54,13 +71,17 @@
   newSet.hidden=true;newSet.tabIndex=-1;newSet.setAttribute('aria-hidden','true');
   board.setAttribute('role','region');
   board.setAttribute('aria-description','Select one or more rack tiles, then press Enter or Space here to start a set.');
-  rack.setAttribute('aria-description','Click a tile in a sorted set to select it alone. Hold for half a second to select the whole sorted set. Drag any highlighted tile to move the selection. Select a loose tile again to deselect it. Return tiles placed this turn by dragging them here.');
+  rack.setAttribute('aria-description','Click a tile in a sorted set to select it alone. Hold for half a second to select the whole sorted set. Drag any highlighted tile to move the selection. Select a loose tile again to deselect it. On the table, hold a tile you played this turn to select all returnable tiles in its set. Drag them here to return them together.');
   let chosen=[], key=null, drag=null, gesture=null, blocked=null, blockUntil=0;
   const turnKey=()=>active() ? [gameState.code,gameState.tileRoundId,gameState.tilePlacementToken,gameState.turnIndex].join('|') : null;
   function clearSelection(){chosen=[];selectedTile=null;dragPayload=null;}
   function reconcile(){
     const now=turnKey();
     if(!now||now!==key){clearSelection();key=now;}
+    if(selectedTile?.source==='board'&&selectedTile.tileIds){
+      const ids=holdSet(selectedTile);
+      if(!ids||ids.length!==selectedTile.tileIds.length||ids.some((id,i)=>id!==selectedTile.tileIds[i]))clearSelection();
+    }
     if(!selectedTile||selectedTile.source!=='rack')chosen=[];
     if(chosen.length){
       const ids=new Set(gameState.players[gameState.turnIndex].rack.map(t=>t.id));
@@ -157,7 +178,18 @@
       rack.appendChild(node);
     }));
   }
+  function returnableTiles(set){
+    const placed=new Set(gameState.turnPlacedTileIds);
+    return set?set.tiles.filter(t=>placed.has(t.id)).map(t=>t.id):[];
+  }
+  function holdSet(p){
+    if(p.source==='rack')return sortedSets.get(p.tileId);
+    const ids=returnableTiles(gameState.board.find(s=>s.uid===p.setUid));
+    return ids.length>1&&ids.includes(p.tileId)?ids:null;
+  }
   function selectionPayload(p){
+    if(p?.source==='board'&&selectedTile?.source==='board'&&selectedTile.setUid===p.setUid&&
+       selectedTile.tileIds?.includes(p.tileId))return {...p,tileIds:[...selectedTile.tileIds]};
     if(p?.source!=='rack')return p;
     const ids=chosen.includes(p.tileId)?chosen:null;
     return ids?{...p,tileIds:[...ids]}:p;
@@ -173,13 +205,14 @@
       selectedTile=chosen.length?{source:'rack',tileId:chosen[0]}:null;
     }else{
       chosen=[];
-      selectedTile=selectedTile?.source==='board'&&selectedTile.tileId===p.tileId?null:p;
+      selectedTile=p;
     }
     renderGameTable();
   }
   function destination(el,x,p){
     if(!el||!p)return null;
     if(rack.contains(el)||rackArea?.contains(el))return p.source==='board'?{type:'return_to_rack'}:null;
+    if(p.source==='board'&&p.tileIds?.length>1)return null;
     if(!tabletop.contains(el)||$('table-seats')?.contains(el)||$('castle-table')?.contains(el))return null;
     if(board.contains(el)){
       const box=el.closest('#board-sets-container > div'),tile=box?.querySelector('.rummy-tile[data-piece]');
@@ -195,9 +228,13 @@
   }
   function place(p,target){
     if(!active()||!p||!target)return;
+    const returning=p.source==='board'&&p.tileIds?.length>1;
+    if(returning&&target.type!=='return_to_rack')return;
     const token=gameState.tilePlacementToken;
     clearSelection();
-    if(p.tileIds?.length>1){
+    if(returning){
+      sendAction({type:'return_board_group',fromSetUid:p.setUid,tileIds:p.tileIds,turnToken:token});
+    }else if(p.tileIds?.length>1){
       sendAction({type:'place_rack_group',tileIds:p.tileIds,turnToken:token,
         destination:target.type,targetSetUid:target.targetSetUid,position:target.position});
     }else sendAction({...target,source:p.source,tileId:p.tileId,fromSetUid:p.setUid});
@@ -219,7 +256,9 @@
     const group=document.createElement('div');group.className='tile-group-ghost';
     const ids=p.tileIds||[p.tileId],r=tile.getBoundingClientRect();
     for(const id of ids){
-      const node=p.source==='rack'?[...rack.querySelectorAll('.rummy-tile')].find(t=>t.dataset.piece===id):tile;
+      const area=p.source==='rack'?rack:board;
+      const piece=p.source==='rack'?id:p.setUid+'/'+id;
+      const node=[...area.querySelectorAll('.rummy-tile')].find(t=>t.dataset.piece===piece);
       if(!node)continue;
       const clone=node.cloneNode(true);clone.classList.remove('selected');clone.style.width=r.width+'px';
       clone.style.height=r.height+'px';group.appendChild(clone);
@@ -265,6 +304,7 @@
     // Existing accessible plus buttons place the full selection as well.
     const plus=e.target.closest('button');
     if(plus&&board.contains(plus)&&plus.title.startsWith('Place selected tile')){
+      if(sel.source==='board'&&sel.tileIds?.length>1){e.preventDefault();e.stopImmediatePropagation();return;}
       const box=plus.closest('#board-sets-container > div'),d=destination(box,e.clientX,sel);
       if(d?.type==='move_to_set'){
         e.preventDefault();e.stopImmediatePropagation();place(sel,{...d,position:plus.title.includes('start')?'start':'end'});
@@ -289,6 +329,15 @@
         if(i>=0)tile.dataset.selectionOrder=String(i+1);
         else delete tile.dataset.selectionOrder;
       }
+      const tableSelection=selectedTile?.source==='board'?selectedTile:null;
+      const tableIds=new Set(tableSelection?.tileIds||[tableSelection?.tileId]);
+      for(const tile of board.querySelectorAll('.rummy-tile[data-piece]')){
+        const p=payloadFrom(tile);
+        const picked=!!p&&p.setUid===tableSelection?.setUid&&tableIds.has(p.tileId);
+        tile.classList.toggle('selected',picked);
+        tile.setAttribute('aria-pressed',String(picked));
+      }
+      if(tableSelection?.tileIds)$('turn-status-text').textContent=tableIds.size+' tiles selected — drag them back to your rack.';
       if(chosen.length>1)$('turn-status-text').textContent=chosen.length+' tiles selected — drag any selected tile onto the table, or use a set’s + button.';
     }
   }
@@ -298,17 +347,17 @@
     const tile=e.target.closest('.rummy-tile[data-piece]'),p=payloadFrom(tile);if(!p)return;
     reconcile();cleanTouch();
     blocked=null;blockUntil=0;
-    const set=p.source==='rack'&&sortedSets.get(p.tileId);
+    const set=holdSet(p);
     if(e.pointerType==='mouse'&&!set)return;
     gesture={native:e.pointerType==='mouse',held:false,id:e.pointerId,x:e.clientX,y:e.clientY,tile,payload:selectionPayload(p),single:p,key:turnKey(),ghost:null};
     if(set){
       const press=gesture;
       press.holdTimer=setTimeout(()=>{
-        const current=sortedSets.get(p.tileId);
+        const current=holdSet(p);
         if(gesture!==press||press.key!==turnKey()||!current||
            current.length!==set.length||!current.every((id,i)=>id===set[i]))return;
-        chosen=[...current];
-        selectedTile={source:'rack',tileId:p.tileId};
+        chosen=p.source==='rack'?[...current]:[];
+        selectedTile=p.source==='rack'?p:{...p,tileIds:[...current]};
         press.payload=selectionPayload(p);
         press.held=true;
         // Keep the pressed DOM node attached for the browser's native drag.
@@ -439,4 +488,5 @@
     return result;
   };
 })();
+
 
