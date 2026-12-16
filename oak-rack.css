@@ -162,3 +162,24 @@
   border-inline-start: 3px solid #e7c780;
   background-color: #244b43;
 }
+
+/* The roster grid positions both opponents and the separately docked local seat.
+   Paint the stat cards themselves so the grid's unused space stays invisible. */
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+#screen-game[data-piece-type="tile"] #table-seats .table-seat:not([data-local-seat]) {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 15%);
+}
+#rack-area[data-tile-turn-label] > .action-prompt { display:none !important; }
+#rack-area .tile-turn-label:not([hidden]) {
+  display:inline-block;
+  color:#fff4cd;
+  background:#193c32;
+  border-radius:.3rem;
+  padding:.15em .45em;
+  font:bold .8rem/1.2 system-ui;
+  white-space:nowrap;
+}
