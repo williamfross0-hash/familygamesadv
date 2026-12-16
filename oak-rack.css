@@ -313,3 +313,31 @@
     grid-template-columns:max-content minmax(0,1fr) !important;
   }
 }
+/* Use the tile's width for numerals so a two-digit value stays on one line. */
+#screen-game[data-piece-type="tile"] #table-seats .counted-deck {
+  container-type:inline-size;
+  grid-template-columns:minmax(0,1fr);
+}
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats .deck-count {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  padding-inline:0;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  word-break:normal;
+  font-size:min(15px,64cqi);
+  line-height:1;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#screen-game[data-piece-type="tile"] :is(#board-sets-container,#player-rack) .rummy-tile {
+  container-type:inline-size;
+}
+#screen-game[data-piece-type="tile"] :is(#board-sets-container,#player-rack) .rummy-tile > .font-display {
+  white-space:nowrap;
+  overflow-wrap:normal;
+  word-break:normal;
+  font-size:min(1.6rem,60cqi);
+  line-height:1;
+}
