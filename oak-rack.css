@@ -341,3 +341,22 @@
   font-size:min(1.6rem,60cqi);
   line-height:1;
 }
+@media(max-width:1099px),(max-height:649px) {
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .table-seat.active .table-seat-name::after {
+    position:absolute;
+    top:1px;
+    right:2px;
+    line-height:1;
+  }
+}
+@media(max-width:450px),(max-height:500px) {
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats {
+    --portrait-side:18px;
+  }
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .table-seat {gap:1px}
+}
+@media(min-width:680px) and (max-height:500px) and (orientation:landscape) {
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats {
+    --seat-side:82px;
+  }
+}
