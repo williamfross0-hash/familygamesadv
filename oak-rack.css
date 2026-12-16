@@ -1,0 +1,34 @@
+/* A single stained-oak furniture finish, independent of the chosen table
+   and tile artwork. The tray keeps the existing adaptive tile dimensions. */
+#screen-game[data-piece-type="tile"] #rack-area {
+  background:
+    linear-gradient(180deg,rgba(255,223,166,.07),rgba(25,8,2,.30) 85%),
+    url("stained-oak.webp") center / 100% auto;
+  background-color:#643b24;
+  border-top:3px solid #b88b5a;
+  box-shadow:0 -6px 17px #08110b80,inset 0 1px 2px #ffe2ab80,inset 0 -3px 6px #160a0475;
+}
+#screen-game[data-piece-type="tile"] #player-rack {
+  position:relative;
+  border-radius:8px;
+  background:
+    linear-gradient(180deg,rgba(19,8,2,.45) 0%,rgba(24,9,3,.17) 14%,rgba(34,12,3,.13) 81%,rgba(22,8,2,.44) 84%,rgba(240,187,109,.32) 87%,rgba(93,46,14,.28) 93%,rgba(28,10,2,.65) 100%),
+    url("stained-oak.webp") center / 100% auto;
+  background-color:#83522e;
+  box-shadow:inset 0 3px 6px #1f0c05b8,inset 1px 0 2px #f1c182a0,inset -1px 0 2px #1e0b0580,inset 0 -2px 1px #2c1208,inset 0 -5px 1px #d49a5a66,0 2px 3px #1407009c;
+  outline:1px solid #381b0d;
+  outline-offset:-1px;
+}
+/* Keep controls at their original contrast and leave the focus rings and
+   all tile themes intact. These layers don't capture clicks or drags. */
+#screen-game[data-piece-type="tile"] #rack-count-label {
+  color:#fff6de;
+  text-shadow:0 1px 2px #1c0a03,0 0 5px #2f180c;
+}
+@media(max-width:700px) {
+  #screen-game[data-piece-type="tile"] #rack-area,
+  #screen-game[data-piece-type="tile"] #player-rack {
+    background-size:auto, 800px auto;
+  }
+  #screen-game[data-piece-type="tile"] #player-rack {border-radius:5px}
+}
