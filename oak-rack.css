@@ -130,3 +130,29 @@
 .tile-group-ghost {position:fixed;z-index:99999;display:flex;gap:2px;pointer-events:none;
   transform:translate(-15px,-75%);opacity:.9;max-width:95vw;flex-wrap:wrap}
 .tile-group-ghost * {pointer-events:none!important}
+
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .player-status-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .table-seat-name {
+    width: 100%;
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .counted-pile {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 3px;
+  }
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .deck-count {
+    font-size: 14px;
+  }
+}
