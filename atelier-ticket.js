@@ -143,7 +143,7 @@
     },
     board(stage,side,v){
       const t=v.table,ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.classList.add('at-map');svg.setAttribute('viewBox','0 0 600 390');svg.setAttribute('role','img');svg.setAttribute('aria-label','North American railway route map');stage.append(svg);
-      function mark(tag,attrs,txt){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt)e.textContent=txt;svg.append(e);return e;}
+      function mark(tag,attrs,txt){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt)e.textContent=txt;if(tag==='text'||tag==='circle')e.style.pointerEvents='none';svg.append(e);return e;}
       mark('image',{width:600,height:390,href:'atelier-art/relief.webp',preserveAspectRatio:'none'});mark('rect',{width:600,height:390,rx:10,fill:'#fff3d6',opacity:.32});edges.forEach(([a,b,n,c],i)=>{
         const parallel=edges.findIndex(e=>e[0]===a&&e[1]===b),off=parallel===i?0:7;
         const [an,ax,ay]=cities[a],[bn,bx,by]=cities[b];const x1=ax*6,y1=ay*3.7+off,x2=bx*6,y2=by*3.7+off;
