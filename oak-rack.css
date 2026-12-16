@@ -360,3 +360,21 @@
     --seat-side:82px;
   }
 }
+/* Allow a longer label to add only the height that its contents require. */
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats .table-seat {
+  min-block-size:max-content;
+  align-self:start;
+}
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats .status-deck .counted-deck {
+  width:26px;
+}
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats .deck-count {
+  grid-area:1 / 1;
+  place-self:center;
+  width:max-content;
+  padding:0 2px;
+  color:#fff;
+  background:#153b32;
+  border-radius:3px;
+  text-shadow:none;
+}
