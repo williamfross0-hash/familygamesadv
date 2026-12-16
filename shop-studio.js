@@ -388,7 +388,10 @@
     const visit=createVisit(item.name,item.pet,item.phrase,!gift,item.still);
     const {layer}=visit;
     layer.classList.add('compact-reaction');
-    const portrait=rightmostPortrait(),placement=reactionPlacement(portraitBounds(portrait));
+    const badge=localBadge();
+    const tileSeat=badge?.closest('.table-seat[data-local-seat]');
+    const portrait=tileSeat?badge.firstElementChild:rightmostPortrait();
+    const placement=reactionPlacement(portraitBounds(portrait),innerWidth,innerHeight,tileSeat?.getBoundingClientRect());
     if(gift)handGiftVisit(visit,portrait,item.still||wallet.stillMascot,item.phrase,placement);
     else {
       layer.classList.add('mascot-reaction','seat-reaction');
