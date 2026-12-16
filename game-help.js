@@ -184,7 +184,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const intro=document.createElement('section');
     cardElement(intro,'h3',heading);
     cardElement(intro,'p',copy);
-    if(id==='controls') mascotHelp(intro);
+    if(id==='controls') {
+      cardElement(intro,'h4','Drag cards and pieces');
+      cardElement(intro,'p','Drag a movable piece to a legal destination. For games that support a group, select each card or tile, then drag one selected piece. Drag an uncommitted tile back to its rack where the rules allow it. A completed chess move, checker jump, domino placement, discard or trick cannot be taken back. Click or tap controls remain available for keyboard and touch alternatives.');
+      mascotHelp(intro);
+    }
     $('help-panel-'+id).prepend(intro);
   }
   const tabs=modal.querySelector('.rules-tabs');

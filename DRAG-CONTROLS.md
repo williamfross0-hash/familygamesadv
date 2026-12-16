@@ -1,0 +1,17 @@
+# Family Games direct manipulation — development
+
+Direct drag is a gesture alternative to an existing legal action, not an override of the game rules. Invalid or out-of-turn drops do not commit moves. A committed trick, discard, chess/checkers move or domino placement cannot be taken back. Existing click/keyboard controls remain as accessible alternatives.
+
+- Four tile editions retain the existing atomic multi-tile placement and individual rack return.
+- Chess/checkers: drag one legal piece onto a legal square; pawn promotion still prompts for the promotion piece.
+- Solitaire: drag a legal card or ordered run to a column or foundation; undo remains available.
+- Domino variants: drop a playable domino on a legal end, branch or train; the host recomputes legal choices.
+- Hearts/Castle/Cribbage: use the existing legal multi-card selection and drag to commit the group. Trick and pegging phases use single-card play.
+- UNO, Spades, Gin, Skip-Bo and eligible card-based Family table renderers: drag playable cards onto the table or pile; some staged actions still require a destination choice.
+- President, Yaniv, Rummy 500 and Canasta: select multiple eligible cards and drag to submit an exact, unambiguous legal group choice. The original controls still handle other move types or ambiguous choices.
+- Scrabble: select tiles in order and drag onto a row/column. Draft tiles can move or return to the rack before Play. The original typed-word control remains for blanks and accessibility.
+- Qwirkle: drag the selected legal tile into the grid; return the most recent uncommitted tile to the rack/side panel. Blokus and Carcassonne: drag the selected piece/orientation preview to a legal origin.
+- Automatic movement, hidden-card picking, bidding, dice, voting, memory matching, and adventure interactions retain their existing rule-specific controls.
+
+## Verification
+Local Chromium fixture using current development extension scripts: actual successful drops in chess, checkers, UNO, Draw Dominoes, Hearts three-card pass, Scrabble multi-tile draft and return, Qwirkle placement and return, Blokus, and Carcassonne. Solitaire source registration verified, but a full drag game was not tested. Other modes received launch/source checks or code inspection only. No WAN multiplayer or live deployment test is implied by these results.

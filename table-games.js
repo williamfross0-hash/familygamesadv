@@ -110,15 +110,17 @@ function paintDomino(el, tile, player) {
       const chain = cardElement(table, 'div', '', 'domino-chain');
       board.before(chain);
       if (rules.renderBranches) rules.renderBranches(chain,g,submit);
-      else for (const tile of g.table.chain) {
-        paintDomino(cardElement(chain, 'span', '', 'domino-piece'), tile, gameState.players[tile.seat]);
+      else for (const [j,tile] of g.table.chain.entries()) {
+        const piece=cardElement(chain,'span','','domino-piece');paintDomino(piece,tile,gameState.players[tile.seat]);
+        if(g.table.chain.length>1&&(j===0||j===g.table.chain.length-1))piece.dataset.dropTarget=j===0?'left':'right';
       }
     }
     const targets=rules.board(g);
     if(rules.grid) board.classList.add(rules.grid);
     for(const [key,label,style,art] of targets) {
-      const i=g.choices.findIndex(m=>m.target===key && key!=null);
+      const i=g.choices.findIndex(m=>m.target===key && key!=null && m.card==null);
       const node=cardElement(board,active && i>=0?'button':'span',label,'extra-cell');
+      if(key!=null)node.dataset.dropTarget=String(key);
       if(style) node.classList.add(style);
       if(art) {const image=cardElement(node,'img');image.src=art;image.alt='';}
       if(active && i>=0){node.onclick=()=>submit(i);node.title=g.choices[i].label;}
@@ -129,12 +131,31 @@ function paintDomino(el, tile, player) {
     const row=cardElement(hand,'div','','castle-row');
     if(rules.handInfo) cardElement(hand,'small',rules.handInfo(me.rack));
     for(const c of me.rack) {
-      const i=g.choices.findIndex(m=>m.card===c.id);
+      const i=g.choices.findIndex(m=>m.card===c.id && m.target==null);
       const label=rules.domino?c.a+'│'+c.b:fgName(c);
       const el=cardElement(row,active && i>=0?'button':'span',label,rules.domino?'domino-piece':'castle-card');
       if(rules.pips) paintDomino(el,c,me);
       if(!rules.domino && [1,2].includes(c.suit)) el.classList.add('red');
       if(active && i>=0){el.onclick=()=>submit(i);el.title=g.choices[i].label;}
+      if(active&&i>=0&&rules.domino){
+        const legal=g.choices.filter(m=>m.card===c.id&&m.target!=null);
+        FGDrag.bind(el,hit=>{
+          if(!table.contains(hit))return null;
+          const cell=hit.closest('[data-drop-target]');
+          if(cell)return legal.some(m=>String(m.target)===cell.dataset.dropTarget)?cell:null;
+          if(rules.pips){
+            const branch=hit.closest('.chicken-arm');
+            if(branch&&legal.some(m=>String(m.target)===branch.dataset.dropTarget))return branch;
+            const chain=hit.closest('.domino-chain');
+            if(chain&&legal.length===1)return chain;
+          }
+          return legal.length===1?table:null;
+        },hit=>{
+          const target=hit.dataset.dropTarget,choice=g.choices.findIndex(m=>m.card===c.id&&m.target!=null&&(target!=null?String(m.target)===target:legal.length===1&&m.target===legal[0].target));
+          if(choice>=0)submit(choice);
+        });
+      }
+
     }
     const actions=cardElement(hand,'div','','castle-row');
     g.choices.forEach((m,i)=>{
@@ -259,21 +280,22 @@ function paintDomino(el, tile, player) {
         const open=t.double!==null?i===t.double:i===s || i===n || t.marked[i];
         return open && (d.a===end(i) || d.b===end(i))?i:-1;
       }).filter(i=>i>=0);
-      if(g.selected!==null){
-        const d=r.find(x=>x.id===g.selected);
-        for(const i of targets(d))add('Play on '+trainName(i),()=>{
+      const place=(d,i)=>{
           const a=end(i),b=d.a===a?d.b:d.a;
           t.trains[i].push({a,b});fgRemove(r,[d]);g.selected=null;g.drawn=null;g.passes=0;
           if(i===s)t.marked[s]=false;
           t.double=a===b?i:null;g.phase='Select a domino';
           if(!r.length)finish(g,'A player emptied their rack');
           else if(t.double===null)tableNext(s);
-        },i===s?3:2,null,i);
+        };
+      if(g.selected!==null){
+        const d=r.find(x=>x.id===g.selected);
+        for(const i of targets(d))add('Play on '+trainName(i),()=>place(d,i),i===s?3:2,null,i);
         add('Cancel',()=>{g.selected=null;g.phase='Select a domino';},-1);
         return;
       }
       const playable=r.filter(d=>(g.drawn===null || d.id===g.drawn) && targets(d).length);
-      for(const d of playable)add('Play '+tileName(d),()=>{g.selected=d.id;g.phase='Choose a train';},1+pips(d),d);
+      for(const d of playable){add('Play '+tileName(d),()=>{g.selected=d.id;g.phase='Choose a train';},1+pips(d),d);for(const i of targets(d))add('Place on '+trainName(i),()=>place(d,i),-100,d,i);}
       if(playable.length)return;
       if(g.drawn===null && g.stock.length){
         add('Draw one domino',()=>{const d=g.stock.pop();r.push(d);g.drawn=d.id;g.passes=0;});
@@ -516,6 +538,7 @@ function paintDomino(el, tile, player) {
           g.selected = tile.id;
           g.phase = 'Choose Left or Right';
         }, 1+pipTotal(tile), tile);
+        for(const end of ends)add('Place '+tile.a+' by '+tile.b+' on '+end,()=>place(g,seat,rack,tile,end),-100,tile,end);
       }
       if (playable) return;
       if (!isBlock() && g.stock.length>(isBergen()?2:0)) add('Draw one domino', () => rack.push(g.stock.pop()));
@@ -626,6 +649,7 @@ function paintDomino(el, tile, player) {
           if(options.length===1) return play(g,seat,rack,tile,options[0]);
           g.selected=tile.id;g.phase='Tap a highlighted branch end';
         },1+(tile.a+tile.b || 50),tile);
+        for(const end of options)add('Place at branch '+end.key,()=>play(g,seat,rack,tile,end),-100,tile,end.key);
       }
       if(playable) return;
       if(!g.drawn && g.stock.length) add('Draw one domino',()=>{rack.push(g.stock.pop());g.drawn=true;g.passes=0;});
@@ -639,11 +663,11 @@ function paintDomino(el, tile, player) {
       const t=g.table;
       chain.classList.add('chicken-branches');
       for(const [i,arm] of t.arms.entries()) {
-        const lane=cardElement(chain,'div','','chicken-arm');
+        const lane=cardElement(chain,'div','','chicken-arm');lane.dataset.dropTarget=String(i);
         const origin=cardElement(lane,'small',doubleName(arm.from)+' ›','branch-origin');
         origin.title='Branch from double '+arm.from;
         for(const [j,tile] of arm.tiles.entries()) {
-          const choice=j===arm.tiles.length-1 ? g.choices.findIndex(m=>m.target===i) : -1;
+          const choice=j===arm.tiles.length-1 ? g.choices.findIndex(m=>m.target===i&&m.card==null) : -1;
           const el=cardElement(lane,choice>=0?'button':'span','','domino-piece');
           paintDomino(el,tile,gameState.players[tile.seat]);
           if(choice>=0){el.onclick=()=>submit(choice);el.title='Play at this end';}
