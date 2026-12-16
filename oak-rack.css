@@ -375,9 +375,8 @@
   width:max-content;
   padding:0 2px;
   color:#fff;
-  background:#153b32;
-  border-radius:3px;
-  text-shadow:none;
+  background:transparent;
+  text-shadow:0 1px 2px #10251e, 0 0 2px #10251e;
 }
 #screen-game[data-piece-type="tile"] #tabletop-area #table-seats .table-seat {
   aspect-ratio:auto;
