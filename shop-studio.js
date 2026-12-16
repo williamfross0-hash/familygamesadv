@@ -580,14 +580,16 @@
     return popup;
   }
   if(reviewMode==='eight'){
-    let effect=0;
+    let effect=0, senderIndex=0;
     setInterval(()=>{
       if(document.hidden || !playing())return;
-      const opponent=gameState.players.find(p=>p.id!==myPlayerId);
+      const opponents=gameState.players.filter(p=>p.isBot);
+      const opponent=opponents[senderIndex%opponents.length];
       if(!opponent)return;
-      if(effect===0)showPoke(opponent.name,'fox','boop',opponent.id);
-      if(effect===1)window.mascotVisits.react(opponent,'Nice play!','fox');
-      if(effect===2)displayCheer();
+      const pet=onePet(equippedPets(opponent));
+      if(effect===0 && pet)showPoke(opponent.name,pet,['boop','squish','beep'][senderIndex%3],opponent.id);
+      if(effect===1)window.showRoomReaction(opponent.id,senderIndex%4,pet);
+      if(effect===2){displayCheer();senderIndex++;}
       effect=(effect+1)%3;
     },9000);
   }
