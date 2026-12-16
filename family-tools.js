@@ -372,6 +372,15 @@
       const mode=new URLSearchParams(location.search).get('practice');if(!Object.hasOwn(GAME_MODES,mode))return;
       $('select-game-mode').value=mode;$('input-player-name').value='Practice player';
       if(mode==='solitaire'){$('btn-play-solitaire').click();guide(mode);return;}
+      if(mode==='classic' && new URLSearchParams(location.search).get('mascotReview')==='eight'){
+        $('input-player-name').value='Layout player';
+        $('select-turn-timer').selectedIndex=0;
+        startOfflineRoom();
+        for(let n=gameState.players.length;n<8;n++)$('btn-add-bot').click();
+        wallet.mascots=['dragon','fox','penguin'];wallet.mascot=wallet.mascots[0];saveWallet();
+        startNewRound();
+        return;
+      }
       startOfflineRoom();startNewRound();
       link('btn-show-rules-game','Practice guide',()=>guide(gameState.mode));
       link('btn-show-rules-game','End practice',()=>{window.close();if(!window.closed)location.replace(location.pathname);});
