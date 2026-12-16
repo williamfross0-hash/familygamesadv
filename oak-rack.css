@@ -156,3 +156,20 @@
     font-size: 14px;
   }
 }
+
+/* Keep the tile-table roster close to its contents and clear of the rack. */
+#screen-game[data-piece-type="tile"] #tabletop-area #table-seats:not([hidden]) {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  height: fit-content;
+  min-height: 0;
+  align-content: start;
+  padding: 3px;
+  margin-block-end: 4px;
+}
+@media (min-width: 1100px) and (min-height: 650px) {
+  #screen-game[data-piece-type="tile"] #tabletop-area #table-seats:not([hidden]) {
+    align-self: end;
+  }
+}
