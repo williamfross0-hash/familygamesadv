@@ -199,3 +199,26 @@ footer { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
+/* Reserve room for the current controls, then fit the entire illustration. */
+.masthead, main, footer { max-width: 1800px; }
+main { display: flex; flex-direction: column; }
+.intro { margin-block: 8px; }
+.layout { flex: 1; min-height: 0; align-items: stretch; }
+.primary { height: 100%; display: flex; flex-direction: column; }
+.scene-frame { flex: 1; min-height: 0; container-type: size; display: grid; place-items: end center; }
+.scene-frame .scene { width: min(100cqw, calc(100cqh * 1097 / 478)); height: auto; max-height: none; }
+.scene .targets { inset: 0; width: 100%; height: 100%; transform: none; }
+.scene #illustration { object-fit: contain; }
+.notebook { min-height: 0; overflow: auto; }
+.story { padding-block: 6px; }
+.objects { margin-top: 5px; }
+@media (max-height: 530px) and (min-width: 570px) {
+  .primary { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: minmax(0,1fr) auto; }
+  .scene-frame { grid-area: 1 / 1; }
+  #narration { display: none; }
+  .objects .compact-story { display: inline-block; }
+  .story { grid-area: 1 / 2 / span 2; }
+  #travel { grid-area: 2 / 1; }
+  .intro { margin-block: 2px; }
+  .masthead { min-height: 40px; }
+}
