@@ -171,7 +171,21 @@
     }
     const lookup=new Map(nodes.map(n=>[n.dataset.piece,n]));
     const loose=nodes.filter(n=>!sortedSets.has(n.dataset.piece)).map(n=>n.dataset.piece);
-    const sections=loose.length?[...sets,loose]:sets;
+    let sections=loose.length?[...sets,loose]:sets;
+    if(sortKind==='group'){
+      // A number can be useful on the rack even before it forms a legal meld.
+      const rankOf=ids=>byId.get(ids.find(id=>!byId.get(id)?.jokerType))?.number??Infinity;
+      const leftovers=new Map();
+      for(const id of loose){
+        const rank=rankOf([id]);
+        if(!leftovers.has(rank))leftovers.set(rank,[]);
+        leftovers.get(rank).push(id);
+      }
+      for(const ids of leftovers.values()){
+        ids.sort((a,b)=>String(byId.get(a)?.color).localeCompare(String(byId.get(b)?.color)));
+      }
+      sections=[...sets,...leftovers.values()].sort((a,b)=>rankOf(a)-rankOf(b));
+    }
     sections.forEach((ids,index)=>ids.forEach((id,i)=>{
       const node=lookup.get(id);
       node.style.marginInlineStart=index&&i===0?'clamp(7px, 1vw, 16px)':'';
