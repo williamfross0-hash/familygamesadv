@@ -118,3 +118,15 @@
   border-radius:.6rem;border:1px solid var(--rack-trim);
 }
 .tile-theme-rack-preview .rummy-tile {flex:none}
+
+/* Selection order remains readable on every rack finish; no extra row. */
+#player-rack .rummy-tile[data-selection-order]::after {
+  content:attr(data-selection-order);position:absolute;top:-3px;right:-3px;
+  z-index:3;min-width:1.05em;padding:0 2px;border-radius:10px;
+  font:700 10px/1.2 system-ui;color:#172a23;background:#ffdf81;
+  text-align:center;box-shadow:0 1px 3px #0008;pointer-events:none;
+}
+#player-rack.direct-rack-target {outline:3px dashed #ffda82;outline-offset:-2px}
+.tile-group-ghost {position:fixed;z-index:99999;display:flex;gap:2px;pointer-events:none;
+  transform:translate(-15px,-75%);opacity:.9;max-width:95vw;flex-wrap:wrap}
+.tile-group-ghost * {pointer-events:none!important}

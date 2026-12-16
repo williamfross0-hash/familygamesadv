@@ -70,6 +70,7 @@ for (const [id, opening, special] of [
 ]) familyTurnGuides[id]=[
   'Empty your rack. Make groups of three or four equal numbers in different colors, or runs of at least three consecutive numbers in one color.',
   'For your first play, use only your own tiles and put down at least '+opening+' points in valid sets. After that you may add tiles or rearrange sets. Leave every set valid when you end your turn.',
+  'Select rack tiles in playing order; tap or click again to deselect. Drag any selected tile to the open table to create a set, or to an existing set to add the selection. Drag individual tiles played this turn back to your rack. Previously committed table tiles cannot be taken into your rack.',
   special+' If you cannot play, choose Draw Tile. Draw one and your turn ends.',
   'At timeout, completed legal independent sets stay. Unfinished moves return or are restored. The opening points still apply. If no legal play remains, '+(id==='tournament'?'draw three tiles.':'draw one tile, or three for an unfinished or insufficient meld.'),
   'When nobody can play and the pool is empty, the lowest rack value wins. Each opponent loses only the difference from the winner’s rack value.'
