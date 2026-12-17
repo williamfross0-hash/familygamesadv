@@ -22,8 +22,73 @@
     }
     return state;
   };
+  // Preserve the target's UID on the half containing its first original tile.
+  function splitCompletedRuns(target, originalFirstId, singleTileId) {
+    const tiles = target.tiles;
+    const mode = gameState.mode;
+    if (tiles.length < 6 || validateSet(tiles, mode).valid) return;
+    const isRun = part => {
+      const result = validateSet(part, mode);
+      return result.valid && result.type === 'run';
+    };
+    // First preserve the played order (including wrap runs and joker positions).
+    // For natural tiles also try numerical order: a duplicate can be dropped
+    // on either edge, and a disjoint run can be played a tile at a time.
+    const orders = [tiles];
+    if (tiles.every(tile => !tile.jokerType && tile.color === tiles[0].color)) {
+      const sorted = [...tiles].sort((a, b) => a.number - b.number);
+      if (isRun(sorted)) {
+        target.tiles = sorted;
+        return;
+      }
+      orders.push(sorted);
+    }
+    // In a wrap run or a run containing a joker, numeric sorting would move
+    // the boundary. Put a dropped duplicate beside its matching natural tile.
+    if (singleTileId) {
+      const added = tiles.find(tile => tile.id === singleTileId);
+      const rest = tiles.filter(tile => tile !== added);
+      const index = rest.findIndex(tile => !tile.jokerType && !added.jokerType &&
+        tile.color === added.color && tile.number === added.number);
+      if (index >= 0) orders.push([...rest.slice(0,index+1), added, ...rest.slice(index+1)]);
+    }
+    for (const order of orders) {
+      for (let cut = 3; cut <= order.length - 3; cut++) {
+        const left = order.slice(0, cut), right = order.slice(cut);
+        if (!isRun(left) || !isRun(right)) continue;
+        const keepLeft = left.some(tile => tile.id === originalFirstId);
+        target.tiles = keepLeft ? left : right;
+        const other = {uid:gameState.nextSetUid++, tiles:keepLeft ? right : left};
+        gameState.board.splice(gameState.board.indexOf(target) + Number(keepLeft), 0, other);
+        return;
+      }
+    }
+  }
+
+  // Ordinary single-tile moves retain the core game's checks and joker rules.
+  // Resolve an accepted addition before its first state broadcast.
+  let pendingRunDrop = null;
+  const broadcast = broadcastState;
+  broadcastState = function(...args) {
+    const drop = pendingRunDrop;
+    pendingRunDrop = null;
+    if (drop && gameState.board.includes(drop.target) &&
+        drop.target.tiles.length === drop.count + 1 &&
+        drop.target.tiles.some(tile => tile.id === drop.tileId)) {
+      splitCompletedRuns(drop.target, drop.firstId, drop.tileId);
+    }
+    return broadcast.apply(this, args);
+  };
   const apply=applyMoveAction;
   applyMoveAction=function(playerId,action){
+    if (action?.type === 'move_to_set' && isHost && tileGame()) {
+      const target = gameState.board.find(set => set.uid === action.targetSetUid);
+      if (target?.tiles.length && !target.tiles.some(tile => tile.id === action.tileId)) {
+        pendingRunDrop = {target, count:target.tiles.length, firstId:target.tiles[0].id, tileId:action.tileId};
+        try { return apply.apply(this, arguments); }
+        finally { pendingRunDrop = null; }
+      }
+    }
     const returning=action?.type==='return_board_group';
     if(!returning&&action?.type!=='place_rack_group')return apply.apply(this,arguments);
     if(!isHost||!tileGame()||gameState.status!=='playing'||gameState.tableWait)return;
@@ -67,8 +132,12 @@
     // All validation precedes mutation; the group is ordered as selected.
     player.rack=player.rack.filter(t=>!moved.has(t.id));
     if(!target)gameState.board.push({uid:gameState.nextSetUid++,tiles});
-    else if(action.position==='start')target.tiles.unshift(...tiles);
-    else target.tiles.push(...tiles);
+    else {
+      const firstId = target.tiles[0]?.id;
+      if(action.position==='start')target.tiles.unshift(...tiles);
+      else target.tiles.push(...tiles);
+      splitCompletedRuns(target, firstId);
+    }
     gameState.turnPlacedTileIds=[...new Set([...gameState.turnPlacedTileIds,...ids])];
     broadcastState();
   };
