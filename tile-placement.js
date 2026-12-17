@@ -326,7 +326,7 @@
     reconcile();
     const tile=e.target.closest('.rummy-tile[data-piece]'),p=payloadFrom(tile);
     if(!p)return;
-    const payload=gesture?.held?gesture.payload:p;
+    const payload=gesture?.held ? gesture.payload : selectionPayload(p);
     cleanTouch();cleanDrag();
     drag={payload,key:turnKey(),ghost:null};
     e.dataTransfer.setData('text/plain',p.tileId);e.dataTransfer.effectAllowed='move';
@@ -407,7 +407,7 @@
     const manual=selectedTile?.source===p.source&&(chosen.includes(p.tileId)||selectedTile.tileIds?.includes(p.tileId)||selectedTile.tileId===p.tileId);
     const set=manual?(selected.tileIds||[p.tileId]):holdSet(p);
     if(e.pointerType==='mouse'&&!set)return;
-    gesture={native:e.pointerType==='mouse',held:false,id:e.pointerId,x:e.clientX,y:e.clientY,tile,payload:p,single:p,key:turnKey(),ghost:null};
+    gesture={native:e.pointerType==='mouse',held:false,id:e.pointerId,x:e.clientX,y:e.clientY,tile,payload:selected,single:p,key:turnKey(),ghost:null};
     if(set){
       const press=gesture;
       press.holdTimer=setTimeout(()=>{
