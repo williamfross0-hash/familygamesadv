@@ -100,6 +100,12 @@
   background:inherit;border:solid #f2be58;border-width:3px 3px 0 0;
   transform:translateY(-50%) rotate(45deg);border-radius:0 4px 0 0;
 }
+.mascot-cheer[data-trigger="timed"] .cheer-words {
+  font-size:clamp(13px,1.05vw,19.5px);
+}
+@media(max-width:600px),(max-height:500px){
+  .mascot-cheer[data-trigger="timed"] .cheer-words {font-size:13px}
+}
 .mascot-cheer[data-trigger="timed"] .cheer-pet {width:calc(var(--cheer-size) / 2)}
 .cheer-pet {width:var(--cheer-size);aspect-ratio:1;flex:none;display:block}
 .cheer-pet img {display:block;width:100%;height:100%;object-fit:contain}
