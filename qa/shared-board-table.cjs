@@ -17,3 +17,5 @@ for(const [cash,denoms] of [[1500,[500,100,50,20,10,5,1]],[100000,[100000,50000,
 console.log('PASS 35 seating/viewer combinations; all player seats on left with local player last, all seats and exact money denominations');
 
 {const fs=require('fs'),path=require('path');const css=fs.readFileSync(path.join(__dirname,'..','board-left-layout.css'),'utf8');assert.match(css,/grid-template-rows:repeat\(var\(--seat-count\),minmax\(0,1fr\)\)/);assert.match(css,/position:absolute!important;grid-area:auto!important;left:var\(--fg-dock-left/);assert.match(css,/grid-template:"header" auto "board" minmax\(0,1fr\)/);assert.match(css,/grid-template:"left board" minmax\(0,1fr\) "left right"/);}
+
+{const css=require('fs').readFileSync(require('path').join(__dirname,'..','board-left-layout.css'),'utf8');assert.match(css,/not\(:has\(\.chutes-spin-station\)\),[\s\S]*?grid-template-rows:auto minmax\(0,1fr\)!important/);}

@@ -117,3 +117,17 @@
   #screen-game:not([data-piece-type="tile"]):has(.estate-game .fg-board-table),
   #screen-game:not([data-piece-type="tile"]):has(.fg-sequence-table .fg-board-table) {--fg-board-dock-height:clamp(5.5rem,40dvh,12rem)}
 }
+
+/* The older fixed bottom-dock rule has one additional selector condition;
+   explicitly override its row reservation so the board reaches the bottom. */
+#screen-game:not([data-piece-type="tile"]):not(.hidden):has(.estate-game .fg-board-table):not(:has(.chutes-spin-station)),
+#screen-game:not([data-piece-type="tile"]):not(.hidden):has(.fg-sequence-table .fg-board-table) {
+  grid-template-rows:auto minmax(0,1fr)!important;
+}
+#screen-game:has(.at-table .fg-board-table) .at-side.fg-rail-tools,
+#screen-game:has(.classic-panel .fg-board-table) .classic-rail-controls.fg-rail-tools {
+  height:min(78%,36rem);flex:0 0 auto;
+}
+#screen-game:has(.chutes-spin-station) .fg-seats-right .fg-rail-tools {
+  height:min(80%,25rem);flex:0 0 auto;
+}
