@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const css=read('stable-controls.css'),board=read('shared-board.css');
+assert.match(css,/height:var\(--fg-dock-height\)!important;min-height:var\(--fg-dock-height\)!important;max-height:var\(--fg-dock-height\)!important/);
+assert.match(css,/grid-template-rows:auto minmax\(0,1fr\) var\(--fg-dock-height\)!important/);
+assert.match(css,/:not\(:has\(\.at-table,\.classic-panel\)\)/);
+assert.match(css,/#rack-area > \.action-prompt/);
+assert.match(css,/\.tile-turn-label\[hidden\] \{visibility:hidden\}/);
+assert.match(css,/\.at-head \{/);
+assert.match(css,/\.sol-status \{/);
+assert.match(board,/@media\(min-width:951px\) and \(min-height:551px\) and \(hover:hover\) and \(pointer:fine\)/);
+assert.match(board,/--seat-pet-size:clamp\(60px,9\.3vmin,114px\)/);
+assert.match(board,/--seat-pet-size:clamp\(12px,3vmin,20px\)/);
+assert.match(read('unlock.js'),/stable-controls\.css\?v=1/);
+console.log('PASS fixed action docks, reserved status and tile controls, desktop-only mascot enlargement');

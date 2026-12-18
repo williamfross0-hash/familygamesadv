@@ -1,0 +1,108 @@
+/* Stable in-play controls. The dock's outer geometry depends on the viewport
+   and game layout, never on the text or number of available actions. */
+#screen-game {
+  --fg-hand-dock:clamp(12rem,28dvh,21rem);
+  --fg-action-dock:clamp(6.5rem,14dvh,10rem);
+  --fg-dock-height:var(--fg-hand-dock);
+  --fg-status-height:3.5rem;
+  --fg-tile-controls-height:3.25rem;
+}
+#screen-game:has(.estate-game,.y-game):not([data-piece-type="scrabble"]) {
+  --fg-dock-height:var(--fg-action-dock);
+}
+#screen-game:not(.hidden):has(.estate-game .fg-board-table):not(:has(.chutes-spin-station)),
+#screen-game:not(.hidden):has(.fg-sequence-table) {
+  grid-template-rows:auto minmax(0,1fr) var(--fg-dock-height)!important;
+}
+/* Do not fix the height of a dock that is actually the whole board.
+   The ordinary hand/action dock scrolls internally rather than moving felt. */
+#screen-game[data-piece-type]:not([data-piece-type="tile"]) #card-hand-dock:not([hidden]):not(:has(.at-table,.classic-panel)) {
+  box-sizing:border-box;flex:0 0 var(--fg-dock-height)!important;
+  height:var(--fg-dock-height)!important;min-height:var(--fg-dock-height)!important;max-height:var(--fg-dock-height)!important;
+  min-width:0;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+#screen-game #card-hand-dock .stable-card-panel > h3 {
+  box-sizing:border-box;block-size:var(--fg-status-height);min-block-size:var(--fg-status-height);max-block-size:var(--fg-status-height);
+  overflow:auto;white-space:normal;overflow-wrap:anywhere;scrollbar-width:thin;
+  margin-block:0 .2rem;
+}
+#screen-game #card-hand-dock .stable-card-panel > h3 > .action-prompt {
+  white-space:normal;overflow-wrap:anywhere;margin-block:.1rem 0;
+}
+#screen-game #card-hand-dock .stable-card-panel .dock-controls {
+  min-width:0;height:auto;max-width:100%;overflow:visible;
+}
+#screen-game #card-hand-dock .stable-card-panel .dock-controls .castle-row,
+#screen-game #card-hand-dock .stable-card-panel .estate-actions {
+  flex-wrap:wrap;gap:.25rem .4rem;align-content:start;
+}
+#screen-game #card-hand-dock :is(.dock-controls,.estate-actions) :is(button,select,input) {
+  max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+/* Reserve two lines of status and a permanent row for controls on tile games.
+   The rack may still expand for extra tile rows as before. */
+#screen-game[data-piece-type="tile"] #rack-area > .action-prompt,
+#screen-game[data-piece-type="tile"] #rack-area:not(:has(> .action-prompt))::before {
+  box-sizing:border-box;flex:none;display:block;
+  block-size:var(--fg-status-height);min-block-size:var(--fg-status-height);max-block-size:var(--fg-status-height);
+  overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;margin-block:0 .2rem;
+}
+#screen-game[data-piece-type="tile"] #rack-area:not(:has(> .action-prompt))::before {content:""}
+#screen-game[data-piece-type="tile"] #rack-area > div:has(> div > #btn-sort-runs) {
+  box-sizing:border-box;flex:none;block-size:var(--fg-tile-controls-height);min-block-size:var(--fg-tile-controls-height);max-block-size:var(--fg-tile-controls-height);
+  align-content:center;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-block:0 .2rem;
+}
+#screen-game[data-piece-type="tile"] .tile-turn-label {
+  display:inline-flex!important;flex:0 0 7.5em;align-items:center;justify-content:center;white-space:nowrap;
+}
+#screen-game[data-piece-type="tile"] .tile-turn-label[hidden] {visibility:hidden}
+#screen-game #meld-status-banner {
+  box-sizing:border-box;block-size:2.9rem;min-block-size:2.9rem!important;max-block-size:2.9rem;
+  overflow:auto;overscroll-behavior:contain;
+}
+#screen-game[data-piece-type="tile"]:has(#rack-area > .action-prompt) #meld-status-banner {display:flex!important}
+#screen-game[data-piece-type="tile"]:has(#rack-area > .action-prompt) #meld-status-banner:has(#meld-progress-pill.hidden) {visibility:hidden}
+#screen-game #turn-status-text {min-width:0;overflow-wrap:anywhere}
+/* Atelier and family-edition boards own their entire dock; stabilize only the
+   changing status or action subpanel, not their board container. */
+#screen-game #card-hand-dock .at-head {
+  box-sizing:border-box;flex:0 0 var(--fg-status-height)!important;
+  height:var(--fg-status-height)!important;min-height:var(--fg-status-height)!important;max-height:var(--fg-status-height)!important;
+  overflow:auto;scrollbar-width:thin;
+}
+#screen-game #card-hand-dock .classic-panel > h3 {
+  box-sizing:border-box;flex:none;min-height:var(--fg-status-height);height:var(--fg-status-height);max-height:var(--fg-status-height);overflow:auto;
+}
+#screen-game #card-hand-dock .classic-panel > .classic-actions {
+  box-sizing:border-box;flex:0 0 var(--fg-action-dock);height:var(--fg-action-dock);min-height:var(--fg-action-dock);max-height:var(--fg-action-dock);
+  flex-wrap:wrap;align-content:flex-start;overflow:auto;
+}
+#screen-solitaire .sol-status {box-sizing:border-box;block-size:3em;min-height:3em;max-height:3em;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:950px),(max-height:550px) {
+  #screen-game {
+    --fg-hand-dock:clamp(8.5rem,31dvh,17rem);
+    --fg-action-dock:clamp(5.5rem,16dvh,8.5rem);
+    --fg-status-height:3rem;
+    --fg-tile-controls-height:4.4rem;
+  }
+}
+@media(max-height:550px) and (orientation:landscape) {
+  #screen-game {
+    --fg-hand-dock:clamp(5.5rem,34dvh,13rem);
+    --fg-action-dock:clamp(4rem,23dvh,6.5rem);
+    --fg-status-height:2.4rem;
+    --fg-tile-controls-height:2.4rem;
+  }
+  #screen-game #meld-status-banner {block-size:1.7rem;min-block-size:1.7rem!important;max-block-size:1.7rem;padding-block:0}
+  #screen-game[data-piece-type="tile"] .tile-turn-label {flex-basis:7em}
+}
+
+/* The casino table has its own bottom control strip within the table area. */
+#screen-game #castle-table .cp-dock {
+  box-sizing:border-box;flex:0 0 var(--fg-action-dock);height:var(--fg-action-dock);min-height:var(--fg-action-dock);max-height:var(--fg-action-dock);
+  overflow:auto;overscroll-behavior:contain;
+}
+#screen-game #castle-table .cp-result {
+  box-sizing:border-box;min-height:var(--fg-status-height);height:var(--fg-status-height);max-height:var(--fg-status-height);
+  overflow:auto;align-content:center;overflow-wrap:anywhere;
+}

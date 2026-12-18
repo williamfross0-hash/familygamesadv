@@ -235,3 +235,18 @@
 @media(max-width:650px),(max-height:550px) {
   #screen-game .fg-table-seat.studio-seat:has(> .studio-pet) {--seat-pet-size:clamp(12px,3vmin,20px);padding-block-start:2px}
 }
+
+/* Three-times desktop portrait target; phones keep the existing sizes.
+   Dense eight-seat tables and teams of four fit within the actual stat card. */
+@media(min-width:951px) and (min-height:551px) and (hover:hover) and (pointer:fine) {
+  #screen-game .fg-table-seat.studio-seat:has(> .studio-pet) {
+    --seat-pet-size:clamp(60px,9.3vmin,114px);
+    container-type:size;
+    --fg-pet-height-cap:75cqh;
+  }
+  #screen-game .fg-table-seat.studio-seat:has(.fg-cash-total) {--fg-pet-height-cap:48cqh}
+  #screen-game .fg-table-seat.studio-seat > .studio-pet > .seat-portrait {
+    width:min(calc(100% / var(--seat-pet-count,1)),var(--seat-pet-size),var(--fg-pet-height-cap));
+    height:auto;aspect-ratio:1;
+  }
+}

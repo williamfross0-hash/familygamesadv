@@ -89,3 +89,5 @@ require('./bot-pacing.cjs');
 require('./large-board-pieces.cjs');
 
 require('./shared-board-table.cjs');
+
+require('./stable-controls.cjs');
