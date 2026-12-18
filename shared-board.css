@@ -214,3 +214,24 @@
  }
  .fg-bill-stack b,.fg-bill-stack small {max-width:100%;white-space:nowrap;letter-spacing:-.03em}
 }
+
+/* Board seats participate in the same studio mascot/visit system as other
+   game seats. Reserve a real, right-aligned column instead of covering stats. */
+#screen-game .fg-table-seat.studio-seat:has(> .studio-pet) {
+  --seat-pet-size:clamp(20px,3.1vmin,38px);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(52%,calc(var(--seat-pet-size)*var(--seat-pet-count,1))));
+  grid-template-rows:none;grid-auto-rows:auto;align-content:center;align-items:center;
+  min-inline-size:0;padding-block-start:clamp(2px,.5vmin,6px);
+}
+#screen-game .fg-table-seat.studio-seat > :not(.studio-pet) {grid-column:1/-1;grid-row:auto;min-width:0;max-width:100%}
+#screen-game .fg-table-seat.studio-seat > :first-child:not(.studio-pet) {grid-column:1;grid-row:1}
+#screen-game .fg-table-seat.studio-seat > .studio-pet {
+  grid-column:2;grid-row:1;position:static;width:100%!important;height:auto;max-width:100%;
+  justify-self:end;align-self:center;justify-content:flex-end;gap:0;
+}
+#screen-game .fg-table-seat.studio-seat > .studio-pet > .seat-portrait {
+  width:calc(100% / var(--seat-pet-count,1));height:auto;aspect-ratio:1;
+}
+@media(max-width:650px),(max-height:550px) {
+  #screen-game .fg-table-seat.studio-seat:has(> .studio-pet) {--seat-pet-size:clamp(12px,3vmin,20px);padding-block-start:2px}
+}

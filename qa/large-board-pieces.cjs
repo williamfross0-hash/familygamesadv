@@ -15,4 +15,7 @@ assert.match(shop,/monopoly:8,life:8,chutes:8/);
 assert.match(css,/background-color:#fff!important;border:1\.5px solid #111!important;border-radius:50%!important/);
 assert.match(css,/\.fg-table-seat \.fg-bill-tray \{display:none\}/);
 assert.match(read('classics.css'),/\.classic-pawns i:only-child\s*\{flex-basis:75%/);
+assert.match(read('shop-studio.js'),/marker\.closest\('\.fg-table-seat'\)\|\|marker\.closest\(seatSelector\)/);
+assert.match(css,/#screen-game \.fg-table-seat\.studio-seat > \.studio-pet/);
+assert.match(css,/grid-column:2;grid-row:1;position:static/);
 console.log('PASS large board pieces, crowded-cell sizing, tabletop spinner and shop preview wiring');

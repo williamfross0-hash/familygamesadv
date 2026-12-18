@@ -100,7 +100,7 @@ window.FGBoardTable=(()=>{
     left.style.setProperty('--seat-count',split);right.style.setProperty('--seat-count',Math.floor(players.length/2));
     order.forEach((s,j)=>{
       const seat=document.createElement('section');seat.className='fg-table-seat';
-      seat.dataset.seat=String(s);if(s===active)seat.setAttribute('aria-current','true');
+      seat.dataset.seat=String(s);if(players[s].id!==undefined)seat.dataset.backOwner=String(players[s].id);if(s===active)seat.setAttribute('aria-current','true');
       if(s===mine)seat.dataset.localSeat='true';
       if(options.rows?.[s]){
         seat.append(options.rows[s]);
