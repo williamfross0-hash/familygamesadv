@@ -83,3 +83,5 @@ for (const [, file] of (read('index.html') + loader).matchAll(/(?:src|href)="([\
 }
 assert(resources.has('tile-placement.js') && resources.has('deck-collections.js'));
 console.log('Startup integrity passed,',body.length,'bytes and',resources.size,'local scripts and styles');
+
+require('./bot-pacing.cjs');
