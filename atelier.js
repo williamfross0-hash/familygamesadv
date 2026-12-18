@@ -107,7 +107,7 @@ const atelier = (() => {
         const board=stage.firstElementChild;
         if(board){
           FGBoardTable.surround(stage,board,gameState.players,gameState.players.indexOf(me),gameState.turnIndex,null,null,null,{rows:Array.from(seats.children)});
-          seats.remove();FGBoardTable.tools(stage,side);
+          seats.remove();side.prepend(head);FGBoardTable.tools(stage,side);
         }
         $('turn-status-text').textContent=actor.name+' · '+v.phase;
       }});

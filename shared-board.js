@@ -85,6 +85,26 @@ window.FGBoardTable=(()=>{
       stack.append(bill,qty);tray.append(stack);
     });
   }
+  // Keep the existing shared hand/action dock in its original DOM owner.
+  // Measure the actual right rail after responsive layout; no reparenting or
+  // game-state changes are needed, and the board never depends on dock height.
+  let railObserver;
+  function positionDock(shell,right){
+    if(typeof ResizeObserver==='undefined'||typeof shell.closest!=='function')return;
+    const screen=shell.closest('#screen-game');if(!screen)return;
+    railObserver?.disconnect();
+    const update=()=>{
+      if(!shell.isConnected)return;
+      const a=screen.getBoundingClientRect(),b=right.getBoundingClientRect(),scale=a.width/screen.offsetWidth||1;
+      if(!b.width||!b.height)return;
+      screen.style.setProperty('--fg-dock-left',((b.left-a.left)/scale+3)+'px');
+      screen.style.setProperty('--fg-dock-width',Math.max(0,b.width/scale-6)+'px');
+      screen.style.setProperty('--fg-dock-bottom',Math.max(0,(a.bottom-b.bottom)/scale+3)+'px');
+      screen.style.setProperty('--fg-rail-height',Math.max(0,b.height/scale-6)+'px');
+    };
+    railObserver=new ResizeObserver(update);railObserver.observe(right);railObserver.observe(screen);
+    requestAnimationFrame(update);
+  }
   function surround(stage,board,players,mine,active,draw,balances,denoms,options={}){
     const shell=document.createElement('div');shell.className='fg-board-table';
     stage.append(shell);
@@ -92,13 +112,11 @@ window.FGBoardTable=(()=>{
     left.className='fg-table-seats fg-seats-left';right.className='fg-table-seats fg-seats-right';
     const field=document.createElement('div');field.className='fg-board-field';field.append(board);
     shell.append(left,field,right);
-    const groups=[left,right], lists=groups.map(group=>{
-      const list=document.createElement('div');list.className='fg-seat-list';group.append(list);return list;
-    });
-    const order=players.map((_,i)=>(i+Math.max(0,mine))%players.length);
-    const split=Math.ceil(players.length/2);
-    left.style.setProperty('--seat-count',split);right.style.setProperty('--seat-count',Math.floor(players.length/2));
-    order.forEach((s,j)=>{
+    const list=document.createElement('div');list.className='fg-seat-list';left.append(list);
+    const order=players.map((_,i)=>(i+(mine>=0&&mine<players.length?mine+1:0))%players.length);
+    left.style.setProperty('--seat-count',players.length);
+    shell.dataset.seatCount=String(players.length);
+    order.forEach(s=>{
       const seat=document.createElement('section');seat.className='fg-table-seat';
       seat.dataset.seat=String(s);if(players[s].id!==undefined)seat.dataset.backOwner=String(players[s].id);if(s===active)seat.setAttribute('aria-current','true');
       if(s===mine)seat.dataset.localSeat='true';
@@ -117,8 +135,9 @@ window.FGBoardTable=(()=>{
           const info=document.createElement('small');info.className='fg-seat-detail';info.textContent=detail;seat.append(info);
         }
       }
-      lists[j<split?0:1].append(seat);
+      list.append(seat);
     });
+    positionDock(shell,right);
     return shell;
   }
   function tools(stage,side){

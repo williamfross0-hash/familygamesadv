@@ -362,11 +362,12 @@ Object.assign(tableGames.get(id),{
           const stage=A.el(panel,"div","","classic-board-stage");
           const tools=A.el(panel,"div","","classic-rail-controls");
           for(const child of Array.from(panel.children)){
-            if(child!==stage&&child!==tools&&child!==tableBoard&&child.tagName!=="H3")tools.append(child);
+            if(child!==stage&&child!==tools&&child!==tableBoard)tools.append(child);
           }
           FGBoardTable.surround(stage,tableBoard,gameState.players,s,active,(heading,i)=>{
             const img=A.el(heading,"img");img.src="classics-art/"+id+"-piece-"+panel.dataset.finish+".webp";img.alt="";
           },null,null,{detail:i=>t.totals?String(t.totals[i])+" points":id==="sorry"?t.pawns[i].filter(v=>v===64).length+" home":id==="labyrinth"?t.found[i]+"/3 treasures":id==="clue"?"Room "+(t.pos[i]+1):""});
+          const status=A.el(tools,'strong',gameState.players[active].name+' · '+v.phase);tools.prepend(status);
           FGBoardTable.tools(stage,tools);
         }
         $("turn-status-text").textContent =
