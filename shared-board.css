@@ -135,3 +135,36 @@
  .fg-seat-name>img {width:20px;height:20px}
  .fg-table-seat :is(.disc-player,.candy-seat) :is(.disc-piece,.strategy-artwork,.go-bowl,.candy-pawn){width:24px;height:24px}
 }
+
+/* Explicitly override older compact-grid column rules and action-area minimums. */
+#screen-game:not(.hidden):has(.estate-game .fg-board-table) {
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto minmax(0,1fr) auto!important;
+}
+#screen-game:has(.estate-game .fg-board-table)>header,#screen-game:has(.estate-game .fg-board-table) :is(.estate-stage,#card-hand-dock) {grid-column:1}
+#screen-game:has(.estate-game .fg-board-table):has(.estate-picker) #card-hand-dock {display:none!important}
+.fg-table-seat:has(.fg-cash-total) {gap:3px;padding:4px}
+.fg-table-seat:has(.fg-cash-total) .fg-seat-name :is(.estate-token,.candy-pawn) {width:clamp(22px,3.8vmin,48px);height:clamp(22px,3.8vmin,48px)}
+.fg-table-seat:has(.fg-cash-total) .fg-bill-stack {min-height:clamp(20px,3.2vmin,36px)}
+.fg-table-seat:has(.fg-cash-total) .fg-bill-tray {gap:5px;padding-bottom:4px}
+@media(max-height:550px) and (orientation:landscape){
+ #screen-game:has(.estate-game .fg-board-table) > header {padding:2px 4px;gap:2px;font-size:11px}
+ #screen-game:has(.estate-game .fg-board-table) > header button {min-height:22px;padding:2px 5px;font-size:11px}
+ #screen-game:has(.estate-game .fg-board-table) > header > div:last-child {gap:2px;flex-wrap:wrap}
+ #screen-game[data-piece-type]:has(.estate-game .fg-board-table) #card-hand-dock {max-height:23dvh!important;min-height:0!important;height:auto!important;padding:1px 3px;overflow:auto}
+ #screen-game:has(.estate-game .fg-board-table) #card-hand-dock .stable-card-panel {min-height:0!important;height:auto!important;padding:3px!important;margin:0!important}
+ #screen-game:has(.estate-game .fg-board-table) #card-hand-dock .stable-card-panel h3 {margin:0;font-size:.76rem}
+ .fg-table-seat:has(.fg-cash-total) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:repeat(3,minmax(0,auto));align-content:center;gap:1px;padding:2px}
+ .fg-table-seat:has(.fg-cash-total) .fg-seat-name {grid-column:1;grid-row:1;gap:1px;flex-wrap:nowrap}
+ .fg-table-seat:has(.fg-cash-total) .fg-seat-name :is(.estate-token,.candy-pawn) {width:18px;height:18px}
+ .fg-table-seat:has(.fg-cash-total) .fg-cash-total {grid-column:1;grid-row:2;font-size:.95em;text-align:center}
+ .fg-table-seat:has(.fg-cash-total) .fg-seat-detail {grid-column:1;grid-row:3;font-size:.72em}
+ .fg-table-seat:has(.fg-cash-total) .fg-bill-tray {grid-column:2;grid-row:1/span 3;gap:3px;padding:0 0 3px}
+ .fg-table-seat:has(.fg-cash-total) .fg-bill-stack {min-width:23px;min-height:16px;font-size:8px;padding:1px 2px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .fg-table-seat:has(.fg-cash-total) {padding:2px;gap:2px}
+ .fg-table-seat:has(.fg-cash-total) .fg-seat-name :is(.estate-token,.candy-pawn){width:20px;height:20px}
+ .fg-table-seat:has(.fg-cash-total) .fg-bill-tray {gap:3px;padding-bottom:3px}
+ .fg-table-seat:has(.fg-cash-total) .fg-bill-stack {min-height:15px}
+}
