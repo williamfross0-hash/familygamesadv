@@ -168,3 +168,35 @@
  .fg-table-seat:has(.fg-cash-total) .fg-bill-tray {gap:3px;padding-bottom:3px}
  .fg-table-seat:has(.fg-cash-total) .fg-bill-stack {min-height:15px}
 }
+
+/* Circular white token bases preserve the outer footprint and shared-cell
+   flex sizing. Cutout artwork is painted independently inside the base. */
+:is(.estate-token,.strategy-artwork.fg-cutout) {
+  box-sizing:border-box;position:relative;background-color:#fff!important;border:1.5px solid #111!important;border-radius:50%!important;
+  box-shadow:0 1px 2px #0008!important;background-repeat:no-repeat;filter:none!important;
+}
+:is(.estate-token,.strategy-artwork).fg-cutout {
+  background-image:none!important;overflow:hidden;
+}
+:is(.estate-token,.strategy-artwork).fg-cutout::before {
+  content:"";position:absolute;inset:6%;background:var(--fg-token-cutout) center/contain no-repeat;pointer-events:none;
+}
+.estate-token.estate-pewter.fg-cutout::before {filter:grayscale(1) contrast(1.12)}
+/* Existing colored counters remain identifiable inside the white ring. */
+:is(.candy-pawn,.disc-piece,.go-stone) {
+  box-sizing:border-box;border:1.5px solid #111!important;border-radius:50%!important;
+  box-shadow:inset 0 0 0 2px white,0 1px 2px #0009!important;
+}
+.map-sorry .classic-pawns i,.island-site i {
+  background-color:#fff!important;border:1.5px solid #111;border-radius:50%;
+  background-origin:content-box;background-position:center;padding:1px;color:#111;text-shadow:0 0 2px #fff;
+}
+.classic-grid[data-mode="clue"] img,.classic-grid .maze-tile img,.fg-seat-name>img {
+  box-sizing:border-box;background:#fff;border:1.5px solid #111;border-radius:50%;padding:2px;filter:none;
+}
+@media(max-width:650px),(max-height:550px) {
+ /* The exact public balance remains; suppress purely decorative bill art. */
+ .fg-table-seat .fg-bill-tray {display:none}
+ .fg-table-seat:has(.fg-cash-total) {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+ .fg-table-seat:has(.fg-cash-total) .fg-cash-total {font-size:1.1em;line-height:1.1}
+}

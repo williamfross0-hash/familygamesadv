@@ -52,7 +52,7 @@ window.FGBoardTable=(()=>{
   function token(el,url,index,cols=8,rows=1){
     if(!url)return el;
     cut(url,index,cols,rows).then(src=>{
-      el.style.backgroundImage='url("'+src+'")';el.style.backgroundSize='contain';
+      el.style.backgroundImage='url("'+src+'")';el.style.setProperty('--fg-token-cutout','url("'+src+'")');el.style.backgroundSize='contain';
       el.style.backgroundPosition='center';el.classList.add('fg-cutout');
     }).catch(()=>{});
     return el;
