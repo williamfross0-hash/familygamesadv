@@ -200,3 +200,17 @@
  .fg-table-seat:has(.fg-cash-total) {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
  .fg-table-seat:has(.fg-cash-total) .fg-cash-total {font-size:1.1em;line-height:1.1}
 }
+
+/* Upright banknotes form a single, aligned denomination row on wide screens. */
+@media(min-width:651px) and (min-height:551px){
+ .fg-table-seat:has(.fg-cash-total) .fg-bill-tray {
+   display:flex;flex-wrap:nowrap;width:100%;max-width:100%;min-width:0;
+   container-type:inline-size;align-items:flex-start;justify-content:center;gap:clamp(2px,.45vmin,6px);padding:0 2px 6px;
+ }
+ .fg-table-seat:has(.fg-cash-total) .fg-bill-stack {
+   flex:1 1 0;min-width:0;max-width:48px;min-height:0;width:auto;height:auto;aspect-ratio:5/8;
+   padding:2px 1px;gap:3px;font-size:clamp(7px,2.6cqw,14px);
+   background:radial-gradient(ellipse at center,#ffffefb0 0 22%,transparent 24%),repeating-radial-gradient(ellipse at center,#244d362c 0 1px,transparent 1px 4px),linear-gradient(155deg,#f7f3d9aa,transparent 50%,#274e3633),var(--bill,#c3e1b5);
+ }
+ .fg-bill-stack b,.fg-bill-stack small {max-width:100%;white-space:nowrap;letter-spacing:-.03em}
+}
