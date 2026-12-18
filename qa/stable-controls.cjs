@@ -11,5 +11,6 @@ assert.match(css,/\.sol-status \{/);
 assert.match(board,/@media\(min-width:951px\) and \(min-height:551px\) and \(hover:hover\) and \(pointer:fine\)/);
 assert.match(board,/--seat-pet-size:clamp\(60px,9\.3vmin,114px\)/);
 assert.match(board,/--seat-pet-size:clamp\(12px,3vmin,20px\)/);
-assert.match(read('unlock.js'),/stable-controls\.css\?v=1/);
+assert.match(read('unlock.js'),/stable-controls\.css\?v=2/);
+assert.match(css,/\.stable-card-panel > \.dock-cards \{\s*min-height:0/);
 console.log('PASS fixed action docks, reserved status and tile controls, desktop-only mascot enlargement');

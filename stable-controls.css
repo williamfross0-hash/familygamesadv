@@ -106,3 +106,9 @@
   box-sizing:border-box;min-height:var(--fg-status-height);height:var(--fg-status-height);max-height:var(--fg-status-height);
   overflow:auto;align-content:center;overflow-wrap:anywhere;
 }
+
+/* An action-only board dock has no hand of cards to reserve. Remove the
+   inherited card-row minimum, so normal roll/buy/pass buttons fit directly. */
+#screen-game:has(.estate-game,.y-game):not([data-piece-type="scrabble"]) #card-hand-dock .stable-card-panel > .dock-cards {
+  min-height:0;height:auto;flex-wrap:wrap;overflow:visible;margin-block:.18rem;
+}
