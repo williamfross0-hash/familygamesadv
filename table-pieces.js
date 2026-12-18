@@ -75,7 +75,7 @@ window.FGDice=(()=>{
      }requestAnimationFrame(frame);
    });
  }
- return {draw,overlay};
+ return {draw,overlay,duration:2250};
 })();
 window.FGSpinner=(()=>{
  const tau=Math.PI*2,states=new Map();
@@ -126,5 +126,40 @@ window.FGSpinner=(()=>{
    motion.currentTime=elapsed;
   }
  }
- return {mount}
+ return {mount,duration:1550}
+})();
+
+// Keep the board at its pre-roll position until the local animation finishes
+// plus one full second. Public rollFrom is sent to every seat by the host.
+// A repeated render cannot start a new timer or reveal the destination early.
+window.FGBoardRoll=(()=>{
+  const states=new Map();
+  function view(mode,v,duration){
+    const t=v.table,key=v.id+'/'+t.serial;
+    let state=states.get(mode);
+    if(!t.serial||!Array.isArray(t.rollFrom)){
+      states.delete(mode);
+      return {pos:t.pos,pending:false,arm(){}};
+    }
+    if(!state||state.key!==key){
+      state={key,pending:true,armed:false};
+      states.set(mode,state);
+    }
+    const pending=state.pending;
+    return {pos:pending?t.rollFrom:t.pos,pending,arm(){
+      if(!state.pending||state.armed)return;
+      state.armed=true;
+      // Dice overlay begins on the next frame. Start the wait on that frame
+      // too, rather than counting DOM construction as animation time.
+      requestAnimationFrame(()=>{
+        const wait=(matchMedia('(prefers-reduced-motion:reduce)').matches?0:duration)+1000;
+        setTimeout(()=>{
+          if(states.get(mode)!==state)return;
+          state.pending=false;
+          if(gameState?.mode===mode&&gameState.family?.id===v.id)renderGameTable();
+        },wait);
+      });
+    }};
+  }
+  return {view};
 })();

@@ -68,7 +68,9 @@ const atelier = (() => {
         if(v.note)text(side,v.note);
         const controls=el(side,'div','','at-controls');
         const move=i=>{if(i>=0&&!isHostDisconnected)sendAction({type:'familyMove',round:v.id,turn:v.turn,choice:i});};
-        const choices=v.choices.map((c,i)=>({...c,i}));
+        const roll=mode==='catan'?FGBoardRoll.view(mode,{...v,table:{serial:v.table.rollNumber,rollFrom:[],pos:[]}},FGDice.duration):null;
+        const choices=roll?.pending?[]:v.choices.map((c,i)=>({...c,i}));
+        if(roll?.pending)text(controls,'Waiting for the dice…');
         const stampNow=v.id+'/'+v.turn;if(stamp!==stampNow){stamp=stampNow;selection='';}
         const located=choices.filter(c=>typeof c.target==='string'&&c.target.includes(','));
         const groups=[...new Set(located.map(c=>c.label))];
@@ -80,7 +82,8 @@ const atelier = (() => {
           sel.onchange=()=>{selection=sel.value;renderGameTable();};
         }else if(mode!=='qwirkle'&&groups.length)text(controls,selection);
         const active=located.filter(c=>c.label===selection),map=new Map(active.map(c=>[c.target,c.i]));
-        cfg.board(stage,side,v,[...map.keys()],k=>move(map.get(k)),selection);
+        cfg.board(stage,side,roll?.pending?{...v,choices:[]}:v,[...map.keys()],k=>move(map.get(k)),selection);
+        roll?.arm();
         if(['blokus','carcassonne','qwirkle'].includes(mode)&&map.size){
           const tile=side.querySelector(mode==='blokus'?'.at-shape':mode==='carcassonne'?'.at-land-sample':'.at-rack-preview');
           if(tile)FGDrag.bind(tile,el=>{

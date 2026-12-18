@@ -93,3 +93,5 @@ require('./shared-board-table.cjs');
 require('./stable-controls.cjs');
 
 require('./tile-undo-order.cjs');
+
+require('./board-roll-pause.cjs');
