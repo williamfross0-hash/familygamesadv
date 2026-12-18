@@ -162,6 +162,8 @@
             if(vertical){art.style.width=(cells.length*100)+'%';art.style.height=(100/cells.length)+'%';art.style.transform='rotate(90deg)';}
           }
         }
+        FGBoardTable.surround(stage,board,gameState.players,gameState.players.indexOf(me),gameState.turnIndex,null,null,null,{rows:Array.from(side.querySelectorAll('.disc-player'))});
+        FGBoardTable.tools(stage,side);
         $('turn-status-text').textContent=gameState.players[gameState.turnIndex].name+' · '+v.phase;
       }});
   }

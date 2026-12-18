@@ -104,6 +104,11 @@ const atelier = (() => {
         const claims=ordinary.filter(c=>c.label.startsWith('Claim '));
         if(claims.length){const label=el(controls,'label','Available routes'),select=el(label,'select');claims.forEach(c=>select.add(new Option(c.label.slice(6),c.i)));const b=el(controls,'button','Claim selected route','castle-action');b.disabled=isHostDisconnected;b.onclick=()=>move(Number(select.value));}
         for(const c of ordinary.filter(c=>!c.label.startsWith('Claim ')&&!(mode==='ticket'&&c.target?.kind==='draw'))){const b=el(controls,'button',c.label,'castle-action');b.type='button';b.disabled=isHostDisconnected;b.onclick=()=>move(c.i);}
+        const board=stage.firstElementChild;
+        if(board){
+          FGBoardTable.surround(stage,board,gameState.players,gameState.players.indexOf(me),gameState.turnIndex,null,null,null,{rows:Array.from(seats.children)});
+          seats.remove();FGBoardTable.tools(stage,side);
+        }
         $('turn-status-text').textContent=actor.name+' · '+v.phase;
       }});
   }

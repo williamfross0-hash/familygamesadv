@@ -85,26 +85,47 @@ window.FGBoardTable=(()=>{
       stack.append(bill,qty);tray.append(stack);
     });
   }
-  function surround(stage,board,players,mine,active,draw,balances,denoms){
+  function surround(stage,board,players,mine,active,draw,balances,denoms,options={}){
     const shell=document.createElement('div');shell.className='fg-board-table';
-    stage.append(shell);shell.style.setProperty('--opponent-rows',Math.ceil((players.length-1)/4));
-    const groups={};
-    for(const name of ['top','left','right','bottom']){
-      const group=document.createElement('div');group.className='fg-table-seats fg-seats-'+name;groups[name]=group;shell.append(group);
-    }
-    const field=document.createElement('div');field.className='fg-board-field';shell.append(field);field.append(board);
+    stage.append(shell);
+    const left=document.createElement('aside'),right=document.createElement('aside');
+    left.className='fg-table-seats fg-seats-left';right.className='fg-table-seats fg-seats-right';
+    const field=document.createElement('div');field.className='fg-board-field';field.append(board);
+    shell.append(left,field,right);
+    const groups=[left,right], lists=groups.map(group=>{
+      const list=document.createElement('div');list.className='fg-seat-list';group.append(list);return list;
+    });
     const order=players.map((_,i)=>(i+Math.max(0,mine))%players.length);
-    const arrangements={1:['bottom'],2:['bottom','top'],3:['bottom','left','right'],4:['bottom','left','top','right'],5:['bottom','left','top','top','right'],6:['bottom','left','left','top','top','right'],7:['bottom','left','left','top','top','right','right'],8:['bottom','left','left','top','top','top','right','right']};
+    const split=Math.ceil(players.length/2);
+    left.style.setProperty('--seat-count',split);right.style.setProperty('--seat-count',Math.floor(players.length/2));
     order.forEach((s,j)=>{
       const seat=document.createElement('section');seat.className='fg-table-seat';
       seat.dataset.seat=String(s);if(s===active)seat.setAttribute('aria-current','true');
-      const heading=document.createElement('div');heading.className='fg-seat-name';seat.append(heading);
-      draw(heading,s);
-      const name=document.createElement('strong');name.textContent=players[s].name+(s===mine?' (You)':'');heading.append(name);
+      if(s===mine)seat.dataset.localSeat='true';
+      if(options.rows?.[s]){
+        seat.append(options.rows[s]);
+      }else{
+        const heading=document.createElement('div');heading.className='fg-seat-name';seat.append(heading);
+        if(players[s].id)heading.dataset.backOwner=players[s].id;
+        draw?.(heading,s);
+        const name=document.createElement('strong');name.textContent=players[s].name+(s===mine?' (You)':'');heading.append(name);
+        if(typeof isHost!=='undefined'&&isHost&&players[s].connected===false&&!players[s].isBot&&typeof appendBotTakeover==='function')appendBotTakeover(heading,players[s]);
+      }
       if(balances)stacks(seat,balances[s],denoms);
-      groups[(arrangements[players.length]||arrangements[8])[j]||'top'].append(seat);
+      if(options.detail){
+        const detail=options.detail(s);if(detail!==null&&detail!==undefined&&detail!==''){
+          const info=document.createElement('small');info.className='fg-seat-detail';info.textContent=detail;seat.append(info);
+        }
+      }
+      lists[j<split?0:1].append(seat);
     });
     return shell;
   }
-  return {token,fromCSS,surround,stacks};
+  function tools(stage,side){
+    const shell=stage.querySelector('.fg-board-table');
+    if(!shell||!side)return;
+    if(!side.childElementCount){side.remove();return;}
+    const rail=shell.querySelector('.fg-seats-right');side.classList.add('fg-rail-tools');rail.append(side);
+  }
+  return {token,fromCSS,surround,stacks,tools};
 })();

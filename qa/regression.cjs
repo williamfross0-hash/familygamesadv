@@ -87,3 +87,5 @@ console.log('Startup integrity passed,',body.length,'bytes and',resources.size,'
 require('./bot-pacing.cjs');
 
 require('./large-board-pieces.cjs');
+
+require('./shared-board-table.cjs');

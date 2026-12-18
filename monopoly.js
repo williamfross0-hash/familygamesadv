@@ -249,7 +249,7 @@
     if(lastGame!==v.id){lastGame=v.id;inspectIndex=null;diceLane=null;statsExpanded=false;}
     const main=cardPanel(root,'Monopoly · '+theme[1]);main.classList.add('estate-game');skin(main,theme);
     const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage'),board=cardElement(stage,'div','','estate-board');
-    FGBoardTable.surround(stage,board,gameState.players,mine,v.phase==='Choose your piece'?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);},t.money,[500,100,50,20,10,5,1]);
+    FGBoardTable.surround(stage,board,gameState.players,mine,v.phase==='Choose your piece'?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);},t.money,[500,100,50,20,10,5,1],{detail:s=>t.out[s]?'Bankrupt':t.jail[s]?'In jail':streets[t.pos[s]]});
     const center=cardElement(board,'div','','estate-center');
     const deed=cardElement(center,'div','','estate-deed');
     const occupants=i=>seats().filter(s=>t.pos[s]===i&&!t.out[s]&&t.piece[s]!==null);
@@ -283,31 +283,6 @@
       cell.onclick=()=>{inspectIndex=i;inspect(i);};
     }
     const side=cardElement(layout,'div','','estate-side');
-    const stats=cardElement(side,'details','','estate-stats');
-    stats.open=!compactStats.matches||statsExpanded;
-    stats.ontoggle=()=>{if(stats.isConnected&&compactStats.matches)statsExpanded=stats.open;};
-    cardElement(stats,'summary','Players · '+gameState.players.length);
-    const ledger=cardElement(stats,'table','','estate-ledger');
-    const caption=cardElement(ledger,'caption');
-    cardElement(caption,'strong','Players');
-    cardElement(caption,'span','Turn '+Math.min(turnLimit,1+t.turns[gameState.turnIndex])+' of '+turnLimit);
-    const head=ledger.createTHead().insertRow();
-    for(const label of ['Piece','Player','Balance','Location']){
-      const col=cardElement(head,'th',label);col.scope='col';
-    }
-    const body=ledger.createTBody();
-    seats().forEach(s=>{
-      const row=body.insertRow();
-      if(s===gameState.turnIndex && v.phase!=='Choose your piece')row.setAttribute('aria-current','true');
-      const piece=row.insertCell();
-      if(t.piece[s]!==null)token(piece,theme,t.piece[s]);else piece.textContent='—';
-      const nameCell=row.insertCell();
-      const seat=cardElement(nameCell,'div','','extra-seat estate-player-name');seat.dataset.backOwner=player(s).id;
-      cardElement(seat,'strong',player(s).name);
-      if(!player(s).connected&&isHost&&!player(s).isBot)appendBotTakeover(seat,player(s));
-      row.insertCell().textContent=t.out[s]?'—':'$'+t.money[s].toLocaleString('en-US');
-      row.insertCell().textContent=t.out[s]?'Bankrupt':t.jail[s]?'In jail':streets[t.pos[s]];
-    });
     if(t.card){const event=cardElement(side,'div','','estate-event');cardElement(event,'b',t.card.deck);cardElement(event,'span',t.card.label);}
     if(v.note)cardElement(side,'p',v.note);
     if(t.debt)cardElement(side,'p','Amount due · $'+t.debt.amount);
@@ -328,6 +303,7 @@
         btn.disabled=owner>=0||t.piece[mine]!==null||!v.choices.length||isHostDisconnected;btn.onclick=()=>submit(i);
       }
     }else for(const [i,m] of v.choices.entries()){const btn=cardElement(actions,'button',m.label,'castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>submit(i);}
+    FGBoardTable.tools(stage,side);
     $('turn-status-text').textContent=v.phase==='Choose your piece'?'Choose an available piece':player(gameState.turnIndex).name+' · '+v.phase;
   }
 })();

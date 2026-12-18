@@ -145,23 +145,8 @@
     const main=cardPanel(root,'Life · '+theme[1]);main.classList.add('estate-game','life-game');skin(main,theme);
     const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage');
     const board=cardElement(stage,'div','','estate-board life-board'),center=cardElement(board,'div','','estate-center life-center');
-    FGBoardTable.surround(stage,board,gameState.players,mine,picking?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);},t.balance,[100000,50000,20000,10000,5000,1000,500,100,50,20,10,5,1]);
+    FGBoardTable.surround(stage,board,gameState.players,mine,picking?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);},t.balance,[100000,50000,20000,10000,5000,1000,500,100,50,20,10,5,1],{detail:s=>stops[t.pos[s]][0]});
     const side=cardElement(layout,'div','','estate-side');
-    const stats=cardElement(side,'details','','estate-stats life-stats');stats.open=!compact.matches||expanded;
-    stats.ontoggle=()=>{if(stats.isConnected&&compact.matches)expanded=stats.open;};
-    cardElement(stats,'summary','Players · '+gameState.players.length);
-    const ledger=cardElement(stats,'table','','estate-ledger');
-    const caption=cardElement(ledger,'caption');cardElement(caption,'strong','Life · '+theme[1]);
-    const head=ledger.createTHead().insertRow();
-    for(const label of ['Piece','Player','Savings','Milestone'])cardElement(head,'th',label).scope='col';
-    const body=ledger.createTBody();
-    gameState.players.forEach((p,s)=>{
-      const row=body.insertRow();if(!picking&&s===gameState.turnIndex)row.setAttribute('aria-current','true');
-      const cell=row.insertCell();if(t.piece[s]!==null)token(cell,theme,t.piece[s]);else cell.textContent='—';
-      const name=cardElement(row.insertCell(),'div','','extra-seat estate-player-name');name.dataset.backOwner=p.id;cardElement(name,'strong',p.name);
-      if(!p.connected&&isHost&&!p.isBot)appendBotTakeover(name,p);
-      row.insertCell().textContent=cash(t.balance[s]);row.insertCell().textContent=stops[t.pos[s]][0];
-    });
     if(v.note)cardElement(side,'p',v.note,'life-note');
     const controls=cardPanel(root,picking?'Choose your vehicle':player(gameState.turnIndex).name+' · '+v.phase);
     const actions=cardElement(controls,'div','','castle-row estate-actions');
@@ -202,6 +187,7 @@
         const btn=cardElement(actions,'button',move.label,'castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>send(i);
       }
     }
+    FGBoardTable.tools(stage,side);
     $('turn-status-text').textContent=picking?'Choose an available vehicle':player(gameState.turnIndex).name+' · '+v.phase;
   }
 })();

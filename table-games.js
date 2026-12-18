@@ -141,6 +141,12 @@ function paintDomino(el, tile, player) {
       }
 
     }
+    if(gameState.mode==='sequence'){
+      table.classList.add('fg-sequence-table');
+      const stage=cardElement(table,'div','','fg-sequence-stage');
+      FGBoardTable.surround(stage,board,gameState.players,gameState.players.indexOf(me),gameState.turnIndex,null,null,null,{rows:Array.from(seats.children)});
+      seats.remove();
+    }
     if(rules.summary) cardElement(table,'p',rules.summary(g));
     if(g.note) cardElement(table,'p',g.note);
     const hand=cardPanel(root,(rules.domino?'Your rack':'Your hand')+' · '+g.phase);
