@@ -69,3 +69,5 @@
 
 .fg-bill-stack{min-width:31px;min-height:19px;padding:2px 3px;box-shadow:0 1px 0 #d0d5ba,0 calc(var(--layers)*1px + 1px) 0 #94a28d,0 calc(var(--layers)*1px + 2px) 2px #0008;outline:1px solid #ffffff40;outline-offset:-3px}
 @media(max-width:850px),(max-height:650px){.fg-bill-stack{min-width:23px;min-height:15px;padding:1px 2px}}
+
+.estate-markers .estate-token,.chutes-markers .chutes-token{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #000a)}

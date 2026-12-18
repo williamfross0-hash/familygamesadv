@@ -67,9 +67,15 @@ window.FGBoardTable=(()=>{
     balance.textContent=(amount<0?'−':'')+'$'+Math.abs(amount).toLocaleString('en-US');parent.append(balance);
     if(amount<=0)return;
     const tray=document.createElement('div');tray.className='fg-bill-tray';parent.append(tray);
-    let left=amount;
+    // Give a representative mix of bills rather than converting every
+    // opening balance into only the highest denomination. These are display
+    // stacks; the authoritative game state remains the exact public balance.
+    const reserves=denoms[0]===500?[0,2,2,5,5,5,5]:[0,0,1,1,1,5];
+    const scale=Math.min(1,amount/(denoms[0]===500?1500:100000));
+    const counts=denoms.map((d,i)=>Math.floor((reserves[i]||0)*scale));
+    let left=amount-counts.reduce((sum,n,i)=>sum+n*denoms[i],0);
     denoms.forEach((d,i)=>{
-      const count=Math.floor(left/d);left-=count*d;if(!count)return;
+      const extra=Math.floor(left/d);left-=extra*d;const count=counts[i]+extra;if(!count)return;
       const stack=document.createElement('span');stack.className='fg-bill-stack';stack.dataset.ink=String(i%7);
       stack.style.setProperty('--layers',Math.min(count,4));
       stack.title=count+' × $'+d.toLocaleString('en-US');
