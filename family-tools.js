@@ -115,6 +115,24 @@
     const localOnly=()=>showToast('End practice to enter an online room.','info');
     hostOnlineRoom=joinOnlineRoom=localOnly;
   }
+    const basics = $('help-panel-howto');
+    const guidePanel = basics.cloneNode(false);
+    guidePanel.id='help-panel-lantern-chronicles';
+    guidePanel.classList.add('hidden');
+    basics.after(guidePanel);
+    const basicTab=document.querySelector('[data-tab="howto"]');
+    const storyTab=basicTab.cloneNode(false);
+    storyTab.dataset.tab='lantern-chronicles';
+    storyTab.textContent='The Lantern Chronicles';
+    basicTab.after(storyTab);
+    guidePanel.prepend(
+      make('h3','The Lantern Chronicles'),
+      make('p','On Home, select The Lantern Chronicles under Game Mode. Choose one of ten adventures. Leave Bot opponents at None and press Play Solo, or select one to seven opponents and press Play vs. Bots. Explore rooms and hallways, examine items for clues, and solve the puzzles to complete the story’s goal.'),
+      make('h4','Host or join a race'),
+      make('p','Select a story and press Host Multiplayer Race. Share the ten-character room code. Each guest selects The Lantern Chronicles in Game Mode, enters that code under Join a Lantern Race, and presses Join Race.'),
+      make('p','Up to eight players wait at the same entrance. When everyone is ready, the host presses Start. Explore independently. The first player to complete the story’s goal wins.')
+    );
+    lanternHelp(guidePanel);
   // Each signed-in player keeps the results they witnessed on their profile.
   if (window.familyProfile?.resetCollection && !window.practiceStore) {
     const features = document.querySelector('[data-tab="howto"]');
@@ -372,24 +390,6 @@
     },true);
     window.addEventListener('pageshow',showLaunchControls);
     showLaunchControls();
-    const basics = $('help-panel-howto');
-    const guidePanel = basics.cloneNode(false);
-    guidePanel.id='help-panel-lantern-chronicles';
-    guidePanel.classList.add('hidden');
-    basics.after(guidePanel);
-    const basicTab=document.querySelector('[data-tab="howto"]');
-    const storyTab=basicTab.cloneNode(false);
-    storyTab.dataset.tab='lantern-chronicles';
-    storyTab.textContent='The Lantern Chronicles';
-    basicTab.after(storyTab);
-    guidePanel.prepend(
-      make('h3','The Lantern Chronicles'),
-      make('p','On Home, select The Lantern Chronicles under Game Mode. Choose one of ten adventures. Leave Bot opponents at None and press Play Solo, or select one to seven opponents and press Play vs. Bots. Explore rooms and hallways, examine items for clues, and solve the puzzles to complete the story’s goal.'),
-      make('h4','Host or join a race'),
-      make('p','Select a story and press Host Multiplayer Race. Share the ten-character room code. Each guest selects The Lantern Chronicles in Game Mode, enters that code under Join a Lantern Race, and presses Join Race.'),
-      make('p','Up to eight players wait at the same entrance. When everyone is ready, the host presses Start. Explore independently. The first player to complete the story’s goal wins.')
-    );
-    lanternHelp(guidePanel);
     installTableHistory();
     link('btn-claim-daily','Coin statement',statement);
     for(const where of ['home','lobby']){link('btn-show-rules-'+where,'Find a game',finder);link('btn-show-rules-'+where,'Show me how',()=>guide(inLobby()?gameState.mode:$('select-game-mode').value));}
