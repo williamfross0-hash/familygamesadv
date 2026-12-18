@@ -112,7 +112,8 @@
     FGBoardTable.surround(stage,board,gameState.players,mine,picking?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);});
     routes(board,t.lastLink);
     const side=cardElement(layout,'div','','estate-side chutes-side');
-    const info=cardElement(side,'p',v.note||'Climb the ladders. Slide down the chutes. Finish on 100.','chutes-note');
+    const tools=cardElement(side,'div','','chutes-table-tools');
+    const info=cardElement(tools,'p',v.note||'Climb the ladders. Slide down the chutes. Finish on 100.','chutes-note');
     for(let n=1;n<=100;n++){
       const {x,y}=coords(n),dest=links.get(n);
       const cell=cardElement(board,'button','','chutes-cell');cell.style.gridArea=(y+1)+' / '+(x+1);
@@ -125,8 +126,8 @@
       cell.title=spot(n)+(dest?(dest>n?' · Ladder to ':' · Chute to ')+dest:n===100?' · Finish':'')+(present.length?' · '+present.map(p=>p.name).join(', '):'');
       cell.setAttribute('aria-label',cell.title);cell.onclick=()=>{info.textContent=cell.title;};
     }
-    const stats=cardElement(side,'details','','estate-stats chutes-stats');stats.open=!compact.matches||expanded;
-    stats.ontoggle=()=>{if(stats.isConnected&&compact.matches)expanded=stats.open;};cardElement(stats,'summary','Players · '+gameState.players.length);
+    const stats=cardElement(side,'details','','estate-stats chutes-stats');stats.open=expanded;
+    stats.ontoggle=()=>{if(stats.isConnected)expanded=stats.open;};cardElement(stats,'summary','Players · '+gameState.players.length);
     const table=cardElement(stats,'table','','estate-ledger');cardElement(table,'caption',theme[1]);
     const head=table.createTHead().insertRow();for(const name of ['Piece','Player','Square'])cardElement(head,'th',name).scope='col';
     const body=table.createTBody();
@@ -148,11 +149,14 @@
       });
       cardElement(actions,'small',t.piece[mine]===null?'Tap an available animal.':'Your piece · '+pawns[t.piece[mine]]);
     }else{
-      const starts=t.pos.map((pos,s)=>pos===0?s:-1).filter(s=>s>=0);
-      if(starts.length){const strip=cardElement(actions,'div','','chutes-start');cardElement(strip,'small','Start');starts.forEach(s=>{token(strip,theme,t.piece[s]).title=gameState.players[s].name;});}
-      const dial=cardElement(actions,'div','','life-spinner chutes-spinner');
+      const starts=t.pos.map((pos,s)=>pos===0&&t.piece[s]!==null?s:-1).filter(s=>s>=0);
+      const station=cardElement(tools,'div','','chutes-spin-station');
+      const dial=cardElement(station,'div','','life-spinner chutes-spinner');
       FGSpinner.mount(dial,6,t.spin,v.id+'/'+t.serial,!!t.serial);
-      if(v.choices.length){const btn=cardElement(actions,'button','Spin','castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>submit(0);}
+      if(v.choices.length){const btn=cardElement(station,'button','Spin','castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>submit(0);}
+      else cardElement(station,'small',t.spin?'Last spin: '+t.spin:'Waiting to spin');
+      if(starts.length){const strip=cardElement(tools,'div','','chutes-start');cardElement(strip,'small','Start');starts.forEach(s=>{token(strip,theme,t.piece[s]).title=gameState.players[s].name;});}
+      cardElement(actions,'small',v.choices.length?'Use the tabletop spinner.':'Waiting for the current player.');
     }
     $('turn-status-text').textContent=picking?'Choose your piece':gameState.players[gameState.turnIndex].name+' · Spin';
   }

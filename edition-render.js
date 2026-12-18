@@ -13,7 +13,8 @@ const {current,skin}=editionLooks.get(id);
     }
     const colors = ["#f2bd81", "#77a4c5", "#bd8698", "#abc580"];
     function pawn(cell, s, mode) {
-      const token = A.el(cell, "i", String(s + 1));
+      const parent=mode==="sorry" ? (cell.querySelector(".classic-pawns") || A.el(cell,"div","","classic-pawns")) : cell;
+      const token = A.el(parent, "i", String(s + 1));
       token.style.backgroundColor = colors[s % 4];
       token.style.backgroundImage =
         'url("classics-art/' +
@@ -22,6 +23,7 @@ const {current,skin}=editionLooks.get(id);
         panel.dataset.finish +
         '.webp")';
       token.title = gameState.players[s].name;
+      return token;
     }
     if (id === "sorry") {
       const path = range(60).map((i) =>
@@ -39,7 +41,7 @@ const {current,skin}=editionLooks.get(id);
       cells.forEach((cell,i)=>cell.dataset.edTrack=i);
       t.pawns.forEach((row, s) => {
         row.forEach((v,k) => {
-          if (v >= 0 && v < 59) {pawn(cells[track(s, v)], s, id);cells[track(s,v)].lastChild.dataset.edPawn=s+":"+k;}
+          if (v >= 0 && v < 59) {pawn(cells[track(s, v)], s, id).dataset.edPawn=s+":"+k;}
         });
         const [x, y] = [
           [4, 4],

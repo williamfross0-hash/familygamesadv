@@ -6,17 +6,24 @@
   position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;
   align-items:center;justify-content:center;gap:0;background:transparent;pointer-events:none;z-index:3;
 }
-.estate-markers .estate-token,.chutes-markers .chutes-token,.candy-markers .candy-pawn {
-  flex:0 0 50%;width:50%;height:50%;max-width:none;max-height:none;box-sizing:border-box;
+:is(.estate-markers,.chutes-markers,.candy-markers) > :is(.estate-token,.chutes-token,.candy-pawn) {
+  flex:0 0 48%;width:48%;height:48%;max-width:none;max-height:none;min-width:0;min-height:0;box-sizing:border-box;
   background-color:transparent;background-repeat:no-repeat;outline:0;border:0;border-radius:0;box-shadow:none;
   filter:drop-shadow(0 1px 1px #0008);
 }
-.estate-markers:has(>:nth-child(5)) .estate-token,
-.chutes-markers:has(>:nth-child(5)) .chutes-token,
-.candy-markers:has(>:nth-child(5)) .candy-pawn {flex-basis:33.333%;width:33.333%;height:33.333%}
+:is(.estate-markers,.chutes-markers,.candy-markers) > :is(.estate-token,.chutes-token,.candy-pawn):only-child {
+  flex-basis:75%;width:75%;height:75%;
+}
+:is(.estate-markers,.chutes-markers,.candy-markers):has(>:nth-child(5)) > :is(.estate-token,.chutes-token,.candy-pawn) {
+  flex-basis:32%;width:32%;height:32%;
+}
 .estate-token.fg-cutout {background-color:transparent;background-repeat:no-repeat;border-radius:0;box-shadow:none;outline:0}
 .estate-token.estate-pewter.fg-cutout {filter:grayscale(1) contrast(1.12) drop-shadow(0 1px 1px #0006)}
-.candy-markers .candy-pawn {border-radius:45%;height:auto;aspect-ratio:1;font-size:clamp(8px,1.1vmin,14px)}
+.candy-markers .candy-pawn {border-radius:45%;font-size:clamp(8px,1.1vmin,14px)}
+/* Keep the square number and route readable without blocking pointer input. */
+.estate-space>small,.chutes-label,.candy-space>small {z-index:4;pointer-events:none}
+.estate-space:has(.estate-token) > span:not(.estate-token) {z-index:2}
+.board-look-stage :is(.estate-space,.chutes-cell) > .estate-token {position:absolute;inset:12.5%;width:75%;height:75%;z-index:3}
 .fg-board-table {width:100%;height:100%;min-height:0;min-width:0;display:grid;
   grid-template:"top top top" auto "left board right" minmax(0,1fr) "bottom bottom bottom" auto /
   auto minmax(0,1fr) auto;gap:3px;align-items:stretch}
@@ -57,12 +64,6 @@
  .fg-seat-name .estate-token,.fg-seat-name .candy-pawn {width:1rem;height:1rem}
 }
 
-/* Property tokens are deliberately one-third of a square, including
-   when all eight players occupy GO. */
-.estate-game:not(.life-game):not(.chutes-game) .estate-markers .estate-token {
- flex-basis:33.333%;width:33.333%;height:33.333%;
-}
-.estate-space:has(.estate-token) .estate-markers{inset:0}
 
 .fg-seat-name strong {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .estate-game:not(.life-game):not(.chutes-game) .estate-token:not(.fg-cutout){background-repeat:no-repeat}
@@ -71,3 +72,19 @@
 @media(max-width:850px),(max-height:650px){.fg-bill-stack{min-width:23px;min-height:15px;padding:1px 2px}}
 
 .estate-markers .estate-token,.chutes-markers .chutes-token{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px #000a)}
+
+/* Maintain the existing larger single-occupant chess/checkers/disc/Go and word tiles. */
+:is(.strategy-cell,.disc-cell,.go-point,.word-cell) {min-width:0;min-height:0}
+
+/* Give cutouts a light edge and a dark contact shadow on light OR dark art. */
+:is(.estate-markers,.chutes-markers,.candy-markers,.classic-pawns) > :is(.estate-token,.chutes-token,.candy-pawn,i),
+.strategy-board .strategy-artwork,.board-look-stage .strategy-artwork,
+.classic-grid[data-mode="clue"] img,.classic-grid .maze-tile img {
+ filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(1px 2px 1px #101010) drop-shadow(-1px -1px 1px #101010);
+}
+.estate-markers .estate-token.estate-pewter.fg-cutout {filter:grayscale(1) contrast(1.12) drop-shadow(0 0 1px white) drop-shadow(1px 2px 1px #111)}
+.disc-board .disc-piece,.go-board .go-stone {outline:1px solid #fff9;filter:drop-shadow(0 1px 2px #000b)}
+.board-piece-samples {display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:3px;padding:3px 0;min-width:0}
+.board-piece-samples > :is(span,img,i,div) {box-sizing:border-box;flex:none;width:clamp(26px,4vmin,40px);height:clamp(26px,4vmin,40px);max-width:100%;object-fit:contain;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #111);font-size:clamp(10px,1.8vmin,18px)}
+#design-preview .board-piece-samples {justify-content:center;flex-basis:100%;width:100%}
+#design-preview .board-piece-samples > :is(span,img,i,div) {width:clamp(40px,8vmin,76px);height:clamp(40px,8vmin,76px)}

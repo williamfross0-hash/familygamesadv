@@ -45,7 +45,9 @@ window.FGDice=(()=>{
      const spin=(i%2?-1:1)*(25+j*3)*(1-t)**1.55;
      c.save();c.translate(x+r*(.08+.23*h),y+r*.23);c.scale(r*(1+h*.32),r*(.7+h*.17));
      let g=c.createRadialGradient(0,0,.04,0,0,.93);g.addColorStop(0,'#000d');g.addColorStop(1,'#0000');c.globalAlpha=1/(1+h);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
-     cube(c,x,y-h*r*.76,r*(1+h*.1),n,spin,.35*j+.12,color,ink);
+     // Keep the entire tumbling die within its visible tabletop canvas.
+     const pad=r*1.08;
+     cube(c,Math.max(pad,Math.min(W-pad,x)),Math.max(pad,Math.min(H-pad,y-h*r*.76)),r*(1+h*.1),n,spin,.35*j+.12,color,ink);
    });
  }
  function overlay(area,values,held,color,ink){
@@ -122,7 +124,6 @@ window.FGSpinner=(()=>{
   if(animate&&result&&elapsed<1550&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
    const motion=arm.animate([{transform:'rotate('+prev.start+'deg)'},{transform:'rotate('+prev.end+'deg)'}],{duration:1550,easing:'cubic-bezier(.17,.55,.22,1)'});
    motion.currentTime=elapsed;
-   if(count===6 && el.classList.contains('chutes-spinner')){el.style.zIndex='9';el.style.transformOrigin='center bottom';const zoom=el.animate([{transform:'scale(1)'},{transform:'scale(1.85)',offset:.14},{transform:'scale(1.85)',offset:.84},{transform:'scale(1)'}],{duration:1550});zoom.currentTime=elapsed;}
   }
  }
  return {mount}

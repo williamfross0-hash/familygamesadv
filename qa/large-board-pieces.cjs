@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+const css=read('shared-board.css');
+assert.match(css,/:only-child\s*\{\s*flex-basis:75%;width:75%;height:75%/);
+assert.match(css,/:nth-child\(5\)\)[^\{]+\{\s*flex-basis:32%;width:32%;height:32%/);
+assert(!css.includes('flex-basis:33.333%'));
+const chutes=read('chutes.js');
+assert.match(chutes,/cardElement\(tools,'div','','chutes-spin-station'\)/);
+assert.match(chutes,/cardElement\(station,'div','','life-spinner chutes-spinner'\)/);
+assert(!chutes.includes("cardElement(actions,'div','','life-spinner chutes-spinner')"));
+assert(!read('table-pieces.js').includes('const zoom=el.animate'));
+assert.match(read('board-shop.js'),/for\(let i=0;i<3;i\+\+\)token\(sample,theme,i\)/);
+assert.match(read('classics.css'),/\.classic-pawns i:only-child\s*\{flex-basis:75%/);
+console.log('PASS large board pieces, crowded-cell sizing, tabletop spinner and shop preview wiring');

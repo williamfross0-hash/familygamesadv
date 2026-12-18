@@ -2,6 +2,10 @@
 function registerBoardShop({mode,title,themes,ownedKey,selectedKey,cost,skin,token,preview}){
   if(!['craps','clue','catan','sorry','azul','labyrinth'].includes(mode))for (const {id,name,light,dark} of cartoonCollections) themes.push([id,name,light,dark,name+' board and pieces.']);
   const currentTheme=()=>themes.find(t=>t[0]===wallet[selectedKey]&&(wallet[ownedKey]||[]).includes(t[0]))||themes[0];
+  if(token){(window.FGBoardShopSamples ||= new Map()).set(mode,(parent)=>{
+    const sample=cardElement(parent,'div','','board-piece-samples');const t=currentTheme();skin(sample,t);
+    for(let i=0;i<3;i++)token(sample,t,i);if(!sample.childElementCount)sample.remove();
+  });}
   const key='sets-'+mode;
   const tabs=$('desktop-shop-tabs');
   const tab=document.createElement('button');tab.textContent=title;
@@ -64,6 +68,12 @@ function registerBoardShop({mode,title,themes,ownedKey,selectedKey,cost,skin,tok
       const [id,name]=theme,active=currentTheme()[0]===id,owned=id==='basic'||(wallet[ownedKey]||[]).includes(id);
       const row=cardElement(grid,'div','','board-offer');skin(row,theme);
       swatch(row,name);const info=cardElement(row,'div');cardElement(info,'strong',name);
+      if(token){
+        const sample=cardElement(info,'div','','board-piece-samples');
+        sample.setAttribute('aria-label','Matching playing pieces');
+        for(let i=0;i<3;i++)token(sample,theme,i);
+        if(!sample.childElementCount)sample.remove();
+      }
       cardElement(info,'small',active?'Equipped':owned?'Owned':cost.toLocaleString('en-US')+' coins');
       const actions=cardElement(row,'div','','shop-design-actions');
       const buy=cardElement(actions,'button',active?'Active ✓':owned?'Equip':'Unlock','castle-action');buy.disabled=active||(!owned&&wallet.coins<cost);
