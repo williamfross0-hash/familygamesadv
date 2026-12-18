@@ -50,3 +50,7 @@
 
 #screen-game:has(.estate-game) .chutes-side {overflow:visible}
 .chutes-side .estate-stats[open] .estate-ledger {position:static;transform:none;width:100%;box-shadow:none}
+
+/* Once the spin button has moved onto the tabletop, the legacy action panel
+   contains only a duplicated status line. Give its space back to the board. */
+#screen-game:has(.chutes-spin-station) #card-hand-dock {display:none!important}
