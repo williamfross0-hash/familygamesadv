@@ -125,6 +125,7 @@
   function token(el,theme,i){
     const icon=cardElement(el,'span','','estate-token life-token');
     icon.title=vehicles[i];icon.setAttribute('aria-label',vehicles[i]);art(icon,32+i);
+    FGBoardTable.token(icon,cartoonById.has(theme[0])?cartoonById.get(theme[0]).dir+'life.webp':'life-art/'+theme[0]+'.webp',32+i,8,5);return icon;
   }
   function preview(stage,theme){
     const board=cardElement(stage,'div','','estate-board life-board'),center=cardElement(board,'div','','estate-center life-center');
@@ -144,6 +145,7 @@
     const main=cardPanel(root,'Life · '+theme[1]);main.classList.add('estate-game','life-game');skin(main,theme);
     const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage');
     const board=cardElement(stage,'div','','estate-board life-board'),center=cardElement(board,'div','','estate-center life-center');
+    FGBoardTable.surround(stage,board,gameState.players,mine,picking?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);},t.balance,[100000,50000,20000,10000,5000,1000,500,100,50,20,10,5,1]);
     const side=cardElement(layout,'div','','estate-side');
     const stats=cardElement(side,'details','','estate-stats life-stats');stats.open=!compact.matches||expanded;
     stats.ontoggle=()=>{if(stats.isConnected&&compact.matches)expanded=stats.open;};

@@ -204,13 +204,18 @@
     el.style.setProperty('--estate-light',light);el.style.setProperty('--estate-dark',dark);
     el.style.setProperty('--estate-scene','url("estate-art/'+(id==='basic'?'civic':id)+'.webp")');
   }
+  const miniatureThemes=['basic','metro','riviera','alpine','mesa','london','delft','havana','kyoto','painted','chicago','cartoon-orbit','cartoon-reef','cartoon-cloud','cartoon-dino','cartoon-moth'];
   function token(el,theme,i){
-    const basic=theme[0]==='basic';
     const icon=cardElement(el,'span','','estate-token');
     icon.title=pieces[i];icon.setAttribute('aria-label',pieces[i]);
-    icon.style.backgroundImage=cartoonById.has(theme[0]) ? 'url("'+cartoonById.get(theme[0]).dir+'tokens.webp")' : 'url("estate-art/'+(basic?'metro':theme[0])+'-pieces.webp")';
-    icon.style.backgroundPosition=(i*100/7)+'% center';
-    if(basic)icon.classList.add('estate-pewter');
+    const index=Math.max(0,miniatureThemes.indexOf(theme[0])), row=index%4;
+    const url='estate-art/miniatures-'+Math.floor(index/4)+'.webp';
+    icon.style.backgroundImage='url("'+url+'")';
+    icon.style.backgroundSize='800% 400%';
+    icon.style.backgroundPosition=(i*100/7)+'% '+(row*100/3)+'%';
+    // The atlas has true alpha and isolated, uniformly sized cells.
+    FGBoardTable.token(icon,url,row*8+i,8,4);
+    return icon;
   }
   function preview(stage,theme){
     const board=cardElement(stage,'div','','estate-board'),center=cardElement(board,'div','','estate-center');
@@ -244,6 +249,7 @@
     if(lastGame!==v.id){lastGame=v.id;inspectIndex=null;diceLane=null;statsExpanded=false;}
     const main=cardPanel(root,'Monopoly · '+theme[1]);main.classList.add('estate-game');skin(main,theme);
     const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage'),board=cardElement(stage,'div','','estate-board');
+    FGBoardTable.surround(stage,board,gameState.players,mine,v.phase==='Choose your piece'?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);},t.money,[500,100,50,20,10,5,1]);
     const center=cardElement(board,'div','','estate-center');
     const deed=cardElement(center,'div','','estate-deed');
     const occupants=i=>seats().filter(s=>t.pos[s]===i&&!t.out[s]&&t.piece[s]!==null);
@@ -272,7 +278,7 @@
       if(present.length){
         markers.style.setProperty('--columns',Math.ceil(Math.sqrt(present.length)));
         cell.setAttribute('aria-label',cell.title+' · '+present.map(s=>player(s).name+' ('+pieces[t.piece[s]]+')').join(', '));
-        present.forEach(s=>token(markers,theme,t.piece[s]));
+        present.forEach(s=>{const piece=token(markers,theme,t.piece[s]);piece.title=player(s).name+' · '+pieces[t.piece[s]];});
       }
       cell.onclick=()=>{inspectIndex=i;inspect(i);};
     }

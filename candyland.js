@@ -83,7 +83,8 @@
       else add('Draw card',()=>draw(g,s));
     },
     render(root,me,v){const t=current(),state=v.table,picking=v.phase==='Choose a pawn',main=cardPanel(root,'Candy Land');main.classList.add('estate-game');skin(main,t);
-      const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage');board(stage,t,state);
+      const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage'),field=board(stage,t,state);
+      FGBoardTable.surround(stage,field,gameState.players,gameState.players.indexOf(me),picking?-1:gameState.turnIndex,(el,s)=>{if(state.pieces[s]!==null)token(el,t,state.pieces[s]);});
       const side=cardElement(layout,'section','','estate-side candy-side');cardElement(side,'h3','Candy Land · '+t[1]);face(side,state.card);
       gameState.players.forEach((p,i)=>{const row=cardElement(side,'div','','candy-seat');row.dataset.backOwner=p.id;if(state.pieces[i]!==null)token(row,t,state.pieces[i]);cardElement(row,'strong',p.name);cardElement(row,'span',state.stuck[i]?'Licorice':state.positions[i]?'Space '+state.positions[i]:'Start');if(!p.connected&&isHost&&!p.isBot)appendBotTakeover(row,p);});
       const controls=cardPanel(root,picking?'Choose a pawn':gameState.players[gameState.turnIndex].name+' · Draw');skin(controls,t);

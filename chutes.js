@@ -71,6 +71,7 @@
   function token(el,theme,i){
     const icon=cardElement(el,'span','','estate-token chutes-token');
     icon.style.backgroundPosition=(i*100/7)+'% center';icon.title=pawns[i];icon.setAttribute('aria-label',pawns[i]);
+    FGBoardTable.token(icon,cartoonById.has(theme[0])?cartoonById.get(theme[0]).dir+'pawns.webp':'chutes-art/'+theme[0]+'-pawns.webp',i);
     return icon;
   }
   function preview(stage,theme){
@@ -108,6 +109,7 @@
     const main=cardPanel(root,'Chutes and Ladders · '+theme[1]);main.classList.add('estate-game','chutes-game');skin(main,theme);
     const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage');
     const board=cardElement(stage,'div','','estate-board chutes-board');
+    FGBoardTable.surround(stage,board,gameState.players,mine,picking?-1:gameState.turnIndex,(el,s)=>{if(t.piece[s]!==null)token(el,theme,t.piece[s]);});
     routes(board,t.lastLink);
     const side=cardElement(layout,'div','','estate-side chutes-side');
     const info=cardElement(side,'p',v.note||'Climb the ladders. Slide down the chutes. Finish on 100.','chutes-note');
