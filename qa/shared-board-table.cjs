@@ -10,7 +10,6 @@ for(let n=2;n<=8;n++)for(let mine=0;mine<n;mine++){
 }
 for(const [cash,denoms] of [[1500,[500,100,50,20,10,5,1]],[100000,[100000,50000,20000,10000,5000,1000,500,100,50,20,10,5,1]]]){
  const parent=new Node('seat');FGBoardTable.stacks(parent,cash,denoms);assert(parent.children[1].children.length>=5);
- assert.equal(parent.children[1].children.reduce((sum,stack)=>{const [n,d]=stack.title.split(' ×  seating/viewer combinations; all player seats and exact money denominations');
-);return sum+Number(n)*Number(d.replaceAll(',',''));},0),cash);
+ assert.equal(parent.children[1].children.reduce((sum,stack)=>{const [n,d]=stack.title.split(' × $');return sum+Number(n)*Number(d.replaceAll(',',''));},0),cash);
 }
 console.log('PASS 35 seating/viewer combinations; all player seats and exact money denominations');
