@@ -62,3 +62,11 @@ console.log('Catan desktop board uses actual hex extents and piece clearance');
 assert.match(layout,/\[data-piece-type="checkers"\],\[data-piece-type="chess"\]\) \.strategy-artwork\.fg-cutout/);
 assert.match(layout,/background-color:transparent!important;border:0!important;border-radius:0!important/);
 console.log('Chess and Checkers artwork uses transparent piece backgrounds');
+
+const strategy=read('strategy-games.js');
+assert.match(strategy,/board\.dataset\.alignedArt=mode==='chess'&&!main\.dataset\.cartoonSet\?'atlas':'scene'/);
+assert.match(strategy,/cell\.style\.setProperty\('--strategy-art-x'/);
+assert.match(strategy,/cell\.style\.setProperty\('--strategy-art-y'/);
+assert.match(layout,/background-size:100% 100%,900% 562\.5%!important/);
+assert.match(layout,/background-origin:content-box/);
+console.log('Chess and Checkers aligned translucent board tint');
