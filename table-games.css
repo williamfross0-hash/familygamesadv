@@ -814,6 +814,7 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 
 /* Castle's three tabletop positions must remain visible for every seat.
    Use a single row on landscape and three columns on medium tablets. */
+@media(max-width:700px),(max-height:550px){
 #screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner]{
  padding-block-start:.5rem!important;gap:.15rem;min-height:0;
 }
@@ -822,6 +823,7 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 }
 #screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner] .studio-pet{
  top:.25rem;right:.25rem;transform:scale(.9);
+}
 }
 @media(max-width:700px),(max-height:550px){
  #screen-game[data-piece-type="castle"]>header{padding:3px 5px!important;gap:3px!important}
