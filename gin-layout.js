@@ -13,6 +13,8 @@
       for(const deck of header.querySelectorAll(':scope > .status-deck')){
         if(deck.querySelector('.counted-deck[aria-label^="Stock:"]'))deck.remove();
       }
+      // The old special local grid was only needed for its duplicate stock.
+      header.classList.remove('gin-own-status');
     }
     if(!piles.querySelector('.gin-discard-pile')){
       const discard=piles.querySelector('.castle-card[aria-label^="Top discard"]');

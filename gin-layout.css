@@ -62,3 +62,23 @@
  #screen-game[data-piece-type="gin"] #castle-table .castle-pile-summary{gap:.55rem;padding:.15rem}
  #screen-game[data-piece-type="gin"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{flex-wrap:wrap;justify-content:flex-end;max-width:7rem}
 }
+
+/* Once the duplicate stock disappears, both status headers use exactly the
+   same side-by-side layout. The name and score remain adjacent. */
+#screen-game[data-piece-type="gin"]:not([data-wide-mascots]) #table-seats .player-status-header{
+ grid-template-columns:auto minmax(0,1fr)!important;
+ grid-template-rows:minmax(1.5rem,1fr) min-content min-content minmax(.1rem,1fr)!important;
+}
+#screen-game[data-piece-type="gin"]:not([data-wide-mascots]) #table-seats .player-status-header>.status-deck{grid-column:1!important;grid-row:1/5!important}
+#screen-game[data-piece-type="gin"]:not([data-wide-mascots]) #table-seats .table-seat-name{grid-column:2!important;grid-row:2!important}
+#screen-game[data-piece-type="gin"]:not([data-wide-mascots]) #table-seats .gin-seat-score{grid-column:2!important;grid-row:3!important}
+@media(max-width:600px) and (min-height:551px){
+ #screen-game[data-piece-type="gin"]:not([data-wide-mascots]) #table-seats:not(:has(>.table-seat:nth-child(3))) .status-deck .counted-deck{
+  width:var(--piece-width,2.75rem)!important;height:var(--piece-height,3.8rem)!important;
+  min-width:0;max-width:none!important;max-height:none!important;
+  zoom:calc(var(--table-card-scale,1)/var(--compact-status-zoom,1))!important;
+ }
+ #screen-game[data-piece-type="gin"]:not([data-wide-mascots]) #table-seats .table-seat-name{font-size:clamp(12px,3.3vw,14px)}
+ #screen-game[data-piece-type="gin"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{max-width:none;flex-wrap:nowrap;gap:.25rem}
+ #screen-game[data-piece-type="gin"] #card-hand-dock .fg-hand-sorts>button{padding:.35rem .4rem;min-height:2.1rem;font-size:.8rem}
+}
