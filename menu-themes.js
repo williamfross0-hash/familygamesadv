@@ -7,6 +7,10 @@
   {id:'lapis',name:'Lapis Gallery',field:'#10253f',panel:'#1b304c',accent:'#e9cc85',ink:'#f1f6ff',button:'#20233a'},
   {id:'kyoto',name:'Kyoto Lantern',field:'#2b1b29',panel:'#472b3c',accent:'#f7ccaf',ink:'#fff6f0',button:'#3c1c2a'},
   {id:'celestial',name:'Celestial Observatory',field:'#1c223e',panel:'#252b47',accent:'#d7c0ff',ink:'#faf6ff',button:'#24223e'},
+  {id:'watercolor',name:'Watercolor Garden',field:'#264846',panel:'#385b53',accent:'#f3d7a9',ink:'#fffef5',button:'#243a32'},
+  {id:'oak',name:'Golden Oak Grain',field:'#38261a',panel:'#513b25',accent:'#f7cf91',ink:'#fff8e8',button:'#2d1d10'},
+  {id:'cartoon',name:'Cartoon Carnival',field:'#293b74',panel:'#523a81',accent:'#ffe36e',ink:'#fff9fb',button:'#342256'},
+  {id:'delft',name:'Delft Porcelain',field:'#1d385e',panel:'#294c75',accent:'#dbf1ff',ink:'#f8fcff',button:'#143353'},
  ];
  const key='menu-themes';
  const owned=(w,id)=>id==='club'||Array.isArray(w.ownedMenuThemes)&&w.ownedMenuThemes.includes(id);
@@ -29,7 +33,7 @@
  section.append(make('h4','text-sm font-bold text-amber-200 mb-2','Menu themes'),
   make('p','text-xs mb-3','Choose a free theme for your main menu, lobby, shop and help screens. Your playing table and pieces stay unchanged.'));
  const grid=make('div','grid grid-cols-1 gap-3');section.append(grid);content.append(section);
- const art={leather:'table-art/florentine-leather.webp',malachite:'table-art/malachite.webp',lapis:'table-art/lapis-mosaic.webp',kyoto:'life-art/kyoto.webp',celestial:'table-art/celestial-chart.webp'};
+ const art={leather:'table-art/florentine-leather.webp',malachite:'table-art/malachite.webp',lapis:'table-art/lapis-mosaic.webp',kyoto:'life-art/kyoto.webp',celestial:'table-art/celestial-chart.webp',watercolor:'life-art/painted.webp',oak:'atelier-art/oak.webp',cartoon:'cartoon-art/cloud/board.webp',delft:'life-art/delft.webp'};
  function swatch(theme,large=false){
   const box=make('div','fg-menu-swatch');box.style.setProperty('--swatch-field',theme.field);
   box.style.setProperty('--swatch-panel',theme.panel);box.style.setProperty('--swatch-accent',theme.accent);
