@@ -19,7 +19,7 @@ assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
 assert.match(read('easy-play.js'),/startsWith\('▸'\)/);
-assert.match(read('unlock.js'),/easy-play\.js\?v=joker-fit1/);
+assert.match(read('unlock.js'),/easy-play\.js\?v=chat-label1/);
 assert.match(css,/\.hearts-seat:has\(> strong\[aria-current="true"\]\)/);
 assert.match(css,/\.special-seat:has\(> strong\[aria-current="true"\]\)/);
 console.log('High contrast turn highlight: board, tile/card, domino and dice seats; no box sizing changes');
@@ -160,3 +160,10 @@ assert.match(memoryLayout,/\.memory-emblem-window>img/);
 assert.match(memoryLayout,/width:265\.957%;height:382\.979%/);
 assert.match(memorySets,/memory-emblem-window/);
 console.log('Concentration: original emblems use their visible artwork bounds, not the padded source extent');
+
+// Disc counter grammar and shared Chat label must preserve the original badge.
+assert.match(disc,/count\+\(count===1\?' disc':' discs'\)/);
+assert.match(read('unlock.js'),/disc-games\.js\?v=disc-count1/);
+assert.doesNotMatch(easy,/node\.textContent='Chat '/);
+assert.match(easy,/chat\.setAttribute\('aria-label','Family chat and game log'\)/);
+console.log('Disc count grammar and single Chat label preserved');
