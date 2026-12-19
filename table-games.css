@@ -100,3 +100,15 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   line-height:1.2;
   white-space:nowrap;
 }
+
+/* If any seat has a mascot, reserve its header space in every seat so
+   names, hand counts and lives align across human and bot players. */
+#screen-game .ninetynine-seats:has(> .studio-seat > .studio-pet) > .extra-seat {
+  --seat-pet-size:3.25rem;
+  padding-block-start:calc(var(--seat-pet-size) + .85rem);
+}
+@media(max-width:600px) {
+  #screen-game .ninetynine-seats:has(> .studio-seat > .studio-pet) > .extra-seat {
+    --seat-pet-size:2.25rem;
+  }
+}
