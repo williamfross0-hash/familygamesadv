@@ -108,3 +108,18 @@
  #screen-game[data-piece-type="golf"] #castle-table .hearts-seat{grid-template-rows:auto auto auto}
  #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-action{font-size:.78rem;padding:.22rem .18rem;min-height:1.75rem}
 }
+
+/* Final measured clearance: reserve the entire two-row action grid at
+   desktop size and the four-row action grid on portrait phones. */
+#screen-game[data-piece-type="golf"]{--fg-dock-height:clamp(9.5rem,17dvh,11rem)!important}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seats>.hearts-seat{
+ grid-template-rows:minmax(1.75rem,auto) minmax(1.65rem,auto) auto;
+}
+@media(max-width:700px) and (orientation:portrait){
+ #screen-game[data-piece-type="golf"]{--fg-dock-height:clamp(14rem,28dvh,15.5rem)!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seats>.hearts-seat{grid-template-rows:auto auto auto}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #screen-game[data-piece-type="golf"]{--fg-dock-height:clamp(7rem,31dvh,10rem)!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seats>.hearts-seat{grid-template-rows:auto auto auto}
+}
