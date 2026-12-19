@@ -211,5 +211,10 @@ const golfLayout=read('golf-layout.css'),golfRender=read('golf-layout.js');
 assert.match(golfLayout,/grid-template-columns:repeat\(3,max-content\);grid-template-rows:repeat\(2,max-content\)/);
 assert.match(golfRender,/discard\.replaceWith\(face\);discardRow\.remove\(\)/);
 assert.match(golfLayout,/\.dock-cards:empty\{display:none!important\}/);
-assert.match(read('unlock.js'),/golf-layout\.css\?v=1.*golf-layout\.js\?v=1/);
+assert.match(read('unlock.js'),/golf-layout\.css\?v=2.*golf-layout\.js\?v=2/);
 console.log('Golf: six-card tableau, one face-up discard, compact stable controls');
+
+assert.match(golfRender,/station\.append\(drawn\)/);
+assert.match(read('card-drag.js'),/panel\.querySelector\('\.golf-drawn \.castle-card'\)/);
+assert.match(golfLayout,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+console.log('Golf: private drawn card uses felt and retains drag; compact full action grid');

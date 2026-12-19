@@ -191,12 +191,12 @@
   function golfDrag(v){
     const panel=table(),h=hand(),row=panel.querySelector('[data-back-owner="'+CSS.escape(myPlayerId)+'"] .family-grid');
     const submit=i=>sendAction({type:'familyMove',round:v.id,turn:v.turn,choice:i});
-    const stock=panel.querySelector('.castle-pile-pair .counted-pile'),discard=Array.from(panel.querySelectorAll('.labeled-hand')).find(n=>n.textContent.includes('Discard'))?.querySelector('.castle-card');
+    const stock=panel.querySelector('.castle-pile-pair .counted-pile'),discard=panel.querySelector('.golf-discard-face')||Array.from(panel.querySelectorAll('.labeled-hand')).find(n=>n.textContent.includes('Discard'))?.querySelector('.castle-card');
     const draw=v.choices.findIndex(c=>c.label==='Draw from stock'),take=v.choices.findIndex(c=>c.label.startsWith('Take '));
     if(stock&&draw>=0)FGDrag.bind(stock,hit=>within(hit,h)||within(hit,$('card-hand-dock')),()=>submit(draw));
     if(discard&&take>=0)FGDrag.bind(discard,hit=>within(hit,h)||within(hit,$('card-hand-dock')),()=>submit(take));
     if(v.phase!=='Place card'||!row)return;
-    const drawn=h.querySelector('.castle-row .castle-card'),slots=[...row.querySelectorAll('.castle-card')];
+    const drawn=panel.querySelector('.golf-drawn .castle-card')||h.querySelector('.castle-row .castle-card'),slots=[...row.querySelectorAll('.castle-card')];
     const moves=slots.map((cell,i)=>({cell,i:v.choices.findIndex(c=>c.label==='Replace '+(i<3?'Top ':'Bottom ')+['left','middle','right'][i%3])})).filter(m=>m.i>=0);
     if(drawn)FGDrag.bind(drawn,hit=>moves.find(m=>hit&&m.cell.contains(hit))?.cell||null,cell=>submit(moves.find(m=>m.cell===cell).i));
   }

@@ -81,3 +81,30 @@
  #screen-game[data-piece-type="golf"] #castle-table .hearts-seat{padding:.25rem!important;gap:.1rem}
  #screen-game[data-piece-type="golf"] #card-hand-dock .castle-action{padding:.22rem .35rem;min-height:1.7rem;font-size:.8rem}
 }
+
+/* The maximum action phase must fit at the same height as the reveal phase.
+   The private drawn card stays visible on the felt, not in the control dock. */
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seat{grid-template-rows:minmax(1.65rem,auto) minmax(1.5rem,auto) auto}
+#screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-row:has(>button:nth-child(5)){
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.25rem;justify-content:center;width:100%;max-width:100%;
+}
+#screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-row:has(>button:nth-child(7)){grid-template-columns:repeat(5,minmax(0,1fr))}
+#screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-action{min-width:0;white-space:normal;line-height:1.12;overflow-wrap:anywhere;padding:.45rem .35rem;min-height:2rem}
+#screen-game[data-piece-type="golf"] .golf-drawn{display:flex;flex-flow:column;align-items:center;gap:.2rem}
+#screen-game[data-piece-type="golf"] .golf-drawn>span:first-child{font-size:.8rem;font-weight:650}
+@media(min-width:1250px) and (min-height:850px){
+ #screen-game[data-piece-type="golf"]:not(:has(.hearts-seat:nth-child(3))){--table-card-scale:2.8!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #screen-game[data-piece-type="golf"]{--fg-dock-height:clamp(12.5rem,25dvh,14rem)!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat{grid-template-rows:auto auto auto}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-row:has(>button:nth-child(5)){
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:.18rem;
+ }
+ #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-action{font-size:.77rem;padding:.28rem .16rem;min-height:2.25rem}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #screen-game[data-piece-type="golf"]{--fg-dock-height:clamp(7rem,29dvh,9rem)!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat{grid-template-rows:auto auto auto}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-action{font-size:.78rem;padding:.22rem .18rem;min-height:1.75rem}
+}

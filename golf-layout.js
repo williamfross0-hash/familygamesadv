@@ -21,6 +21,22 @@
   let supply=panel.querySelector(':scope > .golf-supply');
   if(!supply){supply=document.createElement('div');supply.className='golf-supply';panel.insertBefore(supply,pair);supply.append(pair);}
   for(const shown of panel.querySelectorAll(':scope > .labeled-hand'))supply.append(shown);
+  // Preserve the existing node and drag handler. Only the card already
+  // visible to this local player is moved; no opponent information is read.
+  const drawn=screen.querySelector('#card-hand-dock .dock-cards>.castle-card');
+  if(drawn){
+   let station=supply.querySelector('.golf-drawn');
+   if(!station){station=document.createElement('div');station.className='golf-drawn';
+    const label=document.createElement('span');label.textContent='Your draw';station.append(label);supply.append(station);}
+   station.append(drawn);
+  }
+  for(const button of screen.querySelectorAll('#card-hand-dock .dock-controls button')){
+   const original=button.textContent.trim();
+   if(original.startsWith('Discard draw & reveal ')){
+    button.setAttribute('aria-label',original);
+    button.textContent=original.replace('Discard draw & reveal ','Discard + reveal ');
+   }
+  }
  }
  const previous=renderGameTable;
  renderGameTable=function(...args){const result=previous.apply(this,args);arrangeGolf();return result;};
