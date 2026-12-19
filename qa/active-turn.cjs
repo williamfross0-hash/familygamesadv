@@ -135,3 +135,11 @@ assert.match(rails,/\.fg-seats-right\s*\{[^}]*justify-content:flex-end/);
 assert.match(rails,/\.classic-rail-controls\.fg-rail-tools,[\s\S]*?height:auto;min-height:0;max-height:100%!important;flex:0 1 auto;\s*overflow-y:auto;scrollbar-gutter:auto/);
 assert.doesNotMatch(rails,/height:min\(78%,36rem\)|height:min\(80%,25rem\)/);
 console.log('Board status rails expand to available height before scrolling');
+
+const codeBoard=read('atelier-codenames.js'),codeCSS=read('atelier.css'),atelierRender=read('atelier.js');
+assert.match(atelierRender,/i<2\?'Spymaster':'Operative'/);
+assert.match(atelierRender,/seat\.dataset\.team=i%2===0\?'red':'blue'/);
+assert.match(codeBoard,/if\(revealed\)b\.dataset\.revealed='true'/);
+assert.match(codeCSS,/height:min\(100cqh,calc\(100cqw \/ 1\.32\)\)/);
+assert.match(codeBoard,/const counts=A\.el\(side,'div','','at-agent-counts'\)/);
+console.log('Codenames: larger word cards, team and role labels, revealed agent distinction and counters');
