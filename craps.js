@@ -222,6 +222,7 @@
   const seatOrder=g.chairs.map((_,j)=>j).filter(j=>j!==i).concat(i);
   seatOrder.forEach(j=>{
    const s=g.chairs[j];const seat=node(seats,j===gameState.turnIndex?'cp-seat cp-current':'cp-seat');
+   seat.dataset.fgSeatOwner=String(gameState.players[j].id);
    const name=gameState.players[j].name;
    node(seat,'',(j===g.shooter?'◆ ':'')+name+(j===i?' (you)':''),'strong');
    node(seat,'',s.departed?'Left table':s.buy===null?'Waiting':!s.buy||s.decided&&!s.bet?'Sitting out':s.bet?modes[s.side]+' '+fmt(s.bet)+(s.odds?' + '+fmt(s.odds):''):'In play '+fmt(s.stack));

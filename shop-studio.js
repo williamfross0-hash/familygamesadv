@@ -239,6 +239,54 @@
     const duration=effectId==='cannon'?effect.flightMs+7000:(effect.stillDuration||5000);
     outgoingPokeTimer=setTimeout(clearOutgoingPoke,duration);
   }
+  // Keep the viewer leftmost in a horizontal roster and last in a vertical
+  // roster. Use owner IDs rather than mascot equipment or turn ownership.
+  // Board rails and tile seats already have a dedicated local-player slot.
+  let seatOrderGroups;
+  function orderPlayerSeats(seatsByOwner){
+    const screen=$('screen-game');
+    for(const previous of screen.querySelectorAll('[data-fg-seat-order]')){
+      previous.removeAttribute('data-fg-seat-order');previous.style.removeProperty('--fg-seat-rank');
+    }
+    if(screen.dataset.pieceType==='tile')return;
+    const groups=new Map();
+    for(const [owner,seats] of seatsByOwner){
+      for(const seat of seats){
+        const parent=seat.parentElement;
+        if(!parent||seat.tagName==='TH'||parent.tagName==='TR'||parent.closest('.fg-board-table'))continue;
+        if(!groups.has(parent))groups.set(parent,new Map());
+        groups.get(parent).set(seat,owner);
+      }
+    }
+    for(const [parent,seats] of groups){
+      if(new Set(seats.values()).size<2||parent.isConnected===false)continue;
+      const style=getComputedStyle(parent);
+      if(!/flex|grid/.test(style.display))continue;
+      const column=style.display.includes('flex')?style.flexDirection.startsWith('column'):
+        !style.gridAutoFlow.includes('column')&&style.gridTemplateColumns.trim().split(/\s+/).length===1&&style.gridTemplateColumns!=='none';
+      const reverse=style.display.includes('flex')&&style.flexDirection.endsWith('reverse');
+      const last=column!==reverse;
+      const local=[...seats].find(([,owner])=>owner===String(myPlayerId))?.[0];
+      if(!local)continue;
+      local.dataset.fgSeatOrder=last?'last':'first';
+      // In a wrapped roster, use the leftmost place of the bottom row:
+      // below the upper rows, and left of any remaining opponents.
+      if(!column&&!reverse&&parent.children?.length===seats.size&&local.getBoundingClientRect){
+        const items=[...parent.children];
+        const rects=items.map(item=>item.getBoundingClientRect());
+        const low=Math.max(...rects.map(r=>r.top));
+        const bottomCount=rects.filter(r=>r.bottom>low+2).length;
+        if(bottomCount>0&&bottomCount<items.length){
+          const ordered=items.filter(item=>item!==local);
+          ordered.splice(items.length-bottomCount,0,local);
+          ordered.forEach((item,index)=>{
+            item.dataset.fgSeatOrder='ranked';
+            item.style.setProperty('--fg-seat-rank',String(index));
+          });
+        }
+      }
+    }
+  }
   function decorate(){
     if(!gameState)return;
     const lobby=gameState.status==='lobby';
@@ -282,6 +330,14 @@
         badge.dataset.motion=s?.still?'still':gameState.status==='round_end'?'cheer':!lobby&&i===gameState.turnIndex?'active':'wait';
       }
     }
+    // Casino seats have their own styling and should not receive mascot badges.
+    if(!lobby)for(const seat of $('screen-game').querySelectorAll('[data-fg-seat-owner]')){
+      const owner=seat.dataset.fgSeatOwner;
+      if(!seatsByOwner.has(owner))seatsByOwner.set(owner,new Set());
+      seatsByOwner.get(owner).add(seat);
+    }
+    seatOrderGroups=lobby?null:seatsByOwner;
+    if(seatOrderGroups)orderPlayerSeats(seatOrderGroups);
   }
   const pokeTools=node('span',null,'poke-tools');
   const target=node('select');
@@ -626,7 +682,7 @@
     }
   }
   document.addEventListener('visibilitychange',scheduleCheer);
-  window.addEventListener('resize',positionCheer);
+  window.addEventListener('resize',()=>{positionCheer();if(seatOrderGroups)orderPlayerSeats(seatOrderGroups);});
   window.addEventListener('DOMContentLoaded',()=>{
     const screens=new MutationObserver(scheduleCheer);
     for(const id of ['screen-game','screen-solitaire']){

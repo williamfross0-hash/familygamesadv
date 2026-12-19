@@ -390,3 +390,10 @@
 #screen-game:not([data-piece-type="tile"]) .table-seats {
   zoom:var(--compact-status-zoom,1);
 }
+
+/* Owner-specific visual placement, without changing turn order, array indexes
+   or the underlying DOM order used by card and seat interactions. */
+#screen-game [data-fg-seat-order="first"]{order:-1!important}
+#screen-game [data-fg-seat-order="last"]{order:1!important}
+
+#screen-game [data-fg-seat-order="ranked"]{order:var(--fg-seat-rank,0)!important}
