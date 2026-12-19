@@ -296,11 +296,14 @@ console.log('Go placement: capture, occupied point, repetition, suicide, neutral
 const menuSource=read('menu-themes.js'),menuCss=read('menu-themes.css');
 const menuLogic=menuSource.slice(menuSource.indexOf(' const themes='),menuSource.indexOf(' const apply='));
 const menuRules=new Function(menuLogic+';return {themes,owned,selected,equip}')();
-assert.equal(menuRules.themes.length,6);
+assert.equal(menuRules.themes.length,10);
+assert.equal(new Set(menuRules.themes.map(t=>t.id)).size,10);
+assert.equal(new Set(menuRules.themes.map(t=>t.name)).size,10);
+for(const t of menuRules.themes.slice(1)) assert.ok(menuCss.includes(`data-fg-menu-theme="${t.id}"`));
 const menuWallet={coins:600000};
 const freeWallet={coins:0};
 for(const theme of menuRules.themes){assert.ok(menuRules.equip(freeWallet,theme.id));assert.equal(freeWallet.coins,0);}
-assert.equal(freeWallet.ownedMenuThemes.length,5);
+assert.equal(freeWallet.ownedMenuThemes.length,9);
 assert.equal(menuRules.selected(menuWallet).id,'club');
 assert.ok(menuRules.equip(menuWallet,'lapis'));assert.equal(menuWallet.coins,600000);
 assert.equal(menuRules.selected(menuWallet).id,'lapis');
@@ -315,5 +318,5 @@ assert.equal(menuRules.selected({equippedMenuTheme:'lapis'}).id,'club');
 assert.match(menuSource,/saveWallet\(\);updateWalletDisplays\(\);apply\(\);paint\(\)/);
 assert.match(menuCss,/body\[data-fg-menu-theme\] :is\(#screen-home,#screen-lobby\)/);
 assert.doesNotMatch(menuCss,/#screen-game/);
-assert.match(read('unlock.js'),/menu-themes\.css\?v=3.*menu-themes\.js\?v=3/);
+assert.match(read('unlock.js'),/menu-themes\.css\?v=4.*menu-themes\.js\?v=4/);
 console.log('Menu themes: owned/free/equip/unlock, zero coin deduction, free at zero balance, no duplicate ownership, invalid selection fallback, independent of tabletop.');
