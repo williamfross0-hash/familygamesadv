@@ -20,7 +20,12 @@
   }
   const chat=$id('btn-toggle-chat');
   if (chat) {
-    // Keep the original label and unread badge; do not turn markup whitespace into a second label.
+    // Add the label only if the original markup contains just an icon.
+    // Keep the unread badge and its event listeners.
+    if(!/\bchat\b/i.test(chat.textContent)){
+      const icon=Array.from(chat.childNodes).find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.includes('💬'));
+      if(icon)icon.textContent='💬 Chat ';
+    }
     chat.setAttribute('aria-label','Family chat and game log');
   }
   const rack=$id('player-rack');
