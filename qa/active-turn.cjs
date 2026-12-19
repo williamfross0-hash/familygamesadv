@@ -211,7 +211,7 @@ const golfLayout=read('golf-layout.css'),golfRender=read('golf-layout.js');
 assert.match(golfLayout,/grid-template-columns:repeat\(3,max-content\);grid-template-rows:repeat\(2,max-content\)/);
 assert.match(golfRender,/discard\.replaceWith\(face\);discardRow\.remove\(\)/);
 assert.match(golfLayout,/\.dock-cards:empty\{display:none!important\}/);
-assert.match(read('unlock.js'),/golf-layout\.css\?v=6.*golf-layout\.js\?v=2/);
+assert.match(read('unlock.js'),/golf-layout\.css\?v=7.*golf-layout\.js\?v=3/);
 console.log('Golf: six-card tableau, one face-up discard, compact stable controls');
 
 assert.match(golfRender,/station\.append\(drawn\)/);
