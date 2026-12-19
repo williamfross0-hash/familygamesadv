@@ -35,6 +35,7 @@
   }
   function identity(el) {
     const d=el.dataset;
+    if(d.memoryCard!==undefined)return 'memory/'+d.memoryCard;
     if (el.matches('.counted-deck,.back,.table-seat-card')) return 'back';
     return d.piece || (d.rank && d.rank+d.suit) || d.value ||
       el.getAttribute('aria-label') || el.textContent;
@@ -52,7 +53,7 @@
       cells[1].classList.add('deal-stack');
     }
     if(mode==='concentration') {
-      for(const c of cells) if(c.textContent!=='✓') c.classList.add('memory-piece');
+      for(const c of cells) if(c.dataset.memoryState!=='collected') c.classList.add('memory-piece');
     }
     for(const el of root.querySelectorAll('.live-play,.extra-board:not(.sequence-layout) .extra-cell')) {
       if(el.children.length || el.classList.contains('memory-piece')) continue;

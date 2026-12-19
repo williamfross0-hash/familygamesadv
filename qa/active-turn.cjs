@@ -143,3 +143,11 @@ assert.match(codeBoard,/if\(revealed\)b\.dataset\.revealed='true'/);
 assert.match(codeCSS,/height:min\(100cqh,calc\(100cqw \/ 1\.32\)\)/);
 assert.match(codeBoard,/const counts=A\.el\(side,'div','','at-agent-counts'\)/);
 console.log('Codenames: larger word cards, team and role labels, revealed agent distinction and counters');
+
+const memoryRender=read('table-games.js'),memoryLayout=read('table-games.css');
+assert.match(memoryRender,/node\.dataset\.memoryState=state===0\?'collected':state===null\?'down':'up'/);
+assert.match(memoryRender,/memory\?cardBackArt\(tableBackCatalog\.get\(equippedBackId\(\)\)\)/);
+assert.match(memoryRender,/\{detail:s=>'Pairs: '\+g\.table\.points\[s\]\}/);
+assert.match(memoryLayout,/--memory-columns:6;--memory-rows:4/);
+assert.match(read('table-motion.js'),/if\(d\.memoryCard!==undefined\)return 'memory\/'\+d\.memoryCard/);
+console.log('Concentration: consistent card backs and face sizes, empty matched slots, stable memory-card deal identity and board rails');

@@ -90,6 +90,7 @@ function paintDomino(el, tile, player) {
     const table=cardPanel(root,rules.name+' · Hand '+g.hand);
     const ninetyNine=gameState.mode==='ninetynine';
     const memory=gameState.mode==='concentration';
+    if(memory)table.classList.add('fg-memory-table');
     const stableSeats=!rules.domino && gameState.mode!=='sequence';
     const rosterClass=stableSeats?'extra-seats fg-stable-extra-seats'+(ninetyNine?' ninetynine-seats':'')+(memory?' fg-memory-seats':''):'extra-seats';
     const seats=cardElement(table,'div','',rosterClass);
@@ -149,6 +150,7 @@ function paintDomino(el, tile, player) {
       }
     }
     const targets=rules.board(g);
+    const memoryBack=memory?cardBackArt(tableBackCatalog.get(equippedBackId())):'';
     if(rules.grid) board.classList.add(rules.grid);
     let pickedPile=null;
     function clearPile(){pickedPile?.node.removeAttribute('data-fg-selected');pickedPile?.node.setAttribute('aria-pressed','false');pickedPile=null;}
@@ -161,7 +163,19 @@ function paintDomino(el, tile, player) {
       const node=cardElement(board,active && i>=0?'button':'span',label,'extra-cell');
       if(key!=null)node.dataset.dropTarget=String(key);
       if(style) node.classList.add(style);
-      if(art) {const image=cardElement(node,'img');image.src=art;image.alt='';}
+      if(memory){
+        const state=g.table.cells[Number(key)];
+        node.textContent='';
+        node.dataset.memoryState=state===0?'collected':state===null?'down':'up';
+        node.dataset.memoryCard=String(key);
+        if(state===0)node.setAttribute('aria-label','Collected card '+(Number(key)+1));
+        else {
+          node.classList.add('memory-piece');
+          node.setAttribute('aria-label',state===null?'Face-down card '+(Number(key)+1):label+' · card '+(Number(key)+1));
+          if(state===null)node.style.setProperty('--memory-back',memoryBack);
+          else if(art){const image=cardElement(node,'img');image.src=art;image.alt='';cardElement(node,'small',label,'memory-caption');}
+        }
+      }else if(art) {const image=cardElement(node,'img');image.src=art;image.alt='';}
       if(gameState.mode==='chickenfoot'&&label.startsWith('Boneyard')){
         node.classList.add('chicken-boneyard');node.textContent='';
         cardElement(node,'span','Boneyard');
@@ -179,7 +193,11 @@ function paintDomino(el, tile, player) {
       }
 
     }
-    if(gameState.mode==='sequence'){
+    if(memory){
+      const stage=cardElement(table,'div','','fg-memory-stage');
+      FGBoardTable.surround(stage,board,gameState.players,gameState.players.indexOf(me),gameState.turnIndex,null,null,null,{detail:s=>'Pairs: '+g.table.points[s]});
+      seats.remove();table.querySelector(':scope > h3')?.remove();
+    }else if(gameState.mode==='sequence'){
       table.classList.add('fg-sequence-table');
       const stage=cardElement(table,'div','','fg-sequence-stage');
       FGBoardTable.surround(stage,board,gameState.players,gameState.players.indexOf(me),gameState.turnIndex,null,null,null,{rows:Array.from(seats.children)});
@@ -193,7 +211,7 @@ function paintDomino(el, tile, player) {
       if(rules.summary) cardElement(table,'p',rules.summary(g));
       if(g.note) cardElement(table,'p',g.note);
     }
-    const hand=cardPanel(root,(rules.domino?'Your rack':'Your hand')+' · '+g.phase);
+    const hand=cardPanel(root,memory?'Concentration · '+g.phase:(rules.domino?'Your rack':'Your hand')+' · '+g.phase);
     const row=cardElement(hand,'div','','castle-row');
     if(rules.handInfo) cardElement(hand,'small',rules.handInfo(me.rack));
     for(const c of me.rack) {

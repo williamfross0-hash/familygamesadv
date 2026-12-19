@@ -483,3 +483,56 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 @media(max-width:600px) {
   #screen-game #castle-table > .fg-domino-table > .chicken-branches {min-height:25dvh;flex-basis:25dvh}
 }
+
+/* Concentration is a 24-card tabletop board, with a full-sized centered
+   memory grid and the actions at its lower right instead of an empty rack. */
+#screen-game:not(.hidden):has(.fg-memory-table) {
+  display:grid;height:100dvh;min-height:0;grid-template:"header" auto "board" minmax(0,1fr)/minmax(0,1fr)!important;
+}
+#screen-game:has(.fg-memory-table)>header {grid-area:header}
+#screen-game:has(.fg-memory-table) :is(#tabletop-area,#castle-table) {display:contents!important}
+#screen-game .fg-memory-table {
+  grid-area:board;min-width:0;min-height:0;max-height:none;display:flex;flex-direction:column;width:100%;height:100%;overflow:visible;padding:8px;box-sizing:border-box;zoom:1!important;
+}
+.fg-memory-stage {flex:1;min-width:0;min-height:0;container-type:size;display:grid;place-items:center}
+#screen-game .fg-memory-table .fg-board-field>.memory-grid {
+  --memory-columns:6;--memory-rows:4;--memory-gap:clamp(2px,.75cqw,8px);
+  --memory-ratio:1.4;
+  --memory-card-w:min(calc((100cqw - (var(--memory-columns) - 1)*var(--memory-gap))/var(--memory-columns)),calc((100cqh - (var(--memory-rows) - 1)*var(--memory-gap))/var(--memory-rows)/var(--memory-ratio)));
+  display:grid;grid-template-columns:repeat(var(--memory-columns),var(--memory-card-w));grid-template-rows:repeat(var(--memory-rows),calc(var(--memory-card-w)*var(--memory-ratio)));
+  width:max-content;max-width:100%;margin:0;gap:var(--memory-gap);justify-content:center;
+}
+#screen-game .fg-memory-table .memory-grid>.extra-cell {
+  box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;flex:none;white-space:normal;padding:2px;position:relative;
+  border-radius:5px;
+}
+.memory-piece[data-memory-state="down"],.deal-flight .memory-piece[data-memory-state="down"] {
+  background:var(--memory-back,linear-gradient(135deg,#314e80,#172a4d)) center/cover!important;
+  border:3px solid #ece4d2!important;box-shadow:inset 0 0 0 1px #141e2b,0 2px 4px #0006;
+}
+.memory-piece[data-memory-state="up"],.deal-flight .memory-piece[data-memory-state="up"] {
+  background:linear-gradient(140deg,#fff9e8,#e6d6b7)!important;color:#302416!important;
+  border:2px solid #ad9569!important;box-shadow:inset 0 0 0 2px #fff8,0 2px 5px #0006;
+}
+.memory-piece[data-memory-state="up"] img {width:90%;height:75%;object-fit:contain;pointer-events:none}
+.memory-caption {font:bold clamp(8px,1.4vmin,15px)/1.1 Georgia,serif;text-transform:capitalize;pointer-events:none}
+#screen-game .fg-memory-table .memory-grid>[data-memory-state="collected"] {border:1px dashed #abd9b933;background:transparent;box-shadow:none;pointer-events:none}
+#screen-game .fg-memory-table .memory-grid>button:enabled:hover {outline:3px solid #ffdc75;outline-offset:-3px}
+#screen-game[data-piece-type]:has(.fg-memory-table) #card-hand-dock:not([hidden]) {
+  position:absolute!important;grid-area:auto!important;left:var(--fg-dock-left,75%);right:auto;bottom:var(--fg-dock-bottom,4px);top:auto;
+  width:var(--fg-dock-width,24%)!important;height:auto!important;min-height:0!important;max-height:var(--fg-rail-height,90dvh)!important;
+  border:1px solid #b49a68;border-radius:9px;box-sizing:border-box;z-index:5;padding:.35rem!important;
+  overflow:auto!important;scrollbar-gutter:auto;overscroll-behavior:contain;min-width:0;
+}
+#screen-game:has(.fg-memory-table) #card-hand-dock .stable-card-panel {min-height:0;max-width:100%;padding:.35rem;margin:0}
+#screen-game:has(.fg-memory-table) #card-hand-dock .dock-cards {display:none}
+#screen-game:has(.fg-memory-table) #card-hand-dock .dock-controls {min-height:0;max-height:none;height:auto;overflow:visible}
+#screen-game:has(.fg-memory-table) #card-hand-dock .dock-controls .castle-row {flex-wrap:wrap;min-height:0;height:auto}
+@media(max-width:650px) and (orientation:portrait) {
+  #screen-game .fg-memory-table {padding:2px}
+  #screen-game .fg-memory-table .fg-board-table {grid-template:"left board" minmax(0,1fr) "left right" minmax(0,30cqh)/minmax(82px,28%) minmax(0,1fr)}
+  #screen-game .fg-memory-table .fg-board-field>.memory-grid {--memory-columns:4;--memory-rows:6}
+  #screen-game .fg-memory-table .memory-grid>.extra-cell {border-radius:3px}
+  .memory-piece[data-memory-state="down"] {border-width:2px!important}
+  .memory-caption {font-size:clamp(6px,1.2vmin,11px)}
+}
