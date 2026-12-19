@@ -193,3 +193,7 @@ console.log('Domino draw counts are shown as face-down piles without revealing t
 assert.match(read('tile-styles.js'),/counters\.every\(counter => counter\.getBoundingClientRect\(\)\.width <= counter\.parentElement\.getBoundingClientRect\(\)\.width\)/);
 assert.match(read('table-games.css'),/\.fg-domino-table \.domino-seats \.domino-count\{\s*zoom:calc\(2 \* var\(--domino-fit,1\) \/ var\(--compact-status-zoom,1\)\)/);
 console.log('Shared domino status sizing checks every seat with compact many-player phone exception');
+
+assert.match(read('play-design.css'),/\.player-status-header,\.castle-seat-header\) \{\s*align-items:center/);
+assert.match(read('table-games.css'),/--nn-actual-card:calc\(var\(--piece-width,2\.8rem\)/);
+console.log('Shared card and tile status headers vertically center associated artwork and labels');

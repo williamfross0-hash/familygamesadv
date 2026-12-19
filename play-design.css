@@ -875,3 +875,26 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
    grid-template-columns:minmax(0,1.15fr) minmax(0,.55fr) minmax(0,.95fr);
  }
 }
+
+/* Shared status headers: center the physical hand/stock graphic in its
+   allotted area and vertically align the associated name and text.
+   Tiles retain their established compact count badge and board rails keep
+   their existing token-and-score arrangements. */
+#screen-game #tabletop-area :is(.player-status-header,.castle-seat-header) {
+  align-items:center;
+}
+#screen-game #tabletop-area :is(.table-seat,.hearts-seat,.castle-panel,.skipbo-seat,.extra-seat,.special-seat) .status-deck {
+  align-self:center;justify-self:center;
+}
+#screen-game #tabletop-area :is(.table-seat,.hearts-seat,.castle-panel,.skipbo-seat,.extra-seat,.special-seat) .status-deck>.counted-pile{
+  align-items:center;justify-content:center;
+}
+/* The deck itself is a physical item. On roomy desktops compensate for
+   the roster's text zoom so cards back and face share the same dimensions.
+   Compact phone counters remain compact; board and tile symbols retain
+   their separate game-specific scale. */
+@media(min-width:1024px) and (min-height:650px){
+ #screen-game:not([data-piece-type="tile"]) #tabletop-area :is(.hearts-seats,.table-seats,.extra-seats:not(.fg-stable-extra-seats)) :is(.status-deck,.counted-pile)>.counted-deck{
+  zoom:calc(var(--table-card-scale,1) / var(--compact-status-zoom,1));
+ }
+}

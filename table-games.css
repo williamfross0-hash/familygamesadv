@@ -632,3 +632,14 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
    align-self:end;max-width:calc(100% - var(--domino-pet-space));
  }
 }
+
+/* The number-card status decks use the same physical card dimensions as
+   the hand when there is space, keeping the reserved score-card geometry
+   and a small-phone compact rendering. Never enlarge beyond the old slot. */
+@media(min-width:1024px) and (min-height:650px){
+ #screen-game .fg-stable-extra-seats .nn-hand .counted-deck{
+  --nn-actual-card:calc(var(--piece-width,2.8rem) * var(--table-card-scale,1) / var(--compact-status-zoom,1));
+  width:min(var(--nn-card),var(--nn-actual-card),calc(100cqw - .5rem))!important;
+  height:auto!important;
+ }
+}

@@ -39,3 +39,12 @@ assert.match(read('shop-studio.css'),/\[data-fg-seat-anchor="horizontal"\]>\[dat
 assert.match(read('shop-studio.css'),/\[data-fg-seat-anchor="vertical"\]>\[data-fg-seat-local\]\{margin-block-start:auto!important\}/);
 assert.match(read('craps.js'),/seat\.dataset\.fgSeatOwner=String\(gameState\.players\[j\]\.id\)/);
 console.log('PASS '+cases+' player-relative edge layouts, equal baseline dimensions, wrapped rows, and dedicated board/tile rails');
+
+screen.dataset.pieceType='castle';context.matchMedia=()=>({matches:false});
+const mixed=fixture(2,{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px 100px'});
+mixed.parent.id='castle-table';
+mixed.parent.children=[{offsetWidth:200,offsetHeight:50},...mixed.players];
+context.myPlayerId='1';context.orderPlayerSeats(mixed.groups);
+assert.equal(mixed.players[1].style['--fg-seat-rank'],'-2');
+assert.equal(mixed.players[0].style['--fg-seat-rank'],'-1');
+console.log('Castle player panels remain together ahead of the full-width public piles');

@@ -269,10 +269,10 @@
         groups.get(parent).set(seat,owner);
       }
     }
-    function rank(items){
+    function rank(items,offset=0){
       items.forEach((item,index)=>{
         item.dataset.fgSeatOrder='ranked';
-        item.style.setProperty('--fg-seat-rank',String(index));
+        item.style.setProperty('--fg-seat-rank',String(index+offset));
       });
     }
     for(const [parent,seats] of groups){
@@ -288,6 +288,12 @@
       const pure=items.length===seats.size&&items.every(e=>seats.has(e));
       // Mixed tabletop panels retain their existing layout. Shared board
       // rails already stretch their equal-height seats from top to bottom.
+      if(!pure&&parent.id==='castle-table'&&screen.dataset.pieceType==='castle'){
+        // Keep the full-width public piles from interleaving the player panels.
+        const players=items.filter(e=>seats.has(e)&&e!==local);
+        const ordered=column?[...players,local]:[local,...players.reverse()];
+        rank(ordered,-ordered.length);continue;
+      }
       if(!pure || (column&&parent.classList.contains('fg-seat-list'))){
         local.dataset.fgSeatOrder=(column!==reverse)?'last':'first';
         continue;
