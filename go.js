@@ -86,7 +86,9 @@
     ['havana','Havana Mosaic','#e3d9a7','#685642','Mosaic glass','life-art/havana']
   ];
   function skin(el,t){
+    el.style.removeProperty('--fg-grid-scene');
     if (paintCartoonBoard(el,t[0])) return;
+    if(t[5].startsWith('life-art/'))el.style.setProperty('--fg-grid-scene','url("'+t[5]+'-road.webp")');
     el.style.setProperty('--estate-scene','url("'+t[5]+'.webp")');
     el.style.setProperty('--estate-dark',t[3]);el.style.setProperty('--go-surface',t[2]);
   }
