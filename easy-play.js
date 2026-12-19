@@ -85,6 +85,18 @@
       if(seat.classList.contains('active')) seat.setAttribute('aria-current','true');
       else seat.removeAttribute('aria-current');
     }
+    // The shared trick-taking/meld renderer already prefixes the name of
+    // the active seat with ▸. Mirror that rendered turn marker instead of
+    // guessing from the local hand (Bridge may be playing from dummy).
+    // Specialty games with simultaneous selections never publish a Turn
+    // label; do not single out an arbitrary player in those phases.
+    for (const seat of screen.querySelectorAll('#castle-table .hearts-seat, #castle-table .special-seat')) {
+      const active = seat.matches('.hearts-seat')
+        ? (seat.querySelector('strong')?.textContent.trimStart().startsWith('▸') ?? false)
+        : [...seat.querySelectorAll(':scope > small')].some(label=>label.textContent.trimEnd().endsWith(' · Turn'));
+      if (active) seat.setAttribute('aria-current','true');
+      else seat.removeAttribute('aria-current');
+    }
     if (key && !focused.isConnected) {
       const region=rackFocus ? rack : board;
       const replacement=Array.from(region?.querySelectorAll('.rummy-tile[role="button"]')||[]).find(tile=>tile.dataset.piece===key);
