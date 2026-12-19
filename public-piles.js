@@ -50,6 +50,37 @@
     if(roster)roster.after(row);else panel.append(row);
     return row;
   }
+  // The status layout can change after the card renderer runs (seat ordering,
+  // mascot widths, fit scaling, or a browser resize). Align to the actual
+  // visible box centers, not four equal-width columns.
+  let captureObserver=null;
+  function alignHeartsPiles(row,roster,seats){
+    captureObserver?.disconnect();
+    let pending=false;
+    function align(){
+      pending=false;
+      if(!row.isConnected||!roster.isConnected){observer.disconnect();return;}
+      const rects=seats.map(seat=>({seat,rect:seat.getBoundingClientRect()}));
+      const compact=rects.some(({rect})=>Math.abs(rect.top-rects[0].rect.top)>3);
+      row.toggleAttribute('data-piles-compact',compact);
+      if(compact)return;
+      const bounds=row.getBoundingClientRect();
+      if(!bounds.width)return;
+      for(const slot of row.querySelectorAll('.fg-capture-slot')){
+        const box=rects.find(({seat})=>seat.querySelector('.status-deck')?.dataset.backOwner===slot.dataset.captureOwner)?.rect;
+        if(!box)continue;
+        const center=(box.left+box.width/2-bounds.left)/bounds.width*100;
+        slot.style.setProperty('--fg-capture-x',center+'%');
+      }
+      row.dataset.pilesAligned='';
+    }
+    function schedule(){if(!pending){pending=true;requestAnimationFrame(align);}}
+    const observer=new ResizeObserver(schedule);
+    captureObserver=observer;
+    observer.observe(roster);
+    seats.forEach(seat=>observer.observe(seat));
+    schedule();
+  }
   function hearts(panel,roster){
     const h=gameState.hearts;
     const info=h?.capturedCards;
@@ -59,12 +90,14 @@
     for(const i of playerOrder()){
       const p=gameState.players[i],n=info.counts[i];
       const slot=element(row,'div','fg-capture-slot');
+      slot.dataset.captureOwner=p.id;
       element(slot,'span','fg-capture-name',p.name);
       pile(slot,'Taken',n,p.id);
       const seat=seats.find(s=>s.querySelector('.status-deck')?.dataset.backOwner===p.id);
       const score=seat?.querySelector(':scope > small');
       if(score)element(score,'span','fg-hearts-capture-count',' · '+n+' cards');
     }
+    alignHeartsPiles(row,roster,seats);
   }
   function teamTricks(panel,roster,mode){
     const g=gameState.family;

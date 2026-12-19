@@ -1,6 +1,10 @@
 /* Additional physically visible public card piles. */
 #screen-game .fg-pile-tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:start;gap:.5rem 1rem;min-width:0;flex:none}
 #screen-game .fg-hearts-captures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem .75rem;justify-items:center}
+#screen-game .fg-hearts-captures[data-piles-aligned]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+#screen-game .fg-hearts-captures[data-piles-aligned]>.fg-capture-slot{grid-area:1/1;justify-self:start;position:relative;left:var(--fg-capture-x,50%);transform:translateX(-50%)}
+#screen-game .fg-hearts-captures[data-piles-compact]{display:none}
+#screen-game:has(.fg-hearts-captures[data-piles-compact]) .fg-hearts-capture-count{display:inline}
 #screen-game .fg-capture-slot,#screen-game .fg-book-group{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;gap:.15rem}
 #screen-game .fg-capture-name{font-size:.8rem;line-height:1.15;overflow-wrap:anywhere}
 #screen-game .fg-public-pile{margin:0;min-width:0;align-self:center}

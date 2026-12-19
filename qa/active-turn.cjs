@@ -264,3 +264,9 @@ const old={turn:12,last:{winner:0,points:0}};recordCaptures(old);assert.equal(ol
 assert.match(publicPiles,/view\.shoeCount=gameState\.family\.stock\.length/);
 assert.match(read('public-piles.css'),/\.fg-hearts-captures,#screen-game \.fg-books-tray,#screen-game \.fg-crib-visual\{display:none\}/);
 console.log('Hearts completed tricks counted independently of penalty points; public piles have compact phone displays');
+
+assert.match(publicPiles,/box\.left\+box\.width\/2-bounds\.left/);
+assert.match(publicPiles,/slot\.dataset\.captureOwner=p\.id/);
+assert.match(publicPiles,/new ResizeObserver\(schedule\)/);
+assert.match(read('public-piles.css'),/left:var\(--fg-capture-x,50%\);transform:translateX\(-50%\)/);
+console.log('Captured pile centers follow the corresponding status boxes, including resize and scale');
