@@ -89,13 +89,16 @@ function paintDomino(el, tile, player) {
     if (rules.render) return rules.render(root,me,g);
     const table=cardPanel(root,rules.name+' · Hand '+g.hand);
     const ninetyNine=gameState.mode==='ninetynine';
-    const seats=cardElement(table,'div','',ninetyNine?'extra-seats ninetynine-seats':'extra-seats');
-    if(ninetyNine) {
+    const memory=gameState.mode==='concentration';
+    const stableSeats=!rules.domino && gameState.mode!=='sequence';
+    const rosterClass=stableSeats?'extra-seats fg-stable-extra-seats'+(ninetyNine?' ninetynine-seats':'')+(memory?' fg-memory-seats':''):'extra-seats';
+    const seats=cardElement(table,'div','',rosterClass);
+    if(stableSeats) {
       const n=gameState.players.length;
       seats.style.setProperty('--nn-columns',String(n));
       seats.style.setProperty('--nn-compact-columns',String(Math.min(n,4)));
       seats.dataset.seatCount=String(n);
-      table.classList.add('ninetynine-table');
+      if(ninetyNine)table.classList.add('ninetynine-table');
     }
     if(rules.domino) seats.classList.add('domino-seats');
     for (const [i,p] of gameState.players.entries()) {
@@ -103,16 +106,18 @@ function paintDomino(el, tile, player) {
       seat.dataset.backOwner=p.id;
       if(i===gameState.turnIndex)seat.setAttribute('aria-current','true');
       const count=isHost || p===me?p.rack.length:p.rackCount;
-      if(ninetyNine) {
+      if(stableSeats) {
         // Turn ownership is shown by the frame, not a glyph that changes name width.
         const name=cardElement(seat,'strong',p.name,'nn-name');
         name.title=p.name;
         const stats=cardElement(seat,'div','','nn-stats');
-        cardElement(stats,'span','Cards: '+count,'nn-card-count');
-        const lives=g.table.lives[i];
-        cardElement(stats,'span','Lives: '+lives,'ninetynine-lives');
-        const hand=cardElement(seat,'div','','nn-hand');
-        renderCountedDeck(hand,'Hand',count);
+        if(memory)cardElement(stats,'span','Pairs: '+g.table.points[i],'nn-card-count');
+        else cardElement(stats,'span','Cards: '+count,'nn-card-count');
+        if(ninetyNine)cardElement(stats,'span','Lives: '+g.table.lives[i],'ninetynine-lives');
+        if(!memory) {
+          const hand=cardElement(seat,'div','','nn-hand');
+          renderCountedDeck(hand,'Hand',count);
+        }
         const action=cardElement(seat,'div','','nn-seat-action');
         if (!p.connected && isHost && !p.isBot) appendBotTakeover(action,p);
         continue;
