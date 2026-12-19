@@ -657,7 +657,7 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 /* Short linear-domino rack: put sorting beside the turn status. A large
    hand can still wrap and the existing fit pass scales all tiles together. */
 @media(min-width:951px) and (min-height:750px){
- #screen-game:is([data-piece-type="drawdominoes"],[data-piece-type="fivesandthrees"],[data-piece-type="muggins"],[data-piece-type="bergen"],[data-piece-type="blockdominoes"]){
+ #screen-game[data-piece-type]:is([data-piece-type="drawdominoes"],[data-piece-type="fivesandthrees"],[data-piece-type="muggins"],[data-piece-type="bergen"],[data-piece-type="blockdominoes"]){
   --fg-dock-height:clamp(11rem,23dvh,17rem);
  }
 }
