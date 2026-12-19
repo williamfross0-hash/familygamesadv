@@ -227,3 +227,9 @@
   grid-template:"left board right" minmax(0,1fr) / minmax(0,1fr) min(100cqh,calc(100cqw - 2 * 135px)) minmax(135px,1fr);
  }
 }
+
+/* Leave room for the active mascot's animation and the full narrow dock. */
+#screen-game[data-piece-type="go"] .fg-table-seat .studio-pet{transform:scale(.83);transform-origin:center}
+@media(max-width:360px) and (orientation:portrait){
+ #screen-game[data-piece-type="go"]:not(.hidden):has(.go-game .fg-board-table){--fg-board-dock-height:clamp(7.6rem,22dvh,9rem)}
+}
