@@ -150,3 +150,12 @@
 @media(max-height:550px) and (orientation:landscape) {
   .go-game .fg-board-table .fg-seat-list {grid-template-rows:repeat(2,min(48%,clamp(66px,23dvh,112px)))}
 }
+
+/* The portrait rail is only 40% of the table height. Reserve enough of it
+   for the theme and komi panel above the fixed, compact action dock. */
+@media(max-width:650px) and (orientation:portrait) {
+  #screen-game:not([data-piece-type="tile"]):not(.hidden):has(.go-game .fg-board-table) {
+    --fg-board-dock-height:clamp(8.5rem,18dvh,11rem);
+  }
+  .go-game .fg-board-table .fg-seat-list {grid-template-rows:repeat(2,min(48%,clamp(86px,13dvh,112px)))}
+}
