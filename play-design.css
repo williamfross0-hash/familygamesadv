@@ -701,3 +701,12 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   background-size:100% 100%;background-position:center;background-repeat:no-repeat;
   background-origin:content-box;background-clip:content-box;
 }
+
+/* Reserve the Playing label on the local tile-game seat so the rack-adjacent
+   status box never grows or shifts on a turn handoff. */
+#screen-game[data-piece-type="tile"] #table-seats .table-seat[data-local-seat] .table-seat-name::after {
+  content:" • Playing";display:block;font-size:.8em;line-height:1.15;visibility:hidden;
+}
+#screen-game[data-piece-type="tile"] #table-seats .table-seat[data-local-seat].active .table-seat-name::after {
+  visibility:visible;
+}
