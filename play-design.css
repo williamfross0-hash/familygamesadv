@@ -767,3 +767,75 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
  #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.counted-pile{margin-inline-end:12px}
  #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.labeled-hand{margin-inline-start:12px}
 }
+
+/* Cribbage: two ten-hole lanes per numbered serpentine section.
+   Keep the board, crib and public cards on the felt, not an oversized status box. */
+#screen-game[data-piece-type="cribbage"] #table-seats{
+  grid-template-columns:repeat(2,minmax(0,clamp(13rem,24vw,25rem)));
+  justify-content:center;align-items:stretch;
+}
+#screen-game[data-piece-type="cribbage"] #table-seats .table-seat{
+  min-height:0;align-content:center;padding:.65rem!important;
+}
+#screen-game[data-piece-type="cribbage"] #table-seats .table-seat .player-status-header{
+  display:flex;align-items:center;gap:1rem;min-width:0;
+}
+#screen-game[data-piece-type="cribbage"] #table-seats .table-seat-name{
+  font-size:1rem;white-space:normal;overflow-wrap:anywhere;
+}
+#screen-game[data-piece-type="cribbage"] #castle-table{flex:1 1 auto;min-height:0}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.55fr) minmax(0,.95fr);
+  grid-template-rows:auto auto minmax(min-content,1fr) minmax(min-content,1fr);
+  grid-template-areas:"title title title" "score score score" "board crib starter" "board plays plays";
+  align-items:center;gap:.5rem 1.25rem;min-width:0;min-height:0;
+  padding:.65rem!important;overflow-wrap:normal;
+}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>h3{grid-area:title;text-align:center}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>p:not(.live-play){grid-area:score;text-align:center;margin:0}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>.counted-pile{
+  grid-area:crib;justify-self:center;align-items:center;margin:0;
+}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>.live-play{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem;
+  min-width:0;width:100%;max-width:100%;margin:0;text-align:center;overflow-wrap:anywhere;
+}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>.live-play:nth-of-type(2){grid-area:starter}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>.live-play:nth-of-type(3){grid-area:plays}
+#screen-game[data-piece-type="cribbage"] .crib-board{
+  grid-area:board;zoom:1;width:100%;max-width:45rem;min-width:0;
+  box-sizing:border-box;justify-self:center;margin:0!important;
+  padding:.5rem .7rem;border-radius:.65rem;
+}
+#screen-game[data-piece-type="cribbage"] .crib-board-track{
+  grid-template-columns:4.25rem repeat(10,minmax(0,1fr));grid-auto-flow:row;
+  align-items:center;gap:1px .25rem;
+}
+#screen-game[data-piece-type="cribbage"] .crib-board-row-label{
+  grid-column:1;grid-row:span 2;font-size:.82rem;line-height:1.1;
+  margin:0;font-weight:800;
+}
+#screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.83rem}
+#screen-game[data-piece-type="cribbage"] .crib-hole::before{width:.48rem;height:.48rem}
+#screen-game[data-piece-type="cribbage"] .crib-peg{width:.72rem;height:.72rem}
+#screen-game[data-piece-type="cribbage"] :is(.crib-board-key,.crib-board-start,.crib-board-finish){font-size:.9rem}
+#screen-game[data-piece-type="cribbage"] .crib-board-caption{font-size:.76rem}
+@media(max-width:720px),(max-height:550px){
+ #screen-game[data-piece-type="cribbage"] #table-seats{
+   grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;
+ }
+ #screen-game[data-piece-type="cribbage"] #table-seats .table-seat{padding:.3rem!important}
+ #screen-game[data-piece-type="cribbage"] #table-seats .table-seat .player-status-header{gap:.3rem}
+ #screen-game[data-piece-type="cribbage"] #table-seats .table-seat-name{font-size:.85rem}
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){
+   grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto auto;
+   grid-template-areas:"title title" "score score" "board board" "crib starter" "plays plays";
+   gap:.25rem;padding:.35rem!important;
+ }
+ #screen-game[data-piece-type="cribbage"] .crib-board{max-width:100%;padding:.3rem .4rem}
+ #screen-game[data-piece-type="cribbage"] .crib-board-track{grid-template-columns:3.7rem repeat(10,minmax(0,1fr));gap:0 .12rem}
+ #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.78rem}
+ #screen-game[data-piece-type="cribbage"] .crib-board-row-label{font-size:.72rem}
+ #screen-game[data-piece-type="cribbage"] :is(.crib-board-key,.crib-board-start,.crib-board-finish){font-size:.75rem}
+ #screen-game[data-piece-type="cribbage"] .crib-board-caption{font-size:.66rem}
+}

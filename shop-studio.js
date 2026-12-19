@@ -299,7 +299,7 @@
       for(const marker of $('screen-game').querySelectorAll('[data-back-owner]')){
         // Board status cards own the mascot, including cards that adopt a nested player row.
         const container=marker.closest('.fg-table-seat')||marker.closest(seatSelector);
-        if(!container)continue;
+        if(!container || (container.matches('.castle-panel:has(> .crib-board)') && marker.matches('.counted-pile')))continue;
         const owner=marker.dataset.backOwner;
         if(!seatsByOwner.has(owner))seatsByOwner.set(owner,new Set());
         seatsByOwner.get(owner).add(container);
