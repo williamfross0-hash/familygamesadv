@@ -6,7 +6,7 @@ const context=vm.createContext({$:()=>screen,getComputedStyle:p=>p.style,myPlaye
 vm.runInContext(helper,context);
 let cases=0;
 function fixture(n,style,columns=8,board=false){
- const parent={style,tagName:'DIV',dataset:{},isConnected:true,classList:{contains:x=>board&&x==='fg-seat-list'}};
+ const parent={style:{...style,setProperty(k,v){this[k]=v}},tagName:'DIV',dataset:{},isConnected:true,classList:{contains:x=>board&&x==='fg-seat-list'}};
  const players=Array.from({length:n},(_,j)=>({tagName:'DIV',parentElement:parent,dataset:{},offsetWidth:100,offsetHeight:50,
   style:{setProperty(k,v){this[k]=v}},
   getBoundingClientRect(){const rank=Number(this.style['--fg-seat-rank']??j);return {top:Math.floor(rank/columns)*50,bottom:Math.floor(rank/columns)*50+45}}}));

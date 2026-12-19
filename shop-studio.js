@@ -247,6 +247,7 @@
     const screen=$('screen-game');
     for(const previous of screen.querySelectorAll('[data-fg-seat-anchor]')){
       previous.removeAttribute('data-fg-seat-anchor');
+      previous.style.removeProperty('--fg-seat-columns');previous.style.removeProperty('--fg-seat-gap');
     }
     for(const previous of screen.querySelectorAll('[data-fg-seat-order]')){
       previous.removeAttribute('data-fg-seat-order');
@@ -304,6 +305,10 @@
         rank([...opponents,local]);
         continue;
       }
+      const baseline=items.map(item=>item.getBoundingClientRect());
+      const columns=Math.max(1,...baseline.map(r=>baseline.filter(s=>s.top<r.bottom-2&&s.bottom>r.top+2).length));
+      parent.style.setProperty('--fg-seat-columns',String(columns));
+      parent.style.setProperty('--fg-seat-gap',((parseFloat(style.columnGap)||0)+1)+'px');
       parent.dataset.fgSeatAnchor='horizontal';
       // Put the first opponent at the right edge and pack the others inward.
       // If wrapping is required, the viewer belongs at the left of the last

@@ -406,8 +406,9 @@
   min-width:0;margin-inline:0!important;
 }
 #screen-game [data-fg-seat-anchor="horizontal"]>[data-fg-seat-order]{
-  box-sizing:border-box;flex:0 1 var(--fg-seat-width)!important;
-  width:var(--fg-seat-width)!important;min-width:0!important;max-width:100%!important;
+  --fg-seat-fit:min(var(--fg-seat-width),calc((100% - (var(--fg-seat-columns,1) - 1) * var(--fg-seat-gap,0px)) / var(--fg-seat-columns,1)));
+  box-sizing:border-box;flex:0 1 var(--fg-seat-fit)!important;
+  width:var(--fg-seat-fit)!important;min-width:0!important;max-width:100%!important;
   height:auto!important;min-height:var(--fg-seat-height);
   margin-inline:0!important;
 }
