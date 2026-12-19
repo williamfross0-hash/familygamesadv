@@ -78,3 +78,40 @@ assert.match(read('scrabble.js'),/--fg-grid-scene.*-road\.webp/);
 assert.match(read('go.js'),/startsWith\('life-art\/'\).*--fg-grid-scene.*-road\.webp/);
 assert.match(read('play-design.css'),/\.disc-board\[data-aligned-art="atlas"\] \.disc-cell/);
 console.log('Reversi aligned atlas, Scrabble and Go continuous theme art');
+
+const gameSource=read('table-games.js');
+const footSource=gameSource.slice(gameSource.indexOf('function chickenFootLayout(t)'),gameSource.indexOf("\n(() => {\n  const doubleName"));
+const footLayout=new Function(footSource+';return chickenFootLayout')();
+const footStart=footLayout({center:9,foot:9,toesLeft:4,arms:[]});
+assert.equal(footStart.length,5);
+assert.equal(footStart[0].tile.a,9);
+assert.equal(footStart[0].tile.b,9);
+assert.equal(footStart[0].angle,90);
+assert.equal(footStart.filter(n=>n.ghost).length,4);
+let seed=912,states=0;
+const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2**32};
+for(let round=0;round<30;round++){
+  const center=round%10,t={center,foot:center,toesLeft:4,arms:[]},stock=[];
+  for(let a=0;a<=9;a++)for(let b=a;b<=9;b++)if(a!==center||b!==center)stock.push({a,b,seat:0});
+  for(let turn=0;turn<54;turn++){
+    const ends=t.toesLeft?[{key:'toe',pip:t.foot}]:t.arms.flatMap((a,j)=>a.closed?[]:[{key:j,pip:a.tiles.at(-1).b}]);
+    const legal=stock.flatMap((tile,j)=>ends.filter(e=>tile.a===e.pip||tile.b===e.pip).map(e=>({tile,j,e})));
+    if(!legal.length)break;
+    const {tile,j,e}=legal[Math.floor(random()*legal.length)];
+    let arm;
+    if(e.key==='toe'){arm={from:t.foot,tiles:[]};t.arms.push(arm);t.toesLeft--;}
+    else arm=t.arms[e.key];
+    arm.tiles.push({a:e.pip,b:tile.a===e.pip?tile.b:tile.a,seat:0});
+    if(tile.a===tile.b){arm.closed=true;t.foot=tile.a;t.toesLeft=3;}
+    stock.splice(j,1);
+    const nodes=footLayout(t);
+    assert.ok(nodes,'No valid layout for hand '+round+' turn '+turn);
+    assert.equal(nodes.filter(n=>!n.ghost).length,turn+2);
+    assert.equal(nodes.filter(n=>n.ghost).length,t.toesLeft);
+    for(const n of nodes)assert.ok(Number.isFinite(n.x)&&Number.isFinite(n.y));
+    states++;
+  }
+}
+assert.match(gameSource,/const nodes=chickenFootLayout\(t\)/);
+assert.match(read('table-games.css'),/\.chicken-branches > \.chicken-table-tile/);
+console.log('Chicken Foot: actual center, connected branches, '+states+' generated board states');
