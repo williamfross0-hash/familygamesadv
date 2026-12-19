@@ -133,6 +133,7 @@ function paintDomino(el, tile, player) {
       if (rules.domino) {
         const stack=cardElement(seat,'span',String(count),'domino-count');
         stack.style.background=dominoStyle(p);
+        if(rules.seatScore)cardElement(seat,'small',rules.seatScore(g,i)+' pts','domino-score');
       } else renderCountedDeck(seat,'Hand',count);
       if (!p.connected && isHost && !p.isBot) appendBotTakeover(seat,p);
     }
@@ -642,7 +643,8 @@ function paintDomino(el, tile, player) {
       if (chain.length) targets.push(['left','Left · '+chain[0].a], ['right','Right · '+chain.at(-1).b]);
       return targets;
     },
-    summary:g => 'First to '+targetScore()+' · '+gameState.players.map((p,i) => p.name+' '+(g.score[i]+(g.table.earned?.[i]||0))).join(' · ')
+    seatScore:(g,i)=>g.score[i]+(g.table.earned?.[i]||0),
+    summary:g => 'First to '+targetScore()
   };
   registerTable('drawdominoes',lineGame);
   for (const [id,name,scoring] of [

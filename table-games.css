@@ -575,16 +575,26 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   background:transparent!important;border:1px dashed #f1e6cd8a;color:#fff5df;
   -webkit-text-stroke:0;text-shadow:none;
 }
-/* In Draw Dominoes the compact status cards keep their same central
-   domino size, but don't stretch across the otherwise empty felt. */
+/* All two-to-four-player domino modes share the compact anchored status
+   layout. The seat anchor changes the roster to flex, so cap the actual
+   flex item instead of relying on grid-auto-columns. */
 @media(min-width:951px) and (min-height:750px){
- #screen-game[data-piece-type="drawdominoes"]:not([data-wide-mascots]) #castle-table .fg-domino-table .draw-domino-seats{
-  grid-auto-columns:minmax(0,clamp(11rem,21vw,19rem));
- }
- #screen-game[data-piece-type="drawdominoes"]:not([data-wide-mascots]) #castle-table .fg-domino-table .draw-domino-seats > .extra-seat{
-  grid-template-rows:2.8rem auto 2.8rem;
+ #screen-game:not([data-wide-mascots]) #castle-table .fg-domino-table .draw-domino-seats > .extra-seat{
+  width:min(var(--fg-seat-fit,19rem),clamp(11rem,21vw,19rem))!important;
+  flex-basis:min(var(--fg-seat-fit,19rem),clamp(11rem,21vw,19rem))!important;
+  height:auto!important;min-height:0!important;
+  grid-template-rows:2.55rem auto 2.55rem;
  }
 }
+#screen-game #castle-table .fg-domino-table .domino-score {
+  grid-row:3;align-self:start;line-height:1.2;font-size:.85em;
+}
+@media(max-width:600px) and (min-height:551px){
+ #screen-game:not([data-wide-mascots]) #castle-table .fg-domino-table .draw-domino-seats > .extra-seat{
+  height:auto!important;min-height:0!important;
+ }
+}
+
 @media(max-width:600px),(max-height:550px){
  #screen-game .domino-boneyard{gap:.25rem;padding:.12rem .25rem}
  #screen-game .domino-yard-stack[data-stack="many"]{box-shadow:1px 2px 0 #a79880,2px 3px 0 #40392c}
@@ -642,4 +652,28 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   width:min(var(--nn-card),var(--nn-actual-card),calc(100cqw - .5rem))!important;
   height:auto!important;
  }
+}
+
+/* Short linear-domino rack: put sorting beside the turn status. A large
+   hand can still wrap and the existing fit pass scales all tiles together. */
+@media(min-width:951px) and (min-height:750px){
+ #screen-game:is([data-piece-type="drawdominoes"],[data-piece-type="fivesandthrees"],[data-piece-type="muggins"],[data-piece-type="bergen"],[data-piece-type="blockdominoes"]){
+  --fg-dock-height:clamp(11rem,23dvh,17rem);
+ }
+}
+#screen-game:has(#castle-table>.fg-domino-table) #card-hand-dock .stable-card-panel{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+ align-content:start;align-items:center;gap:.25rem .5rem;
+}
+#screen-game:has(#castle-table>.fg-domino-table) #card-hand-dock .stable-card-panel>h3{
+ grid-column:1;grid-row:1;min-width:0;min-block-size:0;margin:0;
+}
+#screen-game:has(#castle-table>.fg-domino-table) #card-hand-dock .stable-card-panel>.fg-hand-sorts{
+ grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0;
+}
+#screen-game:has(#castle-table>.fg-domino-table) #card-hand-dock .stable-card-panel>.dock-cards{
+ grid-column:1/-1;grid-row:2;justify-content:center;margin-block:0!important;
+}
+#screen-game:has(#castle-table>.fg-domino-table) #card-hand-dock .stable-card-panel>.dock-details{
+ grid-column:1/-1;grid-row:3;margin-block:0;
 }
