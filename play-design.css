@@ -667,12 +667,12 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 }
 #screen-game .disc-board[data-aligned-art="atlas"] {background-image:none!important}
 #screen-game .disc-board[data-aligned-art] .disc-cell {
-  --strategy-square-tint:color-mix(in srgb,var(--estate-light) 27%,transparent);
+  --strategy-square-tint:color-mix(in srgb,var(--estate-light) 14%,transparent);
   background-color:var(--strategy-square-tint)!important;
   border-radius:0;
 }
 #screen-game .disc-board[data-aligned-art] .strategy-cell.shade {
-  --strategy-square-tint:color-mix(in srgb,var(--estate-dark) 45%,transparent);
+  --strategy-square-tint:color-mix(in srgb,var(--estate-dark) 25%,transparent);
 }
 #screen-game .disc-board[data-aligned-art="atlas"] .disc-cell {
   background-color:transparent!important;
