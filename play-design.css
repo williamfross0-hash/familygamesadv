@@ -580,3 +580,10 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   #screen-game[data-piece-type="canasta"] .canasta-card-bottom,
   #screen-game[data-piece-type="canasta"] .canasta-card-center {display:none}
 }
+
+/* The plain Joker label must fit within the same width as every other face. */
+#screen-game :is(#castle-table,#card-hand-dock) .castle-card[data-joker-face="true"] {
+  font-size:calc(var(--piece-width,2.75rem)*.24)!important;
+  font-weight:700;letter-spacing:0;white-space:nowrap;
+  padding-inline:.12em!important;line-height:1.1;
+}
