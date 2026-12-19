@@ -58,3 +58,7 @@ console.log('Catan occupied pieces and roads enlarged; empty targets unaffected'
 assert.match(layout,/width:min\(calc\(\(100cqw - 44px\) \/ \.87\),calc\(\(100cqh - 44px\) \/ \.81\)\)!important/);
 assert.match(layout,/\.fg-board-table:has\(\.map-catan\) \.fg-board-field/);
 console.log('Catan desktop board uses actual hex extents and piece clearance');
+
+assert.match(layout,/\[data-piece-type="checkers"\],\[data-piece-type="chess"\]\) \.strategy-artwork\.fg-cutout/);
+assert.match(layout,/background-color:transparent!important;border:0!important;border-radius:0!important/);
+console.log('Chess and Checkers artwork uses transparent piece backgrounds');
