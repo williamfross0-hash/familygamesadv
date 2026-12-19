@@ -39,7 +39,9 @@
     return d.piece || (d.rank && d.rank+d.suit) || d.value ||
       el.getAttribute('aria-label') || el.textContent;
   }
-  // A few compact games print ranks inline. Keep their layout and controls.
+  // A few games print public card ranks inline. Identify only exact standard
+  // card labels for face-up desktop styling; keep compact phone labels and
+  // non-card tokens (dominoes, Sevens ranges, scores) untouched.
   function markPlays(root,mode) {
     const cells=root.querySelectorAll('.extra-board:not(.sequence-layout) .extra-cell');
     if(mode==='war' || mode==='slapjack') {
@@ -64,6 +66,15 @@
         const token=document.createElement('span');
         token.className='deal-token';
         token.textContent=m[0];
+        const face=m[0].match(/^(10|[2-9JQKA])([♣♦♥♠])$/);
+        if (face || m[0]==='Joker') {
+          token.dataset.publicCard='true';
+          token.dataset.cardRank=face?face[1]:'JOKER';
+          token.dataset.cardSuit=face?face[2]:'★';
+          token.dataset.cardInk=face&&/[♥♦]/.test(face[2])?'red':'black';
+          token.setAttribute('role','img');
+          token.setAttribute('aria-label',m[0]);
+        }
         el.append(s.slice(last,m.index),token);
         last=m.index+m[0].length;
       }
