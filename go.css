@@ -19,3 +19,8 @@
 .go-row,.go-column {position:absolute;color:#463927;font:650 clamp(8px,1.2vmin,13px)/1 system-ui;pointer-events:none}
 .go-row {left:-.75em;top:50%;transform:translateY(-50%)}
 .go-column {top:-.75em;left:50%;transform:translateX(-50%)}
+
+/* Coordinates belong on the playable board margin, not on the surrounding table. */
+.go-board .go-row,.go-board .go-column {z-index:2;color:#302619;font-weight:750;text-shadow:0 0 2px #fff8}
+.go-board .go-row {left:8%}
+.go-board .go-column {top:8%}

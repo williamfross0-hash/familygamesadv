@@ -133,3 +133,20 @@
   height:auto;min-height:0;max-height:100%!important;flex:0 1 auto;
   overflow-y:auto;scrollbar-gutter:auto;
 }
+
+/* Go needs only two equally sized, compact seat boxes. Keep the opponent
+   at the top and the local player at the bottom of the full height rail. */
+.go-game .fg-board-table .fg-seat-list {
+  grid-template-rows:repeat(2,min(48%,clamp(90px,13dvh,140px)));align-content:space-between;
+}
+@media(min-width:651px) and (min-height:551px) {
+  #screen-game:not([data-piece-type="tile"]):not(.hidden):has(.go-game .fg-board-table) {
+    --fg-board-dock-height:clamp(10rem,21dvh,13rem);
+  }
+}
+@media(max-width:650px) and (orientation:portrait) {
+  .go-game .fg-board-table .fg-seat-list {grid-template-rows:repeat(2,min(48%,clamp(100px,19dvh,155px)))}
+}
+@media(max-height:550px) and (orientation:landscape) {
+  .go-game .fg-board-table .fg-seat-list {grid-template-rows:repeat(2,min(48%,clamp(66px,23dvh,112px)))}
+}
