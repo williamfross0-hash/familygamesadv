@@ -641,3 +641,15 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
     width:min(100%,64px)!important;max-width:100%;min-width:0;height:auto!important;aspect-ratio:1;
   }
 }
+
+/* Chess and Checkers use the cut-out artwork directly, not the white
+   circular badge used by other board-game tokens. Keep board-cell outlines
+   and the active-player frame unchanged. */
+#screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"]) .strategy-artwork.fg-cutout {
+  background-color:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;overflow:visible!important;
+  filter:drop-shadow(0 1px 2px #0008)!important;
+}
+#screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"]) .strategy-artwork.fg-cutout::before {
+  inset:2%;
+}
