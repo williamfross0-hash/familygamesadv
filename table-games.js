@@ -320,7 +320,19 @@ function paintDomino(el, tile, player) {
         const face=FGPublicCardFace(fgName(g.table.prize),'whist-face');
         face.setAttribute('aria-label','Face-up prize '+fgName(g.table.prize));
         prize.append(face);
-      }else cardElement(supply,'span','Scoring tricks');
+      }else {
+        cardElement(supply,'span','Scoring tricks');
+        for(const [i,won] of g.table.won.entries()){
+          const taken=renderCountedDeck(supply,gameState.players[i].name+' taken',won*2);
+          taken.classList.add('fg-public-pile');taken.dataset.backOwner=gameState.players[i].id;
+          cardElement(taken,'span',gameState.players[i].name+' taken · '+won*2,'fg-pile-count-compact');
+        }
+      }
+      // Each completed first-phase trick consumes two cards; these are not scoring captures.
+      const spent=26-(g.table.prize?g.stockCount+1:0);
+      const cleared=renderCountedDeck(supply,'Spent',spent);
+      cleared.classList.add('fg-public-pile');
+      cardElement(cleared,'span','Spent · '+spent,'fg-pile-count-compact');
       const field=cardElement(board,'div','','whist-field');
       cardElement(field,'p','Trump '+castleSuits[g.table.trump],'whist-trump');
       const trick=cardElement(field,'div','','whist-trick');

@@ -250,3 +250,17 @@ assert.match(read('table-games.js'),/\[\.\.\.g\.table\.trick\]\.sort/);
 assert.match(read('table-games.js'),/\[\.\.\.v\.table\.trick\]\.sort/);
 assert.match(read('table-games.js'),/renderCountedDeck\(pile,'Pile',g\.table\.count\|\|0\)/);
 console.log('Public trick cards display in rank order with player labels; I Doubt It uses only public pile count');
+
+const publicPiles=read('public-piles.js');
+const recordSource=publicPiles.slice(publicPiles.indexOf('function recordHeartsCaptures'),publicPiles.indexOf('  const broadcast='));
+const recordCaptures=new Function(recordSource+';return recordHeartsCaptures;')();
+const h={turn:0,taken:[0,0,0,0],last:null};
+recordCaptures(h);
+h.turn=4;h.last={winner:2,points:0};recordCaptures(h);recordCaptures(h);
+assert.deepEqual(h.capturedCards,{through:1,counts:[0,0,4,0]});
+h.turn=5;recordCaptures(h);assert.equal(h.capturedCards.counts[2],4);
+h.turn=8;h.last={winner:1,points:13};recordCaptures(h);assert.deepEqual(h.capturedCards.counts,[0,4,4,0]);
+const old={turn:12,last:{winner:0,points:0}};recordCaptures(old);assert.equal(old.capturedCards,undefined);
+assert.match(publicPiles,/view\.shoeCount=gameState\.family\.stock\.length/);
+assert.match(read('public-piles.css'),/\.fg-hearts-captures,#screen-game \.fg-books-tray,#screen-game \.fg-crib-visual\{display:none\}/);
+console.log('Hearts completed tricks counted independently of penalty points; public piles have compact phone displays');
