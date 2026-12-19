@@ -112,3 +112,38 @@ body[data-fg-menu-theme] #modal-shop[data-section="menu-themes"] #shop-content>[
  body[data-fg-menu-theme] :is(#screen-home,#screen-lobby)>div:first-child{padding:12px!important}
  body[data-fg-menu-theme] #screen-home h1{font-size:29px!important}
 }
+
+/* Align the actual nested utility row, rather than shrinking its buttons
+   into one grid cell. Desktop header preserves useful vertical space. */
+body[data-fg-menu-theme] #screen-home>div:first-child>div[class*="border-t"]>div{
+ grid-column:1/-1;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;gap:8px!important;align-items:stretch;
+}
+body[data-fg-menu-theme] #screen-home>div:first-child>div[class*="border-t"]>div>button{
+ min-width:0;min-height:40px;width:100%;white-space:normal;line-height:1.16;font-size:12px;padding:6px!important;border-radius:8px!important;
+}
+@media(min-width:950px){
+ body[data-fg-menu-theme] #screen-home>div:first-child>div:first-child{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1.25fr);
+  grid-template-areas:"logo title shop" "logo credit shop" "desc desc candle";align-items:center;gap:6px 14px;text-align:left;margin-bottom:22px;
+ }
+ body[data-fg-menu-theme] #screen-home>div:first-child>div:first-child>div:first-child{grid-area:logo;margin:0;justify-content:flex-start}
+ body[data-fg-menu-theme] #screen-home>div:first-child>div:first-child>h1{grid-area:title;text-align:left;font-size:clamp(30px,3.2vw,42px)!important}
+ body[data-fg-menu-theme] #screen-home>div:first-child>div:first-child>p:nth-of-type(1){grid-area:credit;margin:0;text-align:left}
+ body[data-fg-menu-theme] #screen-home>div:first-child>div:first-child>p:nth-of-type(2){grid-area:desc;margin:0;text-align:left}
+ body[data-fg-menu-theme] #screen-home .home-shop-actions{grid-area:shop;margin:0;justify-content:flex-end}
+ body[data-fg-menu-theme] #screen-home .home-candle-shelf{grid-area:candle;justify-content:flex-end;margin:0;text-align:right}
+ body[data-fg-menu-theme] #screen-home #btn-open-shop-home{max-width:100%;gap:2px!important;white-space:normal}
+ body[data-fg-menu-theme] #screen-home #btn-open-shop-home>span{font-size:11px;min-width:0}
+}
+@media(max-width:949px){
+ body[data-fg-menu-theme] #screen-home>div:first-child>div[class*="border-t"]>div{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+}
+@media(max-width:700px){
+ body[data-fg-menu-theme] #screen-home>div:first-child>div[class*="border-t"]>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.fg-menu-swatch{background-image:linear-gradient(#0005,#0005),var(--swatch-art,none);background-size:cover;background-position:center}
+.fg-menu-preview .fg-menu-swatch{padding:20px}
+.fg-menu-preview .fg-menu-swatch>div{width:100%;max-width:480px;text-align:left}
+.fg-menu-preview .fg-menu-swatch .fg-preview-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.fg-menu-preview .fg-preview-room-grid>div{padding:12px;border:1px solid var(--swatch-accent);border-radius:8px;font-size:14px;background:var(--swatch-field)}
+.fg-menu-preview .fg-preview-room-grid small{display:block;font-size:12px;color:var(--swatch-ink);opacity:.9;margin:5px 0}
