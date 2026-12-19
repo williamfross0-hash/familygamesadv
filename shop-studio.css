@@ -408,7 +408,7 @@
 #screen-game [data-fg-seat-anchor="horizontal"]>[data-fg-seat-order]{
   box-sizing:border-box;flex:0 1 var(--fg-seat-width)!important;
   width:var(--fg-seat-width)!important;min-width:0!important;max-width:100%!important;
-  height:var(--fg-seat-height)!important;min-height:0;
+  height:auto!important;min-height:var(--fg-seat-height);
   margin-inline:0!important;
 }
 #screen-game [data-fg-seat-anchor="horizontal"]>[data-fg-seat-local]{margin-inline-end:auto!important}
