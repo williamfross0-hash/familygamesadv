@@ -653,3 +653,32 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"]) .strategy-artwork.fg-cutout::before {
   inset:2%;
 }
+
+/* Chess and Checkers: each tint square exactly covers its artwork square.
+   Continuous scene themes align to the grid's content box; standard Chess
+   uses a centered tile from the 8-by-5 atlas for each of its 64 squares. */
+#screen-game :is(.strategy-board[data-aligned-art="scene"],.strategy-board[data-aligned-art="atlas"]) {
+  gap:0;
+  background-image:var(--estate-scene);
+  background-size:100% 100%;background-position:center;
+  background-repeat:no-repeat;background-origin:content-box;
+  background-clip:content-box;
+  background-color:var(--disc-frame);
+}
+#screen-game .strategy-board[data-aligned-art="atlas"] {background-image:none!important}
+#screen-game .strategy-board[data-aligned-art] .strategy-cell {
+  --strategy-square-tint:color-mix(in srgb,var(--estate-light) 27%,transparent);
+  background-color:var(--strategy-square-tint)!important;
+  border-radius:0;
+}
+#screen-game .strategy-board[data-aligned-art] .strategy-cell.shade {
+  --strategy-square-tint:color-mix(in srgb,var(--estate-dark) 45%,transparent);
+}
+#screen-game .strategy-board[data-aligned-art="atlas"] .strategy-cell {
+  background-color:transparent!important;
+  background-image:linear-gradient(var(--strategy-square-tint),var(--strategy-square-tint)),var(--estate-scene)!important;
+  background-size:100% 100%,900% 562.5%!important;
+  background-position:center,var(--strategy-art-x) var(--strategy-art-y)!important;
+  background-repeat:no-repeat!important;
+  background-origin:padding-box!important;
+}
