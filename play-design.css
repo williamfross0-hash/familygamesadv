@@ -612,3 +612,32 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   }
   #screen-game .map-catan .island-road:not(.ed-empty-road) {height:clamp(4px,1.3vmin,7px)}
 }
+
+/* Catan's hex artwork uses only 86.6% of its square coordinate space
+   horizontally and 80% vertically. Fit the actual hexes (plus piece
+   clearance) rather than reserving unused square margins. Phone unchanged. */
+@media (min-width:1000px) and (min-height:650px) {
+  #screen-game .fg-board-table:has(.map-catan) {
+    grid-template-columns:clamp(135px,11.5%,175px) minmax(0,1fr) clamp(155px,13.5%,200px);
+  }
+  #screen-game .fg-board-table:has(.map-catan) .fg-board-field {
+    position:relative;overflow:clip;container-type:size;
+  }
+  #screen-game .fg-board-table:has(.map-catan) .fg-board-field > .map-catan {
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(calc((100cqw - 44px) / .87),calc((100cqh - 44px) / .81))!important;
+    height:auto!important;aspect-ratio:1;margin:0!important;
+  }
+  #screen-game .fg-board-table:has(.map-catan) .fg-table-seat .fg-seat-name {
+    min-width:0;max-width:100%;
+  }
+  #screen-game .fg-board-table:has(.map-catan) .fg-table-seat .fg-seat-name strong {
+    min-width:0;max-width:100%;overflow-wrap:anywhere;
+  }
+  #screen-game .fg-board-table:has(.map-catan) .fg-table-seat.studio-seat:has(> .studio-pet) {
+    grid-template-columns:minmax(0,1fr) minmax(0,.65fr);
+  }
+  #screen-game .fg-board-table:has(.map-catan) .fg-table-seat > .studio-pet {
+    width:min(100%,64px)!important;max-width:100%;min-width:0;height:auto!important;aspect-ratio:1;
+  }
+}
