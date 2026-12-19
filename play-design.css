@@ -587,3 +587,28 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   font-weight:700;letter-spacing:0;white-space:nowrap;
   padding-inline:.12em!important;line-height:1.1;
 }
+
+/* Catan: occupied nodes and roads remain unmistakable on the hex board.
+   Empty intersections and legal preview targets retain their original sizes. */
+#screen-game .map-catan .island-site:has(> i) {z-index:3}
+#screen-game .map-catan .island-site > i {
+  box-sizing:border-box;left:50%;top:50%;right:auto;bottom:auto;
+  transform:translate(-50%,-50%);
+  width:clamp(18px,3.8vmin,38px);height:clamp(18px,3.8vmin,38px);
+  background-color:inherit!important;border:2px solid #202020;
+  box-shadow:0 0 0 1px #fff,0 2px 4px #0008;
+  font-size:clamp(10px,1.45vmin,15px);font-weight:800;
+  color:#141414;text-shadow:0 0 2px white,0 0 3px white;
+  pointer-events:none;
+}
+#screen-game .map-catan .island-road:not(.ed-empty-road) {
+  height:clamp(6px,1.15vmin,12px);border-radius:3px;
+  outline:1px solid #242424;box-shadow:0 1px 3px #0008;
+}
+@media (max-width:600px),(max-height:500px) {
+  #screen-game .map-catan .island-site > i {
+    width:clamp(16px,4.3vmin,23px);height:clamp(16px,4.3vmin,23px);
+    font-size:clamp(9px,2vmin,11px);border-width:1.5px;
+  }
+  #screen-game .map-catan .island-road:not(.ed-empty-road) {height:clamp(4px,1.3vmin,7px)}
+}
