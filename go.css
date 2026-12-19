@@ -24,3 +24,10 @@
 .go-board .go-row,.go-board .go-column {z-index:2;color:#302619;font-weight:750;text-shadow:0 0 2px #fff8}
 .go-board .go-row {left:8%}
 .go-board .go-column {top:8%}
+
+/* Captured stones are separate from the player's supply bowl. A short
+   stack plus an exact number represents the lid holding prisoners. */
+.go-captured-pile{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;color:inherit}
+.go-captured-pile .go-stone{width:clamp(9px,1.4vmin,16px)!important;flex:none;margin:0 -2px 0 0}
+.go-captured-count{line-height:1;font-weight:700}
+@media(max-width:650px),(max-height:550px){.go-captured-pile{gap:2px}.go-captured-pile .go-stone{width:9px!important}}
