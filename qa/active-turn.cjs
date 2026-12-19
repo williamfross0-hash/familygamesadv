@@ -206,3 +206,10 @@ console.log('Go: compact opposite-edge seats and coordinates inside the board');
 assert.match(read('table-games.css'),/data-piece-type="gofish"[^\n]*castle-panel>\.counted-pile\{align-self:center;margin:auto/);
 assert.match(read('table-games.css'),/data-piece-type="gofish"[^\n]*hearts-seat>strong\{grid-column:2;grid-row:2/);
 console.log('Go Fish: centered fishing pile and side-by-side hand count and score');
+
+const golfLayout=read('golf-layout.css'),golfRender=read('golf-layout.js');
+assert.match(golfLayout,/grid-template-columns:repeat\(3,max-content\);grid-template-rows:repeat\(2,max-content\)/);
+assert.match(golfRender,/discard\.replaceWith\(face\);discardRow\.remove\(\)/);
+assert.match(golfLayout,/\.dock-cards:empty\{display:none!important\}/);
+assert.match(read('unlock.js'),/golf-layout\.css\?v=1.*golf-layout\.js\?v=1/);
+console.log('Golf: six-card tableau, one face-up discard, compact stable controls');

@@ -1,0 +1,83 @@
+/* Golf has a six-card layout for every player, not an ordinary hand rack. */
+#screen-game[data-piece-type="golf"]{
+ --layout-zoom:1!important;--table-card-scale:1.65!important;
+ --fg-dock-height:clamp(7.5rem,14dvh,9rem)!important;
+}
+@media(min-width:1250px) and (min-height:750px){
+ #screen-game[data-piece-type="golf"]{--table-card-scale:2.4!important}
+ #screen-game[data-piece-type="golf"]:has(.hearts-seat:nth-child(3)){--table-card-scale:2!important}
+}
+@media(min-width:1500px) and (min-height:850px){
+ #screen-game[data-piece-type="golf"]:has(.hearts-seat:nth-child(3)){--table-card-scale:2.25!important}
+}
+#screen-game[data-piece-type="golf"] #castle-table{display:flex;flex:1 1 auto;min-height:0;min-width:0;zoom:1!important}
+#screen-game[data-piece-type="golf"] #castle-table>.castle-panel{
+ display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:.35rem;
+}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seats{
+ flex:none;zoom:1!important;gap:clamp(5px,1vw,12px);align-items:stretch;min-width:0;padding:5px;
+}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seats>.hearts-seat{
+ --golf-seat-width:calc(3 * var(--piece-width,2.75rem) * var(--table-card-scale,1) + 1.65rem);
+ width:var(--golf-seat-width)!important;flex:0 0 var(--golf-seat-width)!important;
+ min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;
+ box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto auto;align-items:center;gap:.2rem;padding:.4rem!important;
+}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seat>strong{
+ grid-row:1;min-width:0;min-height:1.25em;line-height:1.15;overflow-wrap:anywhere;text-align:left;
+}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seat>small{
+ grid-row:2;line-height:1.12;text-align:left;min-width:0;
+}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seat.studio-seat>strong{
+ padding-inline-end:calc(var(--seat-pet-size,2rem) * var(--seat-pet-count,1) + .25rem);
+}
+#screen-game[data-piece-type="golf"] #castle-table .hearts-seat .studio-pet{top:.3rem;right:.3rem}
+#screen-game[data-piece-type="golf"] #castle-table .family-grid{
+ grid-row:3;display:grid;grid-template-columns:repeat(3,max-content);grid-template-rows:repeat(2,max-content);
+ width:100%;height:auto;min-width:0;min-height:0;gap:.25rem;justify-content:center;align-items:center;margin:0;
+}
+#screen-game[data-piece-type="golf"] #castle-table :is(.family-grid,.golf-supply) .castle-card,
+#screen-game[data-piece-type="golf"] #castle-table .golf-supply .counted-deck{
+ width:var(--piece-width,2.75rem)!important;height:var(--piece-height,3.8rem)!important;
+ min-width:0;max-width:none!important;max-height:none!important;zoom:var(--table-card-scale,1)!important;
+ margin:0;box-sizing:border-box;
+}
+#screen-game[data-piece-type="golf"] #castle-table .family-grid .castle-card.back{color:transparent}
+#screen-game[data-piece-type="golf"] #castle-table .golf-supply{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(.55rem,2vw,1.5rem);margin:auto;max-width:100%;padding:.35rem;
+}
+#screen-game[data-piece-type="golf"] .golf-supply .castle-pile-pair{display:flex;align-items:center;gap:clamp(.55rem,1.8vw,1.35rem);margin:0}
+#screen-game[data-piece-type="golf"] .golf-supply .counted-pile{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.2rem}
+#screen-game[data-piece-type="golf"] .golf-supply .labeled-hand{margin:0;display:flex;flex-direction:column-reverse;align-items:center;gap:.2rem}
+#screen-game[data-piece-type="golf"] .golf-supply .labeled-hand>.castle-row{margin:0;gap:0}
+#screen-game[data-piece-type="golf"] .golf-discard-face[data-golf-stacked]{box-shadow:2px 2px 0 #d3cab5,3px 4px 0 #4d4338}
+#screen-game[data-piece-type="golf"] #castle-table>.castle-panel>p{margin:0;text-align:center;overflow-wrap:anywhere}
+#screen-game[data-piece-type="golf"] #card-hand-dock .stable-card-panel{min-height:0!important;padding:.4rem!important;gap:.2rem}
+#screen-game[data-piece-type="golf"] #card-hand-dock .stable-card-panel>.dock-cards:empty{display:none!important}
+#screen-game[data-piece-type="golf"] #card-hand-dock .stable-card-panel>.dock-controls{min-height:0;max-height:none;margin:0}
+#screen-game[data-piece-type="golf"] #card-hand-dock .stable-card-panel>.dock-controls .castle-row{margin:.15rem 0;justify-content:center;flex-wrap:wrap;gap:.2rem}
+#screen-game[data-piece-type="golf"] #card-hand-dock .stable-card-panel>h3{margin:0;min-height:0!important}
+@media(max-width:700px) and (orientation:portrait){
+ #screen-game[data-piece-type="golf"]{--table-card-scale:1.05!important;--fg-dock-height:clamp(8.5rem,20dvh,11rem)!important}
+ #screen-game[data-piece-type="golf"]:has(.hearts-seat:nth-child(3)){--table-card-scale:.9!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seats{gap:5px;padding:3px}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seats>.hearts-seat{
+  width:calc((100% - 5px)/2)!important;flex:0 0 calc((100% - 5px)/2)!important;gap:.1rem;padding:.25rem!important;
+ }
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat>strong{font-size:clamp(.65rem,3.2vw,.88rem)}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat>small{font-size:.76rem}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat .studio-pet{--seat-pet-size:1.25rem}
+ #screen-game[data-piece-type="golf"] #castle-table .family-grid{gap:.14rem}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .castle-action{padding:.3rem .4rem;min-height:2rem;font-size:.8rem}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #screen-game[data-piece-type="golf"]{--table-card-scale:.9!important}
+ #screen-game[data-piece-type="golf"]:has(.hearts-seat:nth-child(3)){--table-card-scale:.78!important}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #screen-game[data-piece-type="golf"]{--table-card-scale:1.15!important;--fg-dock-height:clamp(5.5rem,23dvh,7rem)!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat{padding:.25rem!important;gap:.1rem}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .castle-action{padding:.22rem .35rem;min-height:1.7rem;font-size:.8rem}
+}
