@@ -845,3 +845,14 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner] .castle-row>.castle-card{max-width:29%!important}
  #screen-game[data-piece-type="castle"] #castle-table .castle-pile-summary{flex-wrap:nowrap}
 }
+
+/* Preserve legible Draw Dominoes tiles on the shortest landscape phone:
+   free felt height before the shared equal-size tile fit pass runs. */
+@media(max-height:550px) and (orientation:landscape){
+ #screen-game[data-piece-type="drawdominoes"]>header{padding:3px 5px!important;gap:3px!important}
+ #screen-game[data-piece-type="drawdominoes"]>header>div{gap:3px!important}
+ #screen-game[data-piece-type="drawdominoes"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="drawdominoes"]>header .poke-tools select:disabled{display:none}
+ #screen-game[data-piece-type="drawdominoes"] #tabletop-area{padding:4px!important;gap:3px}
+ #screen-game[data-piece-type="drawdominoes"] #castle-table>.fg-domino-table{padding:.3rem!important;gap:.2rem}
+}
