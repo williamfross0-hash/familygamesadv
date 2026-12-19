@@ -35,3 +35,11 @@ assert.match(easy,/rend(?:erCanastaMelds)\(\);/);
 assert.match(layout,/\.canasta-meld-card \+ \.canasta-meld-card/);
 assert.match(layout,/\.canasta-deck-station \{grid-column:1\/-1/);
 console.log('Canasta: public team melds rendered as individual face-up cards');
+
+const motion=read('table-motion.js');
+assert.match(motion,/token\.dataset\.publicCard='true'/);
+assert.match(motion,/token\.setAttribute\('aria-label',m\[0\]\)/);
+assert.match(layout,/\.deal-token\[data-public-card="true"\]::before/);
+assert.match(layout,/--meld-card-w:var\(--piece-width,2\.75rem\);width:var\(--meld-card-w\);height:var\(--piece-height,3\.8rem\);zoom:var\(--table-card-scale,1\)/);
+assert.match(layout,/width:auto;height:auto;min-width:1\.7rem;zoom:1/);
+console.log('Public card ranks share table card sizing on desktop; compact text on phones');
