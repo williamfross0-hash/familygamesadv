@@ -189,3 +189,7 @@ console.log('Crazy Eights: compact status boxes; centered stock and discard, fix
 assert.match(read('table-games.js'),/Boneyard\|Available to draw/);
 assert.match(read('table-games.css'),/\.domino-yard-stack\[data-stack="many"\]/);
 console.log('Domino draw counts are shown as face-down piles without revealing tile values');
+
+assert.match(read('tile-styles.js'),/counters\.every\(counter => counter\.getBoundingClientRect\(\)\.width <= counter\.parentElement\.getBoundingClientRect\(\)\.width\)/);
+assert.match(read('table-games.css'),/\.fg-domino-table \.domino-seats \.domino-count\{\s*zoom:calc\(2 \* var\(--domino-fit,1\) \/ var\(--compact-status-zoom,1\)\)/);
+console.log('Shared domino status sizing checks every seat with compact many-player phone exception');

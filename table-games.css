@@ -590,28 +590,45 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game .domino-yard-stack[data-stack="many"]{box-shadow:1px 2px 0 #a79880,2px 3px 0 #40392c}
 }
 
-/* Keep the same physical domino size in a two-player phone roster and
-   center the tile vertically, with the chain centered on the free felt. */
+
+/* Match the tile sizes across all domino rosters. On minimum-width
+   many-player phones the existing compact status representation remains
+   appropriate; otherwise the shared fit pass keeps all full-size tiles equal. */
+@media(min-width:601px){
+ #screen-game #castle-table .fg-domino-table .domino-seats .domino-count{
+   zoom:calc(2 * var(--domino-fit,1) / var(--compact-status-zoom,1));
+ }
+}
+@media(max-width:600px){
+ #screen-game #castle-table .fg-domino-table .domino-seats:is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]) .domino-count{
+   zoom:calc(2 * var(--domino-fit,1) / var(--compact-status-zoom,1));
+ }
+}
+@media(min-width:601px) and (min-height:551px){
+ #screen-game:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat{
+   grid-template-rows:minmax(1.6rem,1fr) auto minmax(1.6rem,1fr);padding:.3rem!important;
+ }
+ #screen-game:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat>strong{
+   align-self:end;max-width:calc(100% - var(--domino-pet-space));
+ }
+}
 @media(max-width:600px) and (min-height:551px){
- #screen-game[data-piece-type="drawdominoes"] #tabletop-area > #castle-table:has(> .fg-domino-table){
+ /* Linear games keep the public chain in the middle of the free felt.
+    Do not reinterpret the separate Chicken Foot branch geometry. */
+ #screen-game #tabletop-area > #castle-table:has(> .fg-domino-table > .domino-chain:not(.chicken-branches)){
    flex:1 0 auto;grid-template-columns:minmax(0,1fr);align-content:stretch;
  }
- #screen-game[data-piece-type="drawdominoes"] #castle-table>.fg-domino-table{
+ #screen-game #castle-table>.fg-domino-table:has(>.domino-chain:not(.chicken-branches)){
    display:flex;flex-direction:column;min-width:0;gap:.3rem;
  }
- #screen-game[data-piece-type="drawdominoes"] #castle-table>.fg-domino-table>.domino-chain:not(:empty){
+ #screen-game #castle-table>.fg-domino-table>.domino-chain:not(.chicken-branches):not(:empty){
    margin-block:auto;margin-inline:auto;max-width:100%;justify-content:center;
  }
- #screen-game[data-piece-type="drawdominoes"] #castle-table>.fg-domino-table>.extra-board{
-   align-items:center;
- }
- #screen-game[data-piece-type="drawdominoes"] #castle-table .domino-seats[data-seat-count="2"]>.extra-seat{
+ #screen-game #castle-table>.fg-domino-table>.extra-board{align-items:center}
+ #screen-game:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"])>.extra-seat{
    grid-template-rows:minmax(2rem,1fr) auto minmax(2rem,1fr);padding:.25rem!important;
  }
- #screen-game[data-piece-type="drawdominoes"] #castle-table .domino-seats[data-seat-count="2"]>.extra-seat>strong{
-   align-self:end;max-width:calc(100% - 2 * var(--domino-pet-space));
- }
- #screen-game[data-piece-type="drawdominoes"] #castle-table .domino-seats[data-seat-count="2"] .domino-count{
-   zoom:calc(2 * var(--domino-fit,1) / var(--compact-status-zoom,1));
+ #screen-game:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"])>.extra-seat>strong{
+   align-self:end;max-width:calc(100% - var(--domino-pet-space));
  }
 }
