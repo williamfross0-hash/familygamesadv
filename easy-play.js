@@ -73,6 +73,62 @@
       } else if (button.dataset.easyAction) delete button.dataset.easyAction;
     }
   }
+
+  // Render only public, already-disclosed Canasta melds as playing cards.
+  // Existing stock/discard nodes (and their event handlers) are moved, not
+  // recreated. No hand, rules, score, or multiplayer state is modified.
+  function renderCanastaMelds() {
+    if (screen.dataset.pieceType !== 'canasta') return;
+    const panel=screen.querySelector('#castle-table .castle-panel');
+    const stock=panel?.querySelector(':scope > .castle-pile-pair');
+    if (!stock || panel.querySelector(':scope > .canasta-table-layout')) return;
+    const rows=[...panel.querySelectorAll(':scope > p.live-play')].map(row=>{
+      const team=row.textContent.match(/^(Blue|Gold)\s*·\s*/)?.[1];
+      const cards=[...row.querySelectorAll(':scope > .deal-token')].map(token=>token.textContent.trim());
+      return {row,team,cards,complete:/·\s*Canasta\s*$/i.test(row.textContent)};
+    }).filter(meld=>meld.team&&meld.cards.length&&meld.cards.every(card=>/^(?:10|[2-9AJQK])[♣♦♥♠]$|^Joker$/i.test(card)));
+    const create=(parent,tag,cls,text)=>{
+      const node=document.createElement(tag);
+      if(cls)node.className=cls;
+      if(text)node.textContent=text;
+      parent.append(node);
+      return node;
+    };
+    const layout=document.createElement('section');
+    layout.className='canasta-table-layout';
+    layout.setAttribute('aria-label','Public Canasta table');
+    stock.before(layout);
+    const station=create(layout,'div','canasta-deck-station');
+    station.append(stock);
+    const discard=[...panel.querySelectorAll(':scope > .labeled-hand')].find(node=>node.querySelector('strong')?.textContent.trim()==='Discard');
+    if(discard)station.append(discard);
+    const groups={};
+    for(const team of ['Blue','Gold']){
+      const region=create(layout,'section','canasta-team canasta-team-'+team.toLowerCase());
+      region.setAttribute('aria-label',team+' team melds');
+      create(region,'h4','canasta-team-name',team);
+      groups[team]=create(region,'div','canasta-meld-groups');
+    }
+    for(const meld of rows){
+      const pile=create(groups[meld.team],'div','canasta-meld-group');
+      pile.setAttribute('role','group');
+      pile.setAttribute('aria-label',meld.team+' meld: '+meld.cards.join(', ')+(meld.complete?', Canasta':''));
+      const fan=create(pile,'div','canasta-meld-fan');
+      for(const label of meld.cards){
+        const joker=/^Joker$/i.test(label), rank=joker?'JOKER':label.slice(0,-1), suit=joker?'':label.slice(-1);
+        const face=create(fan,'span','canasta-meld-card'+(/[♥♦]/.test(suit)?' red':'')+(joker?' joker':''));
+        face.setAttribute('role','img');
+        face.setAttribute('aria-label',label);
+        const corner=create(face,'span','canasta-card-corner',rank);
+        create(corner,'span','',suit);
+        create(face,'span','canasta-card-center',joker?'★':suit);
+        const bottom=create(face,'span','canasta-card-corner canasta-card-bottom',rank);
+        create(bottom,'span','',suit);
+      }
+      if(meld.complete)create(pile,'strong','canasta-complete','Canasta');
+      meld.row.remove();
+    }
+  }
   const original=renderGameTable;
   renderGameTable=function(...args) {
     const focused=document.activeElement;
@@ -80,6 +136,7 @@
     const rackFocus=key && rack?.contains(focused);
     const result=original.apply(this,args);
     exposeTiles();
+    renderCanastaMelds();
     markActions();
     for (const seat of screen.querySelectorAll('#table-seats .table-seat')) {
       if(seat.classList.contains('active')) seat.setAttribute('aria-current','true');
