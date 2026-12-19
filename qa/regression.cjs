@@ -117,3 +117,5 @@ require('./active-turn.cjs');
   assert.equal((drag.match(/cardAsButton\(old\)/g)||[]).length,3);
   console.log('PASS selectable card face rank, suit and artwork preserved');
 }
+
+require('./smiley-cheer.cjs');

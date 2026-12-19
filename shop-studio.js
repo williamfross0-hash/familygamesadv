@@ -556,7 +556,7 @@
     if(document.querySelector('dialog[open],.deal-flight')||popup)return;
     displayCheer();
   }
-  // Both timed encouragement and achievements use the same single speaker.
+  // Timed encouragement and achievement lines share Smiley, independent of equipped mascots.
   function cheerLine(event){
     if(!event){
       if(!unusedCheers.length)unusedCheers=[...cheers];
@@ -584,8 +584,6 @@
     return line;
   }
   function displayCheer(event){
-    const id=onePet(myPets());
-    if(!id)return;
     const line=cheerLine(event);
     if(!line)return;
     dismiss();
@@ -595,9 +593,9 @@
     popup.setAttribute('role','status');
     const words=node('span',line,'cheer-words');
     const pet=node('span',null,'cheer-pet');
-    paintMascot(pet,id);
-    pet.firstElementChild.alt=mascotName(id);
-    words.setAttribute('aria-label',mascotName(id)+' says '+line);
+    paintMascot(pet,defaultPet);
+    pet.firstElementChild.alt=mascotName(defaultPet);
+    words.setAttribute('aria-label',mascotName(defaultPet)+' says '+line);
     popup.append(words,pet);
     document.body.append(popup);
     positionCheer();
