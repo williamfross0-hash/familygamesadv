@@ -14,7 +14,7 @@ assert.match(css,/outline-offset:-4px/);
 assert.match(css,/outline-offset:-3px/);
 assert.doesNotMatch(css,/^\s*(?:width|height|padding|margin|position|display|grid|flex|transform|animation)\s*:/m);
 assert.match(read('table-games.js'),/if\(i===gameState\.turnIndex\)seat\.setAttribute\('aria-current','true'\)/);
-assert.match(read('unlock.js'),/board-left-layout\.css\?v=expand-status1"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
+assert.match(read('unlock.js'),/board-left-layout\.css\?v=go-compact1"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
 assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
@@ -197,3 +197,8 @@ console.log('Shared domino status sizing checks every seat with compact many-pla
 assert.match(read('play-design.css'),/\.player-status-header,\.castle-seat-header\) \{\s*align-items:center/);
 assert.match(read('table-games.css'),/--nn-actual-card:calc\(var\(--piece-width,2\.8rem\)/);
 console.log('Shared card and tile status headers vertically center associated artwork and labels');
+
+assert.match(rails,/\.go-game \.fg-board-table \.fg-seat-list\s*\{[^}]*align-content:space-between/);
+assert.match(read('go.css'),/\.go-board \.go-row \{left:8%\}/);
+assert.match(read('go.css'),/\.go-board \.go-column \{top:8%\}/);
+console.log('Go: compact opposite-edge seats and coordinates inside the board');
