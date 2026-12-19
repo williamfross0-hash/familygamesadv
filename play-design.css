@@ -657,7 +657,7 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 /* Chess and Checkers: each tint square exactly covers its artwork square.
    Continuous scene themes align to the grid's content box; standard Chess
    uses a centered tile from the 8-by-5 atlas for each of its 64 squares. */
-#screen-game :is(.strategy-board[data-aligned-art="scene"],.strategy-board[data-aligned-art="atlas"]) {
+#screen-game :is(.disc-board[data-aligned-art="scene"],.disc-board[data-aligned-art="atlas"]) {
   gap:0;
   background-image:var(--estate-scene);
   background-size:100% 100%;background-position:center;
@@ -665,20 +665,39 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   background-clip:content-box;
   background-color:var(--disc-frame);
 }
-#screen-game .strategy-board[data-aligned-art="atlas"] {background-image:none!important}
-#screen-game .strategy-board[data-aligned-art] .strategy-cell {
+#screen-game .disc-board[data-aligned-art="atlas"] {background-image:none!important}
+#screen-game .disc-board[data-aligned-art] .disc-cell {
   --strategy-square-tint:color-mix(in srgb,var(--estate-light) 27%,transparent);
   background-color:var(--strategy-square-tint)!important;
   border-radius:0;
 }
-#screen-game .strategy-board[data-aligned-art] .strategy-cell.shade {
+#screen-game .disc-board[data-aligned-art] .strategy-cell.shade {
   --strategy-square-tint:color-mix(in srgb,var(--estate-dark) 45%,transparent);
 }
-#screen-game .strategy-board[data-aligned-art="atlas"] .strategy-cell {
+#screen-game .disc-board[data-aligned-art="atlas"] .disc-cell {
   background-color:transparent!important;
   background-image:linear-gradient(var(--strategy-square-tint),var(--strategy-square-tint)),var(--estate-scene)!important;
   background-size:100% 100%,900% 562.5%!important;
   background-position:center,var(--strategy-art-x) var(--strategy-art-y)!important;
   background-repeat:no-repeat!important;
   background-origin:padding-box!important;
+}
+
+/* A continuous theme scene, not a mismatched 8-by-5 artwork atlas, under
+   the word grid and the Go intersections. Keep their game markings legible. */
+#screen-game .word-board {
+  gap:0;
+  background-image:linear-gradient(#17352840,#17352840),var(--fg-grid-scene,var(--estate-scene));
+  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+  background-origin:content-box;background-clip:content-box;
+}
+#screen-game .word-cell {background:#f4ecce88}
+#screen-game .word-cell[data-premium="TW"] {background:#da8a79df}
+#screen-game .word-cell[data-premium="DW"] {background:#fac7aadf}
+#screen-game .word-cell[data-premium="TL"] {background:#64aeb9df}
+#screen-game .word-cell[data-premium="DL"] {background:#b8dbe0df}
+#screen-game .go-board {
+  background-image:linear-gradient(115deg,color-mix(in srgb,var(--go-surface) 80%,transparent),color-mix(in srgb,var(--go-surface) 70%,transparent)),var(--fg-grid-scene,var(--estate-scene));
+  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+  background-origin:content-box;background-clip:content-box;
 }
