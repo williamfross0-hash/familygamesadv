@@ -230,3 +230,6 @@ const strictFit=read('tile-styles.js');
 assert.match(strictFit,/el\.scrollHeight <= el\.clientHeight && el\.scrollWidth <= el\.clientWidth/);
 assert.match(strictFit,/area\.scrollHeight <= area\.clientHeight && area\.scrollWidth <= area\.clientWidth/);
 console.log('Shared card and domino fitting rejects even one pixel of overflow');
+
+assert.match(heartsLayout,/grid-template-columns:repeat\(7,max-content\)!important/);
+console.log('Hearts portrait: two fully visible hand rows without overlap');

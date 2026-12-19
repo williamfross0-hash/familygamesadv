@@ -61,3 +61,22 @@
  #screen-game[data-piece-type="hearts"] #card-hand-dock .stable-card-panel>.dock-controls{grid-column:1/-1;grid-row:3;justify-self:center}
  #screen-game[data-piece-type="hearts"] #card-hand-dock .fg-hand-sorts>button{padding:.3rem .4rem;min-height:2rem;font-size:.8rem}
 }
+
+/* The trick remains aligned even when a player's name wraps to two lines. */
+#screen-game[data-piece-type="hearts"] .hearts-trick{align-items:start;align-content:center}
+/* On a portrait phone, the largest hand fits in two fully exposed rows.
+   Avoid the old fan overlap that can intercept taps aimed at another rank. */
+@media(max-width:700px) and (orientation:portrait){
+ #screen-game[data-piece-type="hearts"]{--table-card-scale:1.04!important}
+ #screen-game[data-piece-type="hearts"] #card-hand-dock .stable-card-panel>.dock-cards.fitted-hand{
+  display:grid!important;grid-template-columns:repeat(7,max-content)!important;grid-template-rows:none!important;grid-auto-rows:max-content;grid-auto-flow:row!important;
+  width:max-content!important;max-width:100%;height:auto!important;min-height:0!important;gap:8px 3px!important;padding:7px 2px 2px!important;
+  align-content:start;justify-content:center;
+ }
+ #screen-game[data-piece-type="hearts"] #card-hand-dock .stable-card-panel>.dock-cards.fitted-hand:not(:has(>.castle-card:nth-child(8))){grid-template-columns:repeat(var(--hand-count,7),max-content)!important}
+ #screen-game[data-piece-type="hearts"] #card-hand-dock .dock-cards.fitted-hand>.castle-card{grid-column:auto!important;grid-row:auto!important;margin:0!important;position:relative;inset:auto!important}
+}
+@media(max-width:360px) and (orientation:portrait){
+ #screen-game[data-piece-type="hearts"]{--table-card-scale:.86!important}
+ #screen-game[data-piece-type="hearts"] #card-hand-dock .stable-card-panel>.dock-cards.fitted-hand{gap:6px 2px!important}
+}
