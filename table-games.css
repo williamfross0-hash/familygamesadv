@@ -335,8 +335,11 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
     box-sizing:border-box;
     width:min(100%,16rem);
     min-height:3rem;
-    display:grid;
-    place-items:center;
+    height:3.25rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
     padding:.35rem .65rem;
     font-size:clamp(17px,2.15vmin,22px);
     text-align:center;
