@@ -54,3 +54,7 @@ assert.match(layout,/\.map-catan \.island-site > i/);
 assert.match(layout,/width:clamp\(18px,3\.8vmin,38px\)/);
 assert.match(layout,/\.island-road:not\(\.ed-empty-road\)/);
 console.log('Catan occupied pieces and roads enlarged; empty targets unaffected');
+
+assert.match(layout,/width:min\(calc\(\(100cqw - 44px\) \/ \.87\),calc\(\(100cqh - 44px\) \/ \.81\)\)!important/);
+assert.match(layout,/\.fg-board-table:has\(\.map-catan\) \.fg-board-field/);
+console.log('Catan desktop board uses actual hex extents and piece clearance');
