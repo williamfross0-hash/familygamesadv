@@ -14,7 +14,7 @@ assert.match(css,/outline-offset:-4px/);
 assert.match(css,/outline-offset:-3px/);
 assert.doesNotMatch(css,/^\s*(?:width|height|padding|margin|position|display|grid|flex|transform|animation)\s*:/m);
 assert.match(read('table-games.js'),/if\(i===gameState\.turnIndex\)seat\.setAttribute\('aria-current','true'\)/);
-assert.match(read('unlock.js'),/board-left-layout\.css\?v=status-readable1"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
+assert.match(read('unlock.js'),/board-left-layout\.css\?v=expand-status1"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
 assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
@@ -129,3 +129,9 @@ for(const key of ['original',...Array.from({length:10},(_,i)=>'finish'+(i+1))])
   assert.ok(fs.statSync(path.join(__dirname,'..','classics-art','clue-detectives-'+key+'.webp')).size>1000);
 assert.ok(fs.statSync(path.join(__dirname,'..','classics-art','clue-rooms-original.webp')).size>1000);
 console.log('Clue: nine furnished rooms, private evidence faces, six distinct themed detectives in eleven sets');
+
+const rails=read('board-left-layout.css');
+assert.match(rails,/\.fg-seats-right\s*\{[^}]*justify-content:flex-end/);
+assert.match(rails,/\.classic-rail-controls\.fg-rail-tools,[\s\S]*?height:auto;min-height:0;max-height:100%!important;flex:0 1 auto;\s*overflow-y:auto;scrollbar-gutter:auto/);
+assert.doesNotMatch(rails,/height:min\(78%,36rem\)|height:min\(80%,25rem\)/);
+console.log('Board status rails expand to available height before scrolling');

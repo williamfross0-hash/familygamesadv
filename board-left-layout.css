@@ -124,10 +124,12 @@
 #screen-game:not([data-piece-type="tile"]):not(.hidden):has(.fg-sequence-table .fg-board-table) {
   grid-template-rows:auto minmax(0,1fr)!important;
 }
+/* Grow the bottom-aligned status rail to its actual content height, up
+   to the full available rail. Only the outer panel scrolls at that limit;
+   the board, seat column and phone board row retain their dimensions. */
 #screen-game:has(.at-table .fg-board-table) .at-side.fg-rail-tools,
-#screen-game:has(.classic-panel .fg-board-table) .classic-rail-controls.fg-rail-tools {
-  height:min(78%,36rem);flex:0 0 auto;
-}
+#screen-game:has(.classic-panel .fg-board-table) .classic-rail-controls.fg-rail-tools,
 #screen-game:has(.chutes-spin-station) .fg-seats-right .fg-rail-tools {
-  height:min(80%,25rem);flex:0 0 auto;
+  height:auto;min-height:0;max-height:100%!important;flex:0 1 auto;
+  overflow-y:auto;scrollbar-gutter:auto;
 }
