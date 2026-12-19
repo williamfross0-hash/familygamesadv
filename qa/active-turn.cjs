@@ -18,7 +18,7 @@ assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
 assert.match(read('easy-play.js'),/startsWith\('▸'\)/);
-assert.match(read('unlock.js'),/easy-play\.js\?v=canasta-melds1/);
+assert.match(read('unlock.js'),/easy-play\.js\?v=joker-fit1/);
 assert.match(css,/\.hearts-seat:has\(> strong\[aria-current="true"\]\)/);
 assert.match(css,/\.special-seat:has\(> strong\[aria-current="true"\]\)/);
 console.log('High contrast turn highlight: board, tile/card, domino and dice seats; no box sizing changes');
@@ -43,3 +43,8 @@ assert.match(layout,/\.deal-token\[data-public-card="true"\]::before/);
 assert.match(layout,/--meld-card-w:var\(--piece-width,2\.75rem\);width:var\(--meld-card-w\);height:var\(--piece-height,3\.8rem\);zoom:var\(--table-card-scale,1\)/);
 assert.match(layout,/width:auto;height:auto;min-width:1\.7rem;zoom:1/);
 console.log('Public card ranks share table card sizing on desktop; compact text on phones');
+
+assert.match(easy,/card\.dataset\.jokerFace='true'/);
+assert.match(layout,/\.castle-card\[data-joker-face="true"\]/);
+assert.match(layout,/font-size:calc\(var\(--piece-width,2\.75rem\)\*\.24\)!important/);
+console.log('Joker label fits without changing card dimensions');
