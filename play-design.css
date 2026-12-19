@@ -517,7 +517,7 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 }
 #screen-game[data-piece-type="canasta"] .canasta-meld-card {
   box-sizing:border-box;position:relative;display:inline-flex;flex:none;
-  width:var(--meld-card-w);aspect-ratio:5/7;border:1px solid #a9a6a0;
+  --meld-card-w:var(--piece-width,2.75rem);width:var(--meld-card-w);height:var(--piece-height,3.8rem);zoom:var(--table-card-scale,1);border:1px solid #a9a6a0;
   border-radius:calc(var(--meld-card-w)*.085);background:linear-gradient(145deg,#fff,#faf7ee);
   color:#15171b;box-shadow:1px 2px 4px #0007;font-family:Arial,sans-serif;
   font-weight:700;line-height:1;align-items:center;justify-content:center;
@@ -542,4 +542,41 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 @media(max-width:600px) and (orientation:portrait) {
   #screen-game[data-piece-type="canasta"] .canasta-table-layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #screen-game[data-piece-type="canasta"] .canasta-deck-station {grid-column:1/-1;flex-direction:row;justify-content:center}
+}
+
+/* Shared public cards that otherwise appear inline as rank/suit text.
+   The original DOM text stays intact for accessible labels and deal animation.
+   Compact portrait/landscape phone layouts intentionally retain text tokens. */
+@media (min-width:701px) and (min-height:551px) {
+  #screen-game :is(#castle-table .live-play,#castle-table .extra-cell) .deal-token[data-public-card="true"] {
+    box-sizing:border-box;position:relative;display:inline-flex;vertical-align:middle;
+    width:var(--piece-width,2.75rem);height:var(--piece-height,3.8rem);zoom:var(--table-card-scale,1);align-items:center;justify-content:center;
+    background:linear-gradient(145deg,#fff,#f9f5eb);color:#15171b;border:1px solid #b6b2aa;
+    border-radius:.28rem;box-shadow:1px 2px 4px #0006;font-size:0;
+    margin:.12rem .08rem;font-family:Arial,sans-serif;line-height:1;
+  }
+  #screen-game :is(#castle-table .live-play,#castle-table .extra-cell) .deal-token[data-card-ink="red"] {color:#b81825}
+  #screen-game :is(#castle-table .live-play,#castle-table .extra-cell) .deal-token[data-public-card="true"]::before {
+    content:attr(data-card-rank) " " attr(data-card-suit);position:absolute;top:.25rem;left:.23rem;font-size:.72rem;font-weight:800;
+  }
+  #screen-game :is(#castle-table .live-play,#castle-table .extra-cell) .deal-token[data-public-card="true"]::after {
+    content:attr(data-card-suit);font-size:1.6rem;font-weight:700;
+  }
+  #screen-game :is(#castle-table .live-play,#castle-table .extra-cell) .deal-token[data-card-rank="JOKER"]::before {font-size:.54rem}
+}
+/* Canasta's explicit team groups use readable, compact rank chips on phone
+   screens instead of letting many full cards consume the playing field. */
+@media(max-width:600px),(max-height:500px) {
+  #screen-game[data-piece-type="canasta"] .canasta-meld-card {
+    width:auto;height:auto;min-width:1.7rem;zoom:1;aspect-ratio:auto;padding:.22rem .28rem;
+    border-radius:.2rem;box-shadow:none;
+  }
+  #screen-game[data-piece-type="canasta"] .canasta-meld-card + .canasta-meld-card {margin-inline-start:0}
+  #screen-game[data-piece-type="canasta"] .canasta-meld-fan {gap:.12rem}
+  #screen-game[data-piece-type="canasta"] .canasta-card-corner {
+    position:static;display:inline-flex;gap:.1rem;font-size:.75rem;line-height:1;
+  }
+  #screen-game[data-piece-type="canasta"] .canasta-meld-card.joker .canasta-card-corner {font-size:.65rem}
+  #screen-game[data-piece-type="canasta"] .canasta-card-bottom,
+  #screen-game[data-piece-type="canasta"] .canasta-card-center {display:none}
 }
