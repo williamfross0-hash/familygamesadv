@@ -14,7 +14,7 @@ assert.match(css,/outline-offset:-4px/);
 assert.match(css,/outline-offset:-3px/);
 assert.doesNotMatch(css,/^\s*(?:width|height|padding|margin|position|display|grid|flex|transform|animation)\s*:/m);
 assert.match(read('table-games.js'),/if\(i===gameState\.turnIndex\)seat\.setAttribute\('aria-current','true'\)/);
-assert.match(read('unlock.js'),/board-left-layout\.css\?v=go-compact2"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
+assert.match(read('unlock.js'),/board-left-layout\.css\?v=go-compact3"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
 assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
@@ -211,7 +211,7 @@ const golfLayout=read('golf-layout.css'),golfRender=read('golf-layout.js');
 assert.match(golfLayout,/grid-template-columns:repeat\(3,max-content\);grid-template-rows:repeat\(2,max-content\)/);
 assert.match(golfRender,/discard\.replaceWith\(face\);discardRow\.remove\(\)/);
 assert.match(golfLayout,/\.dock-cards:empty\{display:none!important\}/);
-assert.match(read('unlock.js'),/golf-layout\.css\?v=5.*golf-layout\.js\?v=2/);
+assert.match(read('unlock.js'),/golf-layout\.css\?v=6.*golf-layout\.js\?v=2/);
 console.log('Golf: six-card tableau, one face-up discard, compact stable controls');
 
 assert.match(golfRender,/station\.append\(drawn\)/);
