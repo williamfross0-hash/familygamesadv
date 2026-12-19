@@ -119,7 +119,7 @@ function paintDomino(el, tile, player) {
         name.title=p.name;
         const stats=cardElement(seat,'div','','nn-stats');
         if(memory)cardElement(stats,'span','Pairs: '+g.table.points[i],'nn-card-count');
-        else cardElement(stats,'span','Cards: '+count,'nn-card-count');
+        else cardElement(stats,'span',rules.seatStats?rules.seatStats(g,i,count):'Cards: '+count,'nn-card-count');
         if(ninetyNine)cardElement(stats,'span','Lives: '+g.table.lives[i],'ninetynine-lives');
         if(!memory) {
           const hand=cardElement(seat,'div','','nn-hand');
@@ -150,7 +150,8 @@ function paintDomino(el, tile, player) {
         if(g.table.chain.length>1&&(j===0||j===g.table.chain.length-1))piece.dataset.dropTarget=j===0?'left':'right';
       }
     }
-    const targets=rules.board(g);
+    if(rules.renderBoard) rules.renderBoard(board,g);
+    const targets=rules.renderBoard?[]:rules.board(g);
     const memoryTheme=memory?FGMemorySets.current():null;
     if(memory)FGMemorySets.skin(table,memoryTheme);
     if(rules.grid) board.classList.add(rules.grid);
@@ -305,6 +306,28 @@ function paintDomino(el, tile, player) {
           t.trick=[];gameState.turnIndex=winner;
           if(!r.length)fgFinish(g,t.won,true,'Final 13 tricks scored');
         },lead?(valuable && beats?30:0)-c.rank:(valuable?c.rank:-c.rank),c);
+      }
+    },
+    seatStats:(g,i)=>'Tricks: '+g.table.won[i],
+    renderBoard(board,g){
+      board.classList.add('whist-board');
+      const supply=cardElement(board,'div','','whist-supply');
+      if(g.table.prize){
+        const stock=cardElement(supply,'div','','whist-stock');
+        renderCountedDeck(stock,'Stock',g.stockCount);
+        const prize=cardElement(supply,'div','','whist-prize');
+        cardElement(prize,'span','Prize','whist-pile-label');
+        const face=FGPublicCardFace(fgName(g.table.prize),'whist-face');
+        face.setAttribute('aria-label','Face-up prize '+fgName(g.table.prize));
+        prize.append(face);
+      }else cardElement(supply,'span','Scoring tricks');
+      const field=cardElement(board,'div','','whist-field');
+      cardElement(field,'p','Trump '+castleSuits[g.table.trump],'whist-trump');
+      const trick=cardElement(field,'div','','whist-trick');
+      for(const entry of g.table.trick){
+        const slot=cardElement(trick,'div','','whist-play');
+        slot.append(FGPublicCardFace(fgName(entry.card),'whist-face'));
+        cardElement(slot,'span',gameState.players[entry.seat].name);
       }
     },board:g=>[[null,'Trump '+castleSuits[g.table.trump]],[null,g.table.prize?'Prize '+fgName(g.table.prize):'Scoring tricks'],
       [null,'Tricks · '+g.table.won.join(' – ')],...g.table.trick.map(x=>[null,fgName(x.card)])]});

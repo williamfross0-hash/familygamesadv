@@ -677,3 +677,75 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 #screen-game:has(#castle-table>.fg-domino-table) #card-hand-dock .stable-card-panel>.dock-details{
  grid-column:1/-1;grid-row:3;margin-block:0;
 }
+
+/* The standard small-player card rosters no longer reserve a tall empty
+   mascot/action row. Keep a full-sized hand back beside the readable stats.
+   Preserve the specialised memory/number-card and multi-mascot layouts. */
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]){
+ width:min(100%,calc(var(--nn-columns)*18rem + (var(--nn-columns) - 1)*var(--nn-gap)));
+ margin:.3rem auto .45rem;
+}
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"])>.extra-seat{
+ grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(1.8rem,auto) auto auto auto;
+ align-items:center;align-content:center;gap:.2rem .55rem;padding:.4rem!important;
+ min-height:0!important;text-align:left;
+}
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"])>.extra-seat>.nn-hand{
+ grid-column:1;grid-row:1/5;width:auto;height:auto;margin:0 .25rem 0 0;
+}
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]) .nn-name{
+ grid-column:2;grid-row:2;justify-content:flex-start;min-width:0;height:auto;overflow:visible;
+}
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]) .nn-stats{
+ grid-column:2;grid-row:3;grid-template-rows:auto;justify-items:start;white-space:normal;
+}
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]) .nn-seat-action{
+ grid-column:2;grid-row:4;width:auto;height:auto;justify-self:start;
+}
+#screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]) .nn-seat-action:empty{display:none}
+@media(min-width:701px) and (min-height:551px){
+ #screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"]) .nn-hand .counted-deck{
+  width:var(--piece-width,2.75rem)!important;height:var(--piece-height,3.8rem)!important;
+  zoom:calc(var(--table-card-scale,1)/var(--compact-status-zoom,1))!important;max-width:none;max-height:none;
+ }
+}
+@media(max-width:700px),(max-height:550px){
+ #screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats):is([data-seat-count="2"],[data-seat-count="3"],[data-seat-count="4"])>.extra-seat{
+  grid-template-rows:minmax(1.4rem,auto) auto auto auto;gap:.15rem .3rem;padding:.25rem!important;
+ }
+ #screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats)[data-seat-count="2"] .nn-hand .counted-deck{
+  width:var(--piece-width,2.75rem)!important;height:var(--piece-height,3.8rem)!important;
+  zoom:calc(var(--table-card-scale,1)/var(--compact-status-zoom,1))!important;max-width:none;max-height:none;
+ }
+}
+
+/* German Whist: a real face-down stock and face-up prize, plus the current
+   trick, using the same artwork and dimensions as the private hand. */
+#screen-game[data-piece-type="germanwhist"] #castle-table{display:flex;flex:1 1 auto;min-height:0}
+#screen-game[data-piece-type="germanwhist"] #castle-table>.castle-panel{display:flex;flex-flow:column;flex:1;min-width:0;min-height:0;gap:.3rem}
+#screen-game[data-piece-type="germanwhist"] .whist-board{
+ display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(0,1.3fr);
+ align-items:center;gap:clamp(.4rem,1.5vw,1.5rem);flex:1;min-height:0;min-width:0;
+}
+#screen-game[data-piece-type="germanwhist"] .whist-supply{display:flex;align-items:center;justify-content:center;gap:.55rem;min-width:0}
+#screen-game[data-piece-type="germanwhist"] :is(.whist-prize,.whist-stock,.whist-play){display:flex;flex-flow:column;align-items:center;justify-content:center;gap:.3rem;text-align:center}
+#screen-game[data-piece-type="germanwhist"] .whist-pile-label{font-size:.8rem;font-weight:600}
+#screen-game[data-piece-type="germanwhist"] .whist-field{display:flex;flex-flow:column;align-items:center;justify-content:center;gap:.5rem;min-width:0}
+#screen-game[data-piece-type="germanwhist"] .whist-trump{margin:0;text-align:center;font-weight:650}
+#screen-game[data-piece-type="germanwhist"] .whist-trick{display:flex;justify-content:center;gap:.8rem;min-height:calc(var(--piece-height,3.8rem)*var(--table-card-scale,1) + 1.3rem)}
+#screen-game[data-piece-type="germanwhist"] .whist-play{max-width:12rem;overflow-wrap:anywhere}
+#screen-game[data-piece-type="germanwhist"] .whist-face{flex:none;margin:0;pointer-events:none}
+#screen-game[data-piece-type="germanwhist"] #castle-table>.castle-panel>p{margin-block:0;text-align:center}
+#screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+ align-content:start;align-items:center;gap:.2rem .4rem;
+}
+#screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel>h3{grid-column:1;grid-row:1;min-width:0;min-block-size:0;margin:0}
+#screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0}
+#screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1/-1;grid-row:2;justify-content:center;margin-block:0!important;margin-inline:auto!important}
+#screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel>.dock-details{grid-column:1/-1;grid-row:3;margin-block:0}
+@media(max-width:700px),(max-height:550px){
+ #screen-game[data-piece-type="germanwhist"] .whist-board{display:flex;flex-direction:column;justify-content:center;gap:.4rem}
+ #screen-game[data-piece-type="germanwhist"] .whist-field{gap:.25rem}
+ #screen-game[data-piece-type="germanwhist"] .whist-trick{min-height:0;gap:.45rem}
+}
