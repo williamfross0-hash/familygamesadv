@@ -80,3 +80,9 @@
  #screen-game[data-piece-type="hearts"]{--table-card-scale:.86!important}
  #screen-game[data-piece-type="hearts"] #card-hand-dock .stable-card-panel>.dock-cards.fitted-hand{gap:6px 2px!important}
 }
+
+/* Center the currently played cards while keeping rank order left to right. */
+#screen-game[data-piece-type="hearts"] .hearts-trick{
+ grid-template-columns:repeat(var(--hearts-trick-count,4),minmax(0,1fr));
+ width:min(100%,calc(var(--hearts-trick-count,4) * (var(--piece-width,2.75rem)*var(--table-card-scale,1) + 2rem)));
+}

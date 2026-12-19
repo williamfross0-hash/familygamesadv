@@ -233,3 +233,9 @@ console.log('Shared card and domino fitting rejects even one pixel of overflow')
 
 assert.match(heartsLayout,/grid-template-columns:repeat\(7,max-content\)!important/);
 console.log('Hearts portrait: two fully visible hand rows without overlap');
+
+assert.match(heartsRender,/plays\.sort\(\(a,b\)=>a\.value-b\.value\)/);
+const heartRankSource=heartsRender.match(/const rankValue=([^;]+);/)[1];
+const heartRank=new Function('return '+heartRankSource)();
+assert.deepEqual(['A','3','K','10','2','9','Q','J'].sort((a,b)=>heartRank(a)-heartRank(b)),['2','3','9','10','J','Q','K','A']);
+console.log('Hearts trick faces display in ascending rank, without changing game rules');

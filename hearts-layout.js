@@ -10,6 +10,8 @@
   if(existing)return;
   const trick=document.createElement('div');trick.className='hearts-trick';
   trick.setAttribute('aria-label','Current trick');
+  const plays=[];
+  const rankValue=rank=>'23456789TJQKA'.indexOf(rank==='10'?'T':rank)+2;
   for(const seat of roster.querySelectorAll(':scope > .hearts-seat')){
    const slot=document.createElement('div');slot.className='hearts-trick-play';
    const shown=seat.querySelector(':scope > .live-play');
@@ -20,10 +22,14 @@
     name.textContent=seat.querySelector('.table-seat-name')?.textContent.trim().replace(/^▸\s*/,'')||'Player';
     face.dataset.zone='hearts-'+seat.dataset.backOwner;
     slot.append(face,name);
+    plays.push({slot,value:rankValue(face.dataset.rank)});
    }
    if(shown&&(face||label==='—'||!label)){shown.replaceChildren();shown.dataset.heartsMoved='';}
-   trick.append(slot);
   }
+  // Rank order is presentation only; the original turn and trick order stays intact.
+  plays.sort((a,b)=>a.value-b.value);
+  for(const {slot} of plays)trick.append(slot);
+  trick.style.setProperty('--hearts-trick-count',String(Math.max(1,plays.length)));
   panel.append(trick);
  }
  const original=renderGameTable;
