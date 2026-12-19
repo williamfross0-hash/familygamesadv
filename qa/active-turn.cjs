@@ -310,5 +310,5 @@ assert.equal(menuRules.selected({equippedMenuTheme:'lapis'}).id,'club');
 assert.match(menuSource,/saveWallet\(\);updateWalletDisplays\(\);apply\(\);paint\(\)/);
 assert.match(menuCss,/body\[data-fg-menu-theme\] :is\(#screen-home,#screen-lobby\)/);
 assert.doesNotMatch(menuCss,/#screen-game/);
-assert.match(read('unlock.js'),/menu-themes\.css\?v=1.*menu-themes\.js\?v=1/);
+assert.match(read('unlock.js'),/menu-themes\.css\?v=2.*menu-themes\.js\?v=2/);
 console.log('Menu themes: owned/free/equip/unlock, no duplicate purchase, insufficient coins, invalid selection fallback, independent of tabletop.');
