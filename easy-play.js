@@ -137,6 +137,14 @@
     const result=original.apply(this,args);
     exposeTiles();
     renderCanastaMelds();
+    // Plain Joker faces have no suit/rank corner artwork. Use a fitted label
+    // without resizing the card or touching its click/drag behavior.
+    for (const card of screen.querySelectorAll('#castle-table .castle-card, #card-hand-dock .castle-card')) {
+      if (!card.children.length && /^Joker$/i.test(card.textContent.trim())) {
+        card.dataset.jokerFace='true';
+        if (!card.hasAttribute('aria-label'))card.setAttribute('aria-label','Joker');
+      }
+    }
     markActions();
     for (const seat of screen.querySelectorAll('#table-seats .table-seat')) {
       if(seat.classList.contains('active')) seat.setAttribute('aria-current','true');
