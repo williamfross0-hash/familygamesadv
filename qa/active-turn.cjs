@@ -175,3 +175,8 @@ assert.match(craps,/cp-wager-zone/);
 assert.match(crapsCSS,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(crapsCSS,/cp-throw-area\{position:relative;min-height:0/);
 console.log('Craps: public wager zones and separate dice area; responsive table uses remaining space');
+
+assert.match(crapsCSS,/--fg-dock-height:clamp\(5\.75rem,9dvh,6\.5rem\)!important/);
+assert.match(crapsCSS,/\.cp-dock > \.action-prompt\{position:absolute!important/);
+assert.match(crapsCSS,/\.cp-dock\{position:relative;box-sizing:border-box;height:100%/);
+console.log('Craps: compact fixed-height dock and visually nonduplicated accessible roll prompt');
