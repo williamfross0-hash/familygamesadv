@@ -236,7 +236,7 @@
     decorate();
     const effect=mascotPokes.get(effectId);
     // Beep's moving scene includes a seven-second recovery after impact.
-    const duration=effectId==='cannon'?effect.flightMs+7000:(effect.stillDuration||5000);
+    const duration=effect.stillDuration||pokeEndMs;
     outgoingPokeTimer=setTimeout(clearOutgoingPoke,duration);
   }
   // The viewer is anchored at the near edge of the complete roster, with
@@ -579,7 +579,7 @@
           document.body.classList.add('poke-rolling');
           after(effect.captionDuration,()=>balloon.remove());
         }
-        after(effect.stillDuration||5000,stop);return;
+        after(effect.stillDuration||pokeEndMs,stop);return;
       }
       balloon.hidden=true;
       const pet=portrait?.dataset.pet;
@@ -596,10 +596,8 @@
         for(const {sprite} of targets)sprite.hidden=false;
       }
       function holdAndRecover(){
-        // Let the visitor occupy the seat for five seconds, wait two more,
-        // then restore the original mascots in place without a victory lap.
-        after(5000,()=>{visitor.remove();balloon.remove();});
-        after(7000,stop);
+        // All effects finish two seconds after impact, restoring original mascots.
+        after(pokeEndMs-pokeImpactMs,stop);
       }
       try{effect.play({layer,visitor,balloon,stop,visitorsize,targets,x,y,width,height,move,pose,after,impact,holdAndRecover});}
       catch(error){stop();throw error;}
