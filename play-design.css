@@ -860,3 +860,18 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
  #screen-game[data-piece-type="cribbage"] .crib-board-track{grid-template-columns:4.7rem repeat(10,minmax(0,1fr))}
  #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.68rem}
 }
+
+/* A longer physical peg board on desktop. The played-card station can
+   reclaim its share of the width when a long pegging sequence is exposed. */
+@media(min-width:721px) and (min-height:551px){
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){
+   grid-template-columns:minmax(0,1.35fr) minmax(0,.44fr) minmax(0,.67fr);
+ }
+ #screen-game[data-piece-type="cribbage"] .crib-board{max-width:65rem}
+ #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.90rem}
+ #screen-game[data-piece-type="cribbage"] .crib-hole::before{width:.58rem;height:.58rem}
+ #screen-game[data-piece-type="cribbage"] .crib-peg{width:.84rem;height:.84rem}
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>p:nth-of-type(3)>.deal-token:nth-of-type(5)){
+   grid-template-columns:minmax(0,1.15fr) minmax(0,.55fr) minmax(0,.95fr);
+ }
+}
