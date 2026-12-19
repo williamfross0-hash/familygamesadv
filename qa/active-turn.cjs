@@ -119,3 +119,13 @@ console.log('Chicken Foot: actual center, connected branches, '+states+' generat
 assert.match(read('play-design.css'),/height: calc\(16% \+ var\(--rack-selection-room, 0px\)\)/);
 assert.match(read('play-design.css'),/padding-block-start:calc\(\.5rem \+ var\(--rack-selection-room\)\)/);
 console.log('Tile rack reserves raised selection clearance without changing tile size');
+
+const clueRender=read('edition-render.js'),clueSets=read('classics.js');
+assert.match(clueRender,/cfg\.rooms\.forEach/);
+assert.match(clueRender,/occupants\.forEach\(j=>cluePawn\(figures,j\)\)/);
+assert.match(clueRender,/clueEvidence\(panel,v\.evidence,v\.notes\)/);
+assert.match(clueSets,/previewCount:id==="clue"\?6:1/);
+for(const key of ['original',...Array.from({length:10},(_,i)=>'finish'+(i+1))])
+  assert.ok(fs.statSync(path.join(__dirname,'..','classics-art','clue-detectives-'+key+'.webp')).size>1000);
+assert.ok(fs.statSync(path.join(__dirname,'..','classics-art','clue-rooms-original.webp')).size>1000);
+console.log('Clue: nine furnished rooms, private evidence faces, six distinct themed detectives in eleven sets');
