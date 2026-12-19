@@ -811,3 +811,35 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game[data-piece-type="gofish"]>header .poke-tools select:disabled{display:none}
 }
 #screen-game[data-piece-type="gofish"] .hearts-seat.studio-seat>.studio-pet{right:5px!important;top:5px!important}
+
+/* Castle's three tabletop positions must remain visible for every seat.
+   Use a single row on landscape and three columns on medium tablets. */
+#screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner]{
+ padding-block-start:.5rem!important;gap:.15rem;min-height:0;
+}
+#screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner] .castle-seat-header{
+ align-items:center;min-width:0;gap:.3rem;
+}
+#screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner] .studio-pet{
+ top:.25rem;right:.25rem;transform:scale(.9);
+}
+@media(max-width:700px),(max-height:550px){
+ #screen-game[data-piece-type="castle"]>header{padding:3px 5px!important;gap:3px!important}
+ #screen-game[data-piece-type="castle"]>header>div{gap:3px!important}
+ #screen-game[data-piece-type="castle"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="castle"]>header .poke-tools select:disabled{display:none}
+ #screen-game[data-piece-type="castle"] #tabletop-area{padding:4px!important;gap:3px}
+ #screen-game[data-piece-type="castle"] #castle-table:not([hidden]){gap:5px!important}
+ #screen-game[data-piece-type="castle"] #castle-table>.castle-panel{padding:.3rem!important}
+ #screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner]{padding-block-start:.3rem!important}
+ #screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner] .castle-row{gap:.15rem;margin:0}
+ #screen-game[data-piece-type="castle"] #castle-table .castle-pile-summary{gap:.3rem;padding:.15rem!important}
+}
+@media(max-width:1023px) and (min-width:701px) and (orientation:portrait){
+ #screen-game[data-piece-type="castle"] #castle-table:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #screen-game[data-piece-type="castle"] #castle-table:not([hidden]){grid-template-columns:repeat(var(--round-seats,2),minmax(0,1fr))!important}
+ #screen-game[data-piece-type="castle"] #castle-table>.castle-panel[data-back-owner] .castle-row>.castle-card{max-width:29%!important}
+ #screen-game[data-piece-type="castle"] #castle-table .castle-pile-summary{flex-wrap:nowrap}
+}
