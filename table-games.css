@@ -749,3 +749,20 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game[data-piece-type="germanwhist"] .whist-field{gap:.25rem}
  #screen-game[data-piece-type="germanwhist"] .whist-trick{min-height:0;gap:.45rem}
 }
+
+/* Two phone seats occupy the available tabletop width, rather than leaving
+   empty felt between very small type. Reserve clearance for the stack edge. */
+@media(max-width:600px) and (min-height:551px){
+ #screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats)[data-seat-count="2"]>.extra-seat{
+  width:calc((100% - var(--fg-seat-gap,10px))/2)!important;
+  flex-basis:calc((100% - var(--fg-seat-gap,10px))/2)!important;
+  font-size:clamp(15px,4vw,17px)!important;padding:.35rem!important;
+ }
+ #screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats)[data-seat-count="2"] .nn-name,
+ #screen-game:not([data-wide-mascots]) .castle-panel:not(.fg-expanded-card-table)>.fg-stable-extra-seats:not(.fg-memory-seats)[data-seat-count="2"] .nn-stats{
+  font-size:inherit;line-height:1.13;
+ }
+}
+#screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel{
+ min-height:0!important;padding-block-end:.25rem!important;
+}
