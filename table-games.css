@@ -802,3 +802,12 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>strong{font-size:clamp(11px,3.2vw,14px)}
  #screen-game[data-piece-type="gofish"] #card-hand-dock .fg-hand-sorts>button{min-height:2rem;padding:.3rem .4rem;font-size:.8rem}
 }
+
+/* Go Fish: free actual tabletop height at very short landscape sizes. */
+@media(max-height:400px) and (orientation:landscape){
+ #screen-game[data-piece-type="gofish"]>header{padding:3px 5px!important;gap:3px!important}
+ #screen-game[data-piece-type="gofish"]>header>div{gap:3px!important}
+ #screen-game[data-piece-type="gofish"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="gofish"]>header .poke-tools select:disabled{display:none}
+}
+#screen-game[data-piece-type="gofish"] .hearts-seat.studio-seat>.studio-pet{right:5px!important;top:5px!important}
