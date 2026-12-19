@@ -1,21 +1,7 @@
 // Durak's public cards use the same face renderer as the private hand.
 // Only already-public trump and attack/defense labels are read here.
 (()=>{
-  const rankSuit=/^(10|[2-9JQKA])([♣♦♥♠])$/;
-  function face(label){
-    const match=label.match(rankSuit);
-    if(!match)return null;
-    const card=document.createElement('span');
-    card.className='castle-card durak-face'+(/[♥♦]/.test(match[2])?' red':'');
-    card.dataset.rank=match[1];card.dataset.suit=match[2];
-    card.setAttribute('role','img');card.setAttribute('aria-label',label);
-    const center=document.createElement('span');
-    center.className='standard-card-center';center.setAttribute('aria-hidden','true');
-    card.append(center);
-    const item=SHOP_CARD_FACES.find(x=>x.id===wallet.equippedCardFace)||SHOP_CARD_FACES.find(x=>x.id==='classic');
-    if(item)paintFace(card,item);
-    return card;
-  }
+  const face=label=>FGPublicCardFace(label,'durak-face');
   function arrange(){
     const screen=document.getElementById('screen-game');
     if(screen?.dataset.pieceType!=='durak')return;
