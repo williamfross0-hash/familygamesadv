@@ -145,8 +145,12 @@ assert.match(codeBoard,/const counts=A\.el\(side,'div','','at-agent-counts'\)/);
 console.log('Codenames: larger word cards, team and role labels, revealed agent distinction and counters');
 
 const memoryRender=read('table-games.js'),memoryLayout=read('table-games.css');
-assert.match(memoryRender,/node\.dataset\.memoryState=state===0\?'collected':state===null\?'down':'up'/);
-assert.match(memoryRender,/memory\?cardBackArt\(tableBackCatalog\.get\(equippedBackId\(\)\)\)/);
+const memorySets=read('memory-sets.js');
+assert.match(memorySets,/node\.dataset\.memoryState=state===0\?'collected':state===null\?'down':'up'/);
+assert.match(memoryRender,/FGMemorySets\.paintCard\(node,state,memoryTheme\)/);
+assert.match(memorySets,/if\(state===null\)\{node\.style\.setProperty\('--memory-back',back\(t\)\)/);
+assert.match(memorySets,/mode:'concentration',title:'Concentration sets'/);
+assert.match(memorySets,/const studioKeys=\['frog','lost','opal','toast','post'\]/);
 assert.match(memoryRender,/\{detail:s=>'Pairs: '\+g\.table\.points\[s\]\}/);
 assert.match(memoryLayout,/--memory-columns:6;--memory-rows:4/);
 assert.match(read('table-motion.js'),/if\(d\.memoryCard!==undefined\)return 'memory\/'\+d\.memoryCard/);

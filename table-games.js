@@ -150,7 +150,8 @@ function paintDomino(el, tile, player) {
       }
     }
     const targets=rules.board(g);
-    const memoryBack=memory?cardBackArt(tableBackCatalog.get(equippedBackId())):'';
+    const memoryTheme=memory?FGMemorySets.current():null;
+    if(memory)FGMemorySets.skin(table,memoryTheme);
     if(rules.grid) board.classList.add(rules.grid);
     let pickedPile=null;
     function clearPile(){pickedPile?.node.removeAttribute('data-fg-selected');pickedPile?.node.setAttribute('aria-pressed','false');pickedPile=null;}
@@ -165,16 +166,9 @@ function paintDomino(el, tile, player) {
       if(style) node.classList.add(style);
       if(memory){
         const state=g.table.cells[Number(key)];
-        node.textContent='';
-        node.dataset.memoryState=state===0?'collected':state===null?'down':'up';
-        node.dataset.memoryCard=String(key);
-        if(state===0)node.setAttribute('aria-label','Collected card '+(Number(key)+1));
-        else {
-          node.classList.add('memory-piece');
-          node.setAttribute('aria-label',state===null?'Face-down card '+(Number(key)+1):label+' · card '+(Number(key)+1));
-          if(state===null)node.style.setProperty('--memory-back',memoryBack);
-          else if(art){const image=cardElement(node,'img');image.src=art;image.alt='';cardElement(node,'small',label,'memory-caption');}
-        }
+        node.textContent='';node.dataset.memoryCard=String(key);
+        const name=FGMemorySets.paintCard(node,state,memoryTheme);
+        node.setAttribute('aria-label',name+' · card '+(Number(key)+1));
       }else if(art) {const image=cardElement(node,'img');image.src=art;image.alt='';}
       if(gameState.mode==='chickenfoot'&&label.startsWith('Boneyard')){
         node.classList.add('chicken-boneyard');node.textContent='';

@@ -536,3 +536,18 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   .memory-piece[data-memory-state="down"] {border-width:2px!important}
   .memory-caption {font-size:clamp(6px,1.2vmin,11px)}
 }
+
+/* Coordinated deck art: the same back for all covered cards and full-face
+   matching illustrations. Existing table finish stays visible for House. */
+#screen-game .fg-memory-table[data-memory-theme]:not([data-memory-theme="basic"]) {
+  background:linear-gradient(#10291e66,#10291e88),var(--estate-scene) center/cover;
+}
+.memory-piece[data-memory-state="up"]:not([data-memory-theme="basic"]) {padding:0!important;overflow:hidden}
+.memory-piece[data-memory-state="up"]:not([data-memory-theme="basic"]) img {width:100%;height:100%;object-fit:contain;display:block}
+.memory-shop-preview {
+  width:min(100%,calc(100cqh*2.4));max-height:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:clamp(3px,1cqw,10px);align-self:center;justify-self:center;padding:5px;
+}
+.memory-preview-card {display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;aspect-ratio:5/7;border-radius:5px;overflow:hidden;box-sizing:border-box;padding:2px}
+.memory-preview-card .memory-caption {font-size:clamp(6px,1.2cqw,14px)}
+.memory-preview-card img {min-height:0}
