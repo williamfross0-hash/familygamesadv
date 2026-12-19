@@ -29,16 +29,25 @@
  section.append(make('h4','text-sm font-bold text-amber-200 mb-2','Menu themes'),
   make('p','text-xs mb-3','Choose the appearance of your main menu, lobby, shop and help screens. Your playing table and pieces stay unchanged.'));
  const grid=make('div','grid grid-cols-1 gap-3');section.append(grid);content.append(section);
- function swatch(theme){
+ const art={leather:'table-art/florentine-leather.webp',malachite:'table-art/malachite.webp',lapis:'table-art/lapis-mosaic.webp',kyoto:'life-art/kyoto.webp',celestial:'table-art/celestial-chart.webp'};
+ function swatch(theme,large=false){
   const box=make('div','fg-menu-swatch');box.style.setProperty('--swatch-field',theme.field);
   box.style.setProperty('--swatch-panel',theme.panel);box.style.setProperty('--swatch-accent',theme.accent);
   box.style.setProperty('--swatch-ink',theme.ink);box.style.setProperty('--swatch-button-ink',theme.button);
-  const panel=make('div','','Family Games');panel.append(make('span','','Create a table'));box.append(panel);return box;
+  if(art[theme.id])box.style.setProperty('--swatch-art','url("'+art[theme.id]+'")');
+  const panel=make('div','','Family Games');
+  if(large){
+   const rooms=make('div','fg-preview-room-grid');
+   const create=make('div','','Create a Table');create.append(make('small','','Game Mode'),make('span','','Play solo'));
+   const join=make('div','','Join a Family Room');join.append(make('small','','Room Code'),make('span','','Join room'));
+   rooms.append(create,join);panel.append(rooms);
+  }else panel.append(make('span','','Create a table'));
+  box.append(panel);return box;
  }
  function preview(theme){
   const dlg=make('dialog','fg-menu-preview');dlg.setAttribute('aria-label',theme.name+' menu theme preview');
   const header=make('header');header.append(make('h2','',theme.name));const close=make('button','castle-action','Close');close.type='button';close.onclick=()=>dlg.close();header.append(close);
-  dlg.append(header,swatch(theme));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();
+  dlg.append(header,swatch(theme,true));dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();
  }
  function paint(){
   const chosen=selected(wallet).id;grid.replaceChildren();
