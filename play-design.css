@@ -839,3 +839,24 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
  #screen-game[data-piece-type="cribbage"] :is(.crib-board-key,.crib-board-start,.crib-board-finish){font-size:.75rem}
  #screen-game[data-piece-type="cribbage"] .crib-board-caption{font-size:.66rem}
 }
+
+/* Pegging awards arrive after the starter and current count. Give them their
+   own reserved row so the score cannot overlap when points are awarded. */
+#screen-game[data-piece-type="cribbage"] #table-seats{border-color:transparent;background:transparent}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){
+  grid-template-rows:auto auto minmax(1.2em,auto) minmax(min-content,1fr) minmax(min-content,1fr);
+  grid-template-areas:"title title title" "score score score" "event event event" "board crib starter" "board plays plays";
+}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel>p:nth-of-type(n+4):not(.live-play){
+  grid-area:event;color:#ffe4a2;font-weight:650;overflow-wrap:anywhere;
+}
+#screen-game[data-piece-type="cribbage"] .crib-board-track{grid-template-columns:5.1rem repeat(10,minmax(0,1fr))}
+#screen-game[data-piece-type="cribbage"] .crib-board-row-label{white-space:nowrap}
+@media(max-width:720px),(max-height:550px){
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){
+   grid-template-rows:auto auto minmax(1.2em,auto) auto auto auto;
+   grid-template-areas:"title title" "score score" "event event" "board board" "crib starter" "plays plays";
+ }
+ #screen-game[data-piece-type="cribbage"] .crib-board-track{grid-template-columns:4.7rem repeat(10,minmax(0,1fr))}
+ #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.68rem}
+}
