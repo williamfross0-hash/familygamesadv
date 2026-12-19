@@ -185,3 +185,7 @@ assert.match(layout, /data-piece-type="crazyeights"\] #castle-table \.hearts-sea
 assert.match(layout, /grid-row:3;justify-self:end;margin-inline-end/);
 assert.match(layout, /grid-row:3;justify-self:start;margin-inline-start/);
 console.log('Crazy Eights: compact status boxes; centered stock and discard, fixed hand dock');
+
+assert.match(read('table-games.js'),/Boneyard\|Available to draw/);
+assert.match(read('table-games.css'),/\.domino-yard-stack\[data-stack="many"\]/);
+console.log('Domino draw counts are shown as face-down piles without revealing tile values');

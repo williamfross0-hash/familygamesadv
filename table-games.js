@@ -170,10 +170,19 @@ function paintDomino(el, tile, player) {
         const name=FGMemorySets.paintCard(node,state,memoryTheme);
         node.setAttribute('aria-label',name+' · card '+(Number(key)+1));
       }else if(art) {const image=cardElement(node,'img');image.src=art;image.alt='';}
-      if(gameState.mode==='chickenfoot'&&label.startsWith('Boneyard')){
-        node.classList.add('chicken-boneyard');node.textContent='';
-        cardElement(node,'span','Boneyard');
-        const pile=cardElement(node,'span',String(g.stockCount),'domino-count');pile.style.background=dominoStyle(me);
+      // Render public draw counts as actual face-down domino piles. Bergen
+      // exposes only the drawable count, excluding its two reserved dominoes.
+      const yard=rules.domino&&/^(Boneyard|Available to draw) · (-?\d+)$/.exec(label);
+      if(yard){
+        const count=Math.max(0,Number(yard[2]));
+        node.classList.add('domino-boneyard');
+        if(gameState.mode==='chickenfoot')node.classList.add('chicken-boneyard');
+        node.textContent='';
+        cardElement(node,'span',yard[1]);
+        const pile=cardElement(node,'span',String(count),'domino-count domino-yard-stack');
+        pile.style.background=dominoStyle(me);
+        pile.dataset.stack=count===0?'empty':count===1?'single':'many';
+        pile.setAttribute('aria-label',count+' face-down dominoes available');
       }
       if(active && i>=0){node.onclick=()=>submit(i);node.title=g.choices[i].label;}
       if(active&&gameState.mode==='kingscorners'&&key!=null){

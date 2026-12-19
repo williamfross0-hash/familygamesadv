@@ -559,3 +559,33 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   position:absolute;display:block;width:265.957%;height:382.979%;max-width:none;max-height:none;
   left:-82.979%;top:-93.617%;object-fit:contain;pointer-events:none;
 }
+
+/* Draw/rack counts remain readable without revealing any private faces.
+   Match the domino dimensions used on the public chain and the rack. */
+#screen-game .domino-boneyard {
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  padding:.25rem .45rem .35rem;background:transparent;border:0;white-space:nowrap;
+}
+#screen-game .domino-yard-stack {position:relative;isolation:isolate;margin:0 .15rem .12rem 0}
+#screen-game .domino-yard-stack[data-stack="many"] {
+  box-shadow:2px 2px 0 #a79880,3px 4px 0 #40392c,5px 6px 0 #c4b8a1,6px 7px 2px #071e17aa;
+}
+#screen-game .domino-yard-stack[data-stack="single"] {box-shadow:1px 2px 3px #071e1788}
+#screen-game .domino-yard-stack[data-stack="empty"] {
+  background:transparent!important;border:1px dashed #f1e6cd8a;color:#fff5df;
+  -webkit-text-stroke:0;text-shadow:none;
+}
+/* In Draw Dominoes the compact status cards keep their same central
+   domino size, but don't stretch across the otherwise empty felt. */
+@media(min-width:951px) and (min-height:750px){
+ #screen-game[data-piece-type="drawdominoes"]:not([data-wide-mascots]) #castle-table .fg-domino-table .draw-domino-seats{
+  grid-auto-columns:minmax(0,clamp(11rem,21vw,19rem));
+ }
+ #screen-game[data-piece-type="drawdominoes"]:not([data-wide-mascots]) #castle-table .fg-domino-table .draw-domino-seats > .extra-seat{
+  grid-template-rows:2.8rem auto 2.8rem;
+ }
+}
+@media(max-width:600px),(max-height:550px){
+ #screen-game .domino-boneyard{gap:.25rem;padding:.12rem .25rem}
+ #screen-game .domino-yard-stack[data-stack="many"]{box-shadow:1px 2px 0 #a79880,2px 3px 0 #40392c}
+}
