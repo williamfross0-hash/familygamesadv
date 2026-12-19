@@ -202,3 +202,7 @@ assert.match(rails,/\.go-game \.fg-board-table \.fg-seat-list\s*\{[^}]*align-con
 assert.match(read('go.css'),/\.go-board \.go-row \{left:8%\}/);
 assert.match(read('go.css'),/\.go-board \.go-column \{top:8%\}/);
 console.log('Go: compact opposite-edge seats and coordinates inside the board');
+
+assert.match(read('table-games.css'),/data-piece-type="gofish"[^\n]*castle-panel>\.counted-pile\{align-self:center;margin:auto/);
+assert.match(read('table-games.css'),/data-piece-type="gofish"[^\n]*hearts-seat>strong\{grid-column:2;grid-row:2/);
+console.log('Go Fish: centered fishing pile and side-by-side hand count and score');

@@ -766,3 +766,39 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 #screen-game[data-piece-type="germanwhist"] #card-hand-dock .stable-card-panel{
  min-height:0!important;padding-block-end:.25rem!important;
 }
+
+/* Go Fish: full-size public fishing pile on the felt; hand counters next to
+   the player details, never over the name or score. */
+#screen-game[data-piece-type="gofish"] #castle-table{display:flex;flex:1 1 auto;min-height:0;min-width:0}
+#screen-game[data-piece-type="gofish"] #castle-table>.castle-panel{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:.3rem}
+#screen-game[data-piece-type="gofish"] #castle-table>.castle-panel>.counted-pile{align-self:center;margin:auto;max-width:100%;padding:.25rem}
+#screen-game[data-piece-type="gofish"] #castle-table>.castle-panel>p{margin:0;text-align:center;overflow-wrap:anywhere}
+#screen-game[data-piece-type="gofish"] #castle-table .hearts-seats{flex:none;align-items:stretch;gap:clamp(5px,1vw,12px);padding:4px;min-width:0}
+#screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat{
+ width:min(var(--fg-seat-fit,19rem),19rem)!important;flex-basis:min(var(--fg-seat-fit,19rem),19rem)!important;
+ height:auto!important;min-height:0!important;
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(1.8rem,auto) auto auto auto;
+ align-items:center;align-content:center;gap:.12rem .55rem;padding:.4rem!important;text-align:left;
+}
+#screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>.status-deck{
+ grid-column:1;grid-row:1/5;min-width:0;min-height:0;width:auto;height:auto;align-self:center;margin:0 .25rem .2rem 0;
+}
+#screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>strong{grid-column:2;grid-row:2;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+#screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>small{grid-column:2;white-space:normal;line-height:1.15}
+#screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>small:nth-of-type(1){grid-row:3}
+#screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>small:nth-of-type(2){grid-row:4}
+#screen-game[data-piece-type="gofish"] #card-hand-dock .stable-card-panel{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:start;align-items:center;gap:.15rem .4rem;min-height:0!important;
+}
+#screen-game[data-piece-type="gofish"] #card-hand-dock .stable-card-panel>h3{grid-column:1;grid-row:1;min-width:0;min-block-size:0;margin:0}
+#screen-game[data-piece-type="gofish"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0}
+#screen-game[data-piece-type="gofish"] #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1/-1;grid-row:2;justify-content:center;margin-block:0!important;margin-inline:auto!important}
+#screen-game[data-piece-type="gofish"] #card-hand-dock .stable-card-panel>.dock-details{grid-column:1/-1;grid-row:3;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .5rem}
+#screen-game[data-piece-type="gofish"] #card-hand-dock .dock-details>p{margin:0;overflow-wrap:anywhere}
+@media(max-width:700px),(max-height:550px){
+ #screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat{grid-template-rows:minmax(1.3rem,auto) auto auto auto;gap:.12rem .25rem;padding:.25rem!important}
+ #screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seats:not(:has(>.hearts-seat:nth-child(3)))>.hearts-seat{width:calc((100% - var(--fg-seat-gap,10px))/2)!important;flex-basis:calc((100% - var(--fg-seat-gap,10px))/2)!important}
+ #screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seats:has(>.hearts-seat:nth-child(3)) .status-deck .counted-deck{width:1.65rem!important;height:2.15rem!important;zoom:1!important}
+ #screen-game[data-piece-type="gofish"]:not([data-wide-mascots]) #castle-table .hearts-seat>strong{font-size:clamp(11px,3.2vw,14px)}
+ #screen-game[data-piece-type="gofish"] #card-hand-dock .fg-hand-sorts>button{min-height:2rem;padding:.3rem .4rem;font-size:.8rem}
+}
