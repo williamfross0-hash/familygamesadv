@@ -397,3 +397,28 @@
 #screen-game [data-fg-seat-order="last"]{order:1!important}
 
 #screen-game [data-fg-seat-order="ranked"]{order:var(--fg-seat-rank,0)!important}
+
+/* Independent status rosters fill the available region, not the boxes.
+   Existing responsive seat dimensions are captured before anchoring. */
+#screen-game [data-fg-seat-anchor="horizontal"]{
+  display:flex!important;flex-flow:row wrap!important;justify-content:flex-end!important;
+  align-items:stretch;box-sizing:border-box;width:100%!important;max-width:none!important;
+  min-width:0;margin-inline:0!important;
+}
+#screen-game [data-fg-seat-anchor="horizontal"]>[data-fg-seat-order]{
+  box-sizing:border-box;flex:0 1 var(--fg-seat-width)!important;
+  width:var(--fg-seat-width)!important;min-width:0!important;max-width:100%!important;
+  height:var(--fg-seat-height)!important;min-height:0;
+  margin-inline:0!important;
+}
+#screen-game [data-fg-seat-anchor="horizontal"]>[data-fg-seat-local]{margin-inline-end:auto!important}
+#screen-game [data-fg-seat-anchor="vertical"]{
+  display:flex!important;flex-flow:column nowrap!important;justify-content:flex-start!important;
+  align-self:stretch;min-height:0;
+}
+#screen-game [data-fg-seat-anchor="vertical"]>[data-fg-seat-order]{
+  box-sizing:border-box;flex:0 1 var(--fg-seat-height)!important;
+  height:var(--fg-seat-height)!important;min-height:0;
+  margin-block:0!important;
+}
+#screen-game [data-fg-seat-anchor="vertical"]>[data-fg-seat-local]{margin-block-start:auto!important}

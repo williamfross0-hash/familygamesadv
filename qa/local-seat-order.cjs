@@ -2,34 +2,40 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const source=read('shop-studio.js'),helper=source.slice(source.indexOf('  function orderPlayerSeats('),source.indexOf('  function decorate(){'));
 let screen={dataset:{pieceType:'crazyeights'},querySelectorAll(){return []}};
-const context=vm.createContext({$:()=>screen,getComputedStyle:p=>p.style,myPlayerId:'',Map,Set});
+const context=vm.createContext({$:()=>screen,getComputedStyle:p=>p.style,myPlayerId:'',matchMedia:()=>({matches:false}),Map,Set});
 vm.runInContext(helper,context);
 let cases=0;
+function fixture(n,style,columns=8,board=false){
+ const parent={style,tagName:'DIV',dataset:{},isConnected:true,classList:{contains:x=>board&&x==='fg-seat-list'}};
+ const players=Array.from({length:n},(_,j)=>({tagName:'DIV',parentElement:parent,dataset:{},offsetWidth:100,offsetHeight:50,
+  style:{setProperty(k,v){this[k]=v}},
+  getBoundingClientRect(){const rank=Number(this.style['--fg-seat-rank']??j);return {top:Math.floor(rank/columns)*50,bottom:Math.floor(rank/columns)*50+45}}}));
+ parent.children=players;return {parent,players,groups:new Map(players.map((p,j)=>[String(j),new Set([p])]))};
+}
 for(const style of [{display:'flex',flexDirection:'row'},{display:'flex',flexDirection:'column'},{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px 100px'},{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px'}]){
- const expected=style.flexDirection==='column'||style.gridTemplateColumns==='100px'?'last':'first';
+ const vertical=style.flexDirection==='column'||style.gridTemplateColumns==='100px';
  for(let n=2;n<=8;n++)for(let i=0;i<n;i++){
-  const parent={style,tagName:'DIV',closest:()=>null},players=Array.from({length:n},(_,j)=>({tagName:'DIV',parentElement:parent,dataset:{}}));
-  context.myPlayerId=String(i);const groups=new Map(players.map((p,j)=>[String(j),new Set([p])]));
-  context.orderPlayerSeats(groups);assert.equal(players[i].dataset.fgSeatOrder,expected);
-  for(let j=0;j<n;j++)if(j!==i)assert.equal(players[j].dataset.fgSeatOrder,undefined);
+  const {parent,players,groups}=fixture(n,style);context.myPlayerId=String(i);context.orderPlayerSeats(groups);
+  assert.equal(parent.dataset.fgSeatAnchor,vertical?'vertical':'horizontal');
+  assert.equal(players[i].dataset.fgSeatLocal,'');
+  assert.equal(Number(players[i].style['--fg-seat-rank']),vertical?n-1:0);
+  for(const p of players){assert.equal(p.style['--fg-seat-width'],'100px');assert.equal(p.style['--fg-seat-height'],'50px')}
+  if(!vertical){const opponents=players.filter(p=>p!==players[i]);assert.equal(Number(opponents[0].style['--fg-seat-rank']),n-1)}
   cases++;
  }
 }
-for(const board of [true,false]){
- screen.dataset.pieceType=board?'chess':'tile';
- const parent={style:{display:'flex',flexDirection:'row'},tagName:'DIV',closest:()=>board?{}:null},players=[0,1].map(()=>({tagName:'DIV',parentElement:parent,dataset:{}}));
- context.myPlayerId='0';context.orderPlayerSeats(new Map(players.map((p,j)=>[String(j),new Set([p])])));
- assert.equal(players[0].dataset.fgSeatOrder,undefined);
+for(const n of [5,6,7,8])for(let i=0;i<n;i++){
+ const {players,groups}=fixture(n,{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px 100px'},2);
+ context.myPlayerId=String(i);context.orderPlayerSeats(groups);
+ assert.equal(Number(players[i].style['--fg-seat-rank']),Math.floor((n-1)/2)*2);
+ cases++;
 }
-assert.match(read('shop-studio.css'),/\[data-fg-seat-order="first"\]\{order:-1!important\}/);
-assert.match(read('shop-studio.css'),/\[data-fg-seat-order="last"\]\{order:1!important\}/);
-assert.doesNotMatch(read('play-design.css'),/crazyeights[^\n]+data-local-pet[^\n]+order:1/);
+const board=fixture(4,{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px'},1,true);
+context.myPlayerId='1';context.orderPlayerSeats(board.groups);assert.equal(board.players[1].dataset.fgSeatOrder,'last');
+screen.dataset.pieceType='tile';context.matchMedia=()=>({matches:true});
+const tile=fixture(4,{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px'},1);
+context.orderPlayerSeats(tile.groups);assert.equal(tile.parent.dataset.fgSeatAnchor,undefined);
+assert.match(read('shop-studio.css'),/\[data-fg-seat-anchor="horizontal"\]>\[data-fg-seat-local\]\{margin-inline-end:auto!important\}/);
+assert.match(read('shop-studio.css'),/\[data-fg-seat-anchor="vertical"\]>\[data-fg-seat-local\]\{margin-block-start:auto!important\}/);
 assert.match(read('craps.js'),/seat\.dataset\.fgSeatOwner=String\(gameState\.players\[j\]\.id\)/);
-screen.dataset.pieceType='crazyeights';
-for(const n of [5,6,7,8]){
- const parent={style:{display:'grid',gridAutoFlow:'row',gridTemplateColumns:'100px 100px'},tagName:'DIV',closest:()=>null};
- const players=Array.from({length:n},(_,j)=>({tagName:'DIV',parentElement:parent,dataset:{},style:{setProperty(k,v){this.rank=Number(v)}},getBoundingClientRect(){return {top:Math.floor(j/2)*50,bottom:Math.floor(j/2)*50+45}}}));
- parent.children=players;context.myPlayerId='1';context.orderPlayerSeats(new Map(players.map((p,j)=>[String(j),new Set([p])])));
- assert.equal(players[1].style.rank,Math.floor((n-1)/2)*2);
-}
-console.log('PASS '+cases+' player-relative layouts; tile and board rail ordering preserved');
+console.log('PASS '+cases+' player-relative edge layouts, equal baseline dimensions, wrapped rows, and dedicated board/tile rails');
