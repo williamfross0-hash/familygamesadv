@@ -86,3 +86,16 @@
  grid-template-columns:repeat(var(--hearts-trick-count,4),minmax(0,1fr));
  width:min(100%,calc(var(--hearts-trick-count,4) * (var(--piece-width,2.75rem)*var(--table-card-scale,1) + 2rem)));
 }
+
+/* Preserve the tabletop in exceptionally short landscape viewports.
+   Keep all utility actions available; disabled selectors never need a row of
+   their own. Reserve enough room for the complete trick, not a scroll area. */
+@media(max-height:400px) and (orientation:landscape){
+ #screen-game[data-piece-type="hearts"]{--fg-dock-height:clamp(4.6rem,27dvh,7rem)!important}
+ #screen-game[data-piece-type="hearts"]>header{padding:3px 5px!important;gap:3px!important}
+ #screen-game[data-piece-type="hearts"]>header>div{gap:3px!important}
+ #screen-game[data-piece-type="hearts"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="hearts"]>header .poke-tools{gap:3px!important}
+ #screen-game[data-piece-type="hearts"]>header .poke-tools select:disabled{display:none}
+}
+#screen-game[data-piece-type="hearts"] .hearts-seat.studio-seat>.studio-pet{right:5px!important;top:5px!important}
