@@ -225,3 +225,8 @@ assert.match(heartsRender,/trick\.append\(slot\)/);
 assert.match(heartsLayout,/\.hearts-seat>\.live-play\[data-hearts-moved\]\{display:none!important\}/);
 assert.match(heartsLayout,/\.hearts-trick\{\s*display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 console.log('Hearts: compact status, themed public trick cards, stable pass control');
+
+const strictFit=read('tile-styles.js');
+assert.match(strictFit,/el\.scrollHeight <= el\.clientHeight && el\.scrollWidth <= el\.clientWidth/);
+assert.match(strictFit,/area\.scrollHeight <= area\.clientHeight && area\.scrollWidth <= area\.clientWidth/);
+console.log('Shared card and domino fitting rejects even one pixel of overflow');
