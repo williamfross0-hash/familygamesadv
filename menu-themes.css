@@ -147,3 +147,26 @@ body[data-fg-menu-theme] #screen-home>div:first-child>div[class*="border-t"]>div
 .fg-menu-preview .fg-menu-swatch .fg-preview-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .fg-menu-preview .fg-preview-room-grid>div{padding:12px;border:1px solid var(--swatch-accent);border-radius:8px;font-size:14px;background:var(--swatch-field)}
 .fg-menu-preview .fg-preview-room-grid small{display:block;font-size:12px;color:var(--swatch-ink);opacity:.9;margin:5px 0}
+
+/* Keep the full browser background consistent when the existing menu fit
+   scales its section, and keep the bonus badge within the wallet button. */
+body[data-fg-menu-theme]:has(#screen-home:not(.hidden),#screen-lobby:not(.hidden)){
+ background:var(--menu-bg)!important;
+}
+body[data-fg-menu-theme] #btn-open-shop-lobby .daily-bonus-dot{top:3px!important;right:3px!important}
+body[data-fg-menu-theme] #lobby-players-list>div.studio-seat[data-seat-pets="1"]{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-rows:auto;
+ align-items:center;padding:10px!important;gap:8px!important;min-height:66px;
+}
+body[data-fg-menu-theme] #lobby-players-list>div.studio-seat[data-seat-pets="1"]>.studio-pet{
+ position:static!important;justify-self:center;align-self:center;width:38px!important;height:38px!important;
+ max-width:38px!important;transform:none!important;grid-column:3;grid-row:1;
+}
+body[data-fg-menu-theme] #lobby-players-list>div.studio-seat[data-seat-pets="1"]>.studio-pet .seat-portrait{width:100%!important;height:100%!important}
+body[data-fg-menu-theme] dialog.scrapbook{background:var(--menu-panel)!important;color:var(--menu-text)!important;border-color:var(--menu-border)!important}
+body[data-fg-menu-theme] dialog.scrapbook :is(h2,h3){color:var(--menu-accent)!important}
+body[data-fg-menu-theme] dialog.scrapbook article{border-color:var(--menu-border)!important;background-color:var(--menu-card)!important}
+@media(max-width:700px){
+ body[data-fg-menu-theme] #lobby-players-list>div.studio-seat[data-seat-pets="1"]{grid-template-columns:minmax(0,1fr) auto 30px;min-height:54px;padding:7px!important;gap:5px!important}
+ body[data-fg-menu-theme] #lobby-players-list>div.studio-seat[data-seat-pets="1"]>.studio-pet{max-width:30px!important;width:30px!important;height:30px!important}
+}
