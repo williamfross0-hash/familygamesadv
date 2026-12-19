@@ -8,14 +8,14 @@
   {id:'kyoto',name:'Kyoto Lantern',field:'#2b1b29',panel:'#472b3c',accent:'#f7ccaf',ink:'#fff6f0',button:'#3c1c2a'},
   {id:'celestial',name:'Celestial Observatory',field:'#1c223e',panel:'#252b47',accent:'#d7c0ff',ink:'#faf6ff',button:'#24223e'},
  ];
- const cost=300000,key='menu-themes';
+ const key='menu-themes';
  const owned=(w,id)=>id==='club'||Array.isArray(w.ownedMenuThemes)&&w.ownedMenuThemes.includes(id);
  const selected=w=>themes.find(t=>t.id===w.equippedMenuTheme&&owned(w,t.id))||themes[0];
  function equip(w,id){
   if(!themes.some(t=>t.id===id))return false;
   if(!owned(w,id)){
-   if(!Number.isFinite(w.coins)||w.coins<cost)return false;
-   w.coins-=cost;(w.ownedMenuThemes||=[]).push(id);
+   if(!Array.isArray(w.ownedMenuThemes))w.ownedMenuThemes=[];
+   w.ownedMenuThemes.push(id);
   }
   w.equippedMenuTheme=id;return true;
  }
@@ -27,7 +27,7 @@
  const tableTab=tabs.querySelector('[data-shop-tab="themes"]');if(tableTab)tableTab.after(tab);else tabs.append(tab);
  const section=make('section');section.dataset.shopSection=key;
  section.append(make('h4','text-sm font-bold text-amber-200 mb-2','Menu themes'),
-  make('p','text-xs mb-3','Choose the appearance of your main menu, lobby, shop and help screens. Your playing table and pieces stay unchanged.'));
+  make('p','text-xs mb-3','Choose a free theme for your main menu, lobby, shop and help screens. Your playing table and pieces stay unchanged.'));
  const grid=make('div','grid grid-cols-1 gap-3');section.append(grid);content.append(section);
  const art={leather:'table-art/florentine-leather.webp',malachite:'table-art/malachite.webp',lapis:'table-art/lapis-mosaic.webp',kyoto:'life-art/kyoto.webp',celestial:'table-art/celestial-chart.webp'};
  function swatch(theme,large=false){
@@ -54,8 +54,8 @@
   const order=[...themes].sort((a,b)=>Number(owned(wallet,b.id))-Number(owned(wallet,a.id)));
   for(const t of order){
    const active=t.id===chosen,has=owned(wallet,t.id);
-   const row=make('div','fg-menu-offer');row.append(swatch(t));const info=make('div');info.append(make('strong','',t.name),make('small','',active?'Equipped':has?'Owned':cost.toLocaleString('en-US')+' coins'));
-   const actions=make('div','shop-design-actions');const buy=make('button','castle-action',active?'Active ✓':has?'Equip':'Unlock');buy.type='button';buy.disabled=active||(!has&&wallet.coins<cost);
+   const row=make('div','fg-menu-offer');row.append(swatch(t));const info=make('div');info.append(make('strong','',t.name),make('small','',active?'Equipped':has?'Owned':'Free'));
+   const actions=make('div','shop-design-actions');const buy=make('button','castle-action',active?'Active ✓':has?'Equip':'Unlock free');buy.type='button';buy.disabled=active;
    buy.onclick=()=>{wallet=loadWallet();if(!equip(wallet,t.id)){paint();return;}saveWallet();updateWalletDisplays();apply();paint();};
    const test=make('button','preview-button','Preview');test.type='button';test.setAttribute('aria-label','Preview '+t.name);test.onclick=()=>preview(t);actions.append(buy,test);info.append(actions);row.append(info);grid.append(row);
   }
