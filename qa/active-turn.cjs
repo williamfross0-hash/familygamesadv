@@ -115,3 +115,7 @@ for(let round=0;round<30;round++){
 assert.match(gameSource,/const nodes=chickenFootLayout\(t\)/);
 assert.match(read('table-games.css'),/\.chicken-branches > \.chicken-table-tile/);
 console.log('Chicken Foot: actual center, connected branches, '+states+' generated board states');
+
+assert.match(read('play-design.css'),/height: calc\(16% \+ var\(--rack-selection-room, 0px\)\)/);
+assert.match(read('play-design.css'),/padding-block-start:calc\(\.5rem \+ var\(--rack-selection-room\)\)/);
+console.log('Tile rack reserves raised selection clearance without changing tile size');
