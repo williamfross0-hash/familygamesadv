@@ -78,7 +78,7 @@
   padding-bottom:calc(var(--fg-board-action-size) + 7px);
 }
 #screen-game:has(.fg-board-table) #card-hand-dock .stable-card-panel {max-width:100%}
-#screen-game:has(.fg-board-table) #card-hand-dock .stable-card-panel > h3 {font-size:clamp(.82rem,1.2vmin,1.05rem);overflow:auto}
+#screen-game:has(.fg-board-table) #card-hand-dock .stable-card-panel > h3 {font-size:clamp(.82rem,1.2vmin,1.05rem);overflow:visible}
 #screen-game:has(.fg-board-table) #card-hand-dock .stable-card-panel .action-prompt {font-size:clamp(.78rem,1.2vmin,1rem)}
 #screen-game:has(.fg-board-table) #card-hand-dock .word-rack {justify-content:flex-start;flex-wrap:wrap}
 #screen-game:has(.fg-sequence-table .fg-board-table) #card-hand-dock .dock-cards {
@@ -86,7 +86,7 @@
 }
 #screen-game:has(.fg-board-table) .fg-rail-tools :is(.at-controls,.classic-actions,.estate-actions) {max-width:100%;flex-wrap:wrap}
 #screen-game:has(.fg-board-table) .fg-rail-tools :is(button,select,input) {max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
-#screen-game:has(.fg-board-table) .fg-rail-tools .at-head {min-height:0!important;height:auto!important;max-height:none!important;flex:none!important;padding:.2rem!important}
+#screen-game:has(.fg-board-table) .fg-rail-tools .at-head {min-height:var(--fg-status-height,3.5rem)!important;height:auto!important;max-height:none!important;flex:0 0 auto!important;padding:.2rem!important;overflow:visible;justify-content:flex-start}
 #screen-game:has(.fg-board-table) .fg-rail-tools h3 {margin:0 0 .25rem;font-size:clamp(.8rem,1.4vmin,1.2rem)}
 #screen-game:has(.fg-board-table) .fg-rail-tools .classic-actions {height:auto;min-height:0;flex-wrap:wrap}
 #screen-game:has(.fg-board-table) .fg-rail-tools .chutes-spin-station {max-width:100%;overflow:visible}

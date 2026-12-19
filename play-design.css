@@ -392,8 +392,8 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
     min-height: 0;
   }
   #screen-game #card-hand-dock .at-head {
-    max-height: 18dvh;
-    overflow: auto;
+    max-height: none;
+    overflow: visible;
     justify-content: start;
     font-size: .8rem;
   }
