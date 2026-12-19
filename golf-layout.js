@@ -30,6 +30,26 @@
     const label=document.createElement('span');label.textContent='Your draw';station.append(label);supply.append(station);}
    station.append(drawn);
   }
+  // Put each action alongside its actual tableau position. Retain the
+  // original buttons and their click listeners, and their full accessible names.
+  const actions=screen.querySelector('#card-hand-dock .dock-controls>.castle-row');
+  const buttons=actions?[...actions.querySelectorAll(':scope>button')]:[];
+  if(buttons.some(b=>b.textContent.trim().startsWith('Replace '))){
+   const positions=['Top left','Top middle','Top right','Bottom left','Bottom middle','Bottom right'];
+   const grid=document.createElement('div');grid.className='golf-action-grid';grid.setAttribute('aria-label','Choose a tableau position');
+   for(const position of positions){
+    const cell=document.createElement('div');cell.className='golf-action-slot';
+    const label=document.createElement('span');label.textContent=position.replace('middle','mid');cell.append(label);
+    for(const button of buttons.filter(b=>b.textContent.trim().endsWith(position))){
+     const name=button.textContent.trim();
+     button.setAttribute('aria-label',name);button.title=name;
+     button.textContent=name.startsWith('Replace ')?'Swap':'Reveal';
+     cell.append(button);
+    }
+    grid.append(cell);
+   }
+   actions.replaceWith(grid);
+  }
   for(const button of screen.querySelectorAll('#card-hand-dock .dock-controls button')){
    const original=button.textContent.trim();
    if(original.startsWith('Discard draw & reveal ')){
