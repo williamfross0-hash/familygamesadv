@@ -898,3 +898,51 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   zoom:calc(var(--table-card-scale,1) / var(--compact-status-zoom,1));
  }
 }
+
+/* Cribbage review: different paragraph order in partnership mode must not
+   overlay team information, score, starter, or current pegging sequence. */
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board)>p.fg-crib-starter{grid-area:starter!important}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board)>p.live-play:not(.fg-crib-starter){grid-area:plays!important}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board)>p:nth-of-type(1){grid-area:score!important}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board)>p:nth-of-type(2):not(.live-play){grid-area:team!important}
+#screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board):has(>p:nth-of-type(2):not(.live-play)){
+ grid-template-rows:auto auto auto minmax(1.2em,auto) minmax(min-content,1fr) minmax(min-content,1fr);
+ grid-template-areas:"title title title" "score score score" "team team team" "event event event" "board crib starter" "board plays plays";
+}
+@media(min-width:721px){
+ #screen-game[data-piece-type="cribbage"] #table-seats:has(>.table-seat:nth-child(3)){
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;
+ }
+}
+@media(max-width:720px) and (orientation:portrait){
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board):has(>p:nth-of-type(2):not(.live-play)){
+  grid-template-rows:auto auto auto minmax(1.2em,auto) auto auto auto;
+  grid-template-areas:"title title" "score score" "team team" "event event" "board board" "crib starter" "plays plays";
+ }
+}
+@media(max-width:720px),(max-height:650px){
+ #screen-game[data-piece-type="cribbage"]>header{padding:3px 5px!important;gap:3px!important}
+ #screen-game[data-piece-type="cribbage"]>header>div{gap:3px!important}
+ #screen-game[data-piece-type="cribbage"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="cribbage"]>header .poke-tools select:disabled{display:none}
+ #screen-game[data-piece-type="cribbage"] #tabletop-area{gap:3px;padding:4px!important}
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){gap:.17rem;padding:.3rem!important}
+ #screen-game[data-piece-type="cribbage"] .crib-board{padding:.2rem .3rem}
+ #screen-game[data-piece-type="cribbage"] .crib-board-track{gap:0 .12rem}
+ #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.55rem}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){
+  grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(1em,auto) minmax(min-content,1fr) minmax(min-content,1fr);
+  grid-template-areas:"title title title" "score score score" "board event event" "board crib starter" "board plays plays";
+ }
+ #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board):has(>p:nth-of-type(2):not(.live-play)){
+  grid-template-rows:auto auto auto minmax(1em,auto) minmax(min-content,1fr) minmax(min-content,1fr);
+  grid-template-areas:"title title title" "score score score" "team team team" "board event event" "board crib starter" "board plays plays";
+ }
+ #screen-game[data-piece-type="cribbage"] #table-seats:has(>.table-seat:nth-child(3)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #screen-game[data-piece-type="cribbage"] .crib-board-track{grid-template-columns:4.2rem repeat(10,minmax(0,1fr))}
+ #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.48rem}
+ #screen-game[data-piece-type="cribbage"] .crib-board-key{gap:.15rem}
+}
