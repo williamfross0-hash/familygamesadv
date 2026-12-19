@@ -447,3 +447,39 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
     margin-block:0;
   }
 }
+
+/* Chicken Foot is a connected domino tree, not independent text-labelled rows. */
+#screen-game #castle-table > .fg-domino-table:has(> .chicken-branches) {
+  display:flex;flex-direction:column;min-width:0;gap:.35rem;
+}
+#screen-game #castle-table > .fg-domino-table > .chicken-branches {
+  position:relative;display:block;container-type:size;
+  width:100%;min-height:min(27dvh,190px);flex:1 1 190px;
+  align-self:stretch;margin:0!important;overflow:hidden;
+  --foot-unit:min(calc((100cqw - 12px) / var(--foot-width)),calc((100cqh - 12px) / var(--foot-height)),calc(1.75rem * 2 * var(--domino-fit,1)));
+}
+#screen-game .chicken-branches > :is(.chicken-table-tile,.chicken-toe-slot,.chicken-link) {
+  position:absolute;left:calc(50% + var(--foot-x) * var(--foot-unit));top:calc(50% + var(--foot-y) * var(--foot-unit));
+  transform:translate(-50%,-50%) rotate(var(--foot-angle));margin:0;zoom:1!important;
+  box-sizing:border-box;width:calc(2 * var(--foot-unit));height:var(--foot-unit);
+}
+#screen-game .chicken-branches > .chicken-table-tile {
+  border-radius:calc(var(--foot-unit) * .10);padding:0;
+}
+#screen-game .chicken-branches .pip-half {padding:calc(var(--foot-unit) * .075)}
+#screen-game .chicken-branches .domino-pip {
+  width:calc(var(--foot-unit) * .16);height:calc(var(--foot-unit) * .16);
+  box-shadow:0 0 0 calc(var(--foot-unit) * .026) #fff,0 0 calc(var(--foot-unit) * .038) calc(var(--foot-unit) * .032) #241c1570;
+}
+#screen-game .chicken-branches > .chicken-toe-slot {
+  border:1px dashed #c7e7c540;border-radius:calc(var(--foot-unit) * .09);background:#133c2f20;
+}
+#screen-game .chicken-branches > .chicken-toe-slot.chicken-legal {border-color:#ffdb7380}
+#screen-game .chicken-branches > button.chicken-toe-slot {border-color:#ffdb73;cursor:pointer}
+#screen-game .chicken-branches > .chicken-link {
+  width:calc(var(--foot-gap) * var(--foot-unit));height:2px;background:#c7e7c580;pointer-events:none;
+}
+#screen-game .chicken-boneyard {display:inline-flex;align-items:center;gap:.4rem;padding:.15rem .3rem;background:transparent;border:0}
+@media(max-width:600px) {
+  #screen-game #castle-table > .fg-domino-table > .chicken-branches {min-height:25dvh;flex-basis:25dvh}
+}
