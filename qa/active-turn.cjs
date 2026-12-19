@@ -274,3 +274,21 @@ console.log('Captured pile centers follow the corresponding status boxes, includ
 assert.match(golfLayout,/max-width:599px[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 assert.match(golfLayout,/max-width:360px[\s\S]*?--table-card-scale:\.60!important/);
 console.log('Golf compact four-seat reflow and short-display fit configuration present');
+
+/* Execute the actual Go placement and scoring functions in isolation. */
+const goSource=read('go.js');
+const goRules=goSource.slice(goSource.indexOf('  const size='),goSource.indexOf('  const themes='));
+const {placement:goPlace,area:goArea}=new Function(goRules+';return {placement,area}')();
+const goEmpty=()=>Array(81).fill(0);
+const goCapture=goEmpty();goCapture[40]=2;[31,39,41].forEach(i=>goCapture[i]=1);
+const goResult=goPlace(goCapture,49,1,new Set([goCapture.join('')]));
+assert.equal(goResult.taken,1);assert.equal(goResult.next[40],0);
+assert.equal(goPlace(goCapture,49,1,new Set([goResult.key])),null);
+assert.equal(goPlace(goCapture,40,1,new Set()),null);
+const goSuicide=goEmpty();[31,39,41,49].forEach(i=>goSuicide[i]=1);
+assert.equal(goPlace(goSuicide,40,2,new Set()),null);
+assert.deepEqual(goArea(goEmpty()),[0,6.5]);
+const goNeutral=goEmpty();goNeutral[0]=1;goNeutral[80]=2;
+assert.deepEqual(goArea(goNeutral),[1,7.5]);
+assert.match(goSource,/go-captured-pile/);
+console.log('Go placement: capture, occupied point, repetition, suicide, neutral territory and komi');
