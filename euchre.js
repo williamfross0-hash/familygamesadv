@@ -47,6 +47,10 @@
       }
       p.remove();
     }
+    // Reorder complete visual slots, keeping the player's label with each card.
+    const slots=[...trick.querySelectorAll(':scope > .euchre-trick-card')];
+    slots.sort((a,b)=>FGPublicCardRank(a.querySelector('.castle-card').dataset.rank)-FGPublicCardRank(b.querySelector('.castle-card').dataset.rank));
+    trick.append(...slots);
     field.append(trick);stage.append(kitty,field);panel.append(stage);
     // This is the actual installed card-back artwork; no hidden value is read.
     paintTableBacks(screen);

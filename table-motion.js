@@ -49,9 +49,6 @@
       for(const deck of root.querySelectorAll('.hearts-seat .counted-deck:not(.empty)'))
         deck.classList.add('deal-stack');
     }
-    if(mode==='idoubtit' && cells[1] && !cells[1].textContent.endsWith('· 0')){
-      cells[1].classList.add('deal-stack');
-    }
     if(mode==='concentration') {
       for(const c of cells) if(c.dataset.memoryState!=='collected') c.classList.add('memory-piece');
     }

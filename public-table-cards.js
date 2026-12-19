@@ -16,4 +16,6 @@
     return card;
   }
   window.FGPublicCardFace=face;
+  // Ace high for ordinary face-up trick displays; never used by game rules.
+  window.FGPublicCardRank=rank=>({'J':11,'Q':12,'K':13,'A':14}[rank]??Number(rank));
 })();

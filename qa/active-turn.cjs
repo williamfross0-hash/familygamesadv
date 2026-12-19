@@ -239,3 +239,14 @@ const heartRankSource=heartsRender.match(/const rankValue=([^;]+);/)[1];
 const heartRank=new Function('return '+heartRankSource)();
 assert.deepEqual(['A','3','K','10','2','9','Q','J'].sort((a,b)=>heartRank(a)-heartRank(b)),['2','3','9','10','J','Q','K','A']);
 console.log('Hearts trick faces display in ascending rank, without changing game rules');
+
+const rankedTricks=read('ranked-tricks.js'), publicFaces=read('public-table-cards.js');
+const publicRankSource=publicFaces.match(/window\.FGPublicCardRank=([^;]+);/)[1];
+const publicRank=new Function('return '+publicRankSource)();
+assert.deepEqual(['K','10','A','2','J','9','Q'].sort((a,b)=>publicRank(a)-publicRank(b)),['2','9','10','J','Q','K','A']);
+assert.match(rankedTricks,/plays\.sort\(\(a,b\)=>a\.rank-b\.rank\)/);
+assert.match(read('euchre.js'),/slots\.sort/);
+assert.match(read('table-games.js'),/\[\.\.\.g\.table\.trick\]\.sort/);
+assert.match(read('table-games.js'),/\[\.\.\.v\.table\.trick\]\.sort/);
+assert.match(read('table-games.js'),/renderCountedDeck\(pile,'Pile',g\.table\.count\|\|0\)/);
+console.log('Public trick cards display in rank order with player labels; I Doubt It uses only public pile count');

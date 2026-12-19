@@ -324,13 +324,13 @@ function paintDomino(el, tile, player) {
       const field=cardElement(board,'div','','whist-field');
       cardElement(field,'p','Trump '+castleSuits[g.table.trump],'whist-trump');
       const trick=cardElement(field,'div','','whist-trick');
-      for(const entry of g.table.trick){
+      for(const entry of [...g.table.trick].sort((a,b)=>a.card.rank-b.card.rank)){
         const slot=cardElement(trick,'div','','whist-play');
         slot.append(FGPublicCardFace(fgName(entry.card),'whist-face'));
         cardElement(slot,'span',gameState.players[entry.seat].name);
       }
     },board:g=>[[null,'Trump '+castleSuits[g.table.trump]],[null,g.table.prize?'Prize '+fgName(g.table.prize):'Scoring tricks'],
-      [null,'Tricks · '+g.table.won.join(' – ')],...g.table.trick.map(x=>[null,fgName(x.card)])]});
+      [null,'Tricks · '+g.table.won.join(' – ')],...[...g.table.trick].sort((a,b)=>a.card.rank-b.card.rank).map(x=>[null,fgName(x.card)])]});
 })();
 
 (() => {
@@ -968,6 +968,13 @@ function chickenFootLayout(t) {
     rules:'Single-card family variant. Play one card face down claiming the required rank, cycling ace through king. Each opponent in seat order may believe or challenge. A caught bluffer takes the pile. A mistaken challenger takes it instead. An empty hand wins after challenges resolve.',
     start(g){dealAll(g);g.pile=[];g.public.claim=1;g.phase='Make a claim';},
     board:v=>[[null,'Claim · '+['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][v.table.claim-1]],[null,'Pile · '+(v.table.count||0)]],
+    renderBoard(board,g){
+      board.classList.add('doubt-board');
+      cardElement(board,'strong','Claim: '+['A',2,3,4,5,6,7,8,9,10,'J','Q','K'][g.table.claim-1],'doubt-claim');
+      // Use only the public count, never an identity or rank from the hidden pile.
+      const pile=cardElement(board,'div','','doubt-pile');
+      renderCountedDeck(pile,'Pile',g.table.count||0);
+    },
     moves(g,s,r,add){const t=g.public;
       function advance(){if(!players()[g.claimant].rack.length)return tableWin(g,g.claimant,'Final claim stands');
         t.claim=t.claim%13+1;g.phase='Make a claim';tableNext(g.claimant);}
@@ -1008,7 +1015,7 @@ function chickenFootLayout(t) {
   registerTable('knockoutwhist',{name:'Knock-Out Whist',min:2,max:7,deck:52,
     rules:'House game. Start with seven cards. Follow suit when possible. Highest trump wins, otherwise highest lead suit wins. The trick winner leads next. Win a trick to survive each deal. Deal one fewer card each round with a new random trump. Last survivor wins.',
     start(g){g.public.alive=players().map(()=>true);g.public.size=8;dealWhist(g);},
-    board:v=>[[null,'Deal · '+v.table.size],[null,'Trump · '+castleSuits[v.table.trump]],...v.table.trick.map(x=>[null,players()[x.s].name+' · '+fgName(x.c)])],
+    board:v=>[[null,'Deal · '+v.table.size],[null,'Trump · '+castleSuits[v.table.trump]],...[...v.table.trick].sort((a,b)=>a.c.rank-b.c.rank).map(x=>[null,players()[x.s].name+' · '+fgName(x.c)])],
     moves(g,s,r,add){const t=g.public,lead=t.trick[0]?.c.suit,follow=r.some(c=>c.suit===lead);
       for(const c of r.filter(c=>!follow||c.suit===lead))add('Play '+fgName(c),()=>{
         fgRemove(r,[c]);t.trick.push({s,c});if(t.trick.length<t.alive.filter(Boolean).length)return nextLive(s,t.alive);
