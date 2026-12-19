@@ -180,3 +180,8 @@ assert.match(crapsCSS,/--fg-dock-height:clamp\(5\.75rem,9dvh,6\.5rem\)!important
 assert.match(crapsCSS,/\.cp-dock > \.action-prompt\{position:absolute!important/);
 assert.match(crapsCSS,/\.cp-dock\{position:relative;box-sizing:border-box;height:100%/);
 console.log('Craps: compact fixed-height dock and visually nonduplicated accessible roll prompt');
+
+assert.match(layout, /data-piece-type="crazyeights"\] #castle-table \.hearts-seat/);
+assert.match(layout, /grid-row:3;justify-self:end;margin-inline-end/);
+assert.match(layout, /grid-row:3;justify-self:start;margin-inline-start/);
+console.log('Crazy Eights: compact status boxes; centered stock and discard, fixed hand dock');

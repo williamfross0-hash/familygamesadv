@@ -721,3 +721,50 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
   padding-block-start:calc(.5rem + var(--rack-selection-room));
   scroll-padding-block-start:calc(.5rem + var(--rack-selection-room));
 }
+
+/* Crazy Eights: compact player boxes, centered same-size stock/discard.
+   The ordinary card dock remains fixed and the other card modes are untouched. */
+#screen-game[data-piece-type="crazyeights"] #castle-table{display:flex;flex:1 1 auto;min-height:0}
+#screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel:has(>.hearts-seats){
+  display:grid;flex:1 1 auto;min-width:0;min-height:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:auto auto minmax(min-content,1fr) auto auto;
+  gap:.5rem;align-items:center;
+}
+#screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>h3{grid-column:1/-1}
+#screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seats{
+  grid-column:1/-1;display:flex!important;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1vw,14px);
+  min-width:0;min-height:0;max-height:40dvh;overflow-y:auto;padding:5px;
+}
+#screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seat{
+  flex:0 1 clamp(11rem,17vw,19rem);display:grid;min-width:0;
+  grid-template-columns:auto minmax(0,1fr);grid-template-rows:2.7rem auto auto;
+  align-content:center;align-items:center;gap:2px 8px;padding:.4rem!important;
+}
+#screen-game[data-piece-type="crazyeights"] .hearts-seat:has(>.studio-pet[data-local-pet]){order:1}
+#screen-game[data-piece-type="crazyeights"] .hearts-seat>.status-deck{
+  grid-column:1;grid-row:1/4;min-width:0;min-height:0;width:auto;height:auto;align-self:center;
+}
+#screen-game[data-piece-type="crazyeights"] .hearts-seat>strong{grid-column:2;grid-row:2;white-space:normal;overflow-wrap:anywhere}
+#screen-game[data-piece-type="crazyeights"] .hearts-seat>small{grid-column:2;grid-row:3}
+#screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.counted-pile{
+  grid-column:1;grid-row:3;justify-self:end;margin-inline-end:clamp(12px,3vw,60px);
+}
+#screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.labeled-hand{
+  grid-column:2;grid-row:3;justify-self:start;margin-inline-start:clamp(12px,3vw,60px);
+  display:flex;flex-direction:column-reverse;align-items:center;
+}
+#screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>p{
+  grid-column:1/-1;text-align:center;margin:0;overflow-wrap:anywhere;
+}
+#screen-game[data-piece-type="crazyeights"] #card-hand-dock .dock-cards{justify-content:center}
+@media(max-width:720px),(max-height:550px){
+ #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel:has(>.hearts-seats){gap:.25rem}
+ #screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seats{gap:5px;padding:4px;max-height:34dvh}
+ #screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seat{
+  flex:0 1 calc(50% - 5px);grid-template-rows:1.75rem auto auto;gap:2px 4px;padding:.2rem!important;
+ }
+ #screen-game[data-piece-type="crazyeights"] .hearts-seat>strong{font-size:clamp(9px,2.6vw,13px)}
+ #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.counted-pile{margin-inline-end:12px}
+ #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.labeled-hand{margin-inline-start:12px}
+}
