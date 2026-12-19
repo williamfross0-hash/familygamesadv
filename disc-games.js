@@ -84,7 +84,7 @@
         cardElement(side,'h3',title);cardElement(side,'small',theme[1]);
         for(const [i,p] of gameState.players.entries()){
           const row=cardElement(side,'div','','disc-player');row.dataset.backOwner=p.id;token(row,theme,i);
-          cardElement(row,'strong',p.name);cardElement(row,'span',String(t.cells.filter(v=>v===i+1).length)+' discs');
+          cardElement(row,'strong',p.name);const count=t.cells.filter(v=>v===i+1).length;cardElement(row,'span',count+(count===1?' disc':' discs'));
           if(p===me&&options.size&&!isHostDisconnected){
             const piece=row.querySelector('.disc-piece');
             FGDrag.bind(piece,el=>{

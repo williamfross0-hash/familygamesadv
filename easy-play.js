@@ -20,10 +20,7 @@
   }
   const chat=$id('btn-toggle-chat');
   if (chat) {
-    // Preserve the original unread badge and its event listeners.
-    for (const node of chat.childNodes) {
-      if (node.nodeType===Node.TEXT_NODE) { node.textContent='Chat ';break; }
-    }
+    // Keep the original label and unread badge; do not turn markup whitespace into a second label.
     chat.setAttribute('aria-label','Family chat and game log');
   }
   const rack=$id('player-rack');
