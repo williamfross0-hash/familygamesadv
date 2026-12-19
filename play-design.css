@@ -971,3 +971,12 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
  #screen-game[data-piece-type="cribbage"] #castle-table>.castle-panel:has(>.crib-board){gap:.1rem;padding:.2rem!important}
  #screen-game[data-piece-type="cribbage"] .crib-hole{min-height:.48rem}
 }
+
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-piece-type="cribbage"] #table-seats{
+  display:grid!important;grid-auto-flow:row;align-items:stretch;justify-content:stretch;align-content:stretch;
+ }
+ #screen-game[data-piece-type="cribbage"] #table-seats>.table-seat{
+  height:100%!important;min-height:0!important;max-height:100%!important;align-content:center;
+ }
+}
