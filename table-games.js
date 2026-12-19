@@ -88,7 +88,7 @@ function paintDomino(el, tile, player) {
     const g=isHost?fgView(gameState.players.indexOf(me)):gameState.family;
     if (rules.render) return rules.render(root,me,g);
     const table=cardPanel(root,rules.name+' · Hand '+g.hand);
-    const seats=cardElement(table,'div','','extra-seats');
+    const seats=cardElement(table,'div','',gameState.mode==='ninetynine'?'extra-seats ninetynine-seats':'extra-seats');
     if(rules.domino) seats.classList.add('domino-seats');
     for (const [i,p] of gameState.players.entries()) {
       const seat=cardElement(seats,'div','','extra-seat');
@@ -100,6 +100,10 @@ function paintDomino(el, tile, player) {
         const stack=cardElement(seat,'span',String(count),'domino-count');
         stack.style.background=dominoStyle(p);
       } else renderCountedDeck(seat,'Hand',count);
+      if(gameState.mode==='ninetynine') {
+        const lives=g.table.lives[i];
+        cardElement(seat,'small',lives+(lives===1?' life':' lives'),'ninetynine-lives');
+      }
       if (!p.connected && isHost && !p.isBot) appendBotTakeover(seat,p);
     }
     const active=!isHostDisconnected && g.choices.length>0;
@@ -733,7 +737,7 @@ function paintDomino(el, tile, player) {
   registerTable('ninetynine',{name:'Ninety-Nine',min:2,max:8,deck:52,
     rules:'Three lives each. Play one card and draw. An ace adds one, a four holds, a ten subtracts ten (floor zero), and a king sets 99. Other face cards add ten. If every play exceeds 99, lose a life and reset the total. Last player standing wins.',
     start(g){tableDeal(g,3);g.public.total=0;g.public.lives=players().map(()=>3);g.phase='Keep the total at or below 99';},
-    board:v=>[[null,'Total · '+v.table.total+(v.discard.length?' · '+fgName(v.discard[0]):'')],...players().map((p,i)=>[null,p.name+' · '+v.table.lives[i]+' lives'])],
+    board:v=>[[null,'Total · '+v.table.total+(v.discard.length?' · '+fgName(v.discard[0]):'')]],
     moves(g,s,r,add){const t=g.public;let legal=false;
       for(const c of r){const n=rank(c),total=n===13?99:n===10?Math.max(0,t.total-10):t.total+(n===4?0:Math.min(10,n));if(total>99)continue;
         legal=true;add(fgName(c)+' → '+total,()=>{fgRemove(r,[c]);g.discard.push(c);t.total=total;
