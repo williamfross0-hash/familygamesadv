@@ -211,7 +211,7 @@ const golfLayout=read('golf-layout.css'),golfRender=read('golf-layout.js');
 assert.match(golfLayout,/grid-template-columns:repeat\(3,max-content\);grid-template-rows:repeat\(2,max-content\)/);
 assert.match(golfRender,/discard\.replaceWith\(face\);discardRow\.remove\(\)/);
 assert.match(golfLayout,/\.dock-cards:empty\{display:none!important\}/);
-assert.match(read('unlock.js'),/golf-layout\.css\?v=3.*golf-layout\.js\?v=2/);
+assert.match(read('unlock.js'),/golf-layout\.css\?v=4.*golf-layout\.js\?v=2/);
 console.log('Golf: six-card tableau, one face-up discard, compact stable controls');
 
 assert.match(golfRender,/station\.append\(drawn\)/);
@@ -270,3 +270,7 @@ assert.match(publicPiles,/slot\.dataset\.captureOwner=p\.id/);
 assert.match(publicPiles,/new ResizeObserver\(schedule\)/);
 assert.match(read('public-piles.css'),/left:var\(--fg-capture-x,50%\);transform:translateX\(-50%\)/);
 console.log('Captured pile centers follow the corresponding status boxes, including resize and scale');
+
+assert.match(golfLayout,/max-width:599px[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+assert.match(golfLayout,/max-width:360px[\s\S]*?--table-card-scale:\.60!important/);
+console.log('Golf compact four-seat reflow and short-display fit configuration present');
