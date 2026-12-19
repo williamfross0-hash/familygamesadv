@@ -49,3 +49,8 @@ assert.match(easy,/card\.dataset\.jokerFace='true'/);
 assert.match(layout,/\.castle-card\[data-joker-face="true"\]/);
 assert.match(layout,/font-size:calc\(var\(--piece-width,2\.75rem\)\*\.24\)!important/);
 console.log('Joker label fits without changing card dimensions');
+
+assert.match(layout,/\.map-catan \.island-site > i/);
+assert.match(layout,/width:clamp\(18px,3\.8vmin,38px\)/);
+assert.match(layout,/\.island-road:not\(\.ed-empty-road\)/);
+console.log('Catan occupied pieces and roads enlarged; empty targets unaffected');
