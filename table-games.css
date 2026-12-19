@@ -518,9 +518,9 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 .memory-caption {font:bold clamp(8px,1.4vmin,15px)/1.1 Georgia,serif;text-transform:capitalize;pointer-events:none}
 #screen-game .fg-memory-table .memory-grid>[data-memory-state="collected"] {border:1px dashed #abd9b933;background:transparent;box-shadow:none;pointer-events:none}
 #screen-game .fg-memory-table .memory-grid>button:enabled:hover {outline:3px solid #ffdc75;outline-offset:-3px}
-#screen-game[data-piece-type]:has(.fg-memory-table) #card-hand-dock:not([hidden]) {
+#screen-game[data-piece-type]:not([data-piece-type="tile"]):has(.fg-memory-table) #card-hand-dock:not([hidden]):not(:has(.at-table,.classic-panel)) {
   position:absolute!important;grid-area:auto!important;left:var(--fg-dock-left,75%);right:auto;bottom:var(--fg-dock-bottom,4px);top:auto;
-  width:var(--fg-dock-width,24%)!important;height:auto!important;min-height:0!important;max-height:var(--fg-rail-height,90dvh)!important;
+  width:var(--fg-dock-width,24%)!important;height:auto!important;min-height:0!important;max-height:var(--fg-rail-height,90dvh)!important;flex:0 1 auto!important;
   border:1px solid #b49a68;border-radius:9px;box-sizing:border-box;z-index:5;padding:.35rem!important;
   overflow:auto!important;scrollbar-gutter:auto;overscroll-behavior:contain;min-width:0;
 }
@@ -551,3 +551,11 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 .memory-preview-card {display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;aspect-ratio:5/7;border-radius:5px;overflow:hidden;box-sizing:border-box;padding:2px}
 .memory-preview-card .memory-caption {font-size:clamp(6px,1.2cqw,14px)}
 .memory-preview-card img {min-height:0}
+
+/* Visible artwork is centered and enlarged without distorting the source.
+   The clip window contains the complete nontransparent original emblem. */
+.memory-piece[data-memory-theme="basic"] .memory-emblem-window {position:relative;display:block;flex:none;width:86%;aspect-ratio:1;overflow:hidden;max-height:75%}
+.memory-piece[data-memory-theme="basic"] .memory-emblem-window>img {
+  position:absolute;display:block;width:265.957%;height:382.979%;max-width:none;max-height:none;
+  left:-82.979%;top:-93.617%;object-fit:contain;pointer-events:none;
+}

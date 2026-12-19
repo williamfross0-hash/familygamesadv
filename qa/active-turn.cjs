@@ -155,3 +155,8 @@ assert.match(memoryRender,/\{detail:s=>'Pairs: '\+g\.table\.points\[s\]\}/);
 assert.match(memoryLayout,/--memory-columns:6;--memory-rows:4/);
 assert.match(read('table-motion.js'),/if\(d\.memoryCard!==undefined\)return 'memory\/'\+d\.memoryCard/);
 console.log('Concentration: consistent card backs and face sizes, empty matched slots, stable memory-card deal identity and board rails');
+
+assert.match(memoryLayout,/\.memory-emblem-window>img/);
+assert.match(memoryLayout,/width:265\.957%;height:382\.979%/);
+assert.match(memorySets,/memory-emblem-window/);
+console.log('Concentration: original emblems use their visible artwork bounds, not the padded source extent');

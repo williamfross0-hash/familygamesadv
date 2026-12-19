@@ -33,7 +33,10 @@ const FGMemorySets=(()=>{
     const index=state-2;
     const item=SHOP_CARD_FACES.find(x=>x.id===t[0])?.rankArt?.[ranks[index]];
     const caption=item?.name?.split(' · ')[0]||emblems[index];
-    const image=cardElement(node,'img');image.src=item?.picture||'emblem-art/'+emblems[index]+'.webp';image.alt='';
+    // The original 250×360 emblem artwork occupies an 84px-high region at
+    // y=93. Use a centered 94px crop viewport, not a stretched full image.
+    const parent=t[0]==='basic'?cardElement(node,'span','','memory-emblem-window'):node;
+    const image=cardElement(parent,'img');image.src=item?.picture||'emblem-art/'+emblems[index]+'.webp';image.alt='';
     if(t[0]==='basic')cardElement(node,'small',caption,'memory-caption');
     return caption;
   }

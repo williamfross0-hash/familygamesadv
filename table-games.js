@@ -90,7 +90,7 @@ function paintDomino(el, tile, player) {
     const table=cardPanel(root,rules.name+' · Hand '+g.hand);
     const ninetyNine=gameState.mode==='ninetynine';
     const memory=gameState.mode==='concentration';
-    if(memory)table.classList.add('fg-memory-table');
+    if(memory){table.classList.add('fg-memory-table');$('game-mode-badge').textContent='Concentration (24)';}
     const stableSeats=!rules.domino && gameState.mode!=='sequence';
     const rosterClass=stableSeats?'extra-seats fg-stable-extra-seats'+(ninetyNine?' ninetynine-seats':'')+(memory?' fg-memory-seats':''):'extra-seats';
     const seats=cardElement(table,'div','',rosterClass);
@@ -205,7 +205,7 @@ function paintDomino(el, tile, player) {
       if(rules.summary) cardElement(table,'p',rules.summary(g));
       if(g.note) cardElement(table,'p',g.note);
     }
-    const hand=cardPanel(root,memory?'Concentration · '+g.phase:(rules.domino?'Your rack':'Your hand')+' · '+g.phase);
+    const hand=cardPanel(root,memory?'Concentration':(rules.domino?'Your rack':'Your hand')+' · '+g.phase);
     const row=cardElement(hand,'div','','castle-row');
     if(rules.handInfo) cardElement(hand,'small',rules.handInfo(me.rack));
     for(const c of me.rack) {
