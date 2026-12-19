@@ -38,3 +38,20 @@
  #screen-game[data-piece-type="durak"] .durak-pairs{gap:.25rem .45rem}
  #screen-game[data-piece-type="durak"] #castle-table .hearts-seats{max-height:32dvh}
 }
+
+/* In a small two-to-four-seat layout, use the same physical card size and
+   reclaim the height of the old oversized status panels. */
+@media (max-width:700px),(max-height:550px){
+ #screen-game[data-piece-type="durak"] #castle-table .hearts-seats:not(:has(>.hearts-seat:nth-child(5)))>.hearts-seat{
+  height:auto!important;min-height:0!important;display:grid;grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:1.4rem auto auto;align-content:center;align-items:center;gap:2px 6px;padding:.35rem!important;
+ }
+ #screen-game[data-piece-type="durak"] #castle-table .hearts-seats:not(:has(>.hearts-seat:nth-child(5))) .status-deck{
+  grid-column:1;grid-row:1/4;align-self:center;margin:0 3px 0 0;
+ }
+ #screen-game[data-piece-type="durak"] #castle-table .hearts-seats:not(:has(>.hearts-seat:nth-child(5))) .status-deck .counted-deck{
+  zoom:calc(var(--table-card-scale,1)/var(--compact-status-zoom,1));
+ }
+ #screen-game[data-piece-type="durak"] #castle-table .hearts-seats:not(:has(>.hearts-seat:nth-child(5))) .hearts-seat>strong{grid-column:2;grid-row:2;white-space:normal;overflow-wrap:anywhere}
+ #screen-game[data-piece-type="durak"] #castle-table .hearts-seats:not(:has(>.hearts-seat:nth-child(5))) .hearts-seat>small{grid-column:2;grid-row:3}
+}
