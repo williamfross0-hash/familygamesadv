@@ -70,3 +70,11 @@ assert.match(strategy,/cell\.style\.setProperty\('--strategy-art-y'/);
 assert.match(layout,/background-size:100% 100%,900% 562\.5%!important/);
 assert.match(layout,/background-origin:content-box/);
 console.log('Chess and Checkers aligned translucent board tint');
+
+const disc=read('disc-games.js');
+assert.match(disc,/if\(!drop\)board\.dataset\.alignedArt=main\.dataset\.cartoonSet\?'scene':'atlas'/);
+assert.match(disc,/alignCell\(board,b,at\)/);
+assert.match(read('scrabble.js'),/--fg-grid-scene.*-road\.webp/);
+assert.match(read('go.js'),/startsWith\('life-art\/'\).*--fg-grid-scene.*-road\.webp/);
+assert.match(read('play-design.css'),/\.disc-board\[data-aligned-art="atlas"\] \.disc-cell/);
+console.log('Reversi aligned atlas, Scrabble and Go continuous theme art');
