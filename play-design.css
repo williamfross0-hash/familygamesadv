@@ -739,11 +739,11 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 #screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seat{
   flex:0 1 clamp(11rem,17vw,19rem);display:grid;min-width:0;
   grid-template-columns:auto minmax(0,1fr);grid-template-rows:2.7rem auto auto;
-  align-content:center;align-items:center;gap:2px 8px;padding:.4rem!important;
+  align-content:center;align-items:center;gap:2px 14px;padding:.5rem!important;
 }
 #screen-game[data-piece-type="crazyeights"] .hearts-seat:has(>.studio-pet[data-local-pet]){order:1}
 #screen-game[data-piece-type="crazyeights"] .hearts-seat>.status-deck{
-  grid-column:1;grid-row:1/4;min-width:0;min-height:0;width:auto;height:auto;align-self:center;
+  grid-column:1;grid-row:1/4;min-width:0;min-height:0;width:auto;height:auto;align-self:center;margin:0 6px 5px 0;
 }
 #screen-game[data-piece-type="crazyeights"] .hearts-seat>strong{grid-column:2;grid-row:2;white-space:normal;overflow-wrap:anywhere}
 #screen-game[data-piece-type="crazyeights"] .hearts-seat>small{grid-column:2;grid-row:3}
@@ -757,14 +757,14 @@ dialog.studio .mascot-sample:has(img) { width: clamp(2rem, 7vmin, 2.6rem); heigh
 #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>p{
   grid-column:1/-1;text-align:center;margin:0;overflow-wrap:anywhere;
 }
-#screen-game[data-piece-type="crazyeights"] #card-hand-dock .dock-cards{justify-content:center}
+#screen-game[data-piece-type="crazyeights"] #card-hand-dock .dock-cards{justify-content:center;margin-inline:auto!important}
 @media(max-width:720px),(max-height:550px){
  #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel:has(>.hearts-seats){gap:.25rem}
  #screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seats{gap:5px;padding:4px;max-height:34dvh}
  #screen-game[data-piece-type="crazyeights"] #castle-table .hearts-seat{
-  flex:0 1 calc(50% - 5px);grid-template-rows:1.75rem auto auto;gap:2px 4px;padding:.2rem!important;
+  flex:0 1 calc(50% - 5px);grid-template-rows:1.75rem auto auto;gap:2px 7px;padding:.3rem!important;
  }
- #screen-game[data-piece-type="crazyeights"] .hearts-seat>strong{font-size:clamp(9px,2.6vw,13px)}
+ #screen-game[data-piece-type="crazyeights"] .hearts-seat>strong{font-size:clamp(11px,3vw,13px)}
  #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.counted-pile{margin-inline-end:12px}
  #screen-game[data-piece-type="crazyeights"] #castle-table>.castle-panel>.labeled-hand{margin-inline-start:12px}
 }
