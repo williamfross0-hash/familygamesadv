@@ -218,3 +218,10 @@ assert.match(golfRender,/station\.append\(drawn\)/);
 assert.match(read('card-drag.js'),/panel\.querySelector\('\.golf-drawn \.castle-card'\)/);
 assert.match(golfLayout,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 console.log('Golf: private drawn card uses felt and retains drag; compact full action grid');
+
+const heartsLayout=read('hearts-layout.css'),heartsRender=read('hearts-layout.js');
+assert.match(heartsRender,/FGPublicCardFace\?\.\(label,'hearts-trick-face'\)/);
+assert.match(heartsRender,/trick\.append\(slot\)/);
+assert.match(heartsLayout,/\.hearts-seat>\.live-play\[data-hearts-moved\]\{display:none!important\}/);
+assert.match(heartsLayout,/\.hearts-trick\{\s*display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+console.log('Hearts: compact status, themed public trick cards, stable pass control');
