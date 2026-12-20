@@ -560,3 +560,22 @@
   35%{transform:translateX(-5%) rotate(-3deg)}
   70%{transform:translateX(5%) rotate(3deg)}
 }
+
+/* Life: keep small groups together at the top, with the local seat at the bottom. */
+#screen-game[data-piece-type="life"] .fg-board-table:is([data-seat-count="3"],[data-seat-count="4"]) .fg-seat-list {
+  --life-small-seat: min(calc((100% - 16px) / var(--seat-count)),clamp(120px,18dvh,176px));
+  grid-template-rows:repeat(calc(var(--seat-count) - 1),var(--life-small-seat)) minmax(0,1fr) var(--life-small-seat);
+}
+#screen-game[data-piece-type="life"] .fg-board-table:is([data-seat-count="3"],[data-seat-count="4"]) .fg-table-seat[data-local-seat=true] {
+  grid-row:-2/-1;
+}
+@media(max-width:650px) and (orientation:portrait){
+  #screen-game[data-piece-type="life"] .fg-board-table:is([data-seat-count="3"],[data-seat-count="4"]) .fg-seat-list {
+    --life-small-seat:min(calc((100% - 16px) / var(--seat-count)),clamp(95px,15dvh,128px));
+  }
+}
+@media(max-height:550px) and (orientation:landscape){
+  #screen-game[data-piece-type="life"] .fg-board-table:is([data-seat-count="3"],[data-seat-count="4"]) .fg-seat-list {
+    --life-small-seat:min(calc((100% - 16px) / var(--seat-count)),clamp(72px,24dvh,118px));
+  }
+}
