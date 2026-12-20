@@ -380,6 +380,6 @@ assert.match(durakCompact3,/\.stable-card-panel>\.fg-hand-sorts\{\s*grid-column:
 assert.match(read('unlock.js'),/play-design\.css\?v=cribbage-layout8/);
 assert.match(read('play-design.css'),/data-piece-type="cribbage"\] #card-hand-dock \.stable-card-panel\{\s*display:grid!important;grid-template-columns:minmax\(0,1fr\) auto/);
 
-assert.match(read('play-design.css'),/\.crib-board\{zoom:.88!important;align-self:start\\}/);
+assert.match(read('play-design.css'),/\.crib-board\{zoom:\.88!important;align-self:start\}/);
 
 assert.match(durakCompact3,/#tabletop-area\{\s*padding-block:2px!important/);
