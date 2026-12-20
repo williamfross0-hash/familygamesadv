@@ -59,7 +59,7 @@
   for(const t of order){
    const active=t.id===chosen,has=owned(wallet,t.id);
    const row=make('div','fg-menu-offer');row.append(swatch(t));const info=make('div');info.append(make('strong','',t.name),make('small','',active?'Equipped':has?'Owned':'Free'));
-   const actions=make('div','shop-design-actions');const buy=make('button','castle-action',active?'Active ✓':has?'Equip':'Unlock free');buy.type='button';buy.disabled=active;
+   const actions=make('div','shop-design-actions');const buy=make('button','castle-action',active?'Active ✓':'Apply');buy.type='button';buy.disabled=active;
    buy.onclick=()=>{wallet=loadWallet();if(!equip(wallet,t.id)){paint();return;}saveWallet();updateWalletDisplays();apply();paint();};
    const test=make('button','preview-button','Preview');test.type='button';test.setAttribute('aria-label','Preview '+t.name);test.onclick=()=>preview(t);actions.append(buy,test);info.append(actions);row.append(info);grid.append(row);
   }
