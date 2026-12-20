@@ -336,7 +336,13 @@ assert.equal(menuRules.selected({equippedMenuTheme:'lapis'}).id,'club');
 assert.match(menuSource,/saveWallet\(\);updateWalletDisplays\(\);apply\(\);paint\(\)/);
 assert.match(menuCss,/body\[data-fg-menu-theme\] :is\(#screen-home,#screen-lobby\)/);
 assert.doesNotMatch(menuCss,/#screen-game/);
-assert.match(read('unlock.js'),/menu-themes\.css\?v=4.*menu-themes\.js\?v=7/);
+assert.match(read('unlock.js'),/menu-themes\.css\?v=shop-controls1.*menu-themes\.js\?v=shop-controls1/);
+assert.match(menuSource,/row\.append\(info,actions\)/);
+assert.match(menuSource,/b\.dataset\.fgAction=role/);
+assert.match(menuCss,/button\[data-fg-action="unlock"\]/);
+assert.match(menuCss,/button\[data-fg-action="active"\]/);
+assert.match(menuCss,/#modal-shop\[data-section="profile"\] #shop-content\{\s*flex:1 1 0!important;overflow:hidden!important/);
+assert.equal((menuCss.match(/--menu-control:#[0-9a-f]{6};--menu-control-ink:/g)||[]).length,10);
 console.log('Menu themes: owned/free/equip/unlock, zero coin deduction, free at zero balance, no duplicate ownership, invalid selection fallback, independent of tabletop.');
 
 const lifeSource=read('life.js');
