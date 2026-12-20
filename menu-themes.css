@@ -40,7 +40,7 @@ body[data-fg-menu-theme] :is(#screen-home,#screen-lobby,#modal-shop,#modal-rules
 body[data-fg-menu-theme] :is(#screen-home,#screen-lobby) [class*="border-emerald"]{border-color:var(--menu-border)!important}
 body[data-fg-menu-theme] :is(#screen-home,#screen-lobby) [class*="bg-emerald-9"]{background-color:var(--menu-card)!important}
 body[data-fg-menu-theme] :is(#screen-home,#screen-lobby) button:not([hidden]):not([class*="bg-rose"]):not([id*="start"]):not([id*="create"]):not([id*="join"]):not([id*="shop"]){
- border:1px solid var(--menu-border)!important;color:var(--menu-text)!important;background:var(--menu-card)!important;
+ border:1px solid var(--menu-control-edge)!important;color:var(--menu-control-ink)!important;background:var(--menu-control)!important;
 }
 body[data-fg-menu-theme] :is(#screen-home,#screen-lobby) :is(#btn-open-shop-home,#btn-open-shop-lobby,[id*="start"],[id*="create-room"],[id*="join-room"]){
  background:var(--menu-accent)!important;color:var(--menu-accent-text)!important;border-color:var(--menu-accent)!important;
@@ -181,4 +181,126 @@ body[data-fg-menu-theme] dialog.scrapbook article{border-color:var(--menu-border
  body[data-fg-menu-theme="cartoon"] :is(#screen-home,#screen-lobby)>div:first-child{border-radius:28px!important;border-width:3px!important;box-shadow:0 10px 0 #2f255e,0 24px 56px #150f4255!important}
  body[data-fg-menu-theme="delft"] :is(#screen-home,#screen-lobby)>div:first-child{border-radius:8px!important;border-width:3px!important}
  body[data-fg-menu-theme="watercolor"] :is(#screen-home,#screen-lobby)>div:first-child{border-radius:16px!important;box-shadow:0 20px 52px #193c3b55!important}
+}
+
+/* Shared shop controls: palette comes from the selected menu theme, never
+   from the item being previewed. The same rules cover every registered set. */
+body[data-fg-menu-theme]{--menu-control:#176052;--menu-control-ink:#fffdf4;--menu-control-edge:#83b5a5}
+body[data-fg-menu-theme="leather"]{--menu-control:#315c5b;--menu-control-ink:#fff8ec;--menu-control-edge:#8bb3aa}
+body[data-fg-menu-theme="malachite"]{--menu-control:#295e49;--menu-control-ink:#f5fff2;--menu-control-edge:#8ac4a1}
+body[data-fg-menu-theme="lapis"]{--menu-control:#365d83;--menu-control-ink:#f1f6ff;--menu-control-edge:#9abde3}
+body[data-fg-menu-theme="kyoto"]{--menu-control:#775066;--menu-control-ink:#fff8f0;--menu-control-edge:#e0abc0}
+body[data-fg-menu-theme="celestial"]{--menu-control:#535281;--menu-control-ink:#faf6ff;--menu-control-edge:#b6b4e2}
+body[data-fg-menu-theme="watercolor"]{--menu-control:#255b58;--menu-control-ink:#fffef5;--menu-control-edge:#c1dfcf}
+body[data-fg-menu-theme="oak"]{--menu-control:#176052;--menu-control-ink:#fff8e8;--menu-control-edge:#8fae99}
+body[data-fg-menu-theme="cartoon"]{--menu-control:#354986;--menu-control-ink:#fff9fb;--menu-control-edge:#c1caff}
+body[data-fg-menu-theme="delft"]{--menu-control:#24547b;--menu-control-ink:#f8fcff;--menu-control-edge:#cde5f6}
+body[data-fg-menu-theme] :is(#modal-shop,#modal-rules,.board-look,#design-preview,.fg-menu-preview,dialog.studio,.family-tool-dialog,dialog.scrapbook) button:not([hidden]){
+ background:var(--menu-control)!important;color:var(--menu-control-ink)!important;
+ border:1px solid var(--menu-control-edge)!important;border-radius:8px!important;
+ box-sizing:border-box;font-weight:700;line-height:1.2;cursor:pointer;
+}
+body[data-fg-menu-theme] :is(#modal-shop,#modal-rules,.board-look,#design-preview,.fg-menu-preview,dialog.studio,.family-tool-dialog,dialog.scrapbook) button:not([hidden]):not(:disabled):hover{
+ filter:brightness(1.15);
+}
+body[data-fg-menu-theme] :is(#modal-shop,#modal-rules,.board-look,#design-preview,.fg-menu-preview,dialog.studio,.family-tool-dialog,dialog.scrapbook) button:disabled{cursor:default;opacity:.65}
+body[data-fg-menu-theme] #modal-shop :is(#desktop-shop-tabs button[aria-pressed="true"],button[data-fg-action="unlock"],#btn-claim-daily,#btn-done-shop,[data-fg-action="done"]){
+ background:var(--menu-accent)!important;color:var(--menu-accent-text)!important;border-color:var(--menu-accent)!important;
+}
+body[data-fg-menu-theme] #modal-shop button[data-fg-action="active"]{
+ background:color-mix(in srgb,var(--menu-accent) 23%,var(--menu-card))!important;
+ color:var(--menu-text)!important;border-color:var(--menu-accent)!important;opacity:1;
+}
+body[data-fg-menu-theme] #modal-shop button[data-fg-action="reset"]{
+ background:#7f2929!important;color:#fff!important;border-color:#f2afa9!important;
+}
+body[data-fg-menu-theme] #modal-shop #desktop-shop-tabs button{padding:7px 10px!important}
+body[data-fg-menu-theme] #modal-shop .studio-tools button{padding:7px 11px!important}
+body[data-fg-menu-theme] #modal-shop>div>.family-tool-link:not([hidden]){
+ background:var(--menu-control)!important;color:var(--menu-control-ink)!important;
+ border:1px solid var(--menu-control-edge)!important;border-radius:7px;margin:4px 2px;padding:4px 10px;
+}
+body[data-fg-menu-theme] #modal-shop #shop-content>[data-shop-section]>.grid{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:9px!important;
+}
+body[data-fg-menu-theme] #modal-shop #shop-content>[data-shop-section]>.grid>div{
+ border:1px solid var(--menu-border)!important;border-radius:14px!important;
+ background:var(--menu-card)!important;color:var(--menu-text)!important;
+ min-width:0;min-height:84px;align-items:center;padding:10px!important;gap:9px!important;
+}
+body[data-fg-menu-theme] #modal-shop #shop-content>[data-shop-section]>.grid>div:has(button[data-fg-action="active"]){
+ border-color:var(--menu-accent)!important;background:color-mix(in srgb,var(--menu-accent) 13%,var(--menu-card))!important;
+}
+body[data-fg-menu-theme] #modal-shop .grid>div :is(small,[class~="text-xs"]:not(button),[class~="text-[11px]"]):not(.castle-card){
+ color:var(--menu-muted)!important;
+}
+body[data-fg-menu-theme] #modal-shop .grid>div :is(strong,.font-bold:not(button)){color:var(--menu-text)!important}
+body[data-fg-menu-theme] #modal-shop .grid>div :is(.board-offer,.fg-menu-offer){min-width:0}
+body[data-fg-menu-theme] #modal-shop .grid>div:is(.board-offer,.fg-menu-offer){
+ grid-template-columns:auto minmax(0,1fr) auto;
+}
+body[data-fg-menu-theme] #modal-shop .fg-menu-offer .fg-menu-swatch{
+ width:64px;min-height:50px;padding:3px;border-radius:7px;
+}
+body[data-fg-menu-theme] #modal-shop .fg-menu-offer .fg-menu-swatch>div{padding:3px;font-size:8px;line-height:1.1}
+body[data-fg-menu-theme] #modal-shop .fg-menu-offer .fg-menu-swatch span{font-size:7px;margin-top:3px;padding:2px}
+body[data-fg-menu-theme] #modal-shop .fg-menu-offer small{margin:2px 0 0}
+body[data-fg-menu-theme] #modal-shop .shop-design-actions{
+ display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px!important;align-items:stretch;
+ flex:0 0 auto;min-width:82px;max-width:100%;width:max-content;
+}
+body[data-fg-menu-theme] #modal-shop .shop-design-actions button{
+ display:block;width:100%;min-width:0;min-height:30px;padding:5px 8px!important;
+ font-size:12px!important;line-height:1.15;white-space:nowrap!important;text-align:center;
+}
+body[data-fg-menu-theme] #modal-shop :is(#shop-content .board-offer,#shop-content .fg-menu-offer)>div:nth-child(2){min-width:0}
+body[data-fg-menu-theme] #modal-shop #shop-content .board-offer strong{font-size:12px;line-height:1.25}
+body[data-fg-menu-theme] #modal-shop #shop-content .board-offer small{font-size:11px;line-height:1.25;margin-top:3px}
+body[data-fg-menu-theme] #modal-shop select option{background:var(--menu-field)!important;color:var(--menu-text)!important}
+body[data-fg-menu-theme] :is(.board-look,#design-preview,.fg-menu-preview,dialog.studio) {background:var(--menu-panel)!important;border-color:var(--menu-border)!important;color:var(--menu-text)!important}
+body[data-fg-menu-theme] :is(dialog.studio,.fg-menu-preview) :is(h2,h3){color:var(--menu-accent)!important}
+@media(max-width:480px){
+ body[data-fg-menu-theme] #modal-shop #shop-content{padding:10px!important}
+ body[data-fg-menu-theme] #modal-shop .shop-design-actions{min-width:76px}
+ body[data-fg-menu-theme] #modal-shop .shop-design-actions button{font-size:11px!important;padding:5px 6px!important}
+}
+/* Backup is a single screen, not a scrolling catalog. Side-by-side panels
+   on larger screens keep the birthday form and destructive reset warning visible. */
+body[data-fg-menu-theme] #modal-shop[data-section="profile"]>div{
+ overflow:hidden!important;max-height:100%!important;
+}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] #shop-content{
+ flex:1 1 0!important;overflow:hidden!important;min-height:0;padding:8px 14px!important;
+}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] #shop-content>[data-shop-section="profile"]{
+ display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;
+ margin:0!important;padding:10px!important;line-height:1.25;font-size:13px;
+}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] [data-shop-section="profile"]>*{margin:0!important;min-width:0}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] [data-shop-section="profile"] button{
+ padding:6px 10px!important;min-height:30px;justify-self:start;max-width:100%;
+}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] .birthday-profile{
+ gap:5px;margin:0!important;padding:8px;border:1px solid var(--menu-border);border-radius:8px;align-content:start;
+}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] .birthday-profile label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] .birthday-profile input{margin:0!important;min-height:28px;padding:4px!important}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] .birthday-profile small{max-width:none;font-size:12px}
+body[data-fg-menu-theme] #modal-shop[data-section="profile"] .birthday-profile p:empty{display:none}
+@media(min-width:600px){
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] #shop-content>[data-shop-section="profile"]{
+  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start;
+ }
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] [data-shop-section="profile"]>button:first-of-type{grid-column:2;grid-row:1}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] .birthday-profile{grid-column:1;grid-row:2/6}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] [data-shop-section="profile"]>:is(h4,p,button:last-of-type){grid-column:2}
+}
+@media(max-height:600px){
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"]{padding:5px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"]>div{height:100%!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"]>div>div:first-child,
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"]>div>div:last-child{padding:6px 10px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] .studio-tools{padding:3px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] #shop-content{padding:5px 8px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="profile"] #shop-content>[data-shop-section="profile"]{font-size:12px;padding:7px!important;gap:4px}
 }
