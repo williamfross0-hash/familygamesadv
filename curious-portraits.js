@@ -132,7 +132,7 @@
   }
   function mount(placeholder,kind,rank,options={}){
     const dragon=kind==='dragon',horse=kind==='horse',frames=horse||dragon?7:5;
-    const url='deck-art/curious/'+kind+'-'+rank+'.webp?v='+(horse?'horse-real1':'curious2');
+    const url='deck-art/curious/'+kind+'-'+rank+'.webp?v='+(horse?'horse-real2':'curious2');
     const im=asset(url);
     const ready=()=>{
       if(!placeholder.parentNode||!im.naturalWidth||im.naturalWidth%frames)return;
