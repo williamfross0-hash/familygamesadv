@@ -98,7 +98,7 @@
  #screen-game[data-piece-type="hearts"]>header .poke-tools{gap:3px!important}
  #screen-game[data-piece-type="hearts"]>header .poke-tools select:disabled{display:none}
 }
-#screen-game[data-piece-type="hearts"] .hearts-seat.studio-seat>.studio-pet{right:5px!important;top:5px!important}
+#screen-game[data-piece-type="hearts"] .hearts-seat.studio-seat>.studio-pet{right:10px!important;top:7px!important}
 
 /* Multiplayer has an active recipient selector and social actions, unlike
    solo. Preserve the physical capture piles on tablets/desktops while making
