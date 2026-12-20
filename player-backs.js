@@ -42,6 +42,7 @@ function paintTableBacks(screen = document.getElementById('screen-game')) {
       if (!ownerArt.has(owner)) ownerArt.set(owner, item.ownerArt(owner));
       card.style.setProperty('--card-back', ownerArt.get(owner));
       card.querySelector(':scope > .scripture-scene')?.remove();
+    card.querySelector(':scope > .fg-curious-back')?.remove();
       card.dataset.tableBack=id;
       delete card.dataset.backScene;
       continue;
@@ -54,6 +55,7 @@ function paintTableBacks(screen = document.getElementById('screen-game')) {
     card.dataset.tableBack = id;
     card.dataset.backScene = String(scene);
     card.querySelector(':scope > .scripture-scene')?.remove();
+    card.querySelector(':scope > .fg-curious-back')?.remove();
     if (item.paintScene) {
       card.style.setProperty('--card-back','#342417');
       item.paintScene(card,scene);

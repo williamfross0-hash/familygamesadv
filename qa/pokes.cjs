@@ -190,3 +190,5 @@ walk.step(stride*.56,64,-8,4);assert.equal(sprite.style.backgroundPosition,'60% 
 walk.step(stride*.56,128,-8,4);assert.equal(sprite.style.backgroundPosition,'60% 50%','resize alone does not reset phase');
 walk.restore();assert.equal(stand.style.visibility,'');assert.equal(stand.style.transform,'');assert.equal(sprite.isConnected,false);
 console.log('Actual sprite pose advances with distance, mirrors on direction change and restores on arrival');
+
+require('./curious-portraits.cjs');
