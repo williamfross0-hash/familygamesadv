@@ -553,7 +553,7 @@
   width:calc(100% - 4px)!important;justify-self:center!important;
   justify-content:center;
 }
-#screen-game[data-piece-type="life"] .fg-table-seat .studio-pet[data-motion="wait"]>.seat-portrait[data-pet="penguin"]{
+#screen-game[data-piece-type="life"] .fg-table-seat .studio-pet:is([data-motion="wait"],[data-motion="active"],[data-motion="cheer"])>.seat-portrait[data-pet="penguin"]{
   animation-name:life-seat-waddle;
 }
 @keyframes life-seat-waddle{
@@ -578,4 +578,7 @@
   #screen-game[data-piece-type="life"] .fg-board-table:is([data-seat-count="3"],[data-seat-count="4"]) .fg-seat-list {
     --life-small-seat:min(calc((100% - 16px) / var(--seat-count)),clamp(72px,24dvh,118px));
   }
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-game[data-piece-type="life"] .fg-table-seat .studio-pet[data-motion]>.seat-portrait[data-pet="penguin"]{animation:none!important}
 }
