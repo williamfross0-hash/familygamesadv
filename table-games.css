@@ -932,3 +932,19 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game[data-piece-type="rummy500"] #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1/-1;grid-row:2;margin:0 auto!important}
  #screen-game[data-piece-type="rummy500"] #card-hand-dock .stable-card-panel>.dock-controls{grid-column:1/-1;grid-row:3;min-width:0;margin:0}
 }
+
+/* Spades: keep the full bidding controls and the four-card trick in view. */
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="spades"] #castle-table,
+ #screen-game[data-piece-type="spades"] #card-hand-dock .stable-card-panel{zoom:min(var(--layout-zoom,1),calc(100vw / 1350px),calc(100dvh / 750px))!important}
+ #screen-game[data-piece-type="spades"] #card-hand-dock .stable-card-panel{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:.2rem .4rem;align-content:start;min-height:0!important}
+ #screen-game[data-piece-type="spades"] #card-hand-dock .stable-card-panel>h3{grid-column:1;grid-row:1;min-width:0;margin:0}
+ #screen-game[data-piece-type="spades"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{grid-column:2;grid-row:1;margin:0;justify-self:end}
+ #screen-game[data-piece-type="spades"] #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1/-1;grid-row:2;margin:0 auto!important}
+ #screen-game[data-piece-type="spades"] #card-hand-dock .stable-card-panel>.dock-controls{grid-column:1/-1;grid-row:3;min-width:0;margin:0}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #screen-game[data-piece-type="spades"] #castle-table .fg-ranked-trick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:.2rem;justify-items:center;align-items:start}
+ #screen-game[data-piece-type="spades"] #castle-table .fg-ranked-play{min-width:0;max-width:100%}
+ #screen-game[data-piece-type="spades"] #castle-table .fg-ranked-play>small{font-size:.68rem;line-height:1.05}
+}
