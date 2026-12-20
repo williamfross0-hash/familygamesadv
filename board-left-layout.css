@@ -609,3 +609,19 @@
     min-width:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.1!important;
   }
 }
+
+/* Do not depend on the previous portrait roster width while resizing to the
+   shortest landscape. A single flex row immediately allocates every seat. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+  #screen-game[data-piece-type="uno"] #table-seats{
+    flex-flow:row nowrap!important;
+    min-width:0!important;
+  }
+  #screen-game[data-piece-type="uno"] #table-seats>.table-seat{
+    flex:1 1 0!important;width:auto!important;min-width:0!important;
+    max-width:clamp(130px,30vw,200px)!important;
+  }
+  #screen-game[data-piece-type="uno"] #table-seats>.table-seat[data-fg-seat-local]{
+    order:-100!important;margin-inline-end:auto!important;
+  }
+}
