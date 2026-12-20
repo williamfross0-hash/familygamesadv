@@ -38,7 +38,7 @@ assert.equal(ledger.claimNameBonus('Rumpelstiltskin'),false);
 assert.equal(ledger.loadWallet().coins,1500000);
 const creature=fs.readFileSync(path.resolve(__dirname,'../royal-decks.js'),'utf8').split('const animateCardPath=')[0];
 vm.runInContext(creature,context);
-for(const kind of ['bird','flying-insect','crawl'])for(let i=0;i<52;i++){
+for(const kind of ['bird','butterfly','flying-insect','crawl'])for(let i=0;i<52;i++){
  const points=vm.runInContext('creatureLoop('+i+','+JSON.stringify(kind)+')',context);
  assert.ok(Math.hypot(points[0][0]-points.at(-1)[0],points[0][1]-points.at(-1)[1])<1e-8);
  for(let k=1;k<points.length;k++){assert.ok(Math.abs(points[k][2]-points[k-1][2])<25);assert.ok(Math.abs(points[k][0])<=28);assert.ok(Math.abs(points[k][1])<=30);}
