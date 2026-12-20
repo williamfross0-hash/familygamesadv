@@ -582,3 +582,11 @@
 @media(prefers-reduced-motion:reduce){
   #screen-game[data-piece-type="life"] .fg-table-seat .studio-pet[data-motion]>.seat-portrait[data-pet="penguin"]{animation:none!important}
 }
+
+/* Idle/active roster portraits must stay inside cards and tile status boxes too.
+   Keep avatar-specific motion while leaving the detached social scene unchanged. */
+@media(prefers-reduced-motion:no-preference){
+  #screen-game .studio-seat>.studio-pet:is([data-motion="wait"],[data-motion="active"],[data-motion="cheer"])>.seat-portrait[data-pet="penguin"]{
+    animation-name:life-seat-waddle;
+  }
+}
