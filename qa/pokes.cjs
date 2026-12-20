@@ -162,3 +162,31 @@ assert.ok(at('ufo',.6).ty<bb.y-bb.size*.55&&at('ufo',.6).tsx<.5);
 assert.ok(at('tada',.68).ta>720&&at('tada',.79).tsx<.05);
 assert.equal(at('photo',.4).opacity,0);assert.ok(at('popcorn',.47).tsx>1.3&&at('popcorn',.57).opacity===0);
 console.log('Distinct inflation/pop, UFO lift, spin/implosion, photo capture, kernel pop, zap/throw spacing and clear cannon placement passed');
+
+const {gaitPhase,pathLength,selfPropelledVisit,travelGaits}=vm.runInContext('({gaitPhase,pathLength,selfPropelledVisit,travelGaits})',context);
+assert.equal(Object.keys(travelGaits).length,28);
+for(const [pet,spec] of Object.entries(travelGaits)){
+ const size=64,cycle=spec.stride*size;for(let frame=0;frame<6;frame++){const a=gaitPhase(pet,cycle*(frame+.5)/6,size),b=gaitPhase(pet,cycle*(frame+.5)/6*2,size*2);assert.equal(a.frame,frame,pet);assert.equal(a.frame,b.frame,pet);}
+ const a=gaitPhase(pet,cycle*.36,size),b=gaitPhase(pet,cycle*1.36,size);assert.equal(a.frame,b.frame,pet+' repeat');
+}
+for(const id of effects.ids().filter(x=>x!=='visit'))assert.equal(selfPropelledVisit(effects.get(id)),!['ufo','twirl','tada','photo','popcorn','yoyo','cannon'].includes(id));
+for(const id of peeks.ids())assert.equal(selfPropelledVisit(peeks.get(id)),true);
+console.log('Locomotion cadence follows path distance and mascot stride; prop riders excluded');
+
+for(const pet of Object.keys(travelGaits)){
+ const asset=fs.readFileSync(path.resolve(__dirname,'../mascot-art/gait/',pet+'.webp'));
+ assert.equal(asset.toString('ascii',0,4),'RIFF',pet);assert.equal(asset.toString('ascii',8,16),'WEBPVP8X',pet);
+ assert.equal(asset.readUIntLE(24,3)+1,864,pet);assert.equal(asset.readUIntLE(27,3)+1,144,pet);
+}
+console.log('28 transparent six-pose locomotion strips present at 864 x 144');
+
+const attach=vm.runInContext('attachLocomotion',context),stand={style:{}},sprite={style:{},isConnected:true,remove(){this.isConnected=false;}};
+context.Image=class {constructor(){this.complete=true;this.naturalWidth=864;}};
+context.document={createElement:()=>sprite};
+const walk=attach({querySelector:()=>stand,append(){}},'fox',peeks.get(peeks.ids()[0]),false);
+const stride=travelGaits.fox.stride*64;
+walk.step(stride*.26,64,8,4);assert.equal(sprite.style.backgroundPosition,'20% 50%');assert.equal(sprite.style.transform,'scaleX(1)');
+walk.step(stride*.56,64,-8,4);assert.equal(sprite.style.backgroundPosition,'60% 50%');assert.equal(sprite.style.transform,'scaleX(-1)');
+walk.step(stride*.56,128,-8,4);assert.equal(sprite.style.backgroundPosition,'60% 50%','resize alone does not reset phase');
+walk.restore();assert.equal(stand.style.visibility,'');assert.equal(stand.style.transform,'');assert.equal(sprite.isConnected,false);
+console.log('Actual sprite pose advances with distance, mirrors on direction change and restores on arrival');

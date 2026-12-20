@@ -201,6 +201,53 @@ function motionPortrait(el,pet,enabled){
   if(moving.complete&&moving.naturalWidth)use();else moving.addEventListener('load',use,{once:true});
   return ()=>{el.dataset.visitMotion='still';if(original)img.src=original;};
 }
+// Dedicated locomotion strips: six articulated full-body poses facing right.
+const travelGaits={
+  fox:{stride:1.18},cat:{stride:1.08},rabbit:{stride:1.28},turtle:{stride:.76},
+  dragon:{stride:1.12},penguin:{stride:.78},kangaroo:{stride:1.52},crab:{stride:.95},
+  bee:{stride:.52},octopus:{stride:1.1},bat:{stride:.70},dolphin:{stride:1.44},butterfly:{stride:.64},
+  'troll-daisy':{stride:.78},'troll-orion':{stride:.82},'troll-riff':{stride:.83},'troll-maple':{stride:.81},
+  'troll-coral':{stride:.91},'troll-clover':{stride:.78},'troll-frost':{stride:1.37},'troll-copper':{stride:.83},
+  'troll-prism':{stride:1.35},'troll-cinder':{stride:.88},
+  'cartoon-orbit':{stride:.9},'cartoon-reef':{stride:1.2},'cartoon-cloud':{stride:1.4},'cartoon-dino':{stride:1.05},'cartoon-moth':{stride:.65}
+};
+function selfPropelledVisit(effect){return !mountedPokes.has(effect.id)&&effect.id!=='yoyo'&&effect.id!=='cannon';}
+function pathLength(path){return path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-path[i].x,p.y-path[i].y),0);}
+function gaitPhase(pet,distance,size){
+  const spec=travelGaits[pet]||{stride:1},cycles=distance/Math.max(1,size*spec.stride),phase=cycles-Math.floor(cycles);
+  return {phase,frame:Math.min(5,Math.floor(phase*6)),cycles};
+}
+function attachLocomotion(visitor,pet,effect,reduced){
+  if(reduced||!selfPropelledVisit(effect))return null;
+  const body=visitor.querySelector('img');if(!body)return null;
+  const spec=travelGaits[pet],rolling=pet==='poke-smiley';
+  let sprite=null,ready=false,ended=false,face=1,lastDistance=0,roll=0,normalizedDistance=0;
+  if(spec){
+    sprite=visitElement(visitor,'fg-locomotion-sprite');
+    const image=new Image(),url='mascot-art/gait/'+pet+'.webp';
+    image.src=url;const show=()=>{if(ended||!sprite.isConnected)return;sprite.style.backgroundImage='url("'+url+'")';sprite.style.opacity='1';body.style.visibility='hidden';ready=true;};
+    if(image.complete&&image.naturalWidth)show();else image.addEventListener('load',show,{once:true});
+  }
+  return {
+    step(distance,size,dx,dy){
+      // The phase advances by path distance, preserving the gait even when
+      // device scale or the randomized curve changes. Turning mirrors the art.
+      if(Math.abs(dx)>.08)face=dx>0?1:-1;
+      const delta=Math.max(0,distance-lastDistance);lastDistance=distance;
+      if(rolling){roll+=delta/Math.max(1,size*.49)*180/Math.PI*face;body.style.transform='rotate('+roll+'deg)';return;}
+      normalizedDistance+=delta*64/Math.max(1,size);
+      const p=gaitPhase(pet,normalizedDistance,64);
+      if(ready){sprite.style.backgroundPosition=(p.frame*20)+'% 50%';sprite.style.transform='scaleX('+face+')';}
+      else{
+        // An undecoded asset may briefly show the original portrait moving
+        // with the correct distance-based gait cadence; no frozen first frame.
+        const wave=Math.sin(p.phase*Math.PI*2),lift=Math.abs(Math.sin(p.phase*Math.PI))*3;
+        body.style.transform='translateY('+(-lift)+'%) rotate('+(wave*5*face)+'deg) scaleX('+face+')';
+      }
+    },
+    restore(){ended=true;sprite?.remove();body.style.visibility='';body.style.transform='';}
+  };
+}
 function attachFlightRig(visitor,effect){
   const r=flightRig[effect.id];if(!r?.sprite)return null;
   const prop=visitElement(visitor,'fg-flight-attachment flight-'+effect.id.replace(/[^a-z0-9-]/gi,'-'));
@@ -382,9 +429,10 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const first=location(initial);
   const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
     {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
-  const end=path.at(-1);
+  const end=path.at(-1);let walkingX=path[0].x,walkingY=path[0].y,walkingDistance=0;
   const reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const body=visitor.querySelector('img'),restoreArt=motionPortrait(visitor,pet,!reduced);
+  const body=visitor.querySelector('img'),restoreArt=motionPortrait(visitor,pet,!reduced&&!selfPropelledVisit(effect));
+  const locomotion=attachLocomotion(visitor,pet,effect,reduced);
   const rig=reduced?null:attachFlightRig(visitor,effect);
   if(mountedPokes.has(effect.id))rig?.classList.add('fg-mounted-prop');
   const cannon=!reduced&&shot?.cannon.clear?visitElement(layer,'fg-launch-cannon'):null;
@@ -408,14 +456,15 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
       if(cannon){cannon.style.transform=cannonPose(shot,kick);cannon.style.opacity=String(1-phase(t,.68,.96));}
     }else{
       const x=pointOnPath.x+(dest.vx-end.x)*weight,y=pointOnPath.y+(dest.vy-end.y)*weight;
-      visitor.style.transform=visitPose(x,y,pose.angle);
+      visitor.style.transform=visitPose(x,y,locomotion?0:pose.angle);
+      if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;locomotion.step(walkingDistance,anchorNow.size,dx,dy);}
       if(beam){const intensity=phase(t,.73,1);positionUfoBeam(beam,x,y+size*.66,anchorNow.x,anchorNow.y+size*.5,size,intensity);}
     }
-    if(body)body.style.transform=shot?'':'rotate('+pose.lean+'deg)';
+    if(body&&!locomotion)body.style.transform=shot?'':'rotate('+pose.lean+'deg)';
     if(t<1)frame=requestAnimationFrame(fly);
   }
   function settleHold(){
-    target?.remove();rig?.remove();string?.remove();cannon?.remove();beam?.remove();restoreArt?.();visitor.classList.remove('poke-prop');
+    target?.remove();rig?.remove();string?.remove();cannon?.remove();beam?.remove();locomotion?.restore();restoreArt?.();visitor.classList.remove('poke-prop');
     visitor.style.opacity='1';body?.getAnimations?.().forEach(a=>a.cancel());if(body)body.style.transform='';
     // Clear effect-only decorations, so the replacement pose remains crisp and still.
     layer.className='poke-layer fg-mascot-visit fg-visit-hold';
@@ -435,7 +484,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const start=performance.now();
   if(reduced)visitor.hidden=true;else frame=requestAnimationFrame(fly);
   after(pokeImpactMs,()=>{
-    cancelAnimationFrame(frame);if(!physical)rig?.remove();cannon?.remove();if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
+    cancelAnimationFrame(frame);locomotion?.restore();if(!physical)rig?.remove();cannon?.remove();if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
       hide(b.el);
