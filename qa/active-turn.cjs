@@ -163,7 +163,7 @@ console.log('Concentration: original emblems use their visible artwork bounds, n
 
 // Disc counter grammar and shared Chat label must preserve the original badge.
 assert.match(disc,/count\+\(count===1\?' disc':' discs'\)/);
-assert.match(read('unlock.js'),/disc-games\.js\?v=disc-count1/);
+assert.match(read('unlock.js'),/disc-games\.js\?v=reversi-reserve2/);
 assert.doesNotMatch(easy,/node\.textContent='Chat '/);
 assert.match(easy,/chat\.setAttribute\('aria-label','Family chat and game log'\)/);
 console.log('Disc count grammar and single Chat label preserved');
