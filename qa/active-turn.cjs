@@ -312,7 +312,7 @@ assert.ok(menuRules.equip(menuWallet,'lapis'));assert.equal(menuWallet.coins,600
 assert.ok(menuRules.equip(menuWallet,'kyoto'));assert.equal(menuWallet.coins,600000);
 assert.ok(menuRules.equip(menuWallet,'celestial'));assert.equal(menuWallet.coins,600000);
 assert.equal(menuWallet.ownedMenuThemes.filter(id=>id==='lapis').length,1);
-assert.match(menuSource,/active\?'Active ✓':'Apply'/);
+assert.match(menuSource,/active\?'Active ✓':has\?'Apply':'Unlock'/);
 assert.doesNotMatch(menuSource,/Unlock free/);
 assert.match(menuSource,/Start Game/);
 assert.match(read('unlock.js'),/\.replace\('Create a Table', 'Start Game'\)/);
@@ -321,5 +321,5 @@ assert.equal(menuRules.selected({equippedMenuTheme:'lapis'}).id,'club');
 assert.match(menuSource,/saveWallet\(\);updateWalletDisplays\(\);apply\(\);paint\(\)/);
 assert.match(menuCss,/body\[data-fg-menu-theme\] :is\(#screen-home,#screen-lobby\)/);
 assert.doesNotMatch(menuCss,/#screen-game/);
-assert.match(read('unlock.js'),/menu-themes\.css\?v=4.*menu-themes\.js\?v=6/);
+assert.match(read('unlock.js'),/menu-themes\.css\?v=4.*menu-themes\.js\?v=7/);
 console.log('Menu themes: owned/free/equip/unlock, zero coin deduction, free at zero balance, no duplicate ownership, invalid selection fallback, independent of tabletop.');
