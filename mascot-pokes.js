@@ -8,23 +8,38 @@ function makeVisitRegistry(){
     entries.set(id,{id,...e,flightMs:pokeImpactMs,actionMs:e.actionMs||1200,stillDuration:pokeImpactMs+(e.actionMs||1200)+peekHoldMs});},
     get(id){return entries.get(id)||entries.values().next().value;},ids(){return [...entries.keys()];}};
 }
+// A tied farthest corner is chosen at random. Other corners are never used
+// for entry; the rest of the five-second flight remains randomized.
+function farthestVisitCorner(w,h,x,y,inset=0,random=Math.random){
+  const points=[{x:inset,y:inset,corner:'top-left'},{x:w-inset,y:inset,corner:'top-right'},
+    {x:inset,y:h-inset,corner:'bottom-left'},{x:w-inset,y:h-inset,corner:'bottom-right'}];
+  const ranked=points.map(p=>({...p,d:Math.hypot(p.x-x,p.y-y)})),max=Math.max(...ranked.map(p=>p.d));
+  const tied=ranked.filter(p=>Math.abs(p.d-max)<1e-7);
+  return tied[Math.min(tied.length-1,Math.floor(random()*tied.length))];
+}
+function pickVisitTarget(items,random=Math.random){return items.length?items[Math.min(items.length-1,Math.floor(random()*items.length))]:null;}
 // The final Bezier tangent points toward the target from the chosen approach.
 function mascotFlight(w,h,x,y,size,above,random=Math.random,route={}){
   const side=x<w/2?1:-1;
   const ex=route.end?.x??(above?x:x+side*size*1.1),ey=route.end?.y??(above?y-size:y);
-  const edges=[[-size,h*random()],[w+size,h*random()],[w*random(),-size],[w*random(),h+size]];
-  const [sx,sy]=route.start?[route.start.x,route.start.y]:edges[Math.floor(random()*4)];
-  const c1x=route.control?.x??w*(.12+.76*random()),c1y=route.control?.y??h*(.12+.76*random());
-  const distance=Math.max(size*1.8,Math.min(w,h)*.2);
+  const corner=farthestVisitCorner(w,h,x,y,0,random);
+  const ix=corner.x===0?1:-1,iy=corner.y===0?1:-1;
+  const sx=route.start?.x??corner.x,sy=route.start?.y??corner.y;
+  // Enter diagonally through the actual farthest corner; the random interior
+  // route has the same initial tangent, preventing a jerk at the boundary.
+  const reach=Math.min(w,h)*(.12+.40*random());
+  const c1x=route.control?.x??sx+ix*reach,c1y=route.control?.y??sy+iy*reach;
+  const distance=Math.max(size*1.8,Math.min(w,h)*(.16+.20*random()));
   const c2x=ex+(above?0:side*distance),c2y=ey-(above?distance:0);
-  const frames=[];let length=0,px=sx,py=sy;
+  const frames=[];let length=0,px=route.start?sx:sx-ix*size,py=route.start?sy:sy-iy*size;
+  function append(a,b){length+=Math.hypot(a-px,b-py);frames.push({x:a,y:b,offset:length});px=a;py=b;}
+  if(!route.start){for(let j=0;j<20;j++)append(sx-ix*size*(1-j/20),sy-iy*size*(1-j/20));}
   for(let j=0;j<=320;j++){
     const t=j/320,u=1-t;
     const a=u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex;
-    const b=u*u*u*sy+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey;
-    length+=Math.hypot(a-px,b-py);frames.push({x:a,y:b,offset:length});px=a;py=b;
+    const b=u*u*u*sy+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey;append(a,b);
   }
-  return frames.map(f=>({...f,offset:f.offset/length}));
+  return frames.map(f=>({...f,offset:length?f.offset/length:0}));
 }
 function flightPoint(path,progress){
   const t=flightProgress(progress),j=path.findIndex(f=>f.offset>=t),i=Math.max(1,j<0?path.length-1:j);
@@ -154,9 +169,7 @@ function cannonOrigin(w,h,b){
   // All four fully-visible corner centers are candidates. The maximum
   // Euclidean distance is the farthest point in the inset screen rectangle.
   const px=Math.min(w/2,b.size*1.22),py=Math.min(h/2,b.size*1.22);
-  const choices=[{x:px,y:py,corner:'top-left'},{x:w-px,y:py,corner:'top-right'},
-    {x:px,y:h-py,corner:'bottom-left'},{x:w-px,y:h-py,corner:'bottom-right'}];
-  return choices.map(c=>({...c,d:Math.hypot(c.x-b.x,c.y-b.y)})).sort((a,b)=>b.d-a.d)[0];
+  return farthestVisitCorner(w,h,b.x,b.y,Math.min(px,py),()=>0);
 }
 function cannonImpact(b,direction){
   // Contact the upper incoming-facing quarter of the recipient's footprint.

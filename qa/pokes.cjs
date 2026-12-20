@@ -9,7 +9,7 @@ for(const registry of [effects,peeks])for(const id of registry.ids()){
  const e=registry.get(id);assert.equal(e.flightMs,5000,id);assert.ok(e.actionMs>0);assert.equal(e.stillDuration-e.flightMs-e.actionMs,2000,id);
  for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const [x,y] of [[w/2,h/2],[32,32],[w-32,h-32]]){
   const a=flight(w,h,x,y,40,e.above,()=>.25),b=flight(w,h,x,y,40,e.above,()=>.8);
-  assert.equal(a[0].offset,0);assert.equal(a.at(-1).offset,1);assert.notDeepEqual(a[0],b[0]);
+  assert.equal(a[0].offset,0);assert.equal(a.at(-1).offset,1);assert.notDeepEqual(a[Math.floor(a.length/2)],b[Math.floor(b.length/2)]); const corners=[[-40,-40],[w+40,-40],[-40,h+40],[w+40,h+40]],max=Math.max(...corners.map(([cx,cy])=>Math.hypot(cx-x,cy-y)));for(const path of [a,b]){assert.ok(Math.abs(Math.hypot(path[0].x-x,path[0].y-y)-max)<1e-8);assert.ok((path[20].x===0||path[20].x===w)&&(path[20].y===0||path[20].y===h),'enters at exact corner');}
   for(let n=1;n<a.length;n++)assert.ok(a[n].offset>=a[n-1].offset);
   if(e.above){assert.equal(a.at(-1).x,x);assert.equal(a.at(-1).y,y-40);assert.ok(a.at(-2).y<a.at(-1).y);}
   else {assert.equal(a.at(-1).y,y);assert.ok(Math.abs(a.at(-1).x-x)>40);}
@@ -137,3 +137,11 @@ for(const [w,h,size] of [[1920,1080,64],[1024,768,52],[390,844,40],[568,320,40],
  assert.ok(start.dy<0&&end.dy>0&&Math.hypot(end.x-shot.impact.vx,end.y-shot.impact.vy)<1e-7);
 }
 console.log('Farthest cannon corner verified at all 845 sampled receiver positions across five device viewports');
+
+const {pickVisitTarget,farthestVisitCorner}=vm.runInContext('({pickVisitTarget,farthestVisitCorner})',context);
+for(const n of [1,2,3,4]){const items=Array.from({length:n},(_,i)=>'mascot'+i);for(let i=0;i<n;i++)assert.equal(pickVisitTarget(items,()=>((i+.5)/n)),items[i]);}
+assert.equal(pickVisitTarget([],()=>.1),null);
+const shopSrc=fs.readFileSync(path.resolve(__dirname,'../shop-studio.js'),'utf8');
+assert.ok(shopSrc.includes('const target=onePet(myPets())')&&shopSrc.includes('target:onePet(myPets())')&&shopSrc.includes('const onePet=pets=>pickVisitTarget(pets)'));
+assert.ok(shopSrc.includes('function displayedPets(pets,playerId){return pets;}'));
+console.log('All 25 visit origins are farthest corners; 1–4 receiver mascots selected uniformly with stable placement');

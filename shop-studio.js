@@ -28,7 +28,7 @@
     const pets=player.id===myPlayerId?paidPets():seatPets(player.studio?.pets,player.studio?.pet);
     return player.isBot?pets:withDefault(pets);
   };
-  const onePet=pets=>pets.length?pets[Math.floor(Math.random()*pets.length)]:null;
+  const onePet=pets=>pickVisitTarget(pets);
 
   function mascotName(id){if(id===defaultPet)return 'Smiley';return cartoonById.get(id)?.name || dolls[id] || id[0].toUpperCase()+id.slice(1);}
   function paintMascot(el,id){
@@ -218,13 +218,8 @@
   }
   // The equipped order is persistent. A poke only changes the displayed order.
   let incomingPokeFocus=null,outgoingPokeFocus=null,outgoingPokeTimer=null;
-  const frontPet=(pets,selected)=>pets.includes(selected)?[selected,...pets.filter(pet=>pet!==selected)]:pets;
-  function displayedPets(pets,playerId){
-    const local=playerId===myPlayerId;
-    const selected=local?(incomingPokeFocus?.target??outgoingPokeFocus?.pet):
-      null;
-    return frontPet(pets,selected);
-  }
+  // Random target selection must never reorder or displace any equipped mascot.
+  function displayedPets(pets,playerId){return pets;}
   function clearOutgoingPoke(){
     clearTimeout(outgoingPokeTimer);outgoingPokeTimer=null;
     if(!outgoingPokeFocus)return;
