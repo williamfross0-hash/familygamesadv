@@ -351,7 +351,7 @@ assert.match(read('unlock.js'),/board-shop\.js\?v=shop-preview2/);
 console.log('Life original photo atlas, ten distinct theme keys, public ownership labels and cache versions checked');
 
 const durakCompact3=read('durak.css');
-assert.match(read('unlock.js'),/durak\.css\?v=compact-phone10/);
+assert.match(read('unlock.js'),/durak\.css\?v=compact-phone11/);
 assert.match(durakCompact3,/\.hearts-seats>\.hearts-seat\{\s*width:100%!important;justify-self:stretch!important/);
 assert.match(durakCompact3,/:not\(:has\(#card-hand-dock \.dock-cards>\.castle-card:nth-child\(13\)\)\)/);
 assert.match(durakCompact3,/--piece-width:3\.65rem;--piece-height:5\.05rem/);
@@ -377,7 +377,9 @@ assert.match(durakCompact3,/#castle-table>\.castle-panel\{\s*padding-block:2px!i
 assert.match(durakCompact3,/\.stable-card-panel\{\s*display:grid!important;grid-template-columns:minmax\(0,1fr\) auto/);
 assert.match(durakCompact3,/\.stable-card-panel>\.fg-hand-sorts\{\s*grid-column:2;grid-row:1/);
 
-assert.match(read('unlock.js'),/play-design\.css\?v=cribbage-layout7/);
+assert.match(read('unlock.js'),/play-design\.css\?v=cribbage-layout8/);
 assert.match(read('play-design.css'),/data-piece-type="cribbage"\] #card-hand-dock \.stable-card-panel\{\s*display:grid!important;grid-template-columns:minmax\(0,1fr\) auto/);
 
-assert.match(read('play-design.css'),/\.crib-board\{zoom:\.88!important\}/);
+assert.match(read('play-design.css'),/\.crib-board\{zoom:.88!important;align-self:start\\}/);
+
+assert.match(durakCompact3,/#tabletop-area\{\s*padding-block:2px!important/);
