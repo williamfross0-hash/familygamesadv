@@ -42,10 +42,10 @@
   const panel=make('div','','Family Games');
   if(large){
    const rooms=make('div','fg-preview-room-grid');
-   const create=make('div','','Create a Table');create.append(make('small','','Game Mode'),make('span','','Play solo'));
+   const create=make('div','','Start Game');create.append(make('small','','Game Mode'),make('span','','Play solo'));
    const join=make('div','','Join a Family Room');join.append(make('small','','Room Code'),make('span','','Join room'));
    rooms.append(create,join);panel.append(rooms);
-  }else panel.append(make('span','','Create a table'));
+  }else panel.append(make('span','','Start Game'));
   box.append(panel);return box;
  }
  function preview(theme){
