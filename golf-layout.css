@@ -278,3 +278,27 @@
  #screen-game[data-piece-type="golf"] #castle-table .golf-supply .golf-drawn{flex-direction:row}
  #screen-game[data-piece-type="golf"] #card-hand-dock .stable-card-panel .action-prompt{font-size:10px}
 }
+
+/* Compact landscape: preserve tabletop and all legal actions without scroll. */
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="golf"]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(132px,29%);grid-template-rows:auto minmax(0,1fr);--table-card-scale:.48!important}
+ #screen-game[data-piece-type="golf"]>header{grid-column:1/-1;grid-row:1}
+ #screen-game[data-piece-type="golf"] #tabletop-area{grid-column:1;grid-row:2;min-height:0!important;padding:2px!important;gap:2px!important}
+ #screen-game[data-piece-type="golf"] #card-hand-dock:not([hidden]){grid-column:2;grid-row:2;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seats:has(>.hearts-seat:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seats>.hearts-seat{gap:1px!important;padding:2px!important}
+ #screen-game[data-piece-type="golf"] #castle-table .hearts-seat>strong,#screen-game[data-piece-type="golf"] #castle-table .hearts-seat>small{font-size:10px!important;line-height:1.05!important}
+ #screen-game[data-piece-type="golf"] #castle-table .family-grid{gap:1px!important}
+ #screen-game[data-piece-type="golf"] #castle-table>.castle-panel:has(>.golf-supply){display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:auto auto;align-content:start;gap:2px!important}
+ #screen-game[data-piece-type="golf"] #castle-table>.castle-panel>.hearts-seats{grid-column:1;grid-row:2}
+ #screen-game[data-piece-type="golf"] #castle-table>.castle-panel>.golf-supply{grid-column:2;grid-row:2;flex-direction:column;max-width:60px;padding:1px!important;gap:2px}
+ #screen-game[data-piece-type="golf"] #castle-table .golf-supply .castle-pile-pair{flex-direction:column;gap:2px}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-row:has(>button:nth-child(5)),#screen-game[data-piece-type="golf"] #card-hand-dock .golf-action-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+}
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="golf"]{--fg-dock-height:100%!important}
+ #screen-game[data-piece-type="golf"][data-piece-type="golf"][data-piece-type="golf"] #card-hand-dock:not([hidden]):not(:has(.at-table,.classic-panel)){height:100%!important;min-height:0!important;max-height:100%!important}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-row:has(>button:nth-child(5)){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px!important}
+ #screen-game[data-piece-type="golf"] #card-hand-dock .dock-controls .castle-action{font-size:10px!important;line-height:1.05!important;min-height:22px!important;padding:2px!important}
+}
+@media(max-width:599px) and (orientation:landscape){#screen-game[data-piece-type="golf"][data-piece-type="golf"] #card-hand-dock .golf-action-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important}#screen-game[data-piece-type="golf"] #card-hand-dock .golf-action-slot{min-width:0;padding:0!important;gap:1px!important}#screen-game[data-piece-type="golf"] #card-hand-dock .golf-action-slot .castle-action{min-width:0!important;white-space:normal!important;padding:1px!important}}
