@@ -496,7 +496,13 @@ function tick(now){
    const t=(now-a.start)/1000,pose=choreography(a.kind,a.index,t,a.phase);
    const ctx=a.ctx;ctx.clearRect(0,0,canvas.width,canvas.height);
    const atlas=a.atlas,hasAtlas=!reduced.matches&&atlas?.ready&&!a.back;
-   if(hasAtlas){
+   if(!reduced.matches&&a.kind==='ornament'){
+    // A physical suspended ornament swings as a rigid object around a fixed
+    // top pivot, without morphing the original material or changing the card.
+    const theta=.16*Math.sin(t*2*Math.PI/(3.8+a.index*.07)+a.phase)*(.82+.18*Math.cos(t*.54+a.phase));
+    ctx.save();ctx.translate(canvas.width*.5,canvas.height*.11);ctx.rotate(theta);ctx.drawImage(a.entry.square,-canvas.width*.39,0,canvas.width*.78,canvas.height*.78);ctx.restore();
+    canvas.dataset.livingFrame='pendulum';
+   }else if(hasAtlas){
     const frame=Math.floor(((t+a.phase*.12)%3+3)%3*24)%72;
     ctx.drawImage(atlas.image,(frame%8)*160,Math.floor(frame/8)*160,160,160,0,0,canvas.width,canvas.height);
     canvas.dataset.livingFrame='pose-sequence';
@@ -507,7 +513,7 @@ function tick(now){
    else {if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,14,14,size-28,size-28);canvas.dataset.livingFrame=reduced.matches?'still':'effect'}
    if(!reduced.matches){
     if(!hasAtlas){effect(ctx,a.rig,t,a.phase,a.back,pose);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back)}
-    canvas.dataset.livingTime=t.toFixed(3);canvas.dataset.livingAction=hasAtlas?atlas.name:pose.action;canvas.dataset.livingStage=pose.stage;canvas.dataset.livingProgress=pose.u.toFixed(3);
+    canvas.dataset.livingTime=t.toFixed(3);canvas.dataset.livingAction=hasAtlas?atlas.name:a.kind==='ornament'?'pendulum-reflection':pose.action;const progress=hasAtlas?(Number(canvas.dataset.livingPose)/72):pose.u;canvas.dataset.livingStage=progress<.16?'prepare':progress<.42?'act':progress<.72?'result':'recover';canvas.dataset.livingProgress=progress.toFixed(3);
    }
    a.still=reduced.matches;
   }
