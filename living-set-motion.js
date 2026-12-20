@@ -401,7 +401,7 @@ function inversePoint(x,y,a,b,t,phase){
 function drawSoftware(entry,rig,t,phase,back,target,pose){
  if(!cpuCtx)return false;
  if(!entry.pixels){try{entry.pixels=entry.square.getContext('2d').getImageData(0,0,size,size).data}catch(_){return false}}
- const n=Math.max(96,Math.min(192,Math.round((target.clientWidth||144)/32)*32));
+ const n=Math.max(64,Math.min(192,Math.round((target.clientWidth||144)/32)*32));
  if(n!==cpuN){cpuN=n;cpuCanvas.width=cpuCanvas.height=n;cpuFrame=cpuCtx.createImageData(n,n)}
  const a=rig[0],b=rig[4],g=softwareGrid,scale=back?1:.78;
  for(let gy=0,i=0;gy<=g;gy++)for(let gx=0;gx<=g;gx++,i++){
@@ -488,10 +488,16 @@ function getActionAtlas(kind,index){
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){const a=active.get(e.target);if(a)a.visible=e.isIntersecting}},{rootMargin:'60px'}):null;
 function tick(now){
  ticker=0;
- if(now-last>=(active.size>14?30:14)){last=now;
+ // Modal previews completely obscure the shop/list behind them. A normal
+ // intersection observer cannot detect that occlusion, so pause those
+ // canvases explicitly; only the actual top dialog consumes render budget.
+ const modal=document.querySelector?.('dialog[open]');
+ const allowed=(canvas,a)=>a.visible&&a.entry.ready&&(!modal||modal.contains(canvas));
+ let visibleCount=0;
+ for(const [canvas,a] of active){if(!canvas.isConnected){observer?.unobserve(canvas);active.delete(canvas);continue}if(allowed(canvas,a))visibleCount++;else a.lastRendered=0}
+ if(now-last>=(visibleCount>14?30:14)){last=now;
   for(const [canvas,a] of active){
-   if(!canvas.isConnected){observer?.unobserve(canvas);active.delete(canvas);continue}
-   if(!a.entry.ready||!a.visible)continue;
+   if(!allowed(canvas,a))continue;
    if(reduced.matches&&a.still)continue;
    const t=(now-a.start)/1000,pose=choreography(a.kind,a.index,t,a.phase);
    pose.cos=Math.cos(pose.lean);pose.sin=Math.sin(pose.lean);
