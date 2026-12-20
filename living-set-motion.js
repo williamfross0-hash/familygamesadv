@@ -1,0 +1,410 @@
+/* Original-art articulated motion. Each rank has its own joint locations.
+   Only named anatomy or props move; card frame/ink and the rest of the
+   source painting are fixed. The shared mesh is drawn without crossfades. */
+(()=>{
+'use strict';
+const ranks='A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// joint: centre x,y, radius x,y, pivot x,y, maximum rotation radians, period sec
+const j=(...a)=>a;
+const rigs={
+ orbit:[
+  [j(.79,.43,.22,.30,.73,.55,.16,4.1),'gleam',.79,.28], // wrench
+  [j(.77,.48,.24,.22,.62,.57,.10,3.3),'flame',.87,.32],
+  [j(.76,.52,.24,.25,.56,.59,.12,4.7),'gleam',.79,.49],
+  [j(.72,.52,.25,.25,.57,.64,.07,4.2),'scan',.74,.48],
+  [j(.84,.60,.20,.28,.83,.30,.12,4.9),'gleam',.85,.72],
+  [j(.72,.35,.20,.19,.61,.43,.13,3.9),'flame',.16,.66],
+  [j(.79,.41,.30,.18,.59,.50,.07,2.8),'gleam',.91,.33],
+  [j(.73,.48,.23,.20,.57,.57,.12,4.0),'spray',.91,.23],
+  [j(.46,.56,.22,.20,.33,.49,.13,4.2),'glow',.77,.61],
+  [j(.76,.29,.30,.20,.50,.37,.07,4.6),'gleam',.86,.29],
+  [j(.60,.59,.24,.22,.48,.50,.07,2.7),'sparks',.74,.66],
+  [j(.23,.24,.24,.24,.35,.40,.17,5.0),'gleam',.23,.22],
+  [j(.66,.26,.19,.27,.56,.43,.18,3.7),'glow',.79,.64]
+ ],
+ reef:[
+  [j(.83,.67,.20,.32,.65,.55,.23,3.2),null,0,0,j(.23,.56,.24,.20,.40,.51,.17,3.6)],
+  [j(.45,.76,.28,.26,.45,.58,.22,3.6),null,0,0,j(.80,.66,.20,.24,.65,.51,-.20,3.6)],
+  [j(.45,.78,.24,.28,.42,.56,.21,2.9),null,0,0,j(.60,.63,.14,.18,.52,.48,.14,2.9)],
+  [j(.18,.48,.19,.23,.32,.50,.25,2.4),null,0,0,j(.86,.26,.15,.22,.71,.38,.17,2.4)],
+  [j(.48,.82,.25,.20,.48,.60,.21,3.9),'bubbles',.73,.22,j(.23,.45,.20,.25,.37,.38,.15,2.2)],
+  [j(.18,.34,.22,.27,.41,.49,.19,3.2),null,0,0,j(.86,.31,.22,.25,.57,.49,-.20,3.2)],
+  [j(.21,.43,.20,.23,.35,.57,.25,2.9),null,0,0,j(.79,.70,.23,.24,.64,.59,-.20,3.1)],
+  [j(.38,.79,.29,.24,.47,.49,.23,4.1),null,0,0,j(.74,.76,.22,.28,.60,.47,-.21,4.5)],
+  [j(.57,.83,.24,.25,.44,.64,.25,2.7),null,0,0,j(.80,.63,.17,.18,.60,.50,.17,2.7)],
+  [j(.18,.47,.24,.24,.36,.55,.26,2.9),'glow',.82,.18,j(.71,.83,.20,.19,.59,.63,.17,3.1)],
+  [j(.55,.81,.27,.20,.50,.55,.21,3.8),null,0,0,j(.79,.78,.18,.20,.63,.55,-.19,3.6)],
+  [j(.17,.46,.28,.19,.46,.48,.20,4.1),null,0,0,j(.79,.71,.24,.19,.58,.52,-.14,4.5)],
+  [j(.77,.75,.23,.19,.62,.61,.22,3.3),'bubbles',.74,.20,j(.25,.32,.16,.14,.34,.40,.07,4.0)]
+ ],
+ cloud:[
+  [j(.37,.74,.25,.26,.43,.47,.15,4.4),null,0,0,j(.70,.25,.25,.30,.62,.51,.08,5.3)],
+  [j(.36,.74,.25,.24,.43,.47,.16,4.6),null,0,0,j(.82,.22,.18,.19,.75,.23,.19,1.5)],
+  [j(.64,.35,.27,.28,.68,.14,.21,4.3),null,0,0,j(.39,.78,.20,.19,.45,.52,.13,4.8)],
+  [j(.76,.31,.20,.24,.62,.16,.12,5.0),null,0,0,j(.41,.78,.21,.19,.44,.54,.15,4.3)],
+  [j(.66,.26,.23,.27,.61,.51,.09,4.9),null,0,0,j(.32,.78,.24,.20,.44,.53,.15,4.5)],
+  [j(.62,.40,.22,.26,.61,.22,.18,4.7),null,0,0,j(.33,.80,.25,.18,.42,.54,.14,4.3)],
+  [j(.65,.24,.27,.28,.53,.54,.10,4.9),null,0,0,j(.35,.78,.21,.20,.45,.54,.14,4.4)],
+  [j(.74,.25,.27,.26,.62,.22,.16,3.3),null,0,0,j(.27,.54,.24,.18,.45,.57,.19,4.6)],
+  [j(.61,.24,.24,.28,.60,.53,.10,4.9),null,0,0,j(.36,.78,.23,.20,.46,.56,.15,4.4)],
+  [j(.70,.30,.26,.25,.57,.52,.09,4.3),null,0,0,j(.25,.65,.20,.28,.43,.53,.15,4.7)],
+  [j(.76,.29,.24,.24,.58,.22,.19,3.8),null,0,0,j(.37,.79,.20,.18,.41,.56,.16,4.3)],
+  [j(.72,.20,.27,.24,.63,.25,.17,3.1),null,0,0,j(.35,.82,.22,.17,.44,.56,.14,4.3)],
+  [j(.66,.26,.22,.27,.61,.54,.09,4.9),null,0,0,j(.27,.65,.26,.25,.42,.50,.17,4.7)]
+ ],
+ dino:[
+  [j(.22,.44,.22,.26,.42,.54,.19,3.6),'steam',.80,.19],
+  [j(.71,.52,.23,.18,.46,.54,.17,3.4),'popcorn',.75,.47],
+  [j(.79,.29,.21,.26,.61,.50,.10,4.1),null,0,0,j(.23,.48,.25,.29,.43,.47,.16,3.8)],
+  [j(.80,.49,.22,.20,.64,.59,.09,4.0),null,0,0,j(.18,.58,.24,.32,.36,.56,.12,3.8)],
+  [j(.78,.48,.23,.23,.58,.58,.12,3.6),null,0,0,j(.18,.67,.23,.25,.37,.57,.16,3.7)],
+  [j(.79,.43,.20,.25,.62,.51,.14,3.8),null,0,0,j(.17,.49,.22,.20,.40,.51,.17,3.6)],
+  [j(.73,.62,.26,.24,.54,.59,.09,3.8),'steam',.86,.39],
+  [j(.80,.40,.19,.26,.61,.54,.13,3.4),null,0,0,j(.19,.59,.22,.25,.36,.61,.14,3.7)],
+  [j(.76,.45,.25,.27,.59,.59,.22,2.8),'pancake',.80,.19],
+  [j(.77,.49,.27,.23,.58,.61,.12,3.8),'steam',.77,.30],
+  [j(.77,.50,.25,.25,.55,.57,.13,3.7),null,0,0,j(.20,.61,.23,.24,.44,.57,.16,3.8)],
+  [j(.77,.36,.23,.25,.59,.53,.10,4.2),null,0,0,j(.38,.27,.23,.24,.47,.46,.14,3.8)],
+  [j(.77,.27,.23,.28,.62,.46,.15,3.7),null,0,0,j(.39,.80,.24,.19,.47,.60,.16,3.4)]
+ ],
+ moth:Array.from({length:13},(_,i)=>[
+  j(.27,.49,.29,.37,.59,.49,.20,2.8+(i%4)*.23),
+  'glow',.84,.55+(i%3)*.01,
+  j(.81,.54,.19,.33,.74,.36,.12,4.2+(i%5)*.21)
+ ]),
+ ocean:[
+  [j(.46,.82,.38,.19,.57,.63,.18,4.1),null,0,0,j(.79,.36,.14,.31,.70,.57,.09,4.7)],
+  [j(.80,.78,.25,.23,.59,.68,.18,4.4),null,0,0,j(.22,.31,.25,.29,.43,.35,.10,5.1)],
+  [j(.77,.75,.25,.25,.54,.76,.22,3.8),null,0,0,j(.71,.21,.21,.22,.55,.36,.13,4.4)],
+  [j(.52,.83,.30,.20,.67,.67,.17,4.5),null,0,0,j(.68,.35,.20,.22,.51,.46,.10,3.5)],
+  [j(.70,.77,.28,.28,.49,.50,.24,4.8),null,0,0,j(.20,.61,.25,.28,.45,.50,-.23,4.3)],
+  [j(.67,.51,.19,.20,.54,.46,.27,2.5),null,0,0,j(.43,.80,.19,.20,.48,.60,.17,4.8)],
+  [j(.51,.81,.27,.30,.63,.45,.22,3.5),null,0,0,j(.86,.55,.18,.25,.71,.38,-.19,3.5)],
+  [j(.30,.69,.22,.19,.39,.49,.22,3.6),'water',.32,.72,j(.63,.44,.17,.19,.60,.29,.13,3.0)],
+  [j(.34,.77,.29,.27,.51,.46,.24,4.4),null,0,0,j(.61,.77,.21,.24,.56,.47,-.23,4.7)],
+  [j(.27,.53,.29,.32,.61,.52,.16,2.8),null,0,0,j(.54,.22,.25,.22,.59,.50,.14,3.0)],
+  [j(.26,.28,.25,.25,.40,.55,.22,3.4),null,0,0,j(.76,.28,.25,.25,.59,.55,-.22,3.6)],
+  [j(.81,.60,.24,.28,.57,.48,.20,3.4),null,0,0,j(.57,.20,.37,.21,.57,.41,.12,4.5)],
+  [null,'gleam',.51,.68]
+ ],
+ koi:[
+  [j(.57,.78,.24,.25,.62,.49,.27,3.4),null,0,0,j(.75,.33,.20,.14,.54,.32,.12,2.7)],
+  [j(.34,.22,.28,.24,.66,.39,.27,3.6),null,0,0,j(.83,.56,.16,.18,.64,.53,.13,2.8)],
+  [j(.36,.19,.30,.20,.69,.43,.27,3.5),null,0,0,j(.72,.73,.24,.18,.54,.59,.15,2.9)],
+  [j(.38,.81,.24,.21,.28,.52,.27,3.6),null,0,0,j(.35,.21,.22,.15,.52,.34,.13,2.8)],
+  [j(.66,.77,.27,.25,.67,.43,.27,3.8),null,0,0,j(.70,.25,.21,.17,.48,.32,.12,2.8)],
+  [j(.44,.22,.36,.24,.30,.50,.27,3.5),null,0,0,j(.23,.77,.20,.18,.36,.61,.13,2.8)],
+  [j(.40,.80,.32,.25,.37,.50,.27,3.8),null,0,0,j(.70,.48,.26,.17,.52,.43,.14,2.8)],
+  [j(.82,.58,.18,.33,.66,.30,.27,3.6),null,0,0,j(.28,.46,.19,.17,.43,.32,.13,2.7)],
+  [j(.39,.81,.28,.23,.26,.50,.27,3.8),null,0,0,j(.24,.33,.19,.17,.42,.33,.13,2.8)],
+  [j(.33,.79,.27,.24,.18,.52,.27,3.5),null,0,0,j(.55,.36,.17,.19,.46,.30,.13,2.8)],
+  [j(.24,.34,.22,.30,.39,.19,.27,3.7),null,0,0,j(.80,.46,.19,.18,.66,.48,.13,2.8)],
+  [j(.72,.20,.25,.24,.36,.33,.27,3.5),null,0,0,j(.21,.52,.18,.22,.40,.51,.13,2.8)],
+  [j(.35,.80,.31,.24,.36,.50,.27,3.7),null,0,0,j(.38,.17,.24,.15,.58,.32,.13,2.8)]
+ ]
+};
+// Studio portraits, 65 individually reviewed illustrations.
+Object.assign(rigs,{
+ frog:[
+  [j(.24,.20,.24,.25,.35,.43,.24,2.1),null,0,0,j(.80,.29,.23,.22,.61,.45,-.17,2.1)],
+  [j(.55,.30,.24,.35,.40,.47,.21,2.8),null,0,0,j(.78,.28,.17,.16,.66,.43,.10,2.8)],
+  [j(.57,.57,.21,.19,.40,.49,.13,2.4),null,0,0,j(.30,.36,.19,.18,.37,.48,.08,3.7)],
+  [j(.46,.53,.33,.15,.34,.54,.18,2.9),null,0,0,j(.69,.25,.15,.16,.61,.39,-.09,2.8)],
+  [j(.31,.41,.25,.16,.45,.53,.13,2.6),null,0,0,j(.43,.47,.14,.12,.54,.48,.14,2.0)],
+  [j(.50,.52,.20,.20,.70,.60,.21,2.7),null,0,0,j(.53,.68,.18,.14,.68,.70,-.14,2.2)],
+  [j(.25,.28,.22,.25,.38,.48,.29,1.7),null,0,0,j(.76,.28,.21,.25,.62,.49,-.28,1.7)],
+  [j(.23,.40,.25,.26,.40,.55,.24,2.9),null,0,0,j(.78,.38,.26,.25,.60,.55,-.24,2.9)],
+  [j(.62,.42,.21,.20,.47,.49,.14,2.5),null,0,0,j(.32,.23,.19,.20,.38,.42,.08,4.0)],
+  [j(.52,.59,.19,.17,.39,.51,.14,2.6),null,0,0,j(.63,.39,.18,.17,.49,.42,-.12,2.5)],
+  [j(.80,.53,.21,.23,.55,.53,.12,3.0),null,0,0,j(.27,.57,.17,.17,.42,.54,-.13,2.1)],
+  [j(.60,.27,.25,.20,.43,.43,.13,2.7),null,0,0,j(.37,.39,.14,.18,.46,.52,-.09,2.3)],
+  [j(.49,.55,.19,.13,.29,.51,.19,1.8),null,0,0,j(.29,.31,.20,.20,.30,.47,.09,3.4)]
+ ],
+ lost:[
+ [j(.80,.46,.17,.22,.69,.55,.19,3.9),null,0,0,j(.19,.63,.19,.21,.43,.50,.13,4.2)],
+ [j(.27,.39,.19,.20,.39,.52,.20,3.8),null,0,0,j(.79,.63,.13,.17,.67,.52,-.12,4.3)],
+ [j(.74,.38,.22,.27,.49,.52,.24,3.5),null,0,0,j(.30,.68,.25,.21,.49,.55,-.18,4.1)],
+ [j(.74,.62,.25,.23,.52,.62,.11,4.7),null,0,0,j(.29,.59,.16,.16,.44,.53,.12,3.5)],
+ [j(.73,.78,.18,.16,.63,.66,.16,3.4),null,0,0,j(.39,.86,.18,.12,.43,.72,-.17,3.4)],
+ [j(.89,.44,.14,.21,.79,.58,.27,3.3),null,0,0,j(.25,.36,.16,.21,.38,.33,.14,4.3)],
+ [j(.69,.69,.24,.28,.49,.56,.23,3.7),null,0,0,j(.37,.36,.19,.26,.52,.46,-.15,4.1)],
+ [j(.86,.32,.20,.22,.68,.51,.17,3.8),null,0,0,j(.69,.81,.20,.16,.54,.65,.22,3.3)],
+ [j(.25,.29,.28,.32,.52,.49,.24,2.7),null,0,0,j(.80,.62,.18,.23,.75,.41,.14,3.9)],
+ [j(.47,.66,.19,.22,.34,.53,.16,2.7),null,0,0,j(.71,.67,.20,.23,.71,.52,-.17,2.7)],
+ [j(.79,.71,.19,.20,.65,.52,.15,3.7),null,0,0,j(.25,.65,.14,.18,.36,.52,.12,4.1)],
+ [j(.87,.39,.16,.25,.75,.53,.20,3.2),null,0,0,j(.23,.71,.20,.22,.41,.56,-.14,3.9)],
+ [j(.24,.23,.23,.29,.43,.44,.19,3.1),null,0,0,j(.72,.23,.23,.29,.54,.44,-.16,3.7)]
+ ],
+ opal:Array.from({length:13},(_,i)=>[null,'gleam',[[.46,.46],[.51,.46],[.67,.22],[.42,.41],[.48,.29],[.50,.51],[.53,.30],[.60,.27],[.52,.23],[.56,.28],[.50,.44],[.59,.30],[.50,.23]][i][0],[[.46,.46],[.51,.46],[.67,.22],[.42,.41],[.48,.29],[.50,.51],[.53,.30],[.60,.27],[.52,.23],[.56,.28],[.50,.44],[.59,.30],[.50,.23]][i][1]]),
+ toast:[
+ [j(.26,.31,.21,.20,.39,.52,.19,3.8),null,0,0,j(.81,.68,.16,.18,.70,.54,-.09,4.3)],
+ [j(.22,.44,.18,.25,.35,.58,.18,3.7),null,0,0,j(.79,.43,.19,.26,.65,.56,-.17,4.1)],
+ [j(.45,.58,.24,.21,.38,.48,.12,3.9),null,0,0,j(.69,.57,.19,.20,.66,.48,-.09,4.1)],
+ [j(.76,.23,.24,.25,.62,.46,.28,2.6),null,0,0,j(.72,.78,.22,.19,.51,.65,.18,3.2)],
+ [j(.19,.60,.20,.19,.34,.53,.16,3.6),null,0,0,j(.81,.62,.16,.18,.66,.54,-.13,4.1)],
+ [j(.20,.43,.21,.28,.35,.57,.20,3.1),null,0,0,j(.82,.62,.17,.17,.68,.55,.10,4.0)],
+ [j(.76,.80,.24,.19,.57,.66,.22,2.9),null,0,0,j(.19,.61,.17,.18,.34,.53,.15,3.5)],
+ [j(.85,.35,.16,.23,.69,.53,.20,3.5),null,0,0,j(.25,.61,.18,.17,.40,.53,.12,4.0)],
+ [j(.22,.35,.23,.26,.36,.53,.22,3.3),null,0,0,j(.76,.67,.16,.17,.64,.54,.11,3.9)],
+ [j(.76,.35,.17,.24,.65,.53,.18,3.6),'steam',.67,.13],
+ [j(.43,.58,.21,.17,.29,.51,.23,1.8),null,0,0,j(.79,.46,.18,.19,.67,.45,-.10,2.4)],
+ [j(.22,.69,.15,.16,.34,.52,.15,3.6),null,0,0,j(.77,.69,.16,.16,.67,.52,-.13,4.1)],
+ [j(.77,.58,.22,.23,.54,.48,.17,3.2),'glow',.14,.59,j(.52,.71,.17,.18,.47,.53,-.11,3.6)]
+ ],
+ post:[
+ [j(.72,.21,.17,.25,.67,.50,.17,4.0),null,0,0,j(.25,.71,.25,.18,.40,.65,.08,5.1)],
+ [j(.27,.36,.21,.27,.45,.66,.13,4.3),null,0,0,j(.72,.36,.21,.27,.60,.66,-.11,4.6)],
+ [j(.80,.25,.18,.22,.74,.45,.10,4.7),null,0,0],
+ [j(.46,.25,.28,.29,.60,.52,.27,2.2),null,0,0,j(.22,.47,.27,.20,.58,.53,-.21,2.2)],
+ [j(.48,.42,.20,.19,.49,.48,.12,4.4),null,0,0,j(.71,.72,.19,.22,.52,.49,.14,4.6)],
+ [j(.73,.46,.23,.35,.60,.65,.11,4.5),'gleam',.77,.31],
+ [null,'gleam',.57,.43],
+ [j(.49,.16,.28,.20,.53,.31,.10,5.2),'gleam',.23,.65],
+ [null,'water',.66,.68],
+ [j(.72,.62,.24,.22,.48,.47,.17,4.3),null,0,0,j(.24,.59,.23,.18,.48,.47,-.16,4.5)],
+ [j(.76,.32,.18,.25,.71,.52,.15,4.5),'gleam',.71,.60],
+ [j(.25,.25,.28,.35,.52,.53,.29,2.3),null,0,0,j(.36,.76,.24,.18,.53,.56,-.15,2.3)],
+ [null,'steam',.70,.10,null,'glow',.65,.65]
+ ]
+});
+// Floral, mechanical and lantern illustrations: flower/leaf tips,
+ // pendants and mechanical moving elements, not the entire decorative frame.
+Object.assign(rigs,{
+ garden:Array.from({length:13},(_,i)=>[
+ j(.19,.72,.17,.22,.38,.52,.12,5.3+(i%3)*.6),null,0,0,
+ j(.79,.70,.18,.22,.63,.51,-.12,5.7+(i%4)*.4)
+ ]),
+ orchid:Array.from({length:13},(_,i)=>[
+ j(.22,.36,.25,.28,.49,.48,.10,5.5+(i%3)*.5),null,0,0,
+ j(.78,.41,.25,.30,.51,.48,-.10,5.7+(i%4)*.4)
+ ]),
+ lantern:Array.from({length:13},(_,i)=>[
+ j(i===4?.76:.52,.87,.15,.20,i===4?.76:.52,.70,.17,4.6+(i%3)*.45),
+ 'glow',.52,.43,j(.77,.76,.14,.22,.72,.58,-.10,4.9+(i%5)*.3)
+ ]),
+ clockwork:[
+ [j(.47,.62,.40,.21,.50,.51,.09,3.6),'gleam',.51,.40],
+ [j(.51,.43,.39,.40,.51,.43,.13,5.2),null,0,0],
+ [j(.24,.57,.23,.27,.30,.28,.15,3.7),null,0,0,j(.76,.57,.23,.27,.70,.28,-.15,3.7)],
+ [j(.57,.09,.23,.11,.46,.10,.15,4.3),null,0,0],
+ [j(.51,.52,.24,.18,.50,.37,.10,4.3),'glow',.51,.62],
+ [j(.65,.37,.21,.25,.52,.48,.25,1.8),null,0,0,j(.39,.53,.18,.17,.44,.44,-.21,1.8)],
+ [j(.50,.34,.42,.23,.50,.53,.12,3.2),null,0,0],
+ [j(.31,.22,.18,.20,.46,.39,.18,3.8),null,0,0,j(.73,.75,.12,.20,.65,.59,.12,3.2)],
+ [j(.83,.44,.17,.18,.72,.54,.22,3.7),null,0,0],
+ [j(.45,.63,.34,.25,.54,.12,.14,3.0),null,0,0],
+ [j(.39,.52,.17,.25,.37,.51,.17,3.7),null,0,0,j(.65,.52,.17,.25,.65,.51,-.17,3.7)],
+ [j(.83,.57,.16,.14,.73,.53,.22,2.6),null,0,0],
+ [j(.53,.37,.27,.20,.51,.62,.10,3.3),null,0,0]
+ ]
+});
+// Full scenic backs: narrow interior joint regions keep the background
+// and all four printed edges stationary. Coordinates are authored per scene.
+Object.assign(rigs,{
+ 'frog-back':[
+ [j(.24,.47,.16,.13,.40,.50,.15,2.5),'glow',.64,.18,j(.71,.41,.13,.23,.57,.54,-.13,2.5)],
+ [j(.37,.49,.18,.13,.27,.49,.15,2.9),null,0,0,j(.75,.36,.13,.14,.65,.41,-.09,2.8)],
+ [j(.64,.72,.15,.13,.51,.69,.14,2.7),'gleam',.76,.23],
+ [j(.39,.48,.27,.10,.27,.48,.12,2.9),null,0,0,j(.68,.31,.10,.14,.60,.43,.09,2.5)],
+ [j(.27,.46,.24,.11,.39,.51,.12,3.3),'gleam',.45,.46],
+ [j(.60,.50,.15,.15,.75,.58,.15,2.8),null,0,0,j(.62,.40,.12,.12,.75,.50,-.10,2.3)],
+ [j(.25,.47,.17,.16,.36,.49,.22,1.9),null,0,0,j(.80,.43,.14,.19,.65,.49,-.21,1.9)],
+ [j(.22,.30,.14,.23,.38,.47,.16,2.7),null,0,0,j(.83,.28,.14,.22,.65,.46,-.16,2.7)],
+ [j(.63,.55,.14,.16,.47,.50,.13,2.8),null,0,0],
+ [j(.42,.65,.13,.18,.35,.59,.12,2.9),null,0,0],
+ [j(.80,.63,.15,.20,.54,.60,.12,3.0),null,0,0,j(.26,.63,.14,.14,.40,.60,-.11,2.5)],
+ [j(.57,.37,.16,.15,.44,.48,.13,2.7),'gleam',.81,.26],
+ [j(.52,.58,.17,.10,.37,.57,.15,2.0),null,0,0]
+ ],
+ 'toast-back':[
+ [j(.29,.51,.15,.15,.40,.43,.15,3.7),null,0,0],
+ [j(.24,.45,.14,.15,.37,.50,.13,3.4),null,0,0,j(.82,.46,.12,.13,.67,.50,-.13,3.8)],
+ [j(.39,.66,.19,.20,.49,.58,.15,3.2),null,0,0,j(.67,.76,.17,.16,.62,.64,-.16,3.2)],
+ [j(.31,.24,.18,.18,.40,.40,.15,3.0),null,0,0,j(.68,.73,.20,.15,.57,.65,.12,3.2)],
+ [j(.27,.59,.14,.14,.39,.50,.14,4.2),null,0,0],
+ [j(.73,.49,.19,.14,.57,.54,.16,2.9),'steam',.76,.71],
+ [j(.38,.68,.19,.16,.45,.52,.18,3.0),null,0,0,j(.77,.62,.15,.17,.62,.48,-.14,3.3)],
+ [j(.39,.44,.15,.12,.50,.53,.10,3.4),null,0,0],
+ [j(.50,.71,.20,.14,.38,.60,.11,3.7),'water',.67,.83],
+ [j(.52,.75,.17,.16,.49,.62,.17,3.5),null,0,0,j(.75,.61,.12,.17,.64,.55,.12,3.5)],
+ [j(.44,.57,.15,.11,.30,.54,.2,1.9),null,0,0,j(.80,.41,.12,.12,.70,.48,-.10,2.8)],
+ [j(.60,.76,.20,.17,.57,.65,.15,3.2),null,0,0,j(.27,.58,.15,.17,.40,.48,-.15,3.6)],
+ [j(.43,.66,.17,.15,.47,.55,.13,3.5),'glow',.16,.58]
+ ],
+ 'post-back':[
+ [j(.24,.18,.18,.17,.25,.35,.12,5.5),null,0,0,j(.77,.25,.18,.19,.72,.46,-.09,5.9)],
+ [j(.22,.34,.17,.21,.36,.55,.11,5.6),null,0,0],
+ [j(.57,.72,.12,.18,.53,.56,.15,3.8),null,0,0],
+ [j(.43,.21,.25,.24,.62,.37,.19,2.6),null,0,0,j(.28,.38,.20,.15,.58,.38,-.15,2.6)],
+ [j(.22,.32,.16,.22,.34,.55,.09,5.6),null,0,0],
+ [j(.65,.77,.15,.10,.52,.72,.13,3.8),'glow',.85,.57],
+ [j(.54,.24,.22,.17,.52,.27,.10,4.7),null,0,0,j(.21,.80,.17,.15,.27,.95,.10,5.1)],
+ [null,'snow',.45,.2],
+ [j(.29,.75,.16,.18,.42,.62,.10,4.7),'water',.65,.42],
+ [j(.34,.67,.15,.12,.47,.70,.12,4.1),null,0,0],
+ [j(.71,.52,.15,.17,.59,.64,.12,3.4),'glow',.17,.15],
+ [j(.33,.21,.24,.25,.53,.46,.22,2.6),null,0,0,j(.42,.49,.20,.17,.57,.43,-.17,2.6)],
+ [j(.44,.73,.15,.12,.54,.77,.10,4.5),'glow',.87,.35]
+ ]
+});
+rigs.ornament=Array.from({length:13},(_,i)=>[null,'reflect',.5,.5]);
+const setOf=id=>id.endsWith('-ornaments')?'ornament':id==='ocean'?'ocean':id==='scarlet-poppy'?'koi':id==='garden'?'garden':id==='violet-orchid'?'orchid':id==='blue-iris'?'clockwork':id==='blush-peony'?'lantern':id.startsWith('cartoon-')?id.slice(8):id.startsWith('studio-')?id.slice(7):null;
+const size=256, grid=30;
+const engine=document.createElement('canvas');engine.width=engine.height=size;
+let gl=null;try{gl=engine.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:true})}catch(_){}
+let program,position,texCoord,buf,uvBuf,indexBuf,indices,base,work;
+if(gl){
+ const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
+ try{
+ program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 uv;varying vec2 v;void main(){v=uv;gl_Position=vec4(p,0.,1.);}'));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D im;varying vec2 v;void main(){gl_FragColor=texture2D(im,v);}'));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);position=gl.getAttribLocation(program,'p');texCoord=gl.getAttribLocation(program,'uv');
+ base=new Float32Array((grid+1)*(grid+1)*2);work=new Float32Array(base.length);
+ for(let y=0,n=0;y<=grid;y++)for(let x=0;x<=grid;x++){base[n++]=x/grid;base[n++]=y/grid}
+ indices=[];for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){const n=y*(grid+1)+x;indices.push(n,n+1,n+grid+1,n+1,n+grid+2,n+grid+1)}
+ indices=new Uint16Array(indices);buf=gl.createBuffer();uvBuf=gl.createBuffer();indexBuf=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,base,gl.STATIC_DRAW);gl.enableVertexAttribArray(texCoord);gl.vertexAttribPointer(texCoord,2,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,work,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.disable(gl.BLEND);gl.viewport(0,0,size,size);gl.clearColor(0,0,0,0);
+ }catch(e){console.warn('Living set mesh initialization failed',e);gl=null}
+}
+const assets=new Map(),atlasSources=new Map(),active=new Map();let ticker=0,last=0;
+function getAsset(url,back=false){
+ if(assets.has(url))return assets.get(url);
+ const im=new Image(),entry={im,ready:false,texture:null};assets.set(url,entry);
+ im.onload=()=>{const sq=document.createElement('canvas');sq.width=sq.height=size;const factor=size/Math.max(im.naturalWidth,im.naturalHeight),w=back?size:im.naturalWidth*factor,h=back?size:im.naturalHeight*factor;sq.getContext('2d').drawImage(im,(size-w)/2,(size-h)/2,w,h);entry.square=sq;entry.ready=true;if(gl){try{entry.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,entry.texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,entry.square)}catch(e){entry.texture=null;console.warn('Living set texture unavailable',url,e)}}};
+ const atlas=url.match(/^(.*deck-art\/collections\/[^#]+\.svg(?:\?[^#]*)?)#(r\d+)$/);
+ if(atlas){
+  if(!atlasSources.has(atlas[1]))atlasSources.set(atlas[1],fetch(atlas[1]).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(s=>new DOMParser().parseFromString(s,'image/svg+xml')));
+  atlasSources.get(atlas[1]).then(doc=>{const node=doc.getElementById(atlas[2])?.querySelector('image');im.src=node?.getAttribute('href')||url}).catch(()=>{im.src=url});
+ }else im.src=url;
+ return entry;
+}
+const wave=(t,period,phase)=>Math.sin(t*2*Math.PI/period+phase+.14*Math.sin(t*.71+phase));
+// Single continuous connected mesh. Rotation is strongest in the named limb;
+// the flexible joint fades into the unmoved torso, not a second image layer.
+function joint(x,y,a,t,phase,amount){
+ if(!a)return [x,y];
+ const [cx,cy,rx,ry,px,py,angle,period]=a;
+ const d=Math.hypot((x-cx)/rx,(y-cy)/ry);
+ if(d>=1.32)return [x,y];
+ const q=Math.max(0,Math.min(1,(1.32-d)/.95)),w=q*q*(3-2*q),r=.65*w*(amount===undefined?angle*wave(t,period,phase):amount);
+ const dx=x-px,dy=y-py,c=Math.cos(r),s=Math.sin(r);
+ return [px+c*dx-s*dy,py+s*dx+c*dy];
+}
+function drawMesh(entry,rig,t,phase,back){
+ const a=rig[0],b=rig[4],v1=a?a[6]*wave(t,a[7],phase):0,v2=b?b[6]*wave(t,b[7],phase+.65):0;
+ for(let k=0;k<base.length;k+=2){
+  let [x,y]=joint(base[k],base[k+1],a,t,phase,v1);
+  [x,y]=joint(x,y,b,t,phase+.65,v2);
+  // six percent breathing room so limbs cannot run outside card artwork.
+  if(back){
+   const bx=base[k],by=base[k+1],edge=Math.min(bx,by,1-bx,1-by);
+   const q=Math.min(1,edge/.15),w=q*q*(3-2*q);
+   x=bx+(x-bx)*w;y=by+(y-by)*w;
+  }
+  work[k]=(x-.5)*(back?2:1.78); work[k+1]=(.5-y)*(back?2:1.78);
+ }
+ gl.bindTexture(gl.TEXTURE_2D,entry.texture);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,work);
+ gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+}
+function effect(c,rig,t,p,back=false){
+ const kind=rig[1];if(!kind)return;
+ const x=(back?rig[2]:.055+.89*rig[2])*c.canvas.width,y=(back?rig[3]:.055+.89*rig[3])*c.canvas.height;
+ const strength=.5+.5*wave(t,3.7,p);
+ c.save();
+ function glow(xx,yy,r,alpha,col){const g=c.createRadialGradient(xx,yy,0,xx,yy,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(xx-r,yy-r,r*2,r*2)}
+ if(kind==='reflect'){
+   const q=(t/5.7+p*.13)%1,xx=-.25*c.canvas.width+q*1.5*c.canvas.width;
+   c.globalCompositeOperation='source-atop';
+   const g=c.createLinearGradient(xx-19,0,xx+19,c.canvas.height*.35);
+   g.addColorStop(0,'transparent');g.addColorStop(.5,'rgba(255,250,224,.30)');g.addColorStop(1,'transparent');
+   c.fillStyle=g;c.globalAlpha=Math.sin(q*Math.PI);c.fillRect(0,0,c.canvas.width,c.canvas.height);
+ }else if(kind==='glow'||kind==='gleam'){
+   glow(x,y,kind==='glow'?18:8,.14+.36*strength,kind==='glow'?'#fff3ab':'#fffde9');
+ }else if(kind==='scan'){
+   c.globalAlpha=.32;c.strokeStyle='#8fffe2';c.lineWidth=1.5;c.beginPath();const yy=y-10+(t*.29%1)*20;c.moveTo(x-13,yy);c.lineTo(x+13,yy);c.stroke();
+ }else if(kind==='snow'){
+   for(let n=0;n<20;n++){const q=(t*.09+n*.137)%1,xx=(n*.413%1)*c.canvas.width+Math.sin(q*4+n)*4,yy=q*c.canvas.height;c.globalAlpha=Math.sin(Math.PI*q)*.7;c.fillStyle='#fff';c.beginPath();c.arc(xx,yy,1+(n%3)*.45,0,Math.PI*2);c.fill()}
+ }else if(kind==='steam'||kind==='bubbles'||kind==='water'){
+   for(let n=0;n<3;n++){const q=(t*.23+n/3+p*.1)%1,xx=x+Math.sin(q*4.5+n)*5,yy=y-q*23;
+    c.globalAlpha=Math.sin(Math.PI*q)*.54;c.lineWidth=1.2;c.strokeStyle=kind==='steam'?'#fff1cd':'#b1f0ff';
+    c.beginPath();if(kind==='steam'){c.moveTo(xx,yy+4);c.bezierCurveTo(xx-6,yy,xx+6,yy-6,xx,yy-10)}else c.arc(xx,yy,2+2*q,0,Math.PI*2);c.stroke();
+   }
+ }else if(kind==='flame'||kind==='spray'||kind==='sparks'||kind==='popcorn'||kind==='pancake'){
+   const direction=rig[2]<.3?-1:1;
+   const count=kind==='sparks'?7:kind==='pancake'?1:4;
+   for(let n=0;n<count;n++){
+    const q=(t*(kind==='sparks'?1.3:.74)+n/count+p*.05)%1,alpha=Math.sin(q*Math.PI);
+    const xx=x+direction*q*(kind==='flame'||kind==='spray'?13:7)*Math.sin(1+n*.7),yy=y-q*(kind==='sparks'?13:kind==='popcorn'?15:8);
+    c.globalAlpha=alpha*(kind==='sparks'?.9:.53);
+    c.fillStyle=kind==='flame'||kind==='spray'?'#8cfafb':'#ffdb74';c.beginPath();
+    c.ellipse(xx,yy,kind==='pancake'?3:1.3,kind==='pancake'?1.5:1.2,n,0,Math.PI*2);c.fill();
+   }
+ }
+ c.restore();
+}
+const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){const a=active.get(e.target);if(a)a.visible=e.isIntersecting}},{rootMargin:'60px'}):null;
+function tick(now){
+ ticker=0;
+ if(now-last>=(active.size>14?30:14)){last=now;
+  for(const [canvas,a] of active){
+   if(!canvas.isConnected){observer?.unobserve(canvas);active.delete(canvas);continue}
+   if(!a.entry.ready||!a.visible)continue;
+   if(reduced.matches&&a.still)continue;
+   const t=(now-a.start)/1000;
+   const ctx=a.ctx;ctx.clearRect(0,0,canvas.width,canvas.height);
+   if(!reduced.matches&&gl&&a.entry.texture&&(a.rig[0]||a.rig[4])){drawMesh(a.entry,a.rig,t,a.phase,a.back);ctx.drawImage(engine,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='articulated'}
+   else {if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,14,14,size-28,size-28);canvas.dataset.livingFrame=reduced.matches?'still':'effect'}
+   if(!reduced.matches){effect(ctx,a.rig,t,a.phase,a.back);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back);canvas.dataset.livingTime=t.toFixed(3)}
+   a.still=reduced.matches;
+  }
+ }
+ if(active.size)ticker=requestAnimationFrame(tick);
+}
+function mount(img,kind,index,back=false){
+ const rig=rigs[kind]?.[index];if(!rig||!img.parentNode)return;
+ const source=img.getAttribute('src')||img.src;if(!source)return;
+ const entry=getAsset(source,back);
+ const install=()=>{
+  if(!img.isConnected||!entry.ready)return;
+  const canvas=document.createElement('canvas');canvas.width=size;canvas.height=back?Math.round(size*1.4):size;canvas.className=img.className+' fg-living-set';
+  canvas.dataset.motion='articulated';canvas.dataset.livingSet=kind;canvas.dataset.livingRank=String(index+1);
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label',img.alt||kind+' '+ranks[index]);
+  if(img.getAttribute('style'))canvas.setAttribute('style',img.getAttribute('style'));
+  canvas.style.animation='none';canvas.style.objectFit=back?'cover':'contain';
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  if(back)ctx.drawImage(entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(entry.square,14,14,size-28,size-28);
+  img.replaceWith(canvas);
+  active.set(canvas,{ctx,entry,rig,back,phase:index*1.73,start:performance.now(),visible:true,still:false});observer?.observe(canvas);
+  if(!ticker)ticker=requestAnimationFrame(tick);
+ };
+ if(entry.ready)install();else entry.im.addEventListener('load',install,{once:true});
+}
+window.FGLivingSets={mount,rigs,joint};
+if(typeof SHOP_CARD_BACKS!=='undefined'){
+ for(const k of ['frog','toast','post']){
+  const item=SHOP_CARD_BACKS.find(x=>x.id==='studio-'+k);if(!item)continue;
+  const prior=item.paintScene;
+  item.paintScene=function(card,index){
+   prior?.(card,index);card.querySelector(':scope > .fg-living-back')?.remove();
+   if(getComputedStyle(card).position==='static')card.style.position='relative';card.style.isolation='isolate';
+   const im=document.createElement('img');im.className='fg-living-back';
+   im.src='deck-art/studio/'+k+'/b'+(index+1)+'.webp';
+   im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit;z-index:-1';
+   card.append(im);mount(im,k+'-back',index,true);
+  }
+ }
+}
+if(typeof paintFace==='function'){
+ const prior=paintFace;paintFace=function(card,item){
+  prior(card,item);const kind=setOf(item.id);if(!kind)return;
+  const index=ranks.indexOf(card.dataset.rank),img=card.querySelector('img.rank-creature');
+  if(img&&index>=0)mount(img,kind,index);
+ };
+}
+})();
