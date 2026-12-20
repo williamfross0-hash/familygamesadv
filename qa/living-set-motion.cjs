@@ -18,3 +18,19 @@ for(const [name,rows] of Object.entries(rigs)){
 console.log({ranks,smallest,largest,lim});
 assert(smallest>.3,'joint folds or compresses too strongly');
 assert(lim<.5/0.89,'mesh clips past padded bounds');
+
+
+// Verify the software inverse mesh is a continuous approximation to every
+// original joint map, including browsers without WebGL.
+const {inversePoint}=window.FGLivingSets;
+let maxError=0;
+for(const rows of Object.values(rigs))for(const r of rows)for(let t=0;t<5;t+=.7){
+ for(let x=.05;x<1;x+=.13)for(let y=.05;y<1;y+=.13){
+  const q=inversePoint(x,y,r[0],r[4],t,.32);
+  let p=joint(...q,r[0],t,.32);p=joint(...p,r[4],t,.97);
+  maxError=Math.max(maxError,Math.hypot(p[0]-x,p[1]-y));
+ }
+}
+console.log({maxError});
+assert(maxError<.025,'software inverse must track the original mesh within 2.5%');
+

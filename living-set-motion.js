@@ -312,6 +312,52 @@ function drawMesh(entry,rig,t,phase,back){
  gl.bindTexture(gl.TEXTURE_2D,entry.texture);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,work);
  gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
 }
+// Software inverse mesh: keep joint articulation available on browsers that
+// disable WebGL. Sample a continuous inverse grid, then bilinearly resample
+// the original art. No static fallback, crossfade, or whole-image slide.
+const softwareGrid=16;
+const cpuCanvas=document.createElement('canvas');
+let cpuCtx=null, cpuFrame=null, cpuN=0;
+try{cpuCtx=cpuCanvas.getContext('2d')}catch(_){}
+const inverseX=new Float32Array((softwareGrid+1)**2),inverseY=new Float32Array(inverseX.length);
+function inversePoint(x,y,a,b,t,phase){
+ let sx=x,sy=y;
+ for(let n=0;n<3;n++){
+  let q=joint(sx,sy,a,t,phase);q=joint(q[0],q[1],b,t,phase+.65);
+  sx+=x-q[0];sy+=y-q[1];
+ }
+ return [sx,sy];
+}
+function drawSoftware(entry,rig,t,phase,back,target){
+ if(!cpuCtx)return false;
+ if(!entry.pixels){try{entry.pixels=entry.square.getContext('2d').getImageData(0,0,size,size).data}catch(_){return false}}
+ const n=Math.max(96,Math.min(192,Math.ceil((target.clientWidth||144)/32)*32));
+ if(n!==cpuN){cpuN=n;cpuCanvas.width=cpuCanvas.height=n;cpuFrame=cpuCtx.createImageData(n,n)}
+ const a=rig[0],b=rig[4],g=softwareGrid,scale=back?1:.89;
+ for(let gy=0,i=0;gy<=g;gy++)for(let gx=0;gx<=g;gx++,i++){
+  const x=(gx/g-.5)/scale+.5,y=(gy/g-.5)/scale+.5;
+  const q=inversePoint(x,y,a,b,t,phase);
+  const edge=Math.min(x,y,1-x,1-y),f=back?Math.max(0,Math.min(1,edge/.15)):1,w=f*f*(3-2*f);
+  inverseX[i]=x+(q[0]-x)*w;inverseY[i]=y+(q[1]-y)*w;
+ }
+ const src=entry.pixels,out=cpuFrame.data,side=size-1;
+ for(let py=0,j=0;py<n;py++){
+  const dy=py*g/(n-1),iy=Math.min(g-1,Math.floor(dy)),v=dy-iy;
+  for(let px=0;px<n;px++,j+=4){
+   const dx=px*g/(n-1),ix=Math.min(g-1,Math.floor(dx)),u=dx-ix,k=iy*(g+1)+ix,l=k+g+1;
+   const sx=((inverseX[k]*(1-u)+inverseX[k+1]*u)*(1-v)+(inverseX[l]*(1-u)+inverseX[l+1]*u)*v)*side;
+   const sy=((inverseY[k]*(1-u)+inverseY[k+1]*u)*(1-v)+(inverseY[l]*(1-u)+inverseY[l+1]*u)*v)*side;
+   if(sx<0||sy<0||sx>side||sy>side){out[j]=out[j+1]=out[j+2]=out[j+3]=0;continue}
+   const x0=Math.floor(sx),y0=Math.floor(sy),x1=Math.min(side,x0+1),y1=Math.min(side,y0+1),f=sx-x0,h=sy-y0;
+   const i00=(y0*size+x0)*4,i10=(y0*size+x1)*4,i01=(y1*size+x0)*4,i11=(y1*size+x1)*4;
+   const w00=(1-f)*(1-h)*src[i00+3],w10=f*(1-h)*src[i10+3],w01=(1-f)*h*src[i01+3],w11=f*h*src[i11+3],alpha=w00+w10+w01+w11;
+   out[j+3]=alpha;
+   for(let c=0;c<3;c++)out[j+c]=alpha>0?(src[i00+c]*w00+src[i10+c]*w10+src[i01+c]*w01+src[i11+c]*w11)/alpha:0;
+  }
+ }
+ cpuCtx.putImageData(cpuFrame,0,0);
+ return true;
+}
 function effect(c,rig,t,p,back=false){
  const kind=rig[1];if(!kind)return;
  const x=(back?rig[2]:.055+.89*rig[2])*c.canvas.width,y=(back?rig[3]:.055+.89*rig[3])*c.canvas.height;
@@ -358,7 +404,8 @@ function tick(now){
    if(reduced.matches&&a.still)continue;
    const t=(now-a.start)/1000;
    const ctx=a.ctx;ctx.clearRect(0,0,canvas.width,canvas.height);
-   if(!reduced.matches&&gl&&a.entry.texture&&(a.rig[0]||a.rig[4])){drawMesh(a.entry,a.rig,t,a.phase,a.back);ctx.drawImage(engine,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='articulated'}
+   if(!reduced.matches&&(a.rig[0]||a.rig[4])&&gl&&a.entry.texture){drawMesh(a.entry,a.rig,t,a.phase,a.back);ctx.drawImage(engine,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='articulated'}
+   else if(!reduced.matches&&(a.rig[0]||a.rig[4])&&drawSoftware(a.entry,a.rig,t,a.phase,a.back,canvas)){ctx.drawImage(cpuCanvas,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='software-articulated'}
    else {if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,14,14,size-28,size-28);canvas.dataset.livingFrame=reduced.matches?'still':'effect'}
    if(!reduced.matches){effect(ctx,a.rig,t,a.phase,a.back);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back);canvas.dataset.livingTime=t.toFixed(3)}
    a.still=reduced.matches;
@@ -385,7 +432,7 @@ function mount(img,kind,index,back=false){
  };
  if(entry.ready)install();else entry.im.addEventListener('load',install,{once:true});
 }
-window.FGLivingSets={mount,rigs,joint};
+window.FGLivingSets={mount,rigs,joint,inversePoint};
 if(typeof SHOP_CARD_BACKS!=='undefined'){
  for(const k of ['frog','toast','post']){
   const item=SHOP_CARD_BACKS.find(x=>x.id==='studio-'+k);if(!item)continue;
