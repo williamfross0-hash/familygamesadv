@@ -53,10 +53,11 @@ const animateCardPath=(()=>{
     carrier.dataset.motionDuration=String(r.duration);
     r.animation=carrier.animate(frames,{duration:r.duration,iterations:Infinity,easing:'linear'});
     r.animation.currentTime=phase*r.duration;
+    if(!r.visible)r.animation.pause();
   }
   const observer=new ResizeObserver(entries=>{for(const {target,contentRect} of entries)update(target,contentRect.width,contentRect.height);});
   reduced.addEventListener('change',()=>{for(const node of document.querySelectorAll('.insect-track,.bird-flight'))if(routes.has(node))update(node,node.clientWidth,node.clientHeight);});
-  return (carrier,path,index,seconds)=>{routes.set(carrier,{path,phase:((index*19+9)%52)/52,seconds});observer.observe(carrier);};
+  return (carrier,path,index,seconds)=>{const route={path,phase:((index*19+9)%52)/52,seconds,visible:!window.FGFrameMotion};routes.set(carrier,route);window.FGFrameMotion?.observeVisibility(carrier,visible=>{route.visible=visible;carrier.dataset.routeState=visible?'running':'paused';if(route.animation){if(visible&&!reduced.matches)route.animation.play();else route.animation.pause();}});observer.observe(carrier);};
 })();
 // The normal card and shop renderers both use the rankArt catalog.
 (() => {

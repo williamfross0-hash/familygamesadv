@@ -56,13 +56,13 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const tracks=new Map(),images=new Map();let raf=0;
   function asset(url){if(!images.has(url)){const im=new Image();im.src=url;images.set(url,im);}return images.get(url);}
-  function schedule(){if(!raf&&!reduced.matches&&[...tracks.values()].some(t=>t.visible))raf=requestAnimationFrame(tick);}
+  function schedule(){if(!raf&&!reduced.matches&&!document.hidden&&[...tracks.values()].some(t=>t.visible))raf=requestAnimationFrame(tick);}
   const observer=new IntersectionObserver(entries=>{for(const entry of entries){const t=tracks.get(entry.target);if(!t)continue;if(!entry.target.isConnected){observer.unobserve(entry.target);tracks.delete(entry.target);}else t.visible=entry.isIntersecting;}schedule();});
   function tick(now){
     raf=0;
     for(const [el,t] of tracks){
       if(!el.isConnected){observer.unobserve(el);tracks.delete(el);continue;}
-      if(!t.visible)continue;
+      if(!t.visible||document.hidden)continue;
       const time=t.shop? t.origin+(now-t.origin)/1.65:now;
       const result=advanceLook(t.state,time,t.rng);
       if(Math.abs(result.pose-t.lastPose)>.001||result.intensity>0||t.flame){t.draw(result,now);t.lastPose=result.pose;t.flame=result.intensity>0;}
@@ -71,10 +71,11 @@
   }
   function track(el,frames,dragon,draw){
     const rng=Math.random,now=performance.now(),state=createLookState(now,frames,dragon,rng);
-    tracks.set(el,{state,draw,rng,visible:true,lastPose:state.mid,flame:false,shop:!!el.closest('#shop-cardfaces-grid'),origin:now});
+    tracks.set(el,{state,draw,rng,visible:false,lastPose:state.mid,flame:false,shop:!!el.closest('#shop-cardfaces-grid'),origin:now});
     draw({frame:Math.round(state.mid),pose:state.mid,side:0,intensity:0,elapsed:0,phase:'rest'},now);
-    observer.observe(el);schedule();
+    if(window.FGFrameMotion)window.FGFrameMotion.observeVisibility(el,visible=>{const t=tracks.get(el);if(t){if(!el.isConnected){tracks.delete(el);return;}t.visible=visible;if(visible){t.state=createLookState(performance.now(),t.state.frames,t.state.dragon,t.rng);t.origin=performance.now();schedule();}}});else observer.observe(el);schedule();
   }
+  document.addEventListener('visibilitychange',schedule);
   reduced.addEventListener('change',()=>{
     if(reduced.matches){cancelAnimationFrame(raf);raf=0;for(const [el,t] of tracks){if(!el.isConnected){observer.unobserve(el);tracks.delete(el);continue;}t.draw({frame:Math.round(t.state.mid),pose:t.state.mid,side:0,intensity:0,elapsed:0,phase:'rest'},performance.now());}}
     else{for(const t of tracks.values()){t.origin=performance.now();t.state=createLookState(t.origin,t.state.frames,t.state.dragon,t.rng);t.lastPose=-1;}schedule();}
