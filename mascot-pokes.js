@@ -18,17 +18,22 @@ function mascotFlight(w,h,x,y,size,above,random=Math.random,route={}){
   const distance=Math.max(size*1.8,Math.min(w,h)*.2);
   const c2x=ex+(above?0:side*distance),c2y=ey-(above?distance:0);
   const frames=[];let length=0,px=sx,py=sy;
-  for(let j=0;j<=100;j++){
-    const t=j/100,u=1-t;
+  for(let j=0;j<=320;j++){
+    const t=j/320,u=1-t;
     const a=u*u*u*sx+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*ex;
     const b=u*u*u*sy+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*ey;
     length+=Math.hypot(a-px,b-py);frames.push({x:a,y:b,offset:length});px=a;py=b;
   }
   return frames.map(f=>({...f,offset:f.offset/length}));
 }
+function flightPoint(path,progress){
+  const t=flightProgress(progress),j=path.findIndex(f=>f.offset>=t),i=Math.max(1,j<0?path.length-1:j);
+  const a=path[i-1],b=path[i],f=(t-a.offset)/Math.max(.00001,b.offset-a.offset);
+  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+}
 function visitPose(x,y,angle=0,scale=1){return 'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+angle+'deg) scale('+scale+')';}
 function visitElement(layer,cls,txt=''){const el=document.createElement('span');el.className=cls;el.textContent=txt;layer.append(el);return el;}
-function animateVisit(el,frames,duration){return el.animate(frames,{duration,easing:'ease-in-out',fill:'both'});}
+function animateVisit(el,frames,duration){return el.animate(frames,{duration,easing:'linear',fill:'both'});}
 function visitBody(el,frames,duration){return animateVisit(el.querySelector('img')||el,frames.map(transform=>({transform})),duration);}
 function visitProp(s,cls,txt,atX=s.vx,atY=s.vy){
   const el=visitElement(s.layer,'fg-visit-prop '+cls,txt);
@@ -50,7 +55,8 @@ function visitorMotion(s,frames){visitBody(s.visitor,frames,s.actionMs);}
 function targetMotion(s,frames){if(s.target)visitBody(s.target,frames,s.actionMs);}
 function toss(s,cls,txt,lob=false,retain=false){
   const p=visitProp(s,cls,txt);const d=s.actionMs*.56;
-  const frames=Array.from({length:31},(_,i)=>{const t=i/30;return {transform:visitPose(s.vx+(s.x-s.vx)*t,s.vy+(s.y-s.vy)*t-(lob?4*s.size*1.2*t*(1-t):0),lob?360*t:0,.65)};});
+  const points=distanceFrames(t=>({x:s.vx+(s.x-s.vx)*t,y:s.vy+(s.y-s.vy)*t-(lob?4*s.size*1.2*t*(1-t):0)}),60);
+  const frames=points.map(p=>({transform:visitPose(p.x,p.y,lob?360*p.t:0,.65),offset:p.offset}));
   animateVisit(p,frames,d);s.after(d,()=>{if(!retain)p.remove();});
 }
 const neutral='translate(0,0) rotate(0deg) scale(1)';
@@ -101,10 +107,22 @@ const flightRig={
   lightning:{bank:13,bob:5,cycle:3},'gem-grenade':{bank:11,bob:6,cycle:2,sprite:[3,0]},
   'For You!!!':{bank:5,bob:4,cycle:2,sprite:[0,0]},HUG:{bank:7,bob:5,cycle:2,sprite:[1,0]}
 };
-function flightProgress(t){return (1-Math.cos(Math.PI*Math.max(0,Math.min(1,t))))/2;}
+// Travel is by distance, never ease-out as the visitor approaches its recipient.
+function flightProgress(t){return Math.max(0,Math.min(1,t));}
+function distanceFrames(fn,steps=240){
+  const frames=[];let length=0,last;
+  for(let i=0;i<=steps;i++){const t=i/steps,p=fn(t);if(last)length+=Math.hypot(p.x-last.x,p.y-last.y);frames.push({...p,t,offset:length});last=p;}
+  return frames.map(p=>({...p,offset:length?p.offset/length:p.t}));
+}
+function distanceTime(frames,progress){
+  const p=flightProgress(progress);let lo=0,hi=frames.length-1;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(frames[mid].offset<p)lo=mid;else hi=mid;}
+  const a=frames[lo],b=frames[hi],q=(p-a.offset)/Math.max(1e-9,b.offset-a.offset);
+  return a.t+(b.t-a.t)*q;
+}
 function flightBody(effect,t){
   const r=flightRig[effect.id]||{bank:10,bob:7,cycle:2};
-  // The envelope makes the pose and its slope settle continuously at both ends.
+  // The envelope controls body banking only, not travel speed.
   const e=Math.sin(Math.PI*t)**2,w=t*Math.PI*2*r.cycle;
   return {angle:r.bank*Math.sin(w)*e,bob:r.bob*Math.cos(w)*e,
     lean:effect.id==='drop'?10*e:effect.id==='twirl'?14*Math.sin(w)*e:0};
@@ -149,8 +167,8 @@ function cannonImpact(b,direction){
   return {side:-direction,vx:b.x-direction*reach,vy:b.y-drop};
 }
 function ballisticArc(start,end,clearance){
-  // In screen coordinates gravity is positive. Solve once for a parabola that
-  // rises to the apex then accelerates downward into the recipient.
+  // Solve for a physical parabola with an upward launch and downward arrival.
+  // The animation traverses its arc length at constant screen speed.
   const apex=Math.min(start.y,end.y)-clearance;
   const rise=Math.sqrt(Math.max(0,start.y-apex)),fall=Math.sqrt(Math.max(0,end.y-apex));
   const gravity=2*(rise+fall)**2,vy=-Math.sqrt(2*gravity*(start.y-apex)),vx=end.x-start.x;
@@ -176,7 +194,7 @@ function shotRoute(w,h,b,dest,random=Math.random){
     start={x:mix(start.x,nx,.35),y:mix(start.y,ny,.35)};
   }
   arc=ballisticArc(start,end,clearanceAt(start));aim=Math.atan2(arc.vy,arc.vx);angle=aim*180/Math.PI-baseHeading;
-  return {cannon:c,start,impact,direction,flip,arc,aim,angle,clearance:clearanceAt(start)};
+  return {cannon:c,start,impact,direction,flip,arc,aim,angle,clearance:clearanceAt(start),distance:distanceFrames(t=>ballisticPoint(arc,t),480)};
 }
 function cannonPose(shot,recoil=0){
   return visitPose(shot.cannon.x-Math.cos(shot.aim)*recoil,shot.cannon.y-Math.sin(shot.aim)*recoil,shot.angle)+' scaleX('+shot.flip+')';
@@ -254,12 +272,11 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   let string=null;
   function fly(now){
     if(stopped)return;
-    const t=Math.min(1,(now-start)/pokeImpactMs),launch=shot ? .13 : 0,travel=Math.max(0,(t-launch)/(1-launch)),p=shot?1-(1-travel)**2:flightProgress(travel),j=path.findIndex(f=>f.offset>=p),i=Math.max(1,j<0?path.length-1:j);
-    const a=path[i-1],b=path[i],fraction=(p-a.offset)/Math.max(.00001,b.offset-a.offset);
+    const t=Math.min(1,(now-start)/pokeImpactMs),launch=shot ? .13 : 0,travel=Math.max(0,(t-launch)/(1-launch)),p=flightProgress(travel),pointOnPath=flightPoint(path,p);
     const anchorNow=bounds(),follow=.24+.76*t**12;lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
     const dest=location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
     if(shot){
-      const point=ballisticPoint(shot.arc,travel),track=travel*travel*travel;
+      const point=ballisticPoint(shot.arc,distanceTime(shot.distance,travel)),track=travel*travel*travel;
       // Drag tracking is a smooth late correction; ordinary flights retain
       // the exact solved parabola from the visible cannon muzzle.
       const x=point.x+(dest.vx-shot.impact.vx)*track,y=point.y+(dest.vy-shot.impact.vy)*track;
@@ -268,7 +285,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
       const kick=Math.sin(Math.PI*phase(t,launch,launch+.12))*size*.18;
       cannon.style.transform=cannonPose(shot,kick);cannon.style.opacity=String(1-phase(t,.68,.96));
     }else{
-      const x=a.x+(b.x-a.x)*fraction+(dest.vx-end.x)*weight,y=a.y+(b.y-a.y)*fraction+(dest.vy-end.y)*weight+pose.bob;
+      const x=pointOnPath.x+(dest.vx-end.x)*weight,y=pointOnPath.y+(dest.vy-end.y)*weight;
       visitor.style.transform=visitPose(x,y,pose.angle);
     }
     if(body)body.style.transform=shot?'':'rotate('+pose.lean+'deg)';

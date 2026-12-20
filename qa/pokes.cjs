@@ -112,3 +112,19 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
 console.log('Mounted prop approaches, cannon at farthest edge, bubble above-screen exit, spinning knockoff, yo-yo overhead and physical seat replacement passed');
 
 console.log('Ballistic Beep: cannon muzzle aim, upward launch, apex, downward collision and directional knockoff passed');
+
+const {distanceFrames,distanceTime,flightPoint}=vm.runInContext('({distanceFrames,distanceTime,flightPoint})',context);
+for(let i=0;i<=10;i++)assert.equal(flightProgress(i/10),i/10);
+for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h*.5,size:50},{x:28,y:28,size:40},{x:w-28,y:h-28,size:40}]){
+ const shot=shotRoute(w,h,b,null,()=>.5),points=Array.from({length:121},(_,i)=>ballisticPoint(shot.arc,distanceTime(shot.distance,i/120)));
+ const steps=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.y-points[i].y)),mean=steps.reduce((a,b)=>a+b,0)/steps.length;
+ assert.ok(steps.every(x=>Math.abs(x-mean)<mean*.035),'Beep consistent distance per frame');
+ assert.ok(Math.abs(steps.at(-1)-mean)<mean*.02,'no Beep approach slowdown');
+ for(const registry of [effects,peeks])for(const id of registry.ids().filter(x=>x!=='visit')){
+  const e=registry.get(id),path=flight(w,h,b.x,b.y,b.size,e.above,()=>.45);
+  const pts=Array.from({length:121},(_,i)=>flightPoint(path,i/120));
+  const travel=pts.slice(1).map((p,i)=>Math.hypot(p.x-pts[i].x,p.y-pts[i].y)),average=travel.reduce((a,b)=>a+b,0)/travel.length;
+  assert.ok(Math.abs(travel.at(-1)-average)<average*.04,id+' no final slowdown');
+ }
+}
+console.log('All visit travel uses linear distance timing; ballistic curve moves at steady frame distance through impact');
