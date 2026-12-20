@@ -556,7 +556,7 @@ function tick(now){
   for(const [canvas,a] of active){
    if(!allowed(canvas,a))continue;
    if(reduced.matches&&a.still)continue;
-   const t=(now-a.start)/1000,pose=choreography(a.kind,a.index,t,a.phase);
+   const t=(now-a.start)/1000/(canvas.closest('#shop-cardfaces-grid')?1.65:1),pose=choreography(a.kind,a.index,t,a.phase);
    pose.cos=Math.cos(pose.lean);pose.sin=Math.sin(pose.lean);
    const ctx=a.ctx;ctx.clearRect(0,0,canvas.width,canvas.height);
    const atlas=a.atlas,hasAtlas=!reduced.matches&&atlas?.ready&&!a.back;
@@ -577,7 +577,7 @@ function tick(now){
     const bank=bankFor(a,canvas,pose),index=bank?Math.floor(pose.u*bank.count)%bank.count:0;
     if(bank)frameWork.add(bank);
     const frame=bankFrame(bank,index);
-    if(frame>=0&&bank.cursor===bank.count){ctx.drawImage(bank.atlas,(frame%bank.cols)*bank.side,Math.floor(frame/bank.cols)*bank.side,bank.side,bank.side,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame=bank.cursor===bank.count?'cached-frames':'building-frames';canvas.dataset.livingPose=String(frame);canvas.dataset.livingFramesReady=bank.cursor+'/'+bank.count}
+    if(frame>=0&&bank.cursor===bank.count){ctx.drawImage(bank.atlas,(frame%bank.cols)*bank.side,Math.floor(frame/bank.cols)*bank.side,bank.side,bank.side,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame=bank.cursor===bank.count?'provisional-mesh-frames':'building-frames';canvas.dataset.livingPose=String(frame);canvas.dataset.livingFramesReady=bank.cursor+'/'+bank.count}
     else{if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,27,27,size-54,size-54);canvas.dataset.livingFrame='building-frames';if(bank)canvas.dataset.livingFramesReady=bank.cursor+'/'+bank.count}
    }
    else {if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,14,14,size-28,size-28);canvas.dataset.livingFrame=reduced.matches?'still':'effect'}
@@ -598,8 +598,60 @@ function tick(now){
  }
  if(active.size)ticker=requestAnimationFrame(tick);
 }
+// Native animated WebP: browser decodes independently authored frames,
+// without canvas deformation, optical flow, crossfade, or per-frame JS work.
+const nativeSequences={
+ 'orbit:0':['orbit','wrench-pull-step-offer'],
+ 'orbit:1':['welder','torch-lower-weld-raise'],
+ 'reef:0':['reef','curl-reach-present-parcel'],
+ 'dino:0':['dino','step-present-burger'],
+ 'dino:8':['pancake','crouch-flip-catch-present'],
+ 'frog:0':['frog','downbeat-sweep-cue'],
+ 'moth:0':['moth','crouch-flutter-lift-lantern'],
+ 'orbit:12':['orbitK','drive-stop-wave'],
+ 'reef:12':['reefK','swim-reach-deliver'],
+ 'cloud:12':['cloudK','pull-balloon-float'],
+ 'dino:12':['dinoK','step-offer-cotton-candy'],
+ 'moth:12':['mothK','lift-lantern-flutter'],
+ 'frog:12':['frogK','play-piano-flourish'],
+ 'lost:12':['lostK','stand-pick-up-spool-return'],
+ 'toast:12':['toastK','pull-reins-wave']
+};
+// Exact decoder timing from the animated WebP frame headers.
+const nativeInfo=/*NATIVE_MANIFEST*/{"bird-10":{"game":[12,600],"thumb":[12,960]},"bird-2":{"game":[12,600],"thumb":[12,960]},"bird-3":{"game":[12,600],"thumb":[12,960]},"bird-4":{"game":[12,600],"thumb":[12,960]},"bird-5":{"game":[12,600],"thumb":[12,960]},"bird-6":{"game":[12,600],"thumb":[12,960]},"bird-7":{"game":[12,600],"thumb":[12,960]},"bird-8":{"game":[12,600],"thumb":[12,960]},"bird-9":{"game":[12,600],"thumb":[12,960]},"bird-A":{"game":[12,600],"thumb":[12,960]},"bird-J":{"game":[12,600],"thumb":[12,960]},"bird-K":{"game":[24,1200],"thumb":[24,1920]},"bird-Q":{"game":[12,600],"thumb":[12,960]},"butterfly-10":{"game":[12,600],"thumb":[12,960]},"butterfly-2":{"game":[10,500],"thumb":[10,800]},"butterfly-3":{"game":[10,500],"thumb":[10,800]},"butterfly-4":{"game":[12,600],"thumb":[12,960]},"butterfly-5":{"game":[12,600],"thumb":[12,960]},"butterfly-6":{"game":[12,600],"thumb":[12,960]},"butterfly-7":{"game":[12,600],"thumb":[12,960]},"butterfly-8":{"game":[12,600],"thumb":[12,960]},"butterfly-9":{"game":[12,600],"thumb":[12,960]},"butterfly-A":{"game":[24,1200],"thumb":[24,1920]},"butterfly-J":{"game":[12,600],"thumb":[12,960]},"butterfly-K":{"game":[24,1200],"thumb":[24,1920]},"butterfly-Q":{"game":[24,1200],"thumb":[24,1920]},"chess-10":{"game":[47,2340],"thumb":[47,3990]},"chess-2":{"game":[47,2340],"thumb":[47,3990]},"chess-3":{"game":[47,2340],"thumb":[47,3990]},"chess-4":{"game":[47,2340],"thumb":[47,3990]},"chess-5":{"game":[47,2340],"thumb":[47,3990]},"chess-6":{"game":[47,2340],"thumb":[47,3990]},"chess-7":{"game":[47,2340],"thumb":[47,3990]},"chess-8":{"game":[47,2340],"thumb":[47,3990]},"chess-9":{"game":[47,2340],"thumb":[47,3990]},"chess-A":{"game":[47,2340],"thumb":[47,3990]},"chess-J":{"game":[47,2340],"thumb":[47,3990]},"chess-K":{"game":[47,2340],"thumb":[47,3990]},"chess-Q":{"game":[47,2340],"thumb":[47,3990]},"cloudK":{"game":[24,1700],"thumb":[24,2760]},"dino":{"game":[24,1680],"thumb":[24,2580]},"dinoK":{"game":[24,1700],"thumb":[24,2760]},"frog":{"game":[24,1680],"thumb":[24,2580]},"frogK":{"game":[24,1700],"thumb":[24,2760]},"insect-10":{"game":[24,1920],"thumb":[24,3120]},"insect-2":{"game":[12,1440],"thumb":[12,2400]},"insect-3":{"game":[24,1920],"thumb":[24,3120]},"insect-4":{"game":[12,1440],"thumb":[12,2400]},"insect-5":{"game":[12,1440],"thumb":[12,2400]},"insect-6":{"game":[24,1920],"thumb":[24,3120]},"insect-7":{"game":[24,1920],"thumb":[24,3120]},"insect-8":{"game":[12,1440],"thumb":[12,2400]},"insect-9":{"game":[12,1440],"thumb":[12,2400]},"insect-A":{"game":[24,1920],"thumb":[24,3120]},"insect-J":{"game":[24,1920],"thumb":[24,3120]},"insect-K":{"game":[12,960],"thumb":[12,1560]},"insect-Q":{"game":[12,1440],"thumb":[12,2400]},"lostK":{"game":[46,2800],"thumb":[46,4520]},"moth":{"game":[24,1680],"thumb":[24,2580]},"mothK":{"game":[24,1700],"thumb":[24,2760]},"orbit":{"game":[24,1680],"thumb":[24,2580]},"orbitK":{"game":[24,1700],"thumb":[24,2760]},"pancake":{"game":[24,1680],"thumb":[24,2580]},"reef":{"game":[24,1680],"thumb":[24,2580]},"reefK":{"game":[24,1700],"thumb":[24,2760]},"toastK":{"game":[24,1700],"thumb":[24,2760]},"welder":{"game":[24,1680],"thumb":[24,2580]}};
+function setTempo(img,mode){
+ const name=img.dataset.frameAsset,info=nativeInfo[name]?.[mode];if(!info)return false;
+ const url='living-actions/native/'+name+'-'+mode+'.webp';
+ img.dataset.livingTempo=mode;img.dataset.frameCount=String(info[0]);img.dataset.cycleMs=String(info[1]);
+ img.dataset.nativeUrl=url;
+ const src=reduced.matches?img.dataset.nativeStill:url;
+ if(img.getAttribute('src')!==src)img.src=src;
+ return true;
+}
+function mountNative(img,name,action,options={}){
+ if(!nativeInfo[name])return false;
+ const original=img.getAttribute('src')||img.src;
+ img.dataset.nativeStill=options.still||original;
+ img.dataset.livingFrame='authored-native';img.dataset.livingAction=action;
+ img.dataset.motion='authored-native';img.dataset.frameAsset=name;
+ img.style.animation='none';img.style.objectFit='contain';
+ img.addEventListener('error',()=>{
+  if(img.getAttribute('src')===img.dataset.nativeUrl){img.dataset.livingFrame='native-load-failed';img.src=img.dataset.nativeStill;}
+ });
+ setTempo(img,img.closest('#shop-cardfaces-grid')?'thumb':'game');
+ if(reduced.matches)img.dataset.livingFrame='still';
+ return true;
+}
+reduced.addEventListener?.('change',()=>{
+ for(const img of document.querySelectorAll('img[data-native-url]')){
+  setTempo(img,img.dataset.livingTempo);
+  img.dataset.livingFrame=reduced.matches?'still':'authored-native';
+ }
+});
+window.FGFrameMotion={mount:mountNative,setTempo,nativeSequences,nativeInfo};
 function mount(img,kind,index,back=false){
  const rig=rigs[kind]?.[index];if(!rig||!img.parentNode)return;
+ const native=!back&&nativeSequences[kind+':'+index];if(native){img.dataset.livingSet=kind;img.dataset.livingRank=String(index+1);if(mountNative(img,...native))return;}
  const source=img.getAttribute('src')||img.src;if(!source)return;
  const entry=getAsset(source,back);
  const install=()=>{
