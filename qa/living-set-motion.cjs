@@ -64,14 +64,17 @@ assert(actionBound<.64,'animated character moves outside padded frame');
 assert(actionError<.025,'software action inverse error');
 assert(largestMove>.07,'meaningful visible displacement');
 
-// Dedicated 72-frame sequences are actual bundled 1280x1440 WebP atlases.
+// Dedicated 24-frame sequences are actual bundled 1536x1024 WebP atlases.
 const {poseAtlases}=window.FGLivingSets;
 assert.equal(Object.keys(poseAtlases).length,7);
 for(const [key,[file,description]] of Object.entries(poseAtlases)){
  const data=fs.readFileSync(require('path').resolve(__dirname,'../living-actions',file));
  assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');
  assert.equal(data.toString('ascii',12,16),'VP8X');
- assert.equal(1+data.readUIntLE(24,3),1280,key+' width');
- assert.equal(1+data.readUIntLE(27,3),1440,key+' height');
+ assert.equal(1+data.readUIntLE(24,3),1536,key+' width');
+ assert.equal(1+data.readUIntLE(27,3),1024,key+' height');
  assert(description.includes('-'));assert(data.length>100000);
 }
+
+const b={count:8,cursor:2,ready:Uint8Array.from([1,0,0,0,1,0,0,0])};
+assert.equal(window.FGLivingSets.bankFrame(b,4),4);assert.equal(window.FGLivingSets.bankFrame(b,3),4);assert.equal(window.FGLivingSets.bankFrame(b,7),0);

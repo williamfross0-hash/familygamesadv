@@ -275,7 +275,7 @@ if(gl){
 const assets=new Map(),atlasSources=new Map(),active=new Map();let ticker=0,last=0;
 function getAsset(url,back=false){
  if(assets.has(url))return assets.get(url);
- const im=new Image(),entry={im,ready:false,texture:null};assets.set(url,entry);
+ const im=new Image(),entry={im,url,ready:false,texture:null};assets.set(url,entry);
  im.onload=()=>{const sq=document.createElement('canvas');sq.width=sq.height=size;const factor=size/Math.max(im.naturalWidth,im.naturalHeight),w=back?size:im.naturalWidth*factor,h=back?size:im.naturalHeight*factor;sq.getContext('2d').drawImage(im,(size-w)/2,(size-h)/2,w,h);entry.square=sq;entry.ready=true;if(gl){try{entry.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,entry.texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,entry.square)}catch(e){entry.texture=null;console.warn('Living set texture unavailable',url,e)}}};
  const atlas=url.match(/^(.*deck-art\/collections\/[^#]+\.svg(?:\?[^#]*)?)#(r\d+)$/);
  if(atlas){
@@ -352,7 +352,7 @@ function choreography(kind,index,t,phase=0){
  const swimming=action==='swim'||action==='flutter';
  const bump=travel?(swimming?.095:action==='offer'||action==='step'?.085:.048):0;
  const a=curve(pts,u,1),b=curve(pts,u,2);
- return {action,u,a,b,dx:curve(pts,u,3)*bump*direction,dy:curve(pts,u,4)*(travel?(swimming?.075:.048):0),
+ return {action,u,period,a,b,dx:curve(pts,u,3)*bump*direction,dy:curve(pts,u,4)*(travel?(swimming?.075:.048):0),
   lean:curve(pts,u,5)*(travel?.105:0)*direction,
   energy:Math.max(0,Math.min(1,(Math.abs(a)+Math.abs(b))*.65)),
   // Full useful action, not constant effect; fire/sparks peak on the work beat.
@@ -464,24 +464,81 @@ function effect(c,rig,t,p,back=false,pose=null){
  }
  c.restore();
 }
-// Original alternate full-body poses are motion-compensated offline. Each
-// atlas has 72 frames, 8 columns x 9 rows, 160px per cell. Rest-to-rest loop.
+// Each authored atlas contains 24 individually drawn full-body poses.
+// 6 columns x 4 rows, 256px cells; no interpolation or pose blending.
 const poseAtlases={
- 'orbit:0':['orbit-motion.webp','wrench-pull-step-offer'],
- 'orbit:1':['welder-motion.webp','torch-lower-weld-raise'],
- 'reef:0':['reef-motion.webp','curl-reach-present-parcel'],
- 'dino:0':['dino-motion.webp','step-present-burger'],
- 'dino:8':['pancake-motion.webp','crouch-flip-catch-present'],
- 'frog:0':['frog-motion.webp','downbeat-sweep-cue'],
- 'moth:0':['moth-motion.webp','crouch-flutter-lift-lantern']
+ 'orbit:0':['orbit-frames.webp','wrench-pull-step-offer'],
+ 'orbit:1':['welder-frames.webp','torch-lower-weld-raise'],
+ 'reef:0':['reef-frames.webp','curl-reach-present-parcel'],
+ 'dino:0':['dino-frames.webp','step-present-burger'],
+ 'dino:8':['pancake-frames.webp','crouch-flip-catch-present'],
+ 'frog:0':['frog-frames.webp','downbeat-sweep-cue'],
+ 'moth:0':['moth-frames.webp','crouch-flutter-lift-lantern']
 };
+// Cached frame animation eliminates per-display-frame software deformation.
+// On first use, build a reusable 24fps frame bank in small time slices;
+// thereafter the visible card only selects frames, with no runtime blending.
+// Banks are shared across suits/instances for the same rank artwork and size.
+const banks=new Map(),BANK_CAP=140*1024*1024;
+let bankBytes=0,buildCursor=0;
+function bankFor(a,canvas,pose){
+ const side=Math.max(64,Math.min(192,Math.round((canvas.clientWidth||128)/32)*32));
+ const count=Math.max(72,Math.min(132,Math.round(pose.period*24))),key=a.entry.url+'|'+a.kind+'|'+a.index+'|'+side+'|'+a.back;
+ let bank=banks.get(key);
+ if(!bank){
+  const atlas=document.createElement('canvas'),cols=8,rows=Math.ceil(count/cols);
+  atlas.width=cols*side;atlas.height=rows*side;
+  const ctx=atlas.getContext('2d');if(!ctx)return null;
+  const order=[],seen=new Set();
+  for(const step of [8,4,2,1])for(let i=0;i<count;i+=step)if(!seen.has(i)){seen.add(i);order.push(i)}
+  bank={key,atlas,ctx,side,count,cols,period:pose.period,order,cursor:0,ready:new Uint8Array(count),entry:a.entry,rig:a.rig,kind:a.kind,index:a.index,back:a.back,bytes:atlas.width*atlas.height*4,lastUsed:performance.now()};
+  banks.set(key,bank);bankBytes+=bank.bytes;
+ }
+ bank.lastUsed=performance.now();
+ return bank;
+}
+function bankFrame(bank,index){
+ if(!bank||!bank.cursor)return -1;
+ if(bank.ready[index])return index;
+ for(let d=1;d<bank.count;d++){
+  const p=(index-d+bank.count)%bank.count,n=(index+d)%bank.count;
+  if(bank.ready[p])return p;if(bank.ready[n])return n;
+ }
+ return -1;
+}
+function buildOne(bank){
+ const i=bank.order[bank.cursor];if(i===undefined)return false;
+ const t=i/bank.count*bank.period,pose=choreography(bank.kind,bank.index,t,0);
+ pose.cos=Math.cos(pose.lean);pose.sin=Math.sin(pose.lean);
+ let img;
+ if(gl&&bank.entry.texture){drawMesh(bank.entry,bank.rig,t,0,bank.back,pose);img=engine}
+ else if(drawSoftware(bank.entry,bank.rig,t,0,bank.back,{clientWidth:bank.side},pose)){img=cpuCanvas}
+ else return false;
+ bank.ctx.drawImage(img,(i%bank.cols)*bank.side,Math.floor(i/bank.cols)*bank.side,bank.side,bank.side);
+ bank.ready[i]=1;bank.cursor++;return true;
+}
+function prepareBanks(work){
+ if(!work.length)return;
+ const start=performance.now();let built=0,fail=0;
+ while(performance.now()-start<6&&built<16&&fail<work.length){
+  const b=work[buildCursor++%work.length];
+  if(b.cursor>=b.count){fail++;continue}
+  if(buildOne(b)){built++;fail=0}else fail++;
+ }
+ if(bankBytes>BANK_CAP){
+  const used=new Set(work),now=performance.now();
+  const idle=[...banks.values()].filter(b=>!used.has(b)&&now-b.lastUsed>1000).sort((a,b)=>a.lastUsed-b.lastUsed);
+  for(const b of idle){if(bankBytes<=BANK_CAP)break;banks.delete(b.key);bankBytes-=b.bytes;b.atlas.width=b.atlas.height=0}
+ }
+}
+
 const actionAtlasCache=new Map();
 function getActionAtlas(kind,index){
  const config=poseAtlases[kind+':'+index];if(!config)return null;
  if(actionAtlasCache.has(config[0]))return actionAtlasCache.get(config[0]);
  const entry={image:new Image(),name:config[1],ready:false};
  actionAtlasCache.set(config[0],entry);
- entry.image.onload=()=>{entry.ready=entry.image.naturalWidth===1280&&entry.image.naturalHeight===1440};
+ entry.image.onload=()=>{entry.ready=entry.image.naturalWidth===1536&&entry.image.naturalHeight===1024};
  entry.image.src='living-actions/'+config[0];
  return entry;
 }
@@ -495,7 +552,7 @@ function tick(now){
  const allowed=(canvas,a)=>a.visible&&a.entry.ready&&(!modal||modal.contains(canvas));
  let visibleCount=0;
  for(const [canvas,a] of active){if(!canvas.isConnected){observer?.unobserve(canvas);active.delete(canvas);continue}if(allowed(canvas,a))visibleCount++;else a.lastRendered=0}
- if(now-last>=(visibleCount>14?30:14)){last=now;
+ if(now-last>=(visibleCount>14?30:14)){last=now;const frameWork=new Set();
   for(const [canvas,a] of active){
    if(!allowed(canvas,a))continue;
    if(reduced.matches&&a.still)continue;
@@ -510,17 +567,23 @@ function tick(now){
     ctx.save();ctx.translate(canvas.width*.5,canvas.height*.11);ctx.rotate(theta);ctx.drawImage(a.entry.square,-canvas.width*.39,0,canvas.width*.78,canvas.height*.78);ctx.restore();
     canvas.dataset.livingFrame='pendulum';
    }else if(hasAtlas){
-    const frame=Math.floor(((t+a.phase*.12)%3+3)%3*24)%72;
-    ctx.drawImage(atlas.image,(frame%8)*160,Math.floor(frame/8)*160,160,160,0,0,canvas.width,canvas.height);
-    canvas.dataset.livingFrame='pose-sequence';
+    const elapsed=((t+a.phase*.12)%2.4+2.4)%2.4;
+    const frame=Math.min(23,Math.floor(elapsed*20));
+    ctx.drawImage(atlas.image,(frame%6)*256,Math.floor(frame/6)*256,256,256,0,0,canvas.width,canvas.height);
+    canvas.dataset.livingFrame='authored-frames';
     canvas.dataset.livingPose=String(frame);
    }
-   else if(!reduced.matches&&(a.rig[0]||a.rig[4])&&gl&&a.entry.texture){drawMesh(a.entry,a.rig,t,a.phase,a.back,pose);ctx.drawImage(engine,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='articulated'}
-   else if(!reduced.matches&&(a.rig[0]||a.rig[4])&&drawSoftware(a.entry,a.rig,t,a.phase,a.back,canvas,pose)){ctx.drawImage(cpuCanvas,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='software-articulated'}
+   else if(!reduced.matches&&(a.rig[0]||a.rig[4])){
+    const bank=bankFor(a,canvas,pose),index=bank?Math.floor(pose.u*bank.count)%bank.count:0;
+    if(bank)frameWork.add(bank);
+    const frame=bankFrame(bank,index);
+    if(frame>=0&&bank.cursor===bank.count){ctx.drawImage(bank.atlas,(frame%bank.cols)*bank.side,Math.floor(frame/bank.cols)*bank.side,bank.side,bank.side,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame=bank.cursor===bank.count?'cached-frames':'building-frames';canvas.dataset.livingPose=String(frame);canvas.dataset.livingFramesReady=bank.cursor+'/'+bank.count}
+    else{if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,27,27,size-54,size-54);canvas.dataset.livingFrame='building-frames';if(bank)canvas.dataset.livingFramesReady=bank.cursor+'/'+bank.count}
+   }
    else {if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,14,14,size-28,size-28);canvas.dataset.livingFrame=reduced.matches?'still':'effect'}
    if(!reduced.matches){
     if(!hasAtlas){effect(ctx,a.rig,t,a.phase,a.back,pose);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back)}
-    canvas.dataset.livingTime=t.toFixed(3);canvas.dataset.livingAction=hasAtlas?atlas.name:a.kind==='ornament'?'pendulum-reflection':pose.action;const progress=hasAtlas?(Number(canvas.dataset.livingPose)/72):pose.u;canvas.dataset.livingStage=progress<.16?'prepare':progress<.42?'act':progress<.72?'result':'recover';canvas.dataset.livingProgress=progress.toFixed(3);
+    canvas.dataset.livingTime=t.toFixed(3);canvas.dataset.livingAction=hasAtlas?atlas.name:a.kind==='ornament'?'pendulum-reflection':pose.action;const progress=hasAtlas?(Number(canvas.dataset.livingPose)/24):pose.u;canvas.dataset.livingStage=progress<.16?'prepare':progress<.42?'act':progress<.72?'result':'recover';canvas.dataset.livingProgress=progress.toFixed(3);
    }
    if(!reduced.matches){
     if(a.lastRendered){const gap=now-a.lastRendered;a.cadenceTotal=(a.cadenceTotal||0)+gap;a.cadenceMax=Math.max(a.cadenceMax||0,gap);a.cadenceCount=(a.cadenceCount||0)+1;
@@ -530,6 +593,8 @@ function tick(now){
    }else a.lastRendered=0;
    a.still=reduced.matches;
   }
+  // Never pre-render while a reduced-motion preference is active.
+  if(!reduced.matches)prepareBanks([...frameWork]);
  }
  if(active.size)ticker=requestAnimationFrame(tick);
 }
@@ -552,7 +617,7 @@ function mount(img,kind,index,back=false){
  };
  if(entry.ready)install();else entry.im.addEventListener('load',install,{once:true});
 }
-window.FGLivingSets={mount,rigs,joint,inversePoint,choreography,sourceTransform,inverseAction,actionSets,poseAtlases};
+window.FGLivingSets={mount,rigs,joint,inversePoint,choreography,sourceTransform,inverseAction,actionSets,poseAtlases,bankFrame};
 if(typeof SHOP_CARD_BACKS!=='undefined'){
  for(const k of ['frog','toast','post']){
   const item=SHOP_CARD_BACKS.find(x=>x.id==='studio-'+k);if(!item)continue;
