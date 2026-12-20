@@ -183,3 +183,14 @@
   grid-column:1/-1;grid-row:3;margin-block:0!important;
  }
 }
+
+/* The no-stock six-seat deal can briefly use the largest roster and
+   starter field before the fitted layout settles. Reserve startup clearance. */
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="durak"]:has(#castle-table .hearts-seats>.hearts-seat:nth-child(6)) #tabletop-area{
+  padding-block:2px!important;
+ }
+ #screen-game[data-piece-type="durak"]:has(#castle-table .hearts-seats>.hearts-seat:nth-child(6)) .durak-table-stage{
+  padding-block:1px;
+ }
+}
