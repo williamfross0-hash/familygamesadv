@@ -336,7 +336,7 @@ assert.equal(menuRules.selected({equippedMenuTheme:'lapis'}).id,'club');
 assert.match(menuSource,/saveWallet\(\);updateWalletDisplays\(\);apply\(\);paint\(\)/);
 assert.match(menuCss,/body\[data-fg-menu-theme\] :is\(#screen-home,#screen-lobby\)/);
 assert.doesNotMatch(menuCss,/#screen-game/);
-assert.match(read('unlock.js'),/menu-themes\.css\?v=shop-controls1.*menu-themes\.js\?v=shop-controls1/);
+assert.match(read('unlock.js'),/menu-themes\.css\?v=shop-controls2.*menu-themes\.js\?v=shop-controls1/);
 assert.match(menuSource,/row\.append\(info,actions\)/);
 assert.match(menuSource,/b\.dataset\.fgAction=role/);
 assert.match(menuCss,/button\[data-fg-action="unlock"\]/);
