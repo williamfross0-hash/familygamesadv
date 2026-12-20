@@ -550,15 +550,15 @@
 
 /* Idle mascot motion uses its available seat space, not a fixed pixel travel. */
 #screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet{
-  width:calc(100% - 4px)!important;justify-self:center!important;
+  width:calc(100% - max(4px,15%))!important;justify-self:center!important;
   justify-content:center;
 }
 #screen-game[data-piece-type="life"] .fg-table-seat .studio-pet:is([data-motion="wait"],[data-motion="active"],[data-motion="cheer"])>.seat-portrait[data-pet="penguin"]{
   animation-name:life-seat-waddle;
 }
 @keyframes life-seat-waddle{
-  35%{transform:translateX(-5%) rotate(-3deg)}
-  70%{transform:translateX(5%) rotate(3deg)}
+  35%{transform:translateX(-3%) rotate(-2deg)}
+  70%{transform:translateX(3%) rotate(2deg)}
 }
 
 /* Life: keep small groups together at the top, with the local seat at the bottom. */
