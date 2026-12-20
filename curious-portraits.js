@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const ranks='A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ');
-  const sets={woodland:'woodland',safari:'safari',dragons:'dragon'};
+  const sets={woodland:'woodland',safari:'safari',dragons:'dragon','golden-sunflower':'horse'};
   const mouths={"2":[[0.204,0.563,0.05],[0.823,0.528,0.03]],"3":[[0.204,0.557,-0.17],[0.841,0.572,-0.17]],"4":[[0.179,0.561,-0.1],[0.87,0.571,-0.09]],"5":[[0.196,0.544,-0.2],[0.833,0.575,-0.16]],"6":[[0.154,0.586,-0.12],[0.862,0.554,-0.12]],"7":[[0.164,0.581,-0.13],[0.8,0.571,-0.14]],"8":[[0.207,0.559,-0.16],[0.791,0.566,-0.15]],"9":[[0.218,0.593,0.05],[0.771,0.593,0.04]],"10":[[0.206,0.535,-0.2],[0.81,0.535,-0.19]],"A":[[0.196,0.517,-0.1],[0.891,0.491,-0.1]],"J":[[0.217,0.535,-0.12],[0.824,0.57,-0.12]],"Q":[[0.183,0.544,-0.13],[0.835,0.578,-0.15]],"K":[[0.218,0.564,-0.12],[0.814,0.532,-0.13]]};
   const mirrorLeft=new Set(["A","2","3","4","5"]);
   const lerp=(a,b,t)=>a+(b-a)*t;
@@ -42,9 +42,14 @@
     if(s.phase==='turn')s.frame=lerp(s.from,s.to,smooth(Math.max(0,Math.min(1,(now-s.start)/(s.until-s.start)))));
     const open=s.phase==='open'||s.phase==='flame'||s.phase==='close';
     const frame=open?(s.side<0?0:s.frames-1):Math.round(s.frame);
+    let pose=s.frame;
+    if(open){const jaw=s.side<0?0:s.frames-1,closed=s.side<0?s.lo:s.hi;
+      const progress=Math.max(0,Math.min(1,(now-s.start)/(s.until-s.start)));
+      pose=s.phase==='open'?lerp(closed,jaw,smooth(progress)):s.phase==='close'?lerp(jaw,closed,smooth(progress)):jaw;
+    }
     const elapsed=Math.max(0,now-s.start);
     let intensity=0;if(s.phase==='flame'){const length=s.until-s.start;intensity=Math.max(0,Math.min(1,elapsed/135)*Math.min(1,(length-elapsed)/240));}
-    return {frame,side:s.side,intensity,elapsed,phase:s.phase};
+    return {frame,pose,side:s.side,intensity,elapsed,phase:s.phase};
   }
   // Pure helpers can be regression-tested without a browser.
   if(typeof module!=='undefined'&&module.exports){module.exports={createLookState,advanceLook};return;}
@@ -59,19 +64,19 @@
       if(!el.isConnected){observer.unobserve(el);tracks.delete(el);continue;}
       if(!t.visible)continue;
       const result=advanceLook(t.state,now,t.rng);
-      if(result.frame!==t.last||result.intensity>0||t.flame){t.draw(result,now);t.last=result.frame;t.flame=result.intensity>0;}
+      if(Math.abs(result.pose-t.lastPose)>.001||result.intensity>0||t.flame){t.draw(result,now);t.lastPose=result.pose;t.flame=result.intensity>0;}
     }
     schedule();
   }
   function track(el,frames,dragon,draw){
     const rng=Math.random,now=performance.now(),state=createLookState(now,frames,dragon,rng);
-    tracks.set(el,{state,draw,rng,visible:true,last:Math.round(state.mid),flame:false});
-    draw({frame:Math.round(state.mid),side:0,intensity:0,elapsed:0,phase:'rest'},now);
+    tracks.set(el,{state,draw,rng,visible:true,lastPose:state.mid,flame:false});
+    draw({frame:Math.round(state.mid),pose:state.mid,side:0,intensity:0,elapsed:0,phase:'rest'},now);
     observer.observe(el);schedule();
   }
   reduced.addEventListener('change',()=>{
-    if(reduced.matches){cancelAnimationFrame(raf);raf=0;for(const [el,t] of tracks){if(!el.isConnected){observer.unobserve(el);tracks.delete(el);continue;}t.draw({frame:Math.round(t.state.mid),side:0,intensity:0,elapsed:0,phase:'rest'},performance.now());}}
-    else{for(const t of tracks.values()){t.state=createLookState(performance.now(),t.state.frames,t.state.dragon,t.rng);t.last=-1;}schedule();}
+    if(reduced.matches){cancelAnimationFrame(raf);raf=0;for(const [el,t] of tracks){if(!el.isConnected){observer.unobserve(el);tracks.delete(el);continue;}t.draw({frame:Math.round(t.state.mid),pose:t.state.mid,side:0,intensity:0,elapsed:0,phase:'rest'},performance.now());}}
+    else{for(const t of tracks.values()){t.state=createLookState(performance.now(),t.state.frames,t.state.dragon,t.rng);t.lastPose=-1;}schedule();}
   });
   // Turbulent, directional combustion jet: hot core, cooler outer flame,
   // individually advected embers. Flame is anchored to the open jaw.
@@ -113,9 +118,21 @@
     }
     ctx.restore();
   }
+  // Stationary engraving behind the complete transparent horse silhouette.
+  // No animated masks, clipping paths, or interpolated image deformation.
+  function drawHorseFrame(ctx,w){
+    const x=w/2,y=w/2,rx=w*.414,ry=w*.437;
+    const inset=ctx.createRadialGradient(x-w*.05,y-w*.10,4,x,y,ry);
+    inset.addColorStop(0,'#79806a');inset.addColorStop(.77,'#465040');inset.addColorStop(1,'#252b23');
+    ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=inset;ctx.fill();
+    const gold=ctx.createLinearGradient(x-rx,y-ry,x+rx,y+ry);
+    gold.addColorStop(0,'#78502c');gold.addColorStop(.24,'#efd49a');gold.addColorStop(.48,'#a8793c');gold.addColorStop(.72,'#f4dc9d');gold.addColorStop(1,'#80512b');
+    ctx.strokeStyle='#674524';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle=gold;ctx.lineWidth=2.8;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(x,y,rx-4,ry-4,0,0,Math.PI*2);ctx.strokeStyle='#ae834e';ctx.lineWidth=.9;ctx.stroke();ctx.restore();
+  }
   function mount(placeholder,kind,rank,options={}){
-    const dragon=kind==='dragon',horse=kind==='horse',frames=horse?17:dragon?7:5;
-    const url=horse?'deck-art/horses/'+rank+'-looks.webp?v=clear':'deck-art/curious/'+kind+'-'+rank+'.webp?v=curious2';
+    const dragon=kind==='dragon',horse=kind==='horse',frames=horse||dragon?7:5;
+    const url='deck-art/curious/'+kind+'-'+rank+'.webp?v='+(horse?'horse-real1':'curious2');
     const im=asset(url);
     const ready=()=>{
       if(!placeholder.parentNode||!im.naturalWidth||im.naturalWidth%frames)return;
@@ -126,13 +143,26 @@
       if(placeholder.getAttribute('style'))canvas.setAttribute('style',placeholder.getAttribute('style'));
       placeholder.replaceWith(canvas);options.onReady?.(canvas);
       const ctx=canvas.getContext('2d');if(!ctx)return;
+      const layer=document.createElement('canvas');layer.width=layer.height=240;const blend=layer.getContext('2d');if(!blend)return;
       const cell=im.naturalWidth/frames,h=im.naturalHeight,W=240;
-      const scale=(dragon?.82:1)*W/Math.max(cell,h),dw=cell*scale,dh=h*scale,left=(W-dw)/2,top=(W-dh)/2;
+      const scale=(dragon?.82:horse?.94:1)*W/Math.max(cell,h),dw=cell*scale,dh=h*scale,left=(W-dw)/2,top=(W-dh)/2;
       track(canvas,frames,dragon,result=>{
-        canvas.dataset.lookFrame=String(result.frame);canvas.dataset.lookPhase=result.phase;canvas.dataset.fireDirection=result.intensity>0?String(result.side):"";
+        canvas.dataset.lookFrame=String(result.frame);canvas.dataset.lookPose=result.pose.toFixed(3);canvas.dataset.lookPhase=result.phase;canvas.dataset.fireDirection=result.intensity>0?String(result.side):"";
         ctx.clearRect(0,0,W,W);
-        ctx.save();if(dragon&&mirrorLeft.has(rank)&&result.frame<3){ctx.translate(W,0);ctx.scale(-1,1);}
-        const sourceFrame=dragon&&rank==="J"?frames-1-result.frame:result.frame;ctx.drawImage(im,sourceFrame*cell,0,cell,h,left,top,dw,dh);ctx.restore();
+        if(horse)drawHorseFrame(ctx,W);
+        // Blend adjacent complete hand-drawn poses at the display refresh rate.
+        // Add premultiplied contributions in a transparent layer, preserving
+        // opacity, scale and the stationary frame. No raster warping or masks.
+        const pose=Math.max(0,Math.min(frames-1,result.pose)),a=Math.floor(pose),b=Math.min(frames-1,a+1),mix=pose-a;
+        blend.clearRect(0,0,W,W);
+        function drawPose(frame,opacity){
+          if(opacity<=0)return;
+          blend.save();blend.globalCompositeOperation='lighter';blend.globalAlpha=opacity;
+          if(dragon&&mirrorLeft.has(rank)&&frame<3){blend.translate(W,0);blend.scale(-1,1);}
+          const index=dragon&&rank==="J"?frames-1-frame:frame;
+          blend.drawImage(im,index*cell,0,cell,h,left,top,dw,dh);blend.restore();
+        }
+        drawPose(a,1-mix);drawPose(b,mix);ctx.drawImage(layer,0,0);
         if(dragon&&result.intensity>0){const p=mouths[rank]?.[result.side<0?0:1]|| (result.side<0?[.16,.56]:[.84,.56]);fire(ctx,left+dw*p[0],top+dh*p[1],result.side,result.intensity,result.elapsed,W,p[2]);}
       });
     };
