@@ -88,7 +88,8 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
    if(id==='yoyo'){assert.equal(d.vx,b.x);assert.equal(d.vy,b.size*.53);assert.ok(Math.abs(stuntFrame(e,b,d,.31,w,h).vy-b.y)<1e-8);assert.ok(Math.abs(stuntFrame(e,b,d,.54,w,h).vy-d.vy)<1e-8);}
    if(id==='bubble')assert.ok(end.ty+b.size*.7<0,id);
    else if(id==='twirl'||id==='cannon'){assert.ok(end.tx+b.size/2<0||end.tx-b.size/2>w,id);assert.ok(Math.abs(end.ta)>=360);}
-   else{assert.ok(end.tsy<.05&&end.opacity===0,id);}
+   else if(['ufo','tada','drop','yoyo'].includes(id)){assert.ok(end.tsy<.05&&end.opacity===0,id);}
+   else{assert.equal(end.opacity,0,id);}
    let prev=first;for(let k=1;k<=600;k++){const q=stuntFrame(e,b,d,k/600,w,h);assert.ok(Math.hypot(q.vx-prev.vx,q.vy-prev.vy)<Math.max(w,h)/40,id+' continuous visitor');assert.ok(Math.hypot(q.tx-prev.tx,q.ty-prev.ty)<Math.max(w,h)/40,id+' continuous target');prev=q;}
  }
  const c=cannonOrigin(w,h,b);const padX=Math.min(w/2,b.size*1.22),padY=Math.min(h/2,b.size*1.22),corners=[[padX,padY],[w-padX,padY],[padX,h-padY],[w-padX,h-padY]];
@@ -145,3 +146,19 @@ const shopSrc=fs.readFileSync(path.resolve(__dirname,'../shop-studio.js'),'utf8'
 assert.ok(shopSrc.includes('const target=onePet(myPets())')&&shopSrc.includes('target:onePet(myPets())')&&shopSrc.includes('const onePet=pets=>pickVisitTarget(pets)'));
 assert.ok(shopSrc.includes('function displayedPets(pets,playerId){return pets;}'));
 console.log('All 25 visit origins are farthest corners; 1–4 receiver mascots selected uniformly with stable placement');
+
+const bb={x:650,y:600,size:52},W=1000,H=760; 
+const obstacles=[{left:0,top:0,right:1000,bottom:135},{left:0,top:135,right:260,bottom:760},{left:720,top:135,right:1000,bottom:600},{left:410,top:300,right:690,bottom:660}];
+const free=cannonOrigin(W,H,bb,obstacles),pad=free.width*Math.SQRT1_2+bb.size*.18+2;
+assert.ok(free.clear&&free.x-pad>=0&&free.y-pad>=0&&free.x+pad<=W&&free.y+pad<=H);
+assert.ok(!obstacles.some(r=>free.x+pad>r.left&&free.x-pad<r.right&&free.y+pad>r.top&&free.y-pad<r.bottom));
+assert.equal(cannonOrigin(W,H,bb,[{left:0,top:0,right:W,bottom:H}]).clear,false);
+const aimed=shotRoute(W,H,bb,null,()=>.5,obstacles);assert.ok(aimed.cannon.clear&&aimed.arc.vy<0&&ballisticPoint(aimed.arc,1).dy>0);
+const near=visitDestination(peeks.get('For You!!!'),bb,W,H,-1),zap=visitDestination(effects.get('lightning'),bb,W,H,-1),lob=visitDestination(effects.get('gem-grenade'),bb,W,H,-1);
+assert.equal(zap.vy,bb.y);assert.equal(lob.vy,bb.y);assert.ok(Math.abs(zap.vx-bb.x)>Math.abs(near.vx-bb.x)*2);assert.ok(Math.abs(lob.vx-bb.x)>Math.abs(near.vx-bb.x)*2);
+function at(id,t){const e=effects.get(id);return stuntFrame(e,bb,visitDestination(e,bb,W,H,-1),t,W,H);}
+assert.ok(at('bump',.51).tsx>1.5&&at('bump',.65).opacity===0);
+assert.ok(at('ufo',.6).ty<bb.y-bb.size*.55&&at('ufo',.6).tsx<.5);
+assert.ok(at('tada',.68).ta>720&&at('tada',.79).tsx<.05);
+assert.equal(at('photo',.4).opacity,0);assert.ok(at('popcorn',.47).tsx>1.3&&at('popcorn',.57).opacity===0);
+console.log('Distinct inflation/pop, UFO lift, spin/implosion, photo capture, kernel pop, zap/throw spacing and clear cannon placement passed');
