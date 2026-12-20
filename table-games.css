@@ -875,3 +875,23 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  #screen-game[data-piece-type="germanwhist"] #castle-table>.castle-panel{padding:.35rem!important;gap:.2rem}
  #screen-game[data-piece-type="germanwhist"] .whist-board{display:flex;flex-direction:row;justify-content:space-evenly;align-items:center;flex:1;min-height:0;gap:.6rem}
 }
+
+/* Rummy 500: keep public discards and stock visible on short phones
+   with compact controls; never alter the order of the discard pile. */
+@media(max-width:600px),(max-height:430px) and (orientation:landscape){
+ #screen-game[data-piece-type="rummy500"]>header{padding:3px 5px!important;gap:3px!important}
+ #screen-game[data-piece-type="rummy500"]>header>div{gap:3px!important}
+ #screen-game[data-piece-type="rummy500"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="rummy500"]>header .poke-tools select:disabled{display:none}
+ #screen-game[data-piece-type="rummy500"] #tabletop-area{padding:4px!important;gap:3px}
+ #screen-game[data-piece-type="rummy500"] #castle-table>.castle-panel{padding:.35rem!important}
+}
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="rummy500"] #castle-table>.castle-panel{display:flex;flex-flow:row wrap;align-items:flex-start;gap:.35rem}
+ #screen-game[data-piece-type="rummy500"] #castle-table>.castle-panel>h3,
+ #screen-game[data-piece-type="rummy500"] #castle-table .hearts-seats{flex:0 0 100%;margin:0}
+ #screen-game[data-piece-type="rummy500"]:not([data-wide-mascots]) #castle-table .hearts-seats{flex-wrap:nowrap!important;justify-content:space-between!important}
+ #screen-game[data-piece-type="rummy500"]:not([data-wide-mascots]) #castle-table .hearts-seats>.hearts-seat{flex:1 1 0!important;min-width:0!important;margin:0!important;min-height:0!important;height:auto!important}
+ #screen-game[data-piece-type="rummy500"] #castle-table>.castle-panel>.castle-pile-pair{flex:0 0 auto}
+ #screen-game[data-piece-type="rummy500"] #castle-table>.castle-panel>.labeled-hand{flex:1 1 40%;min-width:0;margin:0}
+}
