@@ -64,7 +64,7 @@ function poke(id,label,caption,above,play,actionMs=1400){mascotPokes.register(id
 const mountedPokes=new Set(['twirl','tada','ufo','photo','popcorn']);
 const physicalPokes=new Set(['bump','cannon','drop','bubble','twirl','tada','ufo','photo','popcorn','yoyo']);
 poke('bump','Boop','Booped by',true,s=>visitBurst(s,['💫','⭐'],7,340),1500);
-poke('cannon','Beep','Beeped by',true,s=>visitBurst(s,['💥','✨'],10,300),1750);
+poke('cannon','Beep','Beeped by',true,s=>visitBurst(s,['💥','✨'],10,0),1750);
 poke('drop','Squish','Squished by',true,s=>visitBurst(s,['🌸','✨'],10,340),1500);
 poke('bubble','Bubble','Bubbled away by',true,s=>visitBurst(s,['🫧','✨'],7,200),2200);
 poke('twirl','Twirl','Spun silly by',true,s=>visitBurst(s,['🎵','✨'],8,350),2000);
@@ -143,8 +143,9 @@ function cannonOrigin(w,h,b){
 }
 function cannonImpact(b,direction){
   // Contact the upper incoming-facing quarter of the recipient's footprint.
-  const drop=Math.min(b.size*.72,Math.max(b.size*.12,b.y-b.size*.5));
-  const reach=Math.sqrt(Math.max(0,b.size*b.size-drop*drop));
+  // Transparent portrait margins mean visible bodies make contact within their boxes.
+  const contact=b.size*.84,drop=Math.min(contact*.72,Math.max(b.size*.12,b.y-b.size*.5));
+  const reach=Math.sqrt(Math.max(0,contact*contact-drop*drop));
   return {side:-direction,vx:b.x-direction*reach,vy:b.y-drop};
 }
 function ballisticArc(start,end,clearance){

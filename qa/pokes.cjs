@@ -100,7 +100,7 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
  assert.ok(Math.abs(Math.atan2(start.dy,start.dx)-shot.aim)<1e-8);
  const apex=ballisticPoint(shot.arc,-shot.arc.vy/shot.arc.gravity);
  assert.ok(apex.y<Math.min(start.y,end.y));
- assert.ok(Math.abs(Math.hypot(end.x-b.x,end.y-b.y)-b.size)<b.size*.02);
+ assert.ok(Math.abs(Math.hypot(end.x-b.x,end.y-b.y)-b.size*.84)<b.size*.02);
  const endFrame=stuntFrame(effects.get('cannon'),b,shot.impact,1,w,h,shot);
  assert.ok(shot.direction<0?endFrame.tx+b.size<0:endFrame.tx-b.size>w);
  const early=stuntFrame(effects.get('cannon'),b,shot.impact,.1,w,h,shot);
