@@ -296,18 +296,88 @@ function joint(x,y,a,t,phase,amount){
  const dx=x-px,dy=y-py,c=Math.cos(r),s=Math.sin(r);
  return [px+c*dx-s*dy,py+s*dx+c*dy];
 }
-function drawMesh(entry,rig,t,phase,back){
- const a=rig[0],b=rig[4],v1=a?a[6]*wave(t,a[7],phase):0,v2=b?b[6]*wave(t,b[7],phase+.65):0;
+// Full action beats, authored as anticipation -> exertion -> result -> reset.
+// Channels are main joint, supporting joint, travel x/y, body lean. Motion
+// curves have continuous tangents; intermediate poses do not stop abruptly.
+const beats={
+ work:[[0,0,0,0,0,0],[.12,-.55,-.28,-.23,.14,-.25],[.30,1,.72,.52,-.23,.45],[.44,-.42,.35,.18,.05,-.16],[.59,1,.63,.52,-.20,.45],[.76,.18,.24,.30,-.10,.15],[1,0,0,0,0,0]],
+ offer:[[0,0,0,0,0,0],[.17,-.52,-.28,-.32,.12,-.30],[.45,1,.82,1,-.38,.5],[.62,.83,.65,1,-.28,.38],[.83,-.27,-.12,.2,.07,-.17],[1,0,0,0,0,0]],
+ pull:[[0,0,0,0,0,0],[.18,.8,.52,.55,.16,.44],[.40,-1,-.76,-.75,-.12,-.5],[.58,-.55,-.60,-.64,-.18,-.35],[.8,.4,.28,.14,.08,.18],[1,0,0,0,0,0]],
+ lift:[[0,0,0,0,0,0],[.17,-.57,-.48,-.2,.30,-.25],[.42,1,.95,.65,-.65,.44],[.58,.9,.63,.62,-.46,.33],[.82,-.4,-.28,.16,.20,-.15],[1,0,0,0,0,0]],
+ play:[[0,0,0,0,0,0],[.12,-.68,.32,-.36,.12,-.26],[.27,.95,-.75,.26,-.14,.32],[.42,-.82,.67,-.20,.04,-.25],[.57,1,-.77,.44,-.2,.38],[.73,-.48,.45,-.12,.08,-.16],[.86,.32,-.2,.16,-.07,.1],[1,0,0,0,0,0]],
+ step:[[0,0,0,0,0,0],[.16,-.63,.45,-.28,.24,-.28],[.35,.92,-.82,.52,-.55,.28],[.53,-.72,.92,1,-.08,.25],[.69,.82,-.71,.62,-.36,-.18],[.87,-.4,.28,.17,.10,.12],[1,0,0,0,0,0]],
+ turn:[[0,0,0,0,0,0],[.20,-.7,-.32,-.32,0,-.40],[.45,1,.84,.46,-.10,.58],[.62,.8,.64,.34,-.16,.45],[.84,-.22,-.18,-.08,0,-.15],[1,0,0,0,0,0]],
+ sway:[[0,0,0,0,0,0],[.21,-.72,.48,0,0,0],[.47,1,-.80,0,0,0],[.72,-.54,.43,0,0,0],[1,0,0,0,0,0]],
+ mechanism:[[0,0,0,0,0,0],[.16,-.65,.3,0,0,0],[.39,1,-.75,0,0,0],[.60,.8,-.6,0,0,0],[.81,-.32,.24,0,0,0],[1,0,0,0,0,0]],
+ // Aquatic and winged subjects use coordinated strokes rather than walking.
+ swim:[[0,0,0,0,0,0],[.14,1,-.78,.4,-.35,.35],[.28,-1,.82,.8,-.65,.14],[.43,1,-.78,1,-.15,-.35],[.57,-1,.82,.68,.48,-.42],[.71,1,-.78,.2,.6,.10],[.86,-1,.82,-.35,.26,.38],[1,0,0,0,0,0]],
+ flutter:[[0,0,0,0,0,0],[.12,1,-.85,.20,-.65,.18],[.25,-.88,.83,.48,-1,.3],[.38,1,-.85,.75,-.55,.05],[.50,-.88,.83,.64,-.05,-.24],[.63,1,-.85,.24,-.60,-.25],[.76,-.88,.83,-.34,-.30,.14],[.88,.65,-.58,-.16,-.13,.12],[1,0,0,0,0,0]],
+ material:[[0,0,0,0,0,0],[.4,1,0,0,0,0],[.65,.22,0,0,0,0],[1,0,0,0,0,0]]
+};
+const actionSets={
+ orbit:['pull','work','offer','work','lift','turn','work','work','offer','lift','work','turn','step'],
+ reef:['offer','swim','swim','offer','offer','swim','offer','swim','swim','swim','offer','offer','offer'],
+ cloud:['sway','sway','flutter','sway','sway','sway','sway','flutter','sway','sway','flutter','flutter','sway'],
+ dino:['offer','work','offer','offer','work','offer','work','work','lift','work','offer','offer','work'],
+ moth:['flutter','flutter','flutter','flutter','flutter','flutter','flutter','flutter','flutter','flutter','play','flutter','flutter'],
+ ocean:['swim','swim','swim','swim','swim','swim','swim','swim','swim','swim','swim','swim','material'],
+ koi:Array(13).fill('swim'),
+ frog:['play','play','play','play','play','play','play','play','play','play','play','play','play'],
+ lost:['offer','step','lift','turn','step','pull','work','step','offer','pull','work','work','offer'],
+ opal:Array(13).fill('material'),
+ toast:['step','offer','step','pull','step','work','step','offer','work','offer','play','offer','step'],
+ post:['mechanism','sway','mechanism','flutter','pull','work','flutter','mechanism','material','pull','work','flutter','material'],
+ garden:Array(13).fill('sway'),orchid:Array(13).fill('sway'),lantern:Array(13).fill('sway'),clockwork:Array(13).fill('mechanism'),
+ 'frog-back':Array(13).fill('play'),'toast-back':['step','offer','step','pull','step','work','step','offer','work','offer','play','offer','step'],
+ 'post-back':['mechanism','sway','mechanism','flutter','pull','work','flutter','material','material','pull','work','flutter','material'],
+ ornament:Array(13).fill('material')
+};
+function curve(points,u,col){
+ let i=0;while(i<points.length-2&&u>points[i+1][0])i++;
+ const a=points[i],b=points[i+1],h=b[0]-a[0],v=(u-a[0])/h,m=(b[col]-a[col])/h;
+ const p=points[i-1],n=points[i+2];
+ // Monotone harmonic tangent. Do not overshoot a joint's designed range.
+ const tangent=(x,y)=>x*y>0?2*x*y/(x+y):0;
+ const m0=p?tangent((a[col]-p[col])/(a[0]-p[0]),m):0;
+ const m1=n?tangent(m,(n[col]-b[col])/(n[0]-b[0])):0;
+ return (2*v*v*v-3*v*v+1)*a[col]+(v*v*v-2*v*v+v)*h*m0+(-2*v*v*v+3*v*v)*b[col]+(v*v*v-v*v)*h*m1;
+}
+const travelling=new Set(['orbit','reef','dino','moth','ocean','koi','frog','lost','toast']);
+function choreography(kind,index,t,phase=0){
+ const action=actionSets[kind]?.[index]||'work',pts=beats[action];
+ const speed=action==='play'?3.15:action==='swim'||action==='flutter'?3.4:action==='sway'?4.8:3.9;
+ const period=speed+(index%5)*.12,offset=(phase*.41)%period,u=((t+offset)%period+period)%period/period;
+ const travel=travelling.has(kind)&&action!=='material';
+ const direction=index%2===0?1:-1;
+ const swimming=action==='swim'||action==='flutter';
+ const bump=travel?(swimming?.095:action==='offer'||action==='step'?.085:.048):0;
+ const a=curve(pts,u,1),b=curve(pts,u,2);
+ return {action,u,a,b,dx:curve(pts,u,3)*bump*direction,dy:curve(pts,u,4)*(travel?(swimming?.075:.048):0),
+  lean:curve(pts,u,5)*(travel?.105:0)*direction,
+  energy:Math.max(0,Math.min(1,(Math.abs(a)+Math.abs(b))*.65)),
+  // Full useful action, not constant effect; fire/sparks peak on the work beat.
+  stage:u<.16?'prepare':u<.42?'act':u<.72?'result':'recover'};
+}
+function sourceTransform(x,y,a,b,pose,t,phase,back){
+ const v1=a?a[6]*pose.a*1.15:0,v2=b?b[6]*pose.b*1.15:0;
+ let q=joint(x,y,a,t,phase,v1);q=joint(q[0],q[1],b,t,phase+.65,v2);
+ if(back){const edge=Math.min(x,y,1-x,1-y),d=Math.max(0,Math.min(1,edge/.15)),w=d*d*(3-2*d);return [x+(q[0]-x)*w,y+(q[1]-y)*w]}
+ // Rigid weight shift/lean around the planted feet, accompanied by joint
+ // movement. The canvas/card frame stays fixed.
+ const cx=.5,cy=.78,dx=q[0]-cx,dy=q[1]-cy,c=Math.cos(pose.lean),s=Math.sin(pose.lean);
+ return [cx+c*dx-s*dy+pose.dx,cy+s*dx+c*dy+pose.dy];
+}
+function inverseAction(x,y,a,b,pose,t,phase,back){
+ let sx=x,sy=y;
+ for(let n=0;n<5;n++){const q=sourceTransform(sx,sy,a,b,pose,t,phase,back);sx+=x-q[0];sy+=y-q[1]}
+ return [sx,sy];
+}
+
+function drawMesh(entry,rig,t,phase,back,pose){
+ const a=rig[0],b=rig[4];
  for(let k=0;k<base.length;k+=2){
-  let [x,y]=joint(base[k],base[k+1],a,t,phase,v1);
-  [x,y]=joint(x,y,b,t,phase+.65,v2);
-  // six percent breathing room so limbs cannot run outside card artwork.
-  if(back){
-   const bx=base[k],by=base[k+1],edge=Math.min(bx,by,1-bx,1-by);
-   const q=Math.min(1,edge/.15),w=q*q*(3-2*q);
-   x=bx+(x-bx)*w;y=by+(y-by)*w;
-  }
-  work[k]=(x-.5)*(back?2:1.78); work[k+1]=(.5-y)*(back?2:1.78);
+  const [x,y]=sourceTransform(base[k],base[k+1],a,b,pose,t,phase,back);
+  work[k]=(x-.5)*(back?2:1.56);work[k+1]=(.5-y)*(back?2:1.56);
  }
  gl.bindTexture(gl.TEXTURE_2D,entry.texture);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,work);
  gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
@@ -328,17 +398,16 @@ function inversePoint(x,y,a,b,t,phase){
  }
  return [sx,sy];
 }
-function drawSoftware(entry,rig,t,phase,back,target){
+function drawSoftware(entry,rig,t,phase,back,target,pose){
  if(!cpuCtx)return false;
  if(!entry.pixels){try{entry.pixels=entry.square.getContext('2d').getImageData(0,0,size,size).data}catch(_){return false}}
  const n=Math.max(96,Math.min(192,Math.ceil((target.clientWidth||144)/32)*32));
  if(n!==cpuN){cpuN=n;cpuCanvas.width=cpuCanvas.height=n;cpuFrame=cpuCtx.createImageData(n,n)}
- const a=rig[0],b=rig[4],g=softwareGrid,scale=back?1:.89;
+ const a=rig[0],b=rig[4],g=softwareGrid,scale=back?1:.78;
  for(let gy=0,i=0;gy<=g;gy++)for(let gx=0;gx<=g;gx++,i++){
   const x=(gx/g-.5)/scale+.5,y=(gy/g-.5)/scale+.5;
-  const q=inversePoint(x,y,a,b,t,phase);
-  const edge=Math.min(x,y,1-x,1-y),f=back?Math.max(0,Math.min(1,edge/.15)):1,w=f*f*(3-2*f);
-  inverseX[i]=x+(q[0]-x)*w;inverseY[i]=y+(q[1]-y)*w;
+  const q=pose?inverseAction(x,y,a,b,pose,t,phase,back):inversePoint(x,y,a,b,t,phase);
+  inverseX[i]=q[0];inverseY[i]=q[1];
  }
  const src=entry.pixels,out=cpuFrame.data,side=size-1;
  for(let py=0,j=0;py<n;py++){
@@ -358,9 +427,10 @@ function drawSoftware(entry,rig,t,phase,back,target){
  cpuCtx.putImageData(cpuFrame,0,0);
  return true;
 }
-function effect(c,rig,t,p,back=false){
+function effect(c,rig,t,p,back=false,pose=null){
  const kind=rig[1];if(!kind)return;
- const x=(back?rig[2]:.055+.89*rig[2])*c.canvas.width,y=(back?rig[3]:.055+.89*rig[3])*c.canvas.height;
+ const origin=pose?sourceTransform(rig[2],rig[3],rig[0],rig[4],pose,t,p,back):[rig[2],rig[3]];
+ const x=(back?origin[0]:.11+.78*origin[0])*c.canvas.width,y=(back?origin[1]:.11+.78*origin[1])*c.canvas.height;
  const strength=.5+.5*wave(t,3.7,p);
  c.save();
  function glow(xx,yy,r,alpha,col){const g=c.createRadialGradient(xx,yy,0,xx,yy,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(xx-r,yy-r,r*2,r*2)}
@@ -387,12 +457,33 @@ function effect(c,rig,t,p,back=false){
    for(let n=0;n<count;n++){
     const q=(t*(kind==='sparks'?1.3:.74)+n/count+p*.05)%1,alpha=Math.sin(q*Math.PI);
     const xx=x+direction*q*(kind==='flame'||kind==='spray'?13:7)*Math.sin(1+n*.7),yy=y-q*(kind==='sparks'?13:kind==='popcorn'?15:8);
-    c.globalAlpha=alpha*(kind==='sparks'?.9:.53);
+    c.globalAlpha=alpha*(kind==='sparks'?.9:.53)*(pose?pose.energy:1);
     c.fillStyle=kind==='flame'||kind==='spray'?'#8cfafb':'#ffdb74';c.beginPath();
     c.ellipse(xx,yy,kind==='pancake'?3:1.3,kind==='pancake'?1.5:1.2,n,0,Math.PI*2);c.fill();
    }
  }
  c.restore();
+}
+// Original alternate full-body poses are motion-compensated offline. Each
+// atlas has 72 frames, 8 columns x 9 rows, 160px per cell. Rest-to-rest loop.
+const poseAtlases={
+ 'orbit:0':['orbit-motion.webp','wrench-pull-step-offer'],
+ 'orbit:1':['welder-motion.webp','torch-lower-weld-raise'],
+ 'reef:0':['reef-motion.webp','curl-reach-present-parcel'],
+ 'dino:0':['dino-motion.webp','step-present-burger'],
+ 'dino:8':['pancake-motion.webp','crouch-flip-catch-present'],
+ 'frog:0':['frog-motion.webp','downbeat-sweep-cue'],
+ 'moth:0':['moth-motion.webp','crouch-flutter-lift-lantern']
+};
+const actionAtlasCache=new Map();
+function getActionAtlas(kind,index){
+ const config=poseAtlases[kind+':'+index];if(!config)return null;
+ if(actionAtlasCache.has(config[0]))return actionAtlasCache.get(config[0]);
+ const entry={image:new Image(),name:config[1],ready:false};
+ actionAtlasCache.set(config[0],entry);
+ entry.image.onload=()=>{entry.ready=entry.image.naturalWidth===1280&&entry.image.naturalHeight===1440};
+ entry.image.src='living-actions/'+config[0];
+ return entry;
 }
 const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){const a=active.get(e.target);if(a)a.visible=e.isIntersecting}},{rootMargin:'60px'}):null;
 function tick(now){
@@ -402,12 +493,22 @@ function tick(now){
    if(!canvas.isConnected){observer?.unobserve(canvas);active.delete(canvas);continue}
    if(!a.entry.ready||!a.visible)continue;
    if(reduced.matches&&a.still)continue;
-   const t=(now-a.start)/1000;
+   const t=(now-a.start)/1000,pose=choreography(a.kind,a.index,t,a.phase);
    const ctx=a.ctx;ctx.clearRect(0,0,canvas.width,canvas.height);
-   if(!reduced.matches&&(a.rig[0]||a.rig[4])&&gl&&a.entry.texture){drawMesh(a.entry,a.rig,t,a.phase,a.back);ctx.drawImage(engine,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='articulated'}
-   else if(!reduced.matches&&(a.rig[0]||a.rig[4])&&drawSoftware(a.entry,a.rig,t,a.phase,a.back,canvas)){ctx.drawImage(cpuCanvas,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='software-articulated'}
+   const atlas=a.atlas,hasAtlas=!reduced.matches&&atlas?.ready&&!a.back;
+   if(hasAtlas){
+    const frame=Math.floor(((t+a.phase*.12)%3+3)%3*24)%72;
+    ctx.drawImage(atlas.image,(frame%8)*160,Math.floor(frame/8)*160,160,160,0,0,canvas.width,canvas.height);
+    canvas.dataset.livingFrame='pose-sequence';
+    canvas.dataset.livingPose=String(frame);
+   }
+   else if(!reduced.matches&&(a.rig[0]||a.rig[4])&&gl&&a.entry.texture){drawMesh(a.entry,a.rig,t,a.phase,a.back,pose);ctx.drawImage(engine,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='articulated'}
+   else if(!reduced.matches&&(a.rig[0]||a.rig[4])&&drawSoftware(a.entry,a.rig,t,a.phase,a.back,canvas,pose)){ctx.drawImage(cpuCanvas,0,0,canvas.width,canvas.height);canvas.dataset.livingFrame='software-articulated'}
    else {if(a.back)ctx.drawImage(a.entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(a.entry.square,14,14,size-28,size-28);canvas.dataset.livingFrame=reduced.matches?'still':'effect'}
-   if(!reduced.matches){effect(ctx,a.rig,t,a.phase,a.back);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back);canvas.dataset.livingTime=t.toFixed(3)}
+   if(!reduced.matches){
+    if(!hasAtlas){effect(ctx,a.rig,t,a.phase,a.back,pose);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back)}
+    canvas.dataset.livingTime=t.toFixed(3);canvas.dataset.livingAction=hasAtlas?atlas.name:pose.action;canvas.dataset.livingStage=pose.stage;canvas.dataset.livingProgress=pose.u.toFixed(3);
+   }
    a.still=reduced.matches;
   }
  }
@@ -427,12 +528,12 @@ function mount(img,kind,index,back=false){
   const ctx=canvas.getContext('2d');if(!ctx)return;
   if(back)ctx.drawImage(entry.square,0,0,canvas.width,canvas.height);else ctx.drawImage(entry.square,14,14,size-28,size-28);
   img.replaceWith(canvas);
-  active.set(canvas,{ctx,entry,rig,back,phase:index*1.73,start:performance.now(),visible:true,still:false});observer?.observe(canvas);
+  active.set(canvas,{ctx,entry,rig,back,kind,index,atlas:back?null:getActionAtlas(kind,index),phase:index*1.73,start:performance.now(),visible:true,still:false});observer?.observe(canvas);
   if(!ticker)ticker=requestAnimationFrame(tick);
  };
  if(entry.ready)install();else entry.im.addEventListener('load',install,{once:true});
 }
-window.FGLivingSets={mount,rigs,joint,inversePoint};
+window.FGLivingSets={mount,rigs,joint,inversePoint,choreography,sourceTransform,inverseAction,actionSets,poseAtlases};
 if(typeof SHOP_CARD_BACKS!=='undefined'){
  for(const k of ['frog','toast','post']){
   const item=SHOP_CARD_BACKS.find(x=>x.id==='studio-'+k);if(!item)continue;
