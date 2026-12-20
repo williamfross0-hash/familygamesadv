@@ -134,6 +134,18 @@
    needs 102.7px, so reserve at most four pixels for external vertical padding. */
 @media(max-width:599px) and (orientation:landscape){
  #screen-game[data-piece-type="durak"] #card-hand-dock:not([hidden]){
-  padding-block:2px!important;
+  padding-block:0!important;
+ }
+}
+
+/* The rotated defence card extends below and beside the original attack
+   footprint. Reserve its full painted bounds in every populated pair. */
+#screen-game[data-piece-type="durak"] .durak-pair:has(>.durak-defense){
+ width:calc(var(--durak-w)*1.48);
+ height:calc(var(--durak-h)*1.42);
+}
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="durak"]:has(#castle-table .hearts-seats>.hearts-seat:nth-child(5)):not(:has(#castle-table .hearts-seats>.hearts-seat:nth-child(6))) :is(#castle-table,#card-hand-dock>*){
+  zoom:min(var(--layout-zoom,1),calc(100vw / 1000px),calc(100dvh / 565px))!important;
  }
 }
