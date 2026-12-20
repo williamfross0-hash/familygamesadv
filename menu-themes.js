@@ -61,7 +61,7 @@
    const row=make('div','fg-menu-offer');row.append(swatch(t));const info=make('div');info.append(make('strong','',t.name),make('small','',active?'Equipped':has?'Owned':'Free'));
    const actions=make('div','shop-design-actions');const buy=make('button','castle-action',active?'Active ✓':has?'Apply':'Unlock');buy.type='button';buy.disabled=active;
    buy.onclick=()=>{wallet=loadWallet();if(!equip(wallet,t.id)){paint();return;}saveWallet();updateWalletDisplays();apply();paint();};
-   const test=make('button','preview-button','Preview');test.type='button';test.setAttribute('aria-label','Preview '+t.name);test.onclick=()=>preview(t);actions.append(buy,test);info.append(actions);row.append(info);grid.append(row);
+   const test=make('button','preview-button','Preview');test.type='button';test.setAttribute('aria-label','Preview '+t.name);test.onclick=()=>preview(t);actions.append(buy,test);row.append(info,actions);grid.append(row);
   }
  }
  function addPicker(){if(picker&&!Array.from(picker.options).some(o=>o.value===key)){const option=new Option('Menu themes',key);const target=Array.from(picker.options).find(o=>o.value==='themes');if(target)target.after(option);else picker.add(option);}}
@@ -71,4 +71,42 @@
  const previousCosmetics=applyCosmetics;applyCosmetics=function(...args){const result=previousCosmetics.apply(this,args);apply();return result;};
  new MutationObserver(()=>{if(modal.dataset.section===key)paint();}).observe(modal,{attributes:true,attributeFilter:['data-section']});
  addPicker();apply();
+})();
+
+/* The original catalogs and all registered board sets share item controls.
+   Decoration is idempotent and does not change a button's existing handler,
+   the price, inventory, ownership or disabled state. */
+(()=>{
+ const shop=document.getElementById('modal-shop'),content=document.getElementById('shop-content');
+ if(!shop||!content)return;
+ const roles=[[/^active\b/i,'active'],[/^(equip|apply)$/i,'equip'],[/^unlock\b/i,'unlock'],[/^(try on table|preview)$/i,'preview'],[/^done$/i,'done'],[/^reset purchases and scrapbooks$/i,'reset']];
+ let frame=0;
+ function update(){
+  frame=0;
+  for(const b of shop.querySelectorAll('button')){
+   const role=roles.find(([re])=>re.test(b.textContent.trim()))?.[1];
+   if(role)b.dataset.fgAction=role;
+   else if(b.hasAttribute('data-fg-action'))delete b.dataset.fgAction;
+  }
+  if(shop.dataset.section!=='profile'||shop.classList.contains('hidden'))return;
+  const profile=content.querySelector('[data-shop-section="profile"]');
+  if(!profile||!content.clientHeight)return;
+  // Normal layout is readable at full scale. Only exceptionally short
+  // viewports need proportional fitting; keep every warning and action.
+  profile.style.zoom='1';
+  const cs=getComputedStyle(content);
+  const room=content.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2;
+  let scale=1;
+  for(let i=0;i<4&&room>0;i++){
+   const used=profile.offsetHeight*scale;
+   if(used<=room+1)break;
+   scale*=room/used;profile.style.zoom=String(scale);
+  }
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+ new MutationObserver(schedule).observe(content,{childList:true,subtree:true,characterData:true});
+ new MutationObserver(schedule).observe(shop,{attributes:true,attributeFilter:['class','data-section']});
+ new ResizeObserver(schedule).observe(content);
+ window.addEventListener('resize',schedule);
+ schedule();
 })();
