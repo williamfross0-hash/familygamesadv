@@ -417,3 +417,78 @@
 /* Original photographic surface covers the full physical board. */
 .reversi-board:not([data-aligned-art="scene"]){background:linear-gradient(#13251c18,#131f2538),var(--estate-scene) center/cover!important}
 .reversi-board:not([data-aligned-art="scene"]) .disc-cell:focus-visible,.reversi-board:not([data-aligned-art="scene"]) .disc-cell:not(:disabled):hover{background-color:rgba(255,231,163,.25)!important}
+
+/* Life: compact responsive eight-seat rails, real currency desktop/tablet; phones use exact cash text. */
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total){gap:2px;padding:2px;line-height:1.05}
+#screen-game[data-piece-type="life"] .fg-seat-name{gap:2px;flex-wrap:nowrap}
+#screen-game[data-piece-type="life"] .fg-seat-name strong{line-height:1.05;font-size:clamp(9px,1.25vmin,16px)}
+#screen-game[data-piece-type="life"] .fg-seat-detail{font-size:clamp(9px,1.1vmin,14px);line-height:1.05}
+#screen-game[data-piece-type="life"] .fg-cash-total{font-size:clamp(10px,1.25vmin,18px);line-height:1.05}
+#screen-game[data-piece-type="life"] .fg-bill-tray{width:100%;flex-wrap:nowrap;gap:1px;padding:0 1px 2px;align-items:center}
+#screen-game[data-piece-type="life"] .fg-bill-stack{flex:1 1 0;min-width:0;min-height:0;width:auto;max-width:34px;aspect-ratio:5/8;font-size:clamp(6px,1.9cqw,10px);padding:1px;gap:1px}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total) .fg-seat-name .estate-token{width:clamp(15px,2.8vmin,35px);height:clamp(15px,2.8vmin,35px)}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total){--fg-pet-height-cap:60cqh;gap:1px}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat>.studio-pet{transform:scale(.85);transform-origin:center}
+#screen-game[data-piece-type="life"]:not(.hidden):has(.life-game .fg-board-table){--fg-board-dock-height:clamp(7.5rem,18dvh,11rem)!important}
+#screen-game[data-piece-type="life"] #card-hand-dock:not([hidden]){padding:4px!important;scrollbar-gutter:auto}
+#screen-game[data-piece-type="life"] #card-hand-dock>.castle-panel{box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:3px;min-width:0;width:100%;max-width:100%;margin:0;line-height:1.12}
+#screen-game[data-piece-type="life"] #card-hand-dock>.castle-panel h3{font-size:clamp(11px,1.35vmin,16px);line-height:1.1;margin:0;padding:0;min-width:0;min-height:0!important;overflow-wrap:anywhere}
+#screen-game[data-piece-type="life"] #card-hand-dock .estate-actions{max-height:none;overflow:visible;gap:3px;flex-wrap:wrap}
+#screen-game[data-piece-type="life"] #card-hand-dock .castle-action{font-size:clamp(11px,1.25vmin,14px);line-height:1.1;min-height:25px;padding:3px 5px;white-space:normal}
+#screen-game[data-piece-type="life"] .life-note{font-size:clamp(10px,1.3vmin,15px);white-space:normal;overflow-wrap:anywhere;margin:0;padding:3px}
+#screen-game[data-piece-type="life"] .life-board{border:3px solid #e8d4a0!important}
+#screen-game[data-piece-type="life"] .life-board .estate-space{border-left:1px solid #e9d9b5!important;border-right:1px solid #e9d9b5!important;border-bottom:1px solid #e9d9b5!important;border-top-width:2px!important;border-top-style:solid!important}
+#screen-game[data-piece-type="life"] .life-board .estate-space>small{font-size:clamp(9px,1.4vmin,15px);line-height:1.05;padding:1px 2px;color:#17271d;background:#fff8e8}
+#screen-game[data-piece-type="life"] .life-center{min-height:0;min-width:0;gap:2px}
+@media(max-width:650px),(max-height:550px) and (orientation:landscape){
+#screen-game[data-piece-type="life"]>header{padding:3px 5px!important;gap:3px!important}
+#screen-game[data-piece-type="life"]>header>div,#screen-game[data-piece-type="life"]>header .poke-tools{gap:3px!important}
+#screen-game[data-piece-type="life"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+#screen-game[data-piece-type="life"]>header .poke-tools select:disabled{display:none}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total){display:grid;grid-template:"name name" minmax(0,1fr) "cash detail" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:1px;padding:1px}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-seat-name{grid-area:name}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-cash-total{grid-area:cash;font-size:9px}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-seat-detail{grid-area:detail;font-size:8px}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-bill-tray{display:none}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total):has(>.studio-pet){grid-template:"name name pet" minmax(0,1fr) "cash detail pet" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr) minmax(0,18%)}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet{grid-area:pet}
+#screen-game[data-piece-type="life"] .fg-seat-name strong{font-size:9px}
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total) .fg-seat-name .estate-token{width:14px;height:14px}
+#screen-game[data-piece-type="life"] .life-center:not(:has(.estate-picker)){flex-direction:row;justify-content:space-around;padding:2px}
+#screen-game[data-piece-type="life"] .life-spinner{width:clamp(45px,32%,85px);border-width:2px}
+#screen-game[data-piece-type="life"] .life-center .estate-deed{display:flex;flex-direction:column;min-width:0;max-width:65%;padding:3px;margin:0;font-size:10px;line-height:1.1;gap:2px;overflow-wrap:anywhere}
+#screen-game[data-piece-type="life"] .life-center .estate-deed .estate-square-preview{display:none}
+#screen-game[data-piece-type="life"] .life-center .estate-deed strong{font-size:11px}
+#screen-game[data-piece-type="life"] .life-center .estate-deed small{font-size:9px;line-height:1.1}
+#screen-game[data-piece-type="life"] .estate-picker{padding:2px;width:100%;font-size:10px}
+#screen-game[data-piece-type="life"] .estate-picker>b{font-size:11px;margin:1px}
+#screen-game[data-piece-type="life"] .estate-picker-grid{gap:1px}
+#screen-game[data-piece-type="life"] .estate-picker-grid button{padding:1px;font-size:9px;line-height:1.05}
+#screen-game[data-piece-type="life"] .estate-picker-grid button small{font-size:8px}
+#screen-game[data-piece-type="life"] .estate-picker-grid .estate-token{width:18px;height:18px}
+}
+@media(max-width:650px) and (orientation:portrait){
+#screen-game[data-piece-type="life"] .fg-board-table{grid-template:"left board" minmax(0,1fr) "left right" minmax(0,42cqh)/minmax(82px,28%) minmax(0,1fr)!important;gap:2px}
+#screen-game[data-piece-type="life"] #card-hand-dock:not([hidden]){left:calc(max(82px,28%) + 7px)!important;right:7px!important;width:auto!important;bottom:7px!important;max-width:calc(100% - max(82px,28%) - 14px)!important}
+}
+@media(max-height:550px) and (orientation:landscape){
+#screen-game[data-piece-type="life"]:not(.hidden):has(.life-game .fg-board-table){--fg-board-dock-height:clamp(6rem,31dvh,9rem)!important}
+#screen-game[data-piece-type="life"] .fg-board-table{grid-template:"left board right" minmax(0,1fr)/minmax(105px,1fr) min(100cqh,calc(100cqw - 235px)) minmax(125px,1fr)!important}
+}
+@media(min-width:651px) and (orientation:portrait){
+#screen-game[data-piece-type="life"] .fg-board-table{grid-template:"left board" minmax(0,1fr) "left right" minmax(0,31cqh)/minmax(135px,22%) minmax(0,1fr)!important}
+}
+
+#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total) .fg-bill-stack{max-height:42cqh;aspect-ratio:5/8;min-height:0}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet{max-height:55cqh!important;margin:0!important;align-self:center;min-height:0!important}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet :is(img,canvas,svg){max-height:52cqh!important;max-width:100%!important;object-fit:contain}
+@media(max-height:550px) and (orientation:landscape){
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total){--fg-pet-height-cap:42cqh}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet{max-height:39cqh!important;transform:scale(.75)}
+}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total) .fg-bill-stack{max-height:30cqh}
+#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total) .fg-seat-name{min-height:0;max-height:60cqh}
+@media(min-width:651px) and (min-height:551px) and (orientation:landscape){#screen-game[data-piece-type="life"] .fg-board-table{grid-template:"left board right" minmax(0,1fr)/minmax(130px,1fr) min(100cqh,calc(100cqw - 400px)) minmax(240px,1fr)!important}}
+@media(max-height:550px) and (orientation:landscape){#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total){padding:0;gap:0}#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total) .fg-seat-name{max-height:none}#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet{max-height:32cqh!important}}
+@media(min-width:651px) and (min-height:551px) and (orientation:landscape){#screen-game[data-piece-type="life"] .fg-board-table{grid-template:"left board right" minmax(0,1fr)/minmax(clamp(145px,16vw,250px),1fr) min(100cqh,calc(100cqw - clamp(390px,39vw,560px))) minmax(clamp(220px,19vw,300px),1fr)!important}}
+@media(min-width:651px) and (min-height:551px){#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total){display:grid;grid-template:"name cash" minmax(0,1fr) "bill bill" minmax(0,1fr) "detail detail" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:1px;padding:1px}#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-seat-name{grid-area:name;max-width:100%;min-width:0;max-height:100%}#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-cash-total{grid-area:cash;max-width:100%}#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-bill-tray{grid-area:bill;max-height:100%;min-height:0;padding:0}#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total)>.fg-seat-detail{grid-area:detail;max-width:100%;font-size:clamp(9px,1.05vmin,13px)}#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total):has(>.studio-pet){grid-template:"name cash pet" minmax(0,1fr) "bill bill pet" minmax(0,1fr) "detail detail pet" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr) minmax(0,23%)}#screen-game[data-piece-type="life"] .fg-table-seat.studio-seat:has(.fg-cash-total)>.studio-pet{grid-area:pet}#screen-game[data-piece-type="life"] .fg-table-seat:has(.fg-cash-total) .fg-bill-stack{max-height:26cqh;max-width:30px;line-height:1}}

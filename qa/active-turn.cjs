@@ -14,7 +14,7 @@ assert.match(css,/outline-offset:-4px/);
 assert.match(css,/outline-offset:-3px/);
 assert.doesNotMatch(css,/^\s*(?:width|height|padding|margin|position|display|grid|flex|transform|animation)\s*:/m);
 assert.match(read('table-games.js'),/if\(i===gameState\.turnIndex\)seat\.setAttribute\('aria-current','true'\)/);
-assert.match(read('unlock.js'),/board-left-layout\.css\?v=reversi-coord9"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
+assert.match(read('unlock.js'),/board-left-layout\.css\?v=life-compact10"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
 assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
@@ -338,3 +338,14 @@ assert.match(menuCss,/body\[data-fg-menu-theme\] :is\(#screen-home,#screen-lobby
 assert.doesNotMatch(menuCss,/#screen-game/);
 assert.match(read('unlock.js'),/menu-themes\.css\?v=4.*menu-themes\.js\?v=7/);
 console.log('Menu themes: owned/free/equip/unlock, zero coin deduction, free at zero balance, no duplicate ownership, invalid selection fallback, independent of tabletop.');
+
+const lifeSource=read('life.js');
+const lifeIDs=[...lifeSource.matchAll(/\["(life-photo-[a-z]+)"/g)].map(m=>m[1]);
+assert.equal(lifeIDs.length,10);assert.equal(new Set(lifeIDs).size,10);
+const lifePhotoFS=require('node:fs');
+for(const key of ['home','coast','alpine','canyon','kyoto','victorian','rainforest','deco','fjord','autumn','lunar','milestones']){const bytes=lifePhotoFS.readFileSync('life-photo/'+key+'.webp');assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');}
+assert.match(lifeSource,/life-photo\/milestones\.webp/);
+assert.match(lifeSource,/t\.home\[s\]\?'Home'/);
+assert.match(read('unlock.js'),/life\.js\?v=life-photo2/);
+assert.match(read('unlock.js'),/board-shop\.js\?v=shop-preview2/);
+console.log('Life original photo atlas, ten distinct theme keys, public ownership labels and cache versions checked');
