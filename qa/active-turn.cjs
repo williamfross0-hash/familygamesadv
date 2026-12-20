@@ -384,5 +384,7 @@ assert.match(read('play-design.css'),/\.crib-board\{zoom:\.88!important;align-se
 
 assert.match(durakCompact3,/#tabletop-area\{\s*padding-block:2px!important/);
 
-assert.match(read('unlock.js'),/table-games\.css\?v=whist-compact6/);
+assert.match(read('unlock.js'),/table-games\.css\?v=rummy500-compact1/);
 assert.match(read('table-games.css'),/data-piece-type="germanwhist"\] \.whist-board\{display:flex;flex-direction:row/);
+
+assert.match(read('table-games.css'),/data-piece-type="rummy500"\] #castle-table>\.castle-panel\{display:flex;flex-flow:row wrap/);
