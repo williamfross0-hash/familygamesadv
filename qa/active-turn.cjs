@@ -14,7 +14,7 @@ assert.match(css,/outline-offset:-4px/);
 assert.match(css,/outline-offset:-3px/);
 assert.doesNotMatch(css,/^\s*(?:width|height|padding|margin|position|display|grid|flex|transform|animation)\s*:/m);
 assert.match(read('table-games.js'),/if\(i===gameState\.turnIndex\)seat\.setAttribute\('aria-current','true'\)/);
-assert.match(read('unlock.js'),/board-left-layout\.css\?v=reversi-compact8"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
+assert.match(read('unlock.js'),/board-left-layout\.css\?v=reversi-coord9"><link rel="stylesheet" href="active-turn\.css\?v=4"/);
 assert.match(css,/\.hearts-seat\[aria-current="true"\]/);
 assert.match(css,/\.special-seat\[aria-current="true"\]/);
 assert.match(read('easy-play.js'),/\.hearts-seat, #castle-table \.special-seat/);
@@ -72,12 +72,27 @@ assert.match(layout,/background-origin:content-box/);
 console.log('Chess and Checkers aligned translucent board tint');
 
 const disc=read('disc-games.js');
-assert.match(disc,/if\(!drop\)board\.dataset\.alignedArt=main\.dataset\.cartoonSet\?'scene':'atlas'/);
-assert.match(disc,/alignCell\(board,b,at\)/);
+assert.match(disc,/prepareBoard\(board,main\)/);
+assert.match(disc,/prepareBoard\(board,stage\)/);
+assert.match(disc,/rowLabel\(board,at\)/);
+assert.match(disc,/String\.fromCharCode\(65\+col\)/);
+assert.match(disc,/Math\.floor\(at\/cols\)\+1/);
+assert.match(disc,/reversi-art\//);
+assert.doesNotMatch(disc,/'life-art\//);
+const rvSets=JSON.parse(disc.match(/const reversiMaterials = (\[[^\n]+\]);/)[1]);
+assert.equal(rvSets.length,10);
+assert.equal(new Set(rvSets.map(t=>t[0])).size,10);
+assert.equal(new Set(rvSets.map(t=>t[6])).size,10);
+for(const material of ['felt',...rvSets.map(t=>t[6])]){
+  const bytes=fs.readFileSync(path.join(__dirname,'..','reversi-art',material+'.webp'));
+  assert.equal(bytes.toString('ascii',0,4),'RIFF');
+  assert.equal(bytes.toString('ascii',8,12),'WEBP');
+}
+assert.match(read('board-left-layout.css'),/\.reversi-board \.reversi-coordinate/);
 assert.match(read('scrabble.js'),/--fg-grid-scene.*-road\.webp/);
 assert.match(read('go.js'),/startsWith\('life-art\/'\).*--fg-grid-scene.*-road\.webp/);
 assert.match(read('play-design.css'),/\.disc-board\[data-aligned-art="atlas"\] \.disc-cell/);
-console.log('Reversi aligned atlas, Scrabble and Go continuous theme art');
+console.log('Reversi visible coordinates and original materials, Scrabble and Go continuous theme art');
 
 const gameSource=read('table-games.js');
 const footSource=gameSource.slice(gameSource.indexOf('function chickenFootLayout(t)'),gameSource.indexOf("\n(() => {\n  const doubleName"));
@@ -163,7 +178,7 @@ console.log('Concentration: original emblems use their visible artwork bounds, n
 
 // Disc counter grammar and shared Chat label must preserve the original badge.
 assert.match(disc,/count\+\(count===1\?' disc':' discs'\)/);
-assert.match(read('unlock.js'),/disc-games\.js\?v=reversi-reserve2/);
+assert.match(read('unlock.js'),/disc-games\.js\?v=reversi-material3/);
 assert.doesNotMatch(easy,/node\.textContent='Chat '/);
 assert.match(easy,/chat\.setAttribute\('aria-label','Family chat and game log'\)/);
 console.log('Disc count grammar and single Chat label preserved');
