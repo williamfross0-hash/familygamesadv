@@ -98,3 +98,11 @@
   --piece-width:3.65rem;--piece-height:5.05rem;
  }
 }
+
+/* Before the responsive fitter publishes its first --layout-zoom value,
+   reserve the actual compact viewport instead of flashing an unscaled table. */
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="durak"] :is(#castle-table,#card-hand-dock>*) {
+  zoom:var(--layout-zoom,min(calc(100vw / 1350px),calc(100dvh / 750px)))!important;
+ }
+}
