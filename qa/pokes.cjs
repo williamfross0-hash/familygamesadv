@@ -91,7 +91,8 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
    else{assert.ok(end.tsy<.05&&end.opacity===0,id);}
    let prev=first;for(let k=1;k<=600;k++){const q=stuntFrame(e,b,d,k/600,w,h);assert.ok(Math.hypot(q.vx-prev.vx,q.vy-prev.vy)<Math.max(w,h)/40,id+' continuous visitor');assert.ok(Math.hypot(q.tx-prev.tx,q.ty-prev.ty)<Math.max(w,h)/40,id+' continuous target');prev=q;}
  }
- const c=cannonOrigin(w,h,b);assert.equal(c.d,Math.max(b.x,w-b.x,b.y,h-b.y));
+ const c=cannonOrigin(w,h,b);const padX=Math.min(w/2,b.size*1.22),padY=Math.min(h/2,b.size*1.22),corners=[[padX,padY],[w-padX,padY],[padX,h-padY],[w-padX,h-padY]];
+ assert.ok(Math.abs(c.d-Math.max(...corners.map(([x,y])=>Math.hypot(x-b.x,y-b.y))))<1e-8,'cannon at farthest visible corner'); assert.ok(corners.some(([x,y])=>x===c.x&&y===c.y));
  const d=visitDestination(effects.get('cannon'),b,w,h,1),shot=shotRoute(w,h,b,d);
  const start=ballisticPoint(shot.arc,0),end=ballisticPoint(shot.arc,1);
  assert.ok(Math.hypot(start.x-shot.start.x,start.y-shot.start.y)<1e-8);
@@ -109,7 +110,7 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
  const rad=shot.angle*Math.PI/180,mx=b.size*1.65*.42*shot.flip,my=-b.size*1.65*.22;
  assert.ok(Math.hypot(start.x-(c.x+mx*Math.cos(rad)-my*Math.sin(rad)),start.y-(c.y+mx*Math.sin(rad)+my*Math.cos(rad)))<b.size*.01,'muzzle matches trajectory');
 }
-console.log('Mounted prop approaches, cannon at farthest edge, bubble above-screen exit, spinning knockoff, yo-yo overhead and physical seat replacement passed');
+console.log('Mounted prop approaches, cannon at farthest corner, bubble above-screen exit, spinning knockoff, yo-yo overhead and physical seat replacement passed');
 
 console.log('Ballistic Beep: cannon muzzle aim, upward launch, apex, downward collision and directional knockoff passed');
 
@@ -128,3 +129,11 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
  }
 }
 console.log('All visit travel uses linear distance timing; ballistic curve moves at steady frame distance through impact');
+
+for(const [w,h,size] of [[1920,1080,64],[1024,768,52],[390,844,40],[568,320,40],[1363,936,82]])for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){
+ const b={x:size/2+(w-size)*i/12,y:size/2+(h-size)*j/12,size},c=cannonOrigin(w,h,b),px=Math.min(w/2,size*1.22),py=Math.min(h/2,size*1.22);
+ assert.ok(Math.abs(c.d-Math.max(...[[px,py],[w-px,py],[px,h-py],[w-px,h-py]].map(([x,y])=>Math.hypot(x-b.x,y-b.y))))<1e-8);
+ const shot=shotRoute(w,h,b,null,()=>.5),start=ballisticPoint(shot.arc,0),end=ballisticPoint(shot.arc,1);
+ assert.ok(start.dy<0&&end.dy>0&&Math.hypot(end.x-shot.impact.vx,end.y-shot.impact.vy)<1e-7);
+}
+console.log('Farthest cannon corner verified at all 845 sampled receiver positions across five device viewports');

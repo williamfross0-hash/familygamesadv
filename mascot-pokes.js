@@ -151,13 +151,12 @@ function visitDestination(effect,b,w,h,side){
   return {side,vx:effect.above?b.x:b.x+side*b.size*1.1,vy:effect.above?b.y-b.size:b.y};
 }
 function cannonOrigin(w,h,b){
-  const pad=b.size*1.22,farX=b.x<w/2?w-pad:pad;
-  // If the top/bottom edge is farthest, use its far corner to leave horizontal
-  // space for a genuine arc rather than fire the visitor straight vertically.
-  const choices=[{d:b.x,x:pad,y:b.y,edge:'left'},{d:w-b.x,x:w-pad,y:b.y,edge:'right'},
-    {d:b.y,x:farX,y:pad,edge:'top'},{d:h-b.y,x:farX,y:h-pad,edge:'bottom'}];
-  const c=choices.sort((a,b)=>b.d-a.d)[0];
-  return {...c,x:Math.max(pad,Math.min(w-pad,c.x)),y:Math.max(pad,Math.min(h-pad,c.y))};
+  // All four fully-visible corner centers are candidates. The maximum
+  // Euclidean distance is the farthest point in the inset screen rectangle.
+  const px=Math.min(w/2,b.size*1.22),py=Math.min(h/2,b.size*1.22);
+  const choices=[{x:px,y:py,corner:'top-left'},{x:w-px,y:py,corner:'top-right'},
+    {x:px,y:h-py,corner:'bottom-left'},{x:w-px,y:h-py,corner:'bottom-right'}];
+  return choices.map(c=>({...c,d:Math.hypot(c.x-b.x,c.y-b.y)})).sort((a,b)=>b.d-a.d)[0];
 }
 function cannonImpact(b,direction){
   // Contact the upper incoming-facing quarter of the recipient's footprint.
