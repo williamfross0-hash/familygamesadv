@@ -157,3 +157,9 @@
 #screen-game[data-piece-type="uno"] #table-seats .status-deck .counted-deck{height:18px!important}
 }
 @media(max-width:475px) and (orientation:portrait){#screen-game[data-piece-type="uno"]{--fg-dock-height:clamp(12.5rem,35.5dvh,18rem)!important}}
+
+
+/* Shortest landscape: prevent few-seat auto-enlargement from clipping the dock. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+#screen-game[data-piece-type="uno"] :is(#castle-table .uno-card,#card-hand-dock .uno-card,#castle-table .counted-deck){zoom:min(var(--table-card-scale,1),.85)!important}
+}
