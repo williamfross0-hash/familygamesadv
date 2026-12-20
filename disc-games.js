@@ -82,6 +82,15 @@
         });
         const side=cardElement(layout,'section','','estate-side disc-info');
         cardElement(side,'h3',title);cardElement(side,'small',theme[1]);
+        if(!drop){
+          const remaining=t.cells.filter(value=>!value).length;
+          const reserve=cardElement(side,'div','','disc-reserve');
+          if(remaining){
+            const art=cardElement(reserve,'span','','disc-reserve-art');art.setAttribute('aria-hidden','true');
+            token(art,theme,0);if(remaining>1)token(art,theme,1);
+          }
+          cardElement(reserve,'strong','Reserve · '+remaining+' discs');
+        }
         for(const [i,p] of gameState.players.entries()){
           const row=cardElement(side,'div','','disc-player');row.dataset.backOwner=p.id;token(row,theme,i);
           cardElement(row,'strong',p.name);const count=t.cells.filter(v=>v===i+1).length;cardElement(row,'span',count+(count===1?' disc':' discs'));

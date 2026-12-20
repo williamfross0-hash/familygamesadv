@@ -370,3 +370,25 @@
 @media (max-width:650px) and (orientation:portrait){#screen-game[data-piece-type="scrabble"] .fg-board-table{grid-template-rows:minmax(0,1fr) minmax(0,54cqh)!important}}
 @media (min-width:651px) and (max-width:1024px) and (orientation:portrait){#screen-game[data-piece-type="scrabble"] .fg-board-table{grid-template-rows:minmax(0,1fr) minmax(0,40cqh)!important}}
 @media (max-height:550px) and (orientation:landscape){#screen-game[data-piece-type="scrabble"] .word-side{gap:1px!important;padding:2px!important}}
+
+
+/* Reversi-only shared unused-disc reserve and stable compact controls. */
+@media(max-width:650px),(max-height:550px) and (orientation:landscape){#screen-game[data-piece-type="reversi"][data-piece-type="reversi"]>header{padding:3px 5px!important;gap:3px!important}#screen-game[data-piece-type="reversi"][data-piece-type="reversi"]>header>div,#screen-game[data-piece-type="reversi"][data-piece-type="reversi"]>header .poke-tools{gap:3px!important}#screen-game[data-piece-type="reversi"][data-piece-type="reversi"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}#screen-game[data-piece-type="reversi"]>header .poke-tools select:disabled{display:none}}
+#screen-game[data-piece-type="reversi"] #card-hand-dock:not([hidden]){padding:4px!important;scrollbar-gutter:auto}#screen-game[data-piece-type="reversi"] #card-hand-dock>.castle-panel{box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:3px;min-width:0;width:100%;max-width:100%;margin:0;line-height:1.15}#screen-game[data-piece-type="reversi"] #card-hand-dock>.castle-panel h3{font-size:clamp(11px,1.35vmin,15px);line-height:1.15;margin:0;padding:0;min-width:0;min-height:0!important;max-height:none;overflow-wrap:anywhere}#screen-game[data-piece-type="reversi"] #card-hand-dock>.castle-panel small{font-size:clamp(10px,1.2vmin,13px);line-height:1.15;overflow-wrap:anywhere}#screen-game[data-piece-type="reversi"] .fg-seats-right .disc-info{padding:4px;line-height:1.15;overflow-wrap:anywhere;font-size:clamp(10px,1.35vmin,14px)}#screen-game[data-piece-type="reversi"] .fg-board-table .fg-table-seat.studio-seat{--fg-pet-height-cap:70cqh;gap:2px}
+#screen-game[data-piece-type="reversi"]:not(.hidden):has(.disc-game .fg-board-table){--fg-board-dock-height:clamp(7.5rem,18dvh,11rem)!important}#screen-game[data-piece-type="reversi"] .fg-table-seat.studio-seat>.studio-pet{transform:scale(.91);transform-origin:center} @media(min-width:651px) and (max-width:1024px) and (orientation:portrait){#screen-game[data-piece-type="reversi"] .fg-board-table{grid-template:"left board" minmax(0,1fr) "left right" minmax(0,32cqh) / minmax(120px,22%) minmax(0,1fr)!important;gap:3px}} @media(max-width:650px) and (orientation:portrait){#screen-game[data-piece-type="reversi"] #card-hand-dock:not([hidden]){left:calc(max(82px,28%) + 7px)!important;right:7px!important;width:auto!important;bottom:7px!important;max-width:calc(100% - max(82px,28%) - 14px)!important}}
+#screen-game[data-piece-type="reversi"] #card-hand-dock>.castle-panel p{font-size:clamp(11px,1.45vmin,15px);margin:0;line-height:1.15;overflow-wrap:anywhere}
+#screen-game[data-piece-type="reversi"] .disc-info h3{font-size:clamp(11px,1.6vmin,17px);line-height:1.1;margin:0}
+#screen-game[data-piece-type="reversi"] .disc-info{display:flex;flex-direction:column;gap:4px}
+#screen-game[data-piece-type="reversi"] .disc-reserve{display:flex;align-items:center;gap:6px;font-size:clamp(11px,1.4vmin,15px);font-weight:700}
+#screen-game[data-piece-type="reversi"] .disc-reserve-art{display:flex;align-items:center;gap:1px}
+#screen-game[data-piece-type="reversi"] .disc-reserve-art .disc-piece{width:clamp(20px,3.6vmin,40px);font-size:clamp(10px,1.6vmin,16px);flex:none}
+@media(max-width:650px),(max-height:550px) and (orientation:landscape){
+#screen-game[data-piece-type="reversi"] .disc-reserve-art{display:none}
+#screen-game[data-piece-type="reversi"] .disc-info{gap:2px;padding:3px!important}
+#screen-game[data-piece-type="reversi"] .disc-reserve{font-size:10px}
+}
+@media(max-width:650px) and (orientation:portrait){
+#screen-game[data-piece-type="reversi"] .fg-board-table{grid-template-rows:minmax(0,1fr) minmax(0,44cqh)!important}
+}
+
+@media(min-height:551px) and (max-height:700px) and (orientation:landscape){#screen-game[data-piece-type="reversi"]:not(.hidden):has(.disc-game .fg-board-table){--fg-board-dock-height:clamp(9rem,22dvh,11rem)!important}}
