@@ -78,7 +78,7 @@ for(const id of effects.ids().filter(x=>x!=='visit'))for(const still of [false,t
 for(const id of peeks.ids())for(const still of [false,true])lifecycle(peeks.get(id),still);
 console.log('All visit lifecycles: destination, exact two-second hold, target visibility, drag tracking, reduced motion, cancellation and restoration passed');
 
-const {visitDestination,cannonOrigin,shotRoute,stuntFrame,mountedPokes,physicalPokes}=vm.runInContext('({visitDestination,cannonOrigin,shotRoute,stuntFrame,mountedPokes,physicalPokes})',context);
+const {visitDestination,cannonOrigin,shotRoute,ballisticPoint,cannonImpact,stuntFrame,mountedPokes,physicalPokes}=vm.runInContext('({visitDestination,cannonOrigin,shotRoute,ballisticPoint,cannonImpact,stuntFrame,mountedPokes,physicalPokes})',context);
 for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h*.5,size:50},{x:28,y:28,size:40},{x:w-28,y:h-28,size:40}]){
  for(const id of physicalPokes){
    const e=effects.get(id),d=visitDestination(e,b,w,h,b.x<w/2?1:-1),first=stuntFrame(e,b,d,0,w,h),end=stuntFrame(e,b,d,1,w,h);
@@ -93,6 +93,22 @@ for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h
  }
  const c=cannonOrigin(w,h,b);assert.equal(c.d,Math.max(b.x,w-b.x,b.y,h-b.y));
  const d=visitDestination(effects.get('cannon'),b,w,h,1),shot=shotRoute(w,h,b,d);
- assert.ok(Math.abs(Math.hypot(shot.start.x-c.x,shot.start.y-c.y)-b.size*.52)<1e-8);
+ const start=ballisticPoint(shot.arc,0),end=ballisticPoint(shot.arc,1);
+ assert.ok(Math.hypot(start.x-shot.start.x,start.y-shot.start.y)<1e-8);
+ assert.ok(Math.hypot(end.x-shot.impact.vx,end.y-shot.impact.vy)<1e-8);
+ assert.ok(start.dy<0&&end.dy>0&&shot.arc.gravity>0);
+ assert.ok(Math.abs(Math.atan2(start.dy,start.dx)-shot.aim)<1e-8);
+ const apex=ballisticPoint(shot.arc,-shot.arc.vy/shot.arc.gravity);
+ assert.ok(apex.y<Math.min(start.y,end.y));
+ assert.ok(Math.abs(Math.hypot(end.x-b.x,end.y-b.y)-b.size)<b.size*.02);
+ const endFrame=stuntFrame(effects.get('cannon'),b,shot.impact,1,w,h,shot);
+ assert.ok(shot.direction<0?endFrame.tx+b.size<0:endFrame.tx-b.size>w);
+ const early=stuntFrame(effects.get('cannon'),b,shot.impact,.1,w,h,shot);
+ assert.ok((early.tx-b.x)*shot.direction>0);
+ assert.ok(Math.abs(shot.aim*180/Math.PI-(shot.angle+(shot.flip>0?-27:-153)))<1e-6);
+ const rad=shot.angle*Math.PI/180,mx=b.size*1.65*.42*shot.flip,my=-b.size*1.65*.22;
+ assert.ok(Math.hypot(start.x-(c.x+mx*Math.cos(rad)-my*Math.sin(rad)),start.y-(c.y+mx*Math.sin(rad)+my*Math.cos(rad)))<b.size*.01,'muzzle matches trajectory');
 }
 console.log('Mounted prop approaches, cannon at farthest edge, bubble above-screen exit, spinning knockoff, yo-yo overhead and physical seat replacement passed');
+
+console.log('Ballistic Beep: cannon muzzle aim, upward launch, apex, downward collision and directional knockoff passed');

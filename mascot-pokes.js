@@ -133,21 +133,57 @@ function visitDestination(effect,b,w,h,side){
   return {side,vx:effect.above?b.x:b.x+side*b.size*1.1,vy:effect.above?b.y-b.size:b.y};
 }
 function cannonOrigin(w,h,b){
-  const pad=b.size*1.06;
-  // Distances are to the actual viewport edges; the cannon remains completely visible.
+  const pad=b.size*1.22,farX=b.x<w/2?w-pad:pad;
+  // If the top/bottom edge is farthest, use its far corner to leave horizontal
+  // space for a genuine arc rather than fire the visitor straight vertically.
   const choices=[{d:b.x,x:pad,y:b.y,edge:'left'},{d:w-b.x,x:w-pad,y:b.y,edge:'right'},
-    {d:b.y,x:b.x,y:pad,edge:'top'},{d:h-b.y,x:b.x,y:h-pad,edge:'bottom'}];
+    {d:b.y,x:farX,y:pad,edge:'top'},{d:h-b.y,x:farX,y:h-pad,edge:'bottom'}];
   const c=choices.sort((a,b)=>b.d-a.d)[0];
   return {...c,x:Math.max(pad,Math.min(w-pad,c.x)),y:Math.max(pad,Math.min(h-pad,c.y))};
 }
-function shotRoute(w,h,b,dest){
-  const c=cannonOrigin(w,h,b),dx=dest.vx-c.x,dy=dest.vy-c.y,length=Math.max(1,Math.hypot(dx,dy)),ux=dx/length,uy=dy/length;
-  const start={x:c.x+ux*b.size*.52,y:c.y+uy*b.size*.52};
-  return {cannon:c,start,control:{x:start.x+ux*length*.34,y:start.y+uy*length*.34},angle:Math.atan2(uy,ux)*180/Math.PI+20};
+function cannonImpact(b,direction){
+  // Contact the upper incoming-facing quarter of the recipient's footprint.
+  const drop=Math.min(b.size*.72,Math.max(b.size*.12,b.y-b.size*.5));
+  const reach=Math.sqrt(Math.max(0,b.size*b.size-drop*drop));
+  return {side:-direction,vx:b.x-direction*reach,vy:b.y-drop};
 }
+function ballisticArc(start,end,clearance){
+  // In screen coordinates gravity is positive. Solve once for a parabola that
+  // rises to the apex then accelerates downward into the recipient.
+  const apex=Math.min(start.y,end.y)-clearance;
+  const rise=Math.sqrt(Math.max(0,start.y-apex)),fall=Math.sqrt(Math.max(0,end.y-apex));
+  const gravity=2*(rise+fall)**2,vy=-Math.sqrt(2*gravity*(start.y-apex)),vx=end.x-start.x;
+  return {start,end,apex,gravity,vx,vy};
+}
+function ballisticPoint(arc,t){
+  t=Math.max(0,Math.min(1,t));
+  return {x:arc.start.x+arc.vx*t,y:arc.start.y+arc.vy*t+arc.gravity*t*t/2,
+    dx:arc.vx,dy:arc.vy+arc.gravity*t};
+}
+function shotRoute(w,h,b,dest,random=Math.random){
+  const c=cannonOrigin(w,h,b),direction=b.x>=c.x?1:-1,impact=cannonImpact(b,direction);
+  const end={x:impact.vx,y:impact.vy},desiredClearance=Math.max(b.size*.65,Math.min(h*.24,Math.abs(end.x-c.x)*(.15+.05*random())));
+  const clearanceAt=start=>Math.max(b.size*.12,Math.min(desiredClearance,Math.min(start.y,end.y)-b.size*.55));
+  const flip=direction,scale=b.size*1.65,baseHeading=flip>0?-27:-153;
+  const muzzle={x:scale*.42*flip,y:-scale*.22};
+  let start={x:c.x+muzzle.x,y:c.y+muzzle.y},arc,aim,angle;
+  // Align the muzzle with the initial velocity, including left-facing mirroring.
+  for(let i=0;i<80;i++){
+    arc=ballisticArc(start,end,clearanceAt(start));aim=Math.atan2(arc.vy,arc.vx);angle=aim*180/Math.PI-baseHeading;
+    const r=angle*Math.PI/180;
+    const nx=c.x+muzzle.x*Math.cos(r)-muzzle.y*Math.sin(r),ny=c.y+muzzle.x*Math.sin(r)+muzzle.y*Math.cos(r);
+    start={x:mix(start.x,nx,.35),y:mix(start.y,ny,.35)};
+  }
+  arc=ballisticArc(start,end,clearanceAt(start));aim=Math.atan2(arc.vy,arc.vx);angle=aim*180/Math.PI-baseHeading;
+  return {cannon:c,start,impact,direction,flip,arc,aim,angle,clearance:clearanceAt(start)};
+}
+function cannonPose(shot,recoil=0){
+  return visitPose(shot.cannon.x-Math.cos(shot.aim)*recoil,shot.cannon.y-Math.sin(shot.aim)*recoil,shot.angle)+' scaleX('+shot.flip+')';
+}
+function shotBank(point,direction){return Math.atan2(point.dy,Math.abs(point.dx))*180/Math.PI*.32*direction;}
 function mix(a,b,t){return a+(b-a)*t;}
 function phase(t,a,b){return flightProgress((t-a)/(b-a));}
-function stuntFrame(effect,b,dest,t,w,h){
+function stuntFrame(effect,b,dest,t,w,h,shot){
   const id=effect.id,size=b.size,x=b.x,y=b.y,ride=mountedPokes.has(id);
   const hit=id==='yoyo'?.31:.29,impact=phase(t,0,hit);
   let vx=mix(dest.vx,x,impact),vy=mix(dest.vy,y-(ride?size*.70:0),impact),va=0,vs=1,prop=1;
@@ -158,8 +194,17 @@ function stuntFrame(effect,b,dest,t,w,h){
     const rise=phase(t,.18,.89);ty=mix(y,-size*1.2,rise);
     tx=x+Math.sin(rise*Math.PI*2)*size*.23;ta=Math.sin(rise*Math.PI*2)*10;bubble=true;
     prop=phase(t,0,.17);
-  }else if(id==='twirl'||id==='cannon'){
-    const spin=id==='twirl';
+  }else if(id==='cannon'){
+    // The impact occurs at the end of the arc, with an immediate impulse in
+    // the shot's horizontal direction. No pause or reversal before knock-off.
+    const direction=shot?.direction??(x<w/2?-1:1),u=Math.max(0,Math.min(1,t/.84));
+    const exit=direction<0?-size*1.5:w+size*1.5;
+    tx=mix(x,exit,u);ty=y-size*.85*4*u*(1-u)+size*.55*u*u;
+    ta=direction*540*u;tsx=1+.18*Math.sin(Math.PI*Math.min(1,t/.16));tsy=1-.32*Math.sin(Math.PI*Math.min(1,t/.16));
+    const settle=phase(t,0,.52);vx=mix(dest.vx,x,settle);vy=mix(dest.vy,y,settle);
+    va=shot?shotBank(ballisticPoint(shot.arc,1),direction)*(1-settle):0;
+  }else if(id==='twirl'){
+    const spin=true;
     const push=phase(t,hit,.88),direction=x<w/2?-1:1;
     tx=mix(x,direction<0?-size*1.5:w+size*1.5,push);
     ty=y-Math.sin(push*Math.PI)*size*1.6;ta=direction*(spin?1080:540)*push;
@@ -193,8 +238,9 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const initial=bounds(),size=initial.size;visitor.style.width=visitor.style.height=size+'px';
   const isPoke=effect.kind==='poke',physical=physicalPokes.has(effect.id);
   let lastX=initial.x,lastY=initial.y,side=initial.x<innerWidth/2?1:-1;
-  const location=b=>visitDestination(effect,b,innerWidth,innerHeight,side);
-  const first=location(initial),shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial,first):null;
+  const shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial):null;
+  const location=b=>shot?cannonImpact(b,shot.direction):visitDestination(effect,b,innerWidth,innerHeight,side);
+  const first=location(initial);
   const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
     {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
   const end=path.at(-1);
@@ -203,7 +249,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const rig=reduced?null:attachFlightRig(visitor,effect);
   if(mountedPokes.has(effect.id))rig?.classList.add('fg-mounted-prop');
   const cannon=!reduced&&shot?visitElement(layer,'fg-launch-cannon'):null;
-  if(cannon){visitor.style.opacity='0';cannon.style.width=cannon.style.height=size*1.65+'px';cannon.style.transform=visitPose(shot.cannon.x,shot.cannon.y,shot.angle);}
+  if(cannon){visitor.style.opacity='0';cannon.style.width=cannon.style.height=size*1.65+'px';cannon.style.transform=cannonPose(shot);}
   let string=null;
   function fly(now){
     if(stopped)return;
@@ -211,10 +257,20 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
     const a=path[i-1],b=path[i],fraction=(p-a.offset)/Math.max(.00001,b.offset-a.offset);
     const anchorNow=bounds(),follow=.24+.76*t**12;lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
     const dest=location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
-    const x=a.x+(b.x-a.x)*fraction+(dest.vx-end.x)*weight,y=a.y+(b.y-a.y)*fraction+(dest.vy-end.y)*weight+pose.bob;
-    visitor.style.transform=visitPose(x,y,pose.angle);
-    if(shot){visitor.style.opacity=t<launch?'0':'1';const kick=Math.sin(Math.PI*phase(t,launch,launch+.12))*size*.18,rad=(shot.angle-20)*Math.PI/180;cannon.style.transform=visitPose(shot.cannon.x-Math.cos(rad)*kick,shot.cannon.y-Math.sin(rad)*kick,shot.angle);cannon.style.opacity=String(1-phase(t,.68,.96));}
-    if(body)body.style.transform='rotate('+pose.lean+'deg)';
+    if(shot){
+      const point=ballisticPoint(shot.arc,travel),track=travel*travel*travel;
+      // Drag tracking is a smooth late correction; ordinary flights retain
+      // the exact solved parabola from the visible cannon muzzle.
+      const x=point.x+(dest.vx-shot.impact.vx)*track,y=point.y+(dest.vy-shot.impact.vy)*track;
+      visitor.style.transform=visitPose(x,y,shotBank(point,shot.direction));
+      visitor.style.opacity=t<launch?'0':'1';
+      const kick=Math.sin(Math.PI*phase(t,launch,launch+.12))*size*.18;
+      cannon.style.transform=cannonPose(shot,kick);cannon.style.opacity=String(1-phase(t,.68,.96));
+    }else{
+      const x=a.x+(b.x-a.x)*fraction+(dest.vx-end.x)*weight,y=a.y+(b.y-a.y)*fraction+(dest.vy-end.y)*weight+pose.bob;
+      visitor.style.transform=visitPose(x,y,pose.angle);
+    }
+    if(body)body.style.transform=shot?'':'rotate('+pose.lean+'deg)';
     if(t<1)frame=requestAnimationFrame(fly);
   }
   function settleHold(){
@@ -239,7 +295,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   if(reduced)visitor.hidden=true;else frame=requestAnimationFrame(fly);
   after(pokeImpactMs,()=>{
     cancelAnimationFrame(frame);if(!physical)rig?.remove();cannon?.remove();if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
-    const b=bounds(),{vx,vy}=location(b);visitor.style.transform=visitPose(vx,vy);
+    const b=bounds(),{vx,vy}=location(b);visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
       hide(b.el);
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
@@ -252,7 +308,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
         if(effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);hide(live.el);
-          const q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight);
+          const q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
           visitor.style.width=visitor.style.height=live.size+'px';visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
           if(rig)rig.style.opacity=String(q.prop);
           if(target){target.style.width=target.style.height=live.size+'px';target.style.transform=visitPose(q.tx,q.ty,q.ta)+' scale('+q.tsx+','+q.tsy+')';target.style.opacity=String(q.opacity);}
