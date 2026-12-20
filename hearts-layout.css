@@ -99,3 +99,24 @@
  #screen-game[data-piece-type="hearts"]>header .poke-tools select:disabled{display:none}
 }
 #screen-game[data-piece-type="hearts"] .hearts-seat.studio-seat>.studio-pet{right:5px!important;top:5px!important}
+
+/* Multiplayer has an active recipient selector and social actions, unlike
+   solo. Preserve the physical capture piles on tablets/desktops while making
+   room for the full trick and the fixed, fully accessible hand dock. */
+@media (orientation:landscape) and (min-width:701px) and (max-height:749px){
+ #screen-game[data-piece-type="hearts"]{--fg-dock-height:clamp(6.5rem,22dvh,10rem)!important;--fg-status-height:2.3rem!important}
+ #screen-game[data-piece-type="hearts"]>header{padding:4px 6px!important;gap:4px!important}
+ #screen-game[data-piece-type="hearts"]>header>div{gap:4px!important}
+ #screen-game[data-piece-type="hearts"]>header :is(button,select){font-size:12px!important;min-height:25px!important;padding:3px 6px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="hearts"]>header .poke-tools{gap:4px!important}
+ #screen-game[data-piece-type="hearts"] .tabletop-area{gap:4px!important;padding-block:4px!important}
+ #screen-game[data-piece-type="hearts"] #castle-table>.castle-panel{gap:.2rem!important}
+ #screen-game[data-piece-type="hearts"] .hearts-trick-play>small{line-height:1.03}
+}
+@media (orientation:landscape) and (max-height:400px){
+ #screen-game[data-piece-type="hearts"]{--fg-dock-height:clamp(4.25rem,25dvh,6.5rem)!important}
+ #screen-game[data-piece-type="hearts"]>header{padding:2px 4px!important;gap:2px!important}
+ #screen-game[data-piece-type="hearts"]>header>div,#screen-game[data-piece-type="hearts"]>header .poke-tools{gap:2px!important}
+ #screen-game[data-piece-type="hearts"]>header :is(button,select){font-size:10.5px!important;min-height:22px!important;padding:2px 4px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="hearts"] .tabletop-area{gap:2px!important;padding-block:2px!important}
+}
