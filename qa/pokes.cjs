@@ -77,3 +77,22 @@ function lifecycle(effect,still,cancel=false){
 for(const id of effects.ids().filter(x=>x!=='visit'))for(const still of [false,true]){lifecycle(effects.get(id),still);lifecycle(effects.get(id),still,true);}
 for(const id of peeks.ids())for(const still of [false,true])lifecycle(peeks.get(id),still);
 console.log('All visit lifecycles: destination, exact two-second hold, target visibility, drag tracking, reduced motion, cancellation and restoration passed');
+
+const {visitDestination,cannonOrigin,shotRoute,stuntFrame,mountedPokes,physicalPokes}=vm.runInContext('({visitDestination,cannonOrigin,shotRoute,stuntFrame,mountedPokes,physicalPokes})',context);
+for(const [w,h] of [[1920,1080],[390,844],[568,320]])for(const b of [{x:w*.5,y:h*.5,size:50},{x:28,y:28,size:40},{x:w-28,y:h-28,size:40}]){
+ for(const id of physicalPokes){
+   const e=effects.get(id),d=visitDestination(e,b,w,h,b.x<w/2?1:-1),first=stuntFrame(e,b,d,0,w,h),end=stuntFrame(e,b,d,1,w,h);
+   assert.ok(Math.abs(first.vx-d.vx)<1e-8&&Math.abs(first.vy-d.vy)<1e-8,id+' starts at flight end');
+   assert.ok(Math.abs(end.vx-b.x)<1e-8&&Math.abs(end.vy-b.y)<1e-8,id+' ends at exact seat');
+   if(mountedPokes.has(id))assert.equal(d.vy,b.y-b.size*1.45);
+   if(id==='yoyo'){assert.equal(d.vx,b.x);assert.equal(d.vy,b.size*.53);assert.ok(Math.abs(stuntFrame(e,b,d,.31,w,h).vy-b.y)<1e-8);assert.ok(Math.abs(stuntFrame(e,b,d,.54,w,h).vy-d.vy)<1e-8);}
+   if(id==='bubble')assert.ok(end.ty+b.size*.7<0,id);
+   else if(id==='twirl'||id==='cannon'){assert.ok(end.tx+b.size/2<0||end.tx-b.size/2>w,id);assert.ok(Math.abs(end.ta)>=360);}
+   else{assert.ok(end.tsy<.05&&end.opacity===0,id);}
+   let prev=first;for(let k=1;k<=600;k++){const q=stuntFrame(e,b,d,k/600,w,h);assert.ok(Math.hypot(q.vx-prev.vx,q.vy-prev.vy)<Math.max(w,h)/40,id+' continuous visitor');assert.ok(Math.hypot(q.tx-prev.tx,q.ty-prev.ty)<Math.max(w,h)/40,id+' continuous target');prev=q;}
+ }
+ const c=cannonOrigin(w,h,b);assert.equal(c.d,Math.max(b.x,w-b.x,b.y,h-b.y));
+ const d=visitDestination(effects.get('cannon'),b,w,h,1),shot=shotRoute(w,h,b,d);
+ assert.ok(Math.abs(Math.hypot(shot.start.x-c.x,shot.start.y-c.y)-b.size*.52)<1e-8);
+}
+console.log('Mounted prop approaches, cannon at farthest edge, bubble above-screen exit, spinning knockoff, yo-yo overhead and physical seat replacement passed');

@@ -9,12 +9,12 @@ function makeVisitRegistry(){
     get(id){return entries.get(id)||entries.values().next().value;},ids(){return [...entries.keys()];}};
 }
 // The final Bezier tangent points toward the target from the chosen approach.
-function mascotFlight(w,h,x,y,size,above,random=Math.random){
+function mascotFlight(w,h,x,y,size,above,random=Math.random,route={}){
   const side=x<w/2?1:-1;
-  const ex=above?x:x+side*size*1.1,ey=above?y-size:y;
+  const ex=route.end?.x??(above?x:x+side*size*1.1),ey=route.end?.y??(above?y-size:y);
   const edges=[[-size,h*random()],[w+size,h*random()],[w*random(),-size],[w*random(),h+size]];
-  const [sx,sy]=edges[Math.floor(random()*4)];
-  const c1x=w*(.12+.76*random()),c1y=h*(.12+.76*random());
+  const [sx,sy]=route.start?[route.start.x,route.start.y]:edges[Math.floor(random()*4)];
+  const c1x=route.control?.x??w*(.12+.76*random()),c1y=route.control?.y??h*(.12+.76*random());
   const distance=Math.max(size*1.8,Math.min(w,h)*.2);
   const c2x=ex+(above?0:side*distance),c2y=ey-(above?distance:0);
   const frames=[];let length=0,px=sx,py=sy;
@@ -60,16 +60,19 @@ const jump='translateY(-30%) scale(.96,1.08)';
 const shake=[neutral,'rotate(-15deg)','rotate(15deg)','rotate(-12deg)','rotate(12deg)',neutral];
 const bounce=[neutral,squish,jump,neutral,squish,jump,neutral];
 function poke(id,label,caption,above,play,actionMs=1400){mascotPokes.register(id,{kind:'poke',label,caption,above,play,actionMs});}
-poke('bump','Boop','Booped by',false,s=>{visitorMotion(s,[neutral,'translateX('+(-s.side*35)+'%) rotate('+(-s.side*18)+'deg)',neutral]);targetMotion(s,[neutral,'translateX('+(-s.side*45)+'%) rotate('+(-s.side*120)+'deg)',neutral]);visitBurst(s,['💫','⭐'],9,250);});
-poke('cannon','Beep','Beeped by',false,s=>{const cannon=visitProp(s,'fg-cannon-prop','');cannon.style.backgroundImage='url("mascot-art/social-props.webp")';cannon.style.backgroundSize='400% 400%';cannon.style.backgroundPosition='66.6667% 0%';animateVisit(cannon,[{opacity:0},{opacity:1},{opacity:1},{opacity:0}],s.actionMs);visitorMotion(s,[neutral,'scale(.85) rotate(15deg)',lean,neutral]);toss(s,'fg-visit-projectile','💥');targetMotion(s,[neutral,neutral,...shake]);visitBurst(s,['💥','✨'],14,s.actionMs*.55);});
-poke('drop','Squish','Squished by',true,s=>{visitorMotion(s,[neutral,'translateY(80%)',squish,neutral]);targetMotion(s,[neutral,neutral,squish,squish,neutral]);visitBurst(s,['🌸','✨'],14,400);});
-poke('bubble','Bubble','Bubbled away by',true,s=>{s.layer.classList.add('poke-trick-bubble');s.target?.classList.add('trapped');visitorMotion(s,bounce);targetMotion(s,[neutral,'translateY(-45%) rotate(-12deg)','translateY(-75%) rotate(10deg)',neutral]);visitBurst(s,['🫧','✨'],10,250);});
-poke('twirl','Twirl','Spun silly by',false,s=>{s.layer.classList.add('poke-trick-twirl');s.visitor.classList.add('poke-prop');visitorMotion(s,[neutral,'rotate(360deg)','rotate(720deg)']);targetMotion(s,[neutral,'rotate(-360deg)','rotate(-720deg)']);visitBurst(s,['🎵','✨'],9,200);});
-poke('tada','Ta-da','Upstaged by',false,s=>{s.layer.classList.add('poke-trick-tada');s.visitor.classList.add('poke-prop');visitorMotion(s,[neutral,jump,'scale(1.15) rotate(-18deg)',neutral]);visitBurst(s,['🎊','🎉','⭐'],22,300);});
-poke('ufo','UFO','Beamed up by',true,s=>{s.layer.classList.add('poke-trick-ufo');s.visitor.classList.add('poke-prop');visitorMotion(s,[neutral,'translateY(-25%)',neutral]);targetMotion(s,[neutral,'translateY(-50%) scale(.6)','translateY(-100%) scale(.2)',neutral]);visitBurst(s,['✨','🛸'],10,200);});
-poke('photo','Photo Bomb','Photobombed by',false,s=>{s.layer.classList.add('poke-trick-photo');s.visitor.classList.add('poke-prop');visitorMotion(s,[neutral,lean,'scale(1.18)',neutral]);targetMotion(s,[neutral,'rotate(-12deg) scale(1.12)',neutral]);visitBurst(s,['📸','✨'],9,400);});
-poke('popcorn','Popcorn','Outpopped by',true,s=>{s.layer.classList.add('poke-trick-popcorn');s.visitor.classList.add('poke-prop');visitorMotion(s,bounce);targetMotion(s,[neutral,squish,jump,neutral]);visitBurst(s,['🍿','✨'],22,280);});
-poke('yoyo','Yo-yo','Taken for a spin by',true,s=>{s.layer.classList.add('poke-trick-yoyo');s.visitor.classList.add('poke-prop');visitorMotion(s,[neutral,'translateY(70%) rotate(180deg)','translateY(-15%) rotate(360deg)',neutral]);targetMotion(s,[neutral,squish,jump,neutral]);visitBurst(s,['💧','💫'],13,400);});
+// Each large stunt owns the entire mounted approach and contact animation.
+const mountedPokes=new Set(['twirl','tada','ufo','photo','popcorn']);
+const physicalPokes=new Set(['bump','cannon','drop','bubble','twirl','tada','ufo','photo','popcorn','yoyo']);
+poke('bump','Boop','Booped by',true,s=>visitBurst(s,['💫','⭐'],7,340),1500);
+poke('cannon','Beep','Beeped by',true,s=>visitBurst(s,['💥','✨'],10,300),1750);
+poke('drop','Squish','Squished by',true,s=>visitBurst(s,['🌸','✨'],10,340),1500);
+poke('bubble','Bubble','Bubbled away by',true,s=>visitBurst(s,['🫧','✨'],7,200),2200);
+poke('twirl','Twirl','Spun silly by',true,s=>visitBurst(s,['🎵','✨'],8,350),2000);
+poke('tada','Ta-da','Upstaged by',true,s=>visitBurst(s,['🎊','🎉','⭐'],16,350),1650);
+poke('ufo','UFO','Beamed up by',true,s=>visitBurst(s,['✨','⭐'],10,350),1650);
+poke('photo','Photo Bomb','Photobombed by',true,s=>visitBurst(s,['📸','✨'],10,350),1650);
+poke('popcorn','Popcorn','Outpopped by',true,s=>visitBurst(s,['🍿','✨'],18,350),1650);
+poke('yoyo','Yo-yo','Taken for a spin by',true,s=>visitBurst(s,['💧','💫'],9,650),2200);
 poke('lightning','Lightning Bolt','Zapped by',false,s=>{visitorMotion(s,[neutral,'rotate(20deg)',lean,neutral]);toss(s,'fg-visit-bolt','⚡');targetMotion(s,[neutral,neutral,...shake]);visitBurst(s,['⚡','✨'],12,s.actionMs*.55);});
 poke('gem-grenade','Gem Grenade','Bedazzled by',false,s=>{visitorMotion(s,[neutral,'rotate(25deg)','rotate(-25deg)',neutral]);toss(s,'poke-grenade','',true);targetMotion(s,[neutral,neutral,squish,jump,neutral]);visitBurst(s,['💎','✨','💠'],24,s.actionMs*.55);},1700);
 const peekSpecs=[
@@ -85,13 +88,13 @@ const peekSpecs=[
  ['You got me laughing!',['😂','🤣'],shake],
  ['That made my day!',['🌞','💛'],[neutral,jump,'scale(1.2)',neutral]]];
 for(const [phrase,icons,frames] of peekSpecs)mascotPeeks.register(phrase,{kind:'peek',label:phrase,caption:phrase,actionMs:1400,play(s){visitorMotion(s,frames);visitBurst(s,icons,9,250);}});
-for(const [phrase,cls] of [['For You!!!','gift-cocktail'],['HUG','gift-roses']])mascotPeeks.register(phrase,{label:phrase,caption:phrase,actionMs:1600,play(s){visitorMotion(s,[neutral,lean,'translateX('+(-s.side*12)+'%) rotate('+(-s.side*12)+'deg)',neutral]);toss(s,cls,'',false,true);visitBurst(s,['💗','✨'],12,s.actionMs*.55);}});
+for(const [phrase,cls] of [['For You!!!','gift-cocktail'],['HUG','gift-roses']])mascotPeeks.register(phrase,{kind:'peek',label:phrase,caption:phrase,actionMs:1600,play(s){visitorMotion(s,[neutral,lean,'translateX('+(-s.side*12)+'%) rotate('+(-s.side*12)+'deg)',neutral]);toss(s,cls,'',false,true);visitBurst(s,['💗','✨'],12,s.actionMs*.55);}});
 // The flight rig has independent body and prop tracks. The body is never blurred
 // or resampled into a low-resolution screenshot. Animal art uses its native animated WebP.
 const visitAnimals=new Set(['fox','dragon','cat','penguin','bee','octopus','rabbit','turtle','bat','kangaroo','crab','dolphin','butterfly']);
 const flightRig={
   bump:{bank:17,bob:7,cycle:2},cannon:{bank:6,bob:3,cycle:2},
-  drop:{bank:7,bob:5,cycle:2},bubble:{bank:8,bob:12,cycle:3,sprite:[3,3]},
+  drop:{bank:7,bob:5,cycle:2},bubble:{bank:8,bob:12,cycle:3},
   twirl:{bank:18,bob:5,cycle:3,sprite:[2,2]},tada:{bank:10,bob:8,cycle:2,sprite:[3,2]},
   ufo:{bank:6,bob:4,cycle:2,sprite:[1,3]},photo:{bank:5,bob:4,cycle:2,sprite:[0,3]},
   popcorn:{bank:10,bob:10,cycle:4,sprite:[2,3]},yoyo:{bank:12,bob:14,cycle:3,sprite:[1,2]},
@@ -123,6 +126,59 @@ function attachFlightRig(visitor,effect){
   prop.style.backgroundPosition=(r.sprite[0]*100/3)+'% '+(r.sprite[1]*100/3)+'%';
   return prop;
 }
+// Prop contact is computed in screen coordinates rather than by fading a stationary target.
+function visitDestination(effect,b,w,h,side){
+  if(effect.id==='yoyo')return {side,vx:b.x,vy:b.size*.53};
+  if(mountedPokes.has(effect.id))return {side,vx:b.x,vy:b.y-b.size*1.45};
+  return {side,vx:effect.above?b.x:b.x+side*b.size*1.1,vy:effect.above?b.y-b.size:b.y};
+}
+function cannonOrigin(w,h,b){
+  const pad=b.size*1.06;
+  // Distances are to the actual viewport edges; the cannon remains completely visible.
+  const choices=[{d:b.x,x:pad,y:b.y,edge:'left'},{d:w-b.x,x:w-pad,y:b.y,edge:'right'},
+    {d:b.y,x:b.x,y:pad,edge:'top'},{d:h-b.y,x:b.x,y:h-pad,edge:'bottom'}];
+  const c=choices.sort((a,b)=>b.d-a.d)[0];
+  return {...c,x:Math.max(pad,Math.min(w-pad,c.x)),y:Math.max(pad,Math.min(h-pad,c.y))};
+}
+function shotRoute(w,h,b,dest){
+  const c=cannonOrigin(w,h,b),dx=dest.vx-c.x,dy=dest.vy-c.y,length=Math.max(1,Math.hypot(dx,dy)),ux=dx/length,uy=dy/length;
+  const start={x:c.x+ux*b.size*.52,y:c.y+uy*b.size*.52};
+  return {cannon:c,start,control:{x:start.x+ux*length*.34,y:start.y+uy*length*.34},angle:Math.atan2(uy,ux)*180/Math.PI+20};
+}
+function mix(a,b,t){return a+(b-a)*t;}
+function phase(t,a,b){return flightProgress((t-a)/(b-a));}
+function stuntFrame(effect,b,dest,t,w,h){
+  const id=effect.id,size=b.size,x=b.x,y=b.y,ride=mountedPokes.has(id);
+  const hit=id==='yoyo'?.31:.29,impact=phase(t,0,hit);
+  let vx=mix(dest.vx,x,impact),vy=mix(dest.vy,y-(ride?size*.70:0),impact),va=0,vs=1,prop=1;
+  let tx=x,ty=y,ta=0,tsx=1,tsy=1,opacity=1,bubble=false;
+  if(id==='bubble'){
+    // Enclose the resident in the transparent bubble first; drift entirely beyond the top edge.
+    vx=x;vy=mix(dest.vy,y,phase(t,.65,1));
+    const rise=phase(t,.18,.89);ty=mix(y,-size*1.2,rise);
+    tx=x+Math.sin(rise*Math.PI*2)*size*.23;ta=Math.sin(rise*Math.PI*2)*10;bubble=true;
+    prop=phase(t,0,.17);
+  }else if(id==='twirl'||id==='cannon'){
+    const spin=id==='twirl';
+    const push=phase(t,hit,.88),direction=x<w/2?-1:1;
+    tx=mix(x,direction<0?-size*1.5:w+size*1.5,push);
+    ty=y-Math.sin(push*Math.PI)*size*1.6;ta=direction*(spin?1080:540)*push;
+    const crush=phase(t,hit-.08,hit);tsx=1+.20*crush*(1-push);tsy=1-.38*crush*(1-push);
+    vy=mix(vy,y,phase(t,.63,1));va=spin?360*phase(t,hit,.65):0;prop=1-phase(t,.60,.82);
+  }else if(id==='yoyo'){
+    const down=t<=hit?impact:t<.54?1-phase(t,hit,.54):phase(t,.54,.88);
+    vx=x;vy=mix(dest.vy,y,down);va=Math.sin(down*Math.PI)*24;prop=1-phase(t,.84,1);
+    const compress=phase(t,hit-.08,hit+.09);tsx=1+.26*compress;tsy=1-.96*compress;ty=y+size*.46*compress;opacity=1-phase(t,.43,.56);
+  }else{
+    const compress=phase(t,hit-.1,.58);
+    tsx=1+.28*compress;tsy=Math.max(.035,1-.965*compress);ty=y+size*.47*compress;
+    opacity=1-phase(t,.58,.69);
+    vy=mix(vy,y,phase(t,.62,1));
+    if(!ride)vs=1-.10*Math.sin(phase(t,hit,.7)*Math.PI);
+    prop=1-phase(t,.60,.84);
+  }
+  return {vx,vy,va,vs,prop,tx,ty,ta,tsx,tsy,opacity,bubble};
+}
 // The anchor is a function so a redraw or drag during flight resolves to the current mascot.
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{}}){
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit';
@@ -135,27 +191,35 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const stop=()=>{if(stopped)return;stopped=true;timers.forEach(clearTimeout);cancelAnimationFrame(frame);hiddenTargets.forEach(el=>el.classList.remove('fg-visit-hidden'));layer.remove();onDone();};
   const bounds=()=>{const el=anchor?.(),r=el?.getBoundingClientRect();return r?.width?{el,x:r.left+r.width/2,y:r.top+r.height/2,size:r.width}:{el:null,x:innerWidth/2,y:innerHeight*.5,size:52};};
   const initial=bounds(),size=initial.size;visitor.style.width=visitor.style.height=size+'px';
-  const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above);
-  const end=path.at(-1),isPoke=effect.kind==='poke';
+  const isPoke=effect.kind==='poke',physical=physicalPokes.has(effect.id);
+  let lastX=initial.x,lastY=initial.y,side=initial.x<innerWidth/2?1:-1;
+  const location=b=>visitDestination(effect,b,innerWidth,innerHeight,side);
+  const first=location(initial),shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial,first):null;
+  const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
+    {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
+  const end=path.at(-1);
   const reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body=visitor.querySelector('img'),restoreArt=motionPortrait(visitor,pet,!reduced);
   const rig=reduced?null:attachFlightRig(visitor,effect);
-  let lastX=initial.x,lastY=initial.y,side=initial.x<innerWidth/2?1:-1;
-  function location(b){return {side,vx:effect.above?b.x:b.x+side*b.size*1.1,vy:effect.above?b.y-b.size:b.y};}
+  if(mountedPokes.has(effect.id))rig?.classList.add('fg-mounted-prop');
+  const cannon=!reduced&&shot?visitElement(layer,'fg-launch-cannon'):null;
+  if(cannon){visitor.style.opacity='0';cannon.style.width=cannon.style.height=size*1.65+'px';cannon.style.transform=visitPose(shot.cannon.x,shot.cannon.y,shot.angle);}
+  let string=null;
   function fly(now){
     if(stopped)return;
-    const t=Math.min(1,(now-start)/pokeImpactMs),p=flightProgress(t),j=path.findIndex(f=>f.offset>=p),i=Math.max(1,j<0?path.length-1:j);
+    const t=Math.min(1,(now-start)/pokeImpactMs),launch=shot ? .13 : 0,travel=Math.max(0,(t-launch)/(1-launch)),p=shot?1-(1-travel)**2:flightProgress(travel),j=path.findIndex(f=>f.offset>=p),i=Math.max(1,j<0?path.length-1:j);
     const a=path[i-1],b=path[i],fraction=(p-a.offset)/Math.max(.00001,b.offset-a.offset);
     const anchorNow=bounds(),follow=.24+.76*t**12;lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
     const dest=location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
     const x=a.x+(b.x-a.x)*fraction+(dest.vx-end.x)*weight,y=a.y+(b.y-a.y)*fraction+(dest.vy-end.y)*weight+pose.bob;
     visitor.style.transform=visitPose(x,y,pose.angle);
+    if(shot){visitor.style.opacity=t<launch?'0':'1';const kick=Math.sin(Math.PI*phase(t,launch,launch+.12))*size*.18,rad=(shot.angle-20)*Math.PI/180;cannon.style.transform=visitPose(shot.cannon.x-Math.cos(rad)*kick,shot.cannon.y-Math.sin(rad)*kick,shot.angle);cannon.style.opacity=String(1-phase(t,.68,.96));}
     if(body)body.style.transform='rotate('+pose.lean+'deg)';
     if(t<1)frame=requestAnimationFrame(fly);
   }
   function settleHold(){
-    target?.remove();rig?.remove();restoreArt?.();visitor.classList.remove('poke-prop');
-    body?.getAnimations?.().forEach(a=>a.cancel());if(body)body.style.transform='';
+    target?.remove();rig?.remove();string?.remove();cannon?.remove();restoreArt?.();visitor.classList.remove('poke-prop');
+    visitor.style.opacity='1';body?.getAnimations?.().forEach(a=>a.cancel());if(body)body.style.transform='';
     // Clear effect-only decorations, so the replacement pose remains crisp and still.
     layer.className='poke-layer fg-mascot-visit fg-visit-hold';
     if(isPoke)for(const prop of layer.querySelectorAll('.fg-visit-prop'))prop.remove();
@@ -174,16 +238,29 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const start=performance.now();
   if(reduced)visitor.hidden=true;else frame=requestAnimationFrame(fly);
   after(pokeImpactMs,()=>{
-    cancelAnimationFrame(frame);rig?.remove();if(body)body.style.transform='';visitor.hidden=false;
+    cancelAnimationFrame(frame);if(!physical)rig?.remove();cannon?.remove();if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);visitor.style.transform=visitPose(vx,vy);
     if(isPoke&&b.el){
       hide(b.el);
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
     }
-    const scene={layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size,actionMs:effect.actionMs,after};
+    const scene={layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size:b.size,actionMs:effect.actionMs,after};
     if(!reduced){
       effect.play(scene);
-      if(isPoke){
+      if(isPoke&&physical){
+        const bubble=effect.id==='bubble'&&target?visitElement(target,'fg-target-bubble'):null;
+        if(effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
+        const actionStart=performance.now();
+        const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);hide(live.el);
+          const q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight);
+          visitor.style.width=visitor.style.height=live.size+'px';visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
+          if(rig)rig.style.opacity=String(q.prop);
+          if(target){target.style.width=target.style.height=live.size+'px';target.style.transform=visitPose(q.tx,q.ty,q.ta)+' scale('+q.tsx+','+q.tsy+')';target.style.opacity=String(q.opacity);}
+          if(bubble){bubble.style.opacity=String(q.prop);bubble.style.transform='scale('+(.75+.25*q.prop)+')';}
+          if(string){string.style.left=live.x+'px';string.style.top='0';string.style.height=Math.max(0,q.vy+live.size*.4)+'px';string.style.opacity=String(q.prop);}
+          if(t<1)frame=requestAnimationFrame(perform);
+        };frame=requestAnimationFrame(perform);
+      }else if(isPoke){
         // Let the trick finish before the displaced mascot exits and the visitor takes its place.
         if(target)target.animate([{opacity:1,offset:0},{opacity:1,offset:.57},{opacity:0,offset:.82},{opacity:0,offset:1}],{duration:effect.actionMs,fill:'both',easing:'linear'});
         const actionStart=performance.now();

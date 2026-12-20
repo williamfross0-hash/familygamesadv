@@ -465,3 +465,13 @@
 .fg-flight-attachment.flight-bubble{inset:-10%;opacity:.65}
 .fg-flight-attachment.flight-photo,.fg-flight-attachment.flight-gem-grenade,.fg-flight-attachment.flight-For-You---,.fg-flight-attachment.flight-HUG{inset:40% -15% 0 40%}
 .fg-visit-hold .poke-visitor img{transform:none!important;will-change:auto}
+
+/* Mounted visitors stand on the real prop. The prop travels with the rider. */
+.fg-flight-attachment.fg-mounted-prop{inset:60% -12% -54%;z-index:0}
+.fg-mascot-visit .poke-visitor:has(.fg-mounted-prop)>img{position:relative;z-index:1}
+.fg-flight-attachment.flight-yoyo{inset:57% 5% -47%;z-index:0}
+.fg-launch-cannon{position:absolute;left:0;top:0;background:url("mascot-art/social-props.webp") no-repeat 66.6667% 0%;background-size:400% 400%;pointer-events:none;z-index:1;will-change:transform}
+.fg-target-bubble{position:absolute;inset:-17%;background:url("mascot-art/social-props.webp") no-repeat 100% 100%;background-size:400% 400%;z-index:2;pointer-events:none;opacity:0}
+.fg-yoyo-string{position:absolute;width:2px;background:linear-gradient(90deg,#664b26,#f8e3ad,#674d30);transform:translateX(-50%);z-index:0;pointer-events:none}
+.fg-mascot-visit .poke-visitor{z-index:2}
+.fg-mascot-visit .poke-balloon{z-index:6}
