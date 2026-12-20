@@ -364,12 +364,12 @@ function sourceTransform(x,y,a,b,pose,t,phase,back){
  if(back){const edge=Math.min(x,y,1-x,1-y),d=Math.max(0,Math.min(1,edge/.15)),w=d*d*(3-2*d);return [x+(q[0]-x)*w,y+(q[1]-y)*w]}
  // Rigid weight shift/lean around the planted feet, accompanied by joint
  // movement. The canvas/card frame stays fixed.
- const cx=.5,cy=.78,dx=q[0]-cx,dy=q[1]-cy,c=Math.cos(pose.lean),s=Math.sin(pose.lean);
+ const cx=.5,cy=.78,dx=q[0]-cx,dy=q[1]-cy,c=pose.cos??Math.cos(pose.lean),s=pose.sin??Math.sin(pose.lean);
  return [cx+c*dx-s*dy+pose.dx,cy+s*dx+c*dy+pose.dy];
 }
 function inverseAction(x,y,a,b,pose,t,phase,back){
  let sx=x,sy=y;
- for(let n=0;n<5;n++){const q=sourceTransform(sx,sy,a,b,pose,t,phase,back);sx+=x-q[0];sy+=y-q[1]}
+ for(let n=0;n<4;n++){const q=sourceTransform(sx,sy,a,b,pose,t,phase,back);sx+=x-q[0];sy+=y-q[1]}
  return [sx,sy];
 }
 
@@ -401,7 +401,7 @@ function inversePoint(x,y,a,b,t,phase){
 function drawSoftware(entry,rig,t,phase,back,target,pose){
  if(!cpuCtx)return false;
  if(!entry.pixels){try{entry.pixels=entry.square.getContext('2d').getImageData(0,0,size,size).data}catch(_){return false}}
- const n=Math.max(96,Math.min(192,Math.ceil((target.clientWidth||144)/32)*32));
+ const n=Math.max(96,Math.min(192,Math.round((target.clientWidth||144)/32)*32));
  if(n!==cpuN){cpuN=n;cpuCanvas.width=cpuCanvas.height=n;cpuFrame=cpuCtx.createImageData(n,n)}
  const a=rig[0],b=rig[4],g=softwareGrid,scale=back?1:.78;
  for(let gy=0,i=0;gy<=g;gy++)for(let gx=0;gx<=g;gx++,i++){
@@ -494,6 +494,7 @@ function tick(now){
    if(!a.entry.ready||!a.visible)continue;
    if(reduced.matches&&a.still)continue;
    const t=(now-a.start)/1000,pose=choreography(a.kind,a.index,t,a.phase);
+   pose.cos=Math.cos(pose.lean);pose.sin=Math.sin(pose.lean);
    const ctx=a.ctx;ctx.clearRect(0,0,canvas.width,canvas.height);
    const atlas=a.atlas,hasAtlas=!reduced.matches&&atlas?.ready&&!a.back;
    if(!reduced.matches&&a.kind==='ornament'){
@@ -515,6 +516,12 @@ function tick(now){
     if(!hasAtlas){effect(ctx,a.rig,t,a.phase,a.back,pose);if(a.rig[5])effect(ctx,[null,a.rig[5],a.rig[6],a.rig[7]],t,a.phase+1,a.back)}
     canvas.dataset.livingTime=t.toFixed(3);canvas.dataset.livingAction=hasAtlas?atlas.name:a.kind==='ornament'?'pendulum-reflection':pose.action;const progress=hasAtlas?(Number(canvas.dataset.livingPose)/72):pose.u;canvas.dataset.livingStage=progress<.16?'prepare':progress<.42?'act':progress<.72?'result':'recover';canvas.dataset.livingProgress=progress.toFixed(3);
    }
+   if(!reduced.matches){
+    if(a.lastRendered){const gap=now-a.lastRendered;a.cadenceTotal=(a.cadenceTotal||0)+gap;a.cadenceMax=Math.max(a.cadenceMax||0,gap);a.cadenceCount=(a.cadenceCount||0)+1;
+     if(a.cadenceCount>=15){canvas.dataset.livingFps=(1000*a.cadenceCount/a.cadenceTotal).toFixed(1);canvas.dataset.livingMaxGap=a.cadenceMax.toFixed(1);a.cadenceTotal=a.cadenceCount=a.cadenceMax=0}
+    }
+    a.lastRendered=now;
+   }else a.lastRendered=0;
    a.still=reduced.matches;
   }
  }
