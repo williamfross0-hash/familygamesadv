@@ -154,7 +154,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ["Gem Grenade · Bedazzled by", "Approach beside the recipient, toss a gem grenade in an arc, and scatter sparkling gems."],
   ["Lightning Bolt · Zapped by", "Approach beside the recipient, cast a lightning bolt, and send sparks flying."],
   ["Yo-yo · Taken for a spin by", "Approach from above, spin and bounce with a playful splash."],
-  ["How long visits last", "Every Peek and Poke uses a random five-second flight path, then performs its full action, then displays a speech bubble for two seconds. Above-target actions approach from above; other actions approach beside the recipient. With reduced motion enabled the same timing is preserved without movement."],
+  ["How long visits last", "Every Peek and Poke uses a random five-second flight path, then performs its full action, then displays a speech bubble for two seconds. During a Poke’s hold the visiting mascot sits in the targeted mascot’s exact position; the targeted mascot is hidden until the hold ends, then returns. Peeks leave the original mascot visible. Above-target actions approach from above; other actions approach beside the recipient. With reduced motion enabled the same timing is preserved without movement."],
   ["Block Popups", "Open Block Popups. Check Block incoming Pokes or Block incoming Peeks to stop that type immediately. Clear a box to receive it again. You can still send both. Your profile remembers the settings."],
   ["Winner medals", "Open Scrapbook to replay an earned medal. In the seven-second winner scene the medal rises first. Confetti, petals or balloons in their themed scenes start at 0.65 seconds and clear before the scene closes."],
   [

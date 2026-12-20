@@ -457,3 +457,11 @@
 .fg-visit-bolt{filter:drop-shadow(0 0 5px #81d7ff)}
 .fg-visit-particle{z-index:4}
 @media(prefers-reduced-motion:reduce){.fg-local-mascot img{animation:none!important}}
+
+/* Visit body, action props and position are independent compositor tracks. */
+.fg-mascot-visit :is(.poke-visitor,.poke-roller){filter:none;will-change:transform;isolation:isolate}
+.fg-mascot-visit :is(.poke-visitor,.poke-roller) img{display:block;width:100%;height:100%;object-fit:contain;animation:none!important;transform-origin:50% 58%;will-change:transform}
+.fg-flight-attachment{position:absolute;pointer-events:none;inset:40% -10% -23%;background:url("mascot-art/social-props.webp") no-repeat;background-size:400% 400%;z-index:1}
+.fg-flight-attachment.flight-bubble{inset:-10%;opacity:.65}
+.fg-flight-attachment.flight-photo,.fg-flight-attachment.flight-gem-grenade,.fg-flight-attachment.flight-For-You---,.fg-flight-attachment.flight-HUG{inset:40% -15% 0 40%}
+.fg-visit-hold .poke-visitor img{transform:none!important;will-change:auto}

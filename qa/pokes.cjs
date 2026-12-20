@@ -44,3 +44,36 @@ for(const kind of ['bird','flying-insect','crawl'])for(let i=0;i<52;i++){
  for(let k=1;k<points.length;k++){assert.ok(Math.abs(points[k][2]-points[k-1][2])<25);assert.ok(Math.abs(points[k][0])<=28);assert.ok(Math.abs(points[k][1])<=30);}
 }
 console.log('All action callbacks, one-time coin receipt, and continuous creature loops passed');
+
+const {flightProgress,flightBody,startMascotVisit}=vm.runInContext('({flightProgress,flightBody,startMascotVisit})',context);
+for(const registry of [effects,peeks])for(const id of registry.ids().filter(x=>x!=='visit')){
+ const effect=registry.get(id);
+ assert.equal(flightProgress(0),0);assert.equal(flightProgress(1),1);
+ let previous=flightBody(effect,0);
+ for(let i=1;i<=300;i++){const t=i/300,next=flightBody(effect,t);assert.ok(Math.abs(next.angle-previous.angle)<3,id);assert.ok(Math.abs(next.bob-previous.bob)<3,id);previous=next;}
+ assert.ok(Math.abs(previous.angle)<1e-8&&Math.abs(previous.bob)<1e-8,id);
+}
+function lifecycle(effect,still,cancel=false){
+ let clock=0,seq=0;const jobs=new Map(),frames=new Map();
+ const queue=(fn,ms)=>{jobs.set(++seq,{fn,at:clock+ms});return seq;};
+ const advance=ms=>{const until=clock+ms;while(clock<until){const next=[...jobs].sort((a,b)=>a[1].at-b[1].at)[0];clock=Math.min(until,clock+16,next?.[1].at??Infinity);if(next&&next[1].at===clock){jobs.delete(next[0]);next[1].fn();}const pending=[...frames];frames.clear();for(const [,fn] of pending)fn(clock);}};
+ const make=()=>{const el={style:{},dataset:{},children:[],hidden:false,offsetWidth:100,offsetHeight:40,classes:new Set(),
+  get classList(){return {add:(...names)=>names.forEach(n=>this.classes.add(n)),remove:(...names)=>names.forEach(n=>this.classes.delete(n)),contains:n=>this.classes.has(n)}},
+  append(...items){this.children.push(...items);items.forEach(i=>i.parent=this);},prepend(item){this.children.unshift(item);item.parent=this;},
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(i=>i!==this);},querySelector(){return null;},
+  querySelectorAll(sel){return this.children.filter(i=>i.className?.split(' ').includes(sel.slice(1)));},setAttribute(){},animate(){return {cancel(){}};}};return el;};
+ const resident=make();resident.dataset.pet='poke-smiley';let x=170,y=220;
+ resident.getBoundingClientRect=()=>({left:x-25,top:y-25,width:50,height:50});
+ const body=make();Object.assign(context,{document:{createElement:make,body},innerWidth:400,innerHeight:800,performance:{now:()=>clock},matchMedia:()=>({matches:still}),setTimeout:queue,clearTimeout:id=>jobs.delete(id),requestAnimationFrame:fn=>{frames.set(++seq,fn);return seq;},cancelAnimationFrame:id=>frames.delete(id)});
+ let done=0;const v=startMascotVisit({name:'Visitor',pet:'poke-smiley',effect,anchor:()=>resident,paint:(e,p)=>e.dataset.pet=p,still,onDone:()=>done++});
+ assert.equal(resident.classList.contains('fg-visit-hidden'),false);
+ advance(5000+effect.actionMs);
+ const visitor=v.layer.children.find(e=>e.className==='poke-visitor'),balloon=v.layer.children.find(e=>e.className==='poke-balloon');
+ assert.equal(balloon.hidden,false);assert.equal(resident.classList.contains('fg-visit-hidden'),effect.kind==='poke');
+ if(effect.kind==='poke'){assert.equal(visitor.style.transform,'translate(170px,220px) translate(-50%,-50%) rotate(0deg) scale(1)');assert.equal(v.layer.children.some(e=>e.className==='poke-roller'),false);x=190;y=260;advance(16);assert.ok(visitor.style.transform.startsWith('translate(190px,260px)'));}
+ if(cancel)v.stop();else{advance(effect.kind==='poke'?1983:1999);assert.equal(done,0);advance(1);}
+ assert.equal(done,1);assert.equal(resident.classList.contains('fg-visit-hidden'),false);assert.equal(body.children.length,0);
+}
+for(const id of effects.ids().filter(x=>x!=='visit'))for(const still of [false,true]){lifecycle(effects.get(id),still);lifecycle(effects.get(id),still,true);}
+for(const id of peeks.ids())for(const still of [false,true])lifecycle(peeks.get(id),still);
+console.log('All visit lifecycles: destination, exact two-second hold, target visibility, drag tracking, reduced motion, cancellation and restoration passed');

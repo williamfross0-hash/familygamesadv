@@ -468,7 +468,7 @@
     const badge=gameState?.status==='playing'?localBadge():null;
     if(!badge){floatingLayer?.remove();floatingLayer=null;localPortraits.clear();return;}
     if(!floatingLayer){floatingLayer=node('div',null,'fg-local-mascots');document.body.append(floatingLayer);}
-    const seated=[...badge.children],size=seated[0]?.getBoundingClientRect().width||52;
+    const seated=[...badge.children],size=seated[0]?.offsetWidth||52;
     for(const [pet,p] of localPortraits)if(!seated.some(e=>e.dataset.pet===pet)){p.remove();localPortraits.delete(pet);}
     for(const original of seated){
       const pet=original.dataset.pet,r=original.getBoundingClientRect();original.classList.add('fg-local-placeholder');
