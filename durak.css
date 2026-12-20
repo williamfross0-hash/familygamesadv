@@ -149,3 +149,15 @@
   zoom:min(var(--layout-zoom,1),calc(100vw / 1000px),calc(100dvh / 565px))!important;
  }
 }
+
+/* Reclaim the last few CSS pixels of redundant vertical spacing without
+   moving the fixed action dock or reducing visible card dimensions. */
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="durak"] #card-hand-dock .fg-hand-sorts,
+ #screen-game[data-piece-type="durak"] #card-hand-dock .dock-cards{
+  margin-block:0!important;
+ }
+ #screen-game[data-piece-type="durak"] #castle-table>.castle-panel{
+  padding-block:2px!important;
+ }
+}
