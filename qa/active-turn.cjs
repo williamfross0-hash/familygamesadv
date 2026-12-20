@@ -376,3 +376,6 @@ assert.match(durakCompact3,/#castle-table>\.castle-panel\{\s*padding-block:2px!i
 
 assert.match(durakCompact3,/\.stable-card-panel\{\s*display:grid!important;grid-template-columns:minmax\(0,1fr\) auto/);
 assert.match(durakCompact3,/\.stable-card-panel>\.fg-hand-sorts\{\s*grid-column:2;grid-row:1/);
+
+assert.match(read('unlock.js'),/play-design\.css\?v=cribbage-layout6/);
+assert.match(read('play-design.css'),/data-piece-type="cribbage"\] #card-hand-dock \.stable-card-panel\{\s*display:grid!important;grid-template-columns:minmax\(0,1fr\) auto/);
