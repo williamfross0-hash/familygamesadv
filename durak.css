@@ -129,3 +129,11 @@
   zoom:min(var(--layout-zoom,1),calc(100vw / 1350px),calc(100dvh / 750px))!important;
  }
 }
+
+/* The fixed compact dock has 108.8px at 568×320. A full defence panel
+   needs 102.7px, so reserve at most four pixels for external vertical padding. */
+@media(max-width:599px) and (orientation:landscape){
+ #screen-game[data-piece-type="durak"] #card-hand-dock:not([hidden]){
+  padding-block:2px!important;
+ }
+}
