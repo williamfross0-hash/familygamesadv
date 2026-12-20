@@ -493,3 +493,17 @@ body[data-fg-menu-theme] :is(dialog.studio,#design-preview,.fg-menu-preview,.boa
   font-size:10.5px;line-height:1.12;
  }
 }
+
+@media(max-width:340px) and (orientation:portrait), (max-height:335px) and (orientation:landscape){
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"]{padding:3px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content{gap:2px;padding:2px 4px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>section[data-shop-section="overview"]{padding:3px 4px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>section[data-shop-section="overview"] li{margin:0 0 1px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>div[data-shop-section="overview"]{padding:3px 4px!important}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>div[data-shop-section="overview"] button{min-height:22px;padding:2px 4px!important}
+}
+@media(max-height:335px) and (orientation:landscape){
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>section[data-shop-section="overview"]{font-size:10.5px;line-height:1.08}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>section[data-shop-section="overview"] ul{column-gap:8px}
+ body[data-fg-menu-theme] #modal-shop[data-section="overview"] #daily-bonus-status{font-size:10px}
+}
