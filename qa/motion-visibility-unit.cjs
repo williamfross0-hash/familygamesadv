@@ -17,14 +17,14 @@ media=true;event.media();assert.equal(b.src,'static.webp');media=false;event.med
 modal=null;f.refreshVisibility();assert(a.src.endsWith('thumb.webp'));b.isConnected=false;f.refreshVisibility();assert.equal(b.src,'static.webp');assert(!targets.has(b));
 console.log('PASS initial static state, viewport, dialog, hidden-tab event, reduced motion, resume, cleanup');
 
-const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig42'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
+const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig43'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
 
 const choices=new Set();
 for(let i=0;i<64;i++){
  const koi=img('koi'+i,false);assert(f.mount(koi,'koi-4','forward-swim'));
  const direction=koi.dataset.motionDirection;choices.add(direction);
  const scale=koi.style.scale;assert(['-1 1','1 1'].includes(scale));
- io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig42'));
+ io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig43'));
  io([intersect(koi,false)]);assert(koi.src.endsWith('koi-4.webp'));
  assert.equal(koi.dataset.motionDirection,direction);assert.equal(koi.style.scale,scale);
 }
@@ -45,16 +45,16 @@ for(const [width,height] of [[302,302],[62,85],[140,98],[24,24]])for(const clock
  }
 }
 console.log('PASS koi forward heading, exact continuous loop, safe route extent in 32 scenarios');
-for(const [name,game,thumb] of [['koi-13',1140,1875],['frog-8',1420,2400],['frog-9',1600,2720]]){
+for(const [name,game,thumb] of [['opal-2',1600,2640],['opal-3',1760,2912],['opal-6',1536,2528],['opal-7',1260,2072],['opal-8',1520,2512],['opal-10',1760,2912],['opal-11',1760,2912],['opal-12',1760,2912],['opal-13',1840,3040],['toast-10',1600,2640],['toast-11',1360,2240],['toast-12',1600,2640],['frog-5',1600,2640],['koi-13',1140,1875],['frog-8',1420,2400],['frog-9',1600,2720]]){
  for(const compact of [true,false]){
   const actor=img(name+compact,compact);
   assert(f.mount(actor,name,'authored action',{still:'living-actions/stills/'+name+'.webp'}));
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig42'));
+  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig43'));
   assert.equal(Number(actor.dataset.cycleMs),compact?thumb:game);
   io([intersect(actor,false)]);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
  }
 }
-console.log('PASS Rig42 native candidate mappings, tempo and visibility');
+console.log('PASS Rig43 native candidate mappings, tempo and visibility');
