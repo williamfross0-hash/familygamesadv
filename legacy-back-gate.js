@@ -22,6 +22,10 @@
       if (id==='thanksgiving-scenes' && (n===4 || n===11)) {
         return {still:css(path+'still'+n), moving:css(folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig63-holiday-flame')};
       }
+      // Original reflection and candle cels; rank-specific still and seed intact.
+      if (id==='thanksgiving-scenes' && (n===9 || n===10)) {
+        return {still:css(path+'still'+n), moving:css(folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig64-holiday')};
+      }
       return {still:css(path+'still'+n), moving:css(path+'r'+n)};
     }
     if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {

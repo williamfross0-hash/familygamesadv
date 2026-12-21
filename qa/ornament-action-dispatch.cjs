@@ -10,6 +10,16 @@ const f=window.FGFrameMotion,g=window.FGLivingSets;
 const intersect=(el,visible)=>({target:el,isIntersecting:visible,intersectionRatio:visible?1:0});
 
 const cases=[
+ ['clubs',1,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
+ ['clubs',2,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
+ ['clubs',7,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
+ ['clubs',11,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
+ ['clubs',13,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
+ ['diamonds',3,'fixed-hook-faceted-glints',32,2560,4224,'rig64-repairs'],
+ ['diamonds',6,'fixed-hook-enamel-wave-reflection',32,2560,4224,'rig64-repairs'],
+ ['diamonds',10,'fixed-hook-faceted-glints',32,2560,4224,'rig64-repairs'],
+ ['diamonds',13,'fixed-hook-comet-trail-glints',32,2560,4224,'rig64-repairs'],
+
  ['hearts',7,'fixed-hook-faceted-glints',32,2560,4224,'rig64-repairs'],
  ['hearts',10,'fixed-hook-inset-snowfall',32,2560,4224,'rig64-repairs'],
  ['clubs',5,'fixed-hook-faceted-glints',32,2560,4224,'rig63-repairs'],
@@ -43,6 +53,6 @@ for(const [mode,thumb] of [['game',false],['thumb',true]])for(const [suit,rank,a
  assert.equal(ds.length,count);assert.equal(ds.reduce((a,b)=>a+b,0),thumb?compact:game);
 }
 for(const [mode,thumb] of [['game',false],['thumb',true]]){
- const b=img('diamonds',6,thumb);g.mount(b,'ornament',5);assert.equal(b.dataset.livingAction,'fixed-hook-gravity-pendulum');assert.equal(b.dataset.frameCount,'72');io([intersect(b,true)]);assert(b.src.endsWith('ornament-diamonds-6-'+mode+'.webp'));
+ const b=img('diamonds',2,thumb);g.mount(b,'ornament',1);assert.equal(b.dataset.livingAction,'fixed-hook-gravity-pendulum');assert.equal(b.dataset.frameCount,'72');io([intersect(b,true)]);assert(b.src.endsWith('ornament-diamonds-2-'+mode+'.webp'));
 }
-console.log('PASS 34 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
+console.log('PASS 52 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
