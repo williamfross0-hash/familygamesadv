@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig92-sunrise-ready','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig93-sunrise-ready','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
@@ -65,9 +65,9 @@ const context=vm.createContext({document,window,Option,URLSearchParams,location:
 const evaluate=src=>vm.runInContext(src,context);
 evaluate(inline[0]);for(const url of sourceURLs)evaluate(fs.readFileSync(path.join(root,url.split('?')[0]),'utf8'));evaluate(inline[1]);
 const groups=JSON.parse(evaluate('JSON.stringify(groups)'));
-const final=[28,29,30,32,35,36,37,38,39,41,43,45,47,48,49,50,51,52];
+const final=[28,29,30,32,33,35,36,37,38,39,41,43,45,47,48,49,50,51,52];
 assert.deepEqual(groups['sunrise-final'].ranks,final);
-assert.equal(groups.sunrise.ranks.length,40);assert(groups.sunrise.ranks.includes(11));
+assert.equal(groups.sunrise.ranks.length,42);assert([7,11,33].every(n=>groups.sunrise.ranks.includes(n)));
 assert.equal(groups.sunrise.ranks.filter(n=>n>=28).join(','),final.join(','));
 const cards=()=>els['fixture-table'].querySelectorAll('.fixture-card');
 const visibility=on=>io.cb(cards().map(target=>({target,isIntersecting:on,intersectionRatio:on?1:0})));
@@ -79,7 +79,7 @@ function expected(group,n){
  let still,media;
  if(group.id==='bubble-sub'){
   still=css('deck-art/sunrises/glow.svg#s'+n)+', '+css('deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water'+(movingPhotos.has(n)?'#still':''));
-  media='deck-art/sunrises/sunrise-'+n+'-game.webp?v='+(n===11?'rig92-sunrise11':n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes');
+  media='deck-art/sunrises/sunrise-'+n+'-game.webp?v='+((n===7||n===33)?'rig93-sunrise7-33':n===11?'rig92-sunrise11':n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes');
  }else if(group.id==='christmas-cabins'){
   still=css('deck-art/christmas/cabins/'+n+'.webp');media='deck-art/christmas/cabins/cabins-'+n+'-game.webp?v='+(n<=6?'rig75-scenic':'rig76-scenes');
  }else if(group.id==='catholic-saints'){
@@ -116,7 +116,7 @@ for(const key of ['sunrise','cabins','saints','lighthouse','fireworks','sunrise-
   }
  }
 }
-assert.equal(cases,654);
+assert.equal(cases,672);
 // Distinguish the local/remote/host-fallback owner paths, not just same art.
 els.collection.value='sunrise-final';els.collection.onchange();els.rank.value='28';els.count.value='1';
 els.zone.value='remote';els.zone.onchange();assert.equal(cards()[0].dataset.tableBack,'bubble-sub');

@@ -55,8 +55,18 @@ async function test(){
   assert.equal(art(),poster);const dewNative=last();const dewURL='deck-art/sunrises/sunrise-11-'+(compact?'thumb':'game')+'.webp?v=rig92-sunrise11';assert.equal(dewNative.url,dewURL);
   dewNative.loaded();assert.equal(art(),poster);dewNative.resolve();await flush();assert.equal(art(),css(dewURL)+', '+poster);visible(dew,false);assert.equal(art(),poster);gate.unmount(dew);
  }
+ // R7 and R33 keep their original non-moving opaque photo, and each variant must await decoding.
+ for(const rank of [7,33])for(const compact of [false,true]){
+  const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
+  const photo='deck-art/sunrises/'+String(rank).padStart(2,'0')+'.svg?v=water';
+  const poster=css('deck-art/sunrises/glow.svg#s'+rank)+', '+css(photo);
+  gate.mount(card,'bubble-sub',rank-1,compact);assert.equal(art(),neutral);visible(card,true);
+  const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  assert.equal(art(),poster);const native=last(),url='deck-art/sunrises/sunrise-'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig93-sunrise7-33';assert.equal(native.url,url);
+  native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
+ }
  // Unauthored Sunrise rank and legacy holiday mappings stay unchanged/no preload.
- const old=node(),beforeOld=requests.length;gate.mount(old,'bubble-sub',6,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#s7')+', '+css('deck-art/sunrises/07.svg?v=water'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#a7')+', '+css('deck-art/sunrises/07.svg?v=water'));assert.equal(requests.length,beforeOld);
+ const old=node(),beforeOld=requests.length;gate.mount(old,'bubble-sub',11,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#s12')+', '+css('deck-art/sunrises/12.svg?v=water#still'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#a12')+', '+css('deck-art/sunrises/12.svg?v=water'));assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);
  console.log('PASS scenic readiness: delayed base and native load/decode, exact static photo and tokens, opaque neutral, hide/reduce/error/remount/remove, untouched procedural mapping');
 }
