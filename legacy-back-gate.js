@@ -10,7 +10,7 @@
   const active = new Map();
   const css = url => 'url("' + url + '")';
 
-  function pair(id, index) {
+  function pair(id, index, swatch) {
     if (!Number.isInteger(index) || index < 0) return null;
     const n = index+1;
     const suffix = '-scenes';
@@ -31,7 +31,7 @@
       const photo = 'deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water';
       return {
         still:css(glow+'s'+n)+', '+css(photo+(movingSunrisePhotos.has(n)?'#still':'')),
-        moving:css(glow+'a'+n)+', '+css(photo)
+        moving:swatch && n===1 ? css('deck-art/sunrises/glow-thumb.svg#a1')+', '+css('deck-art/sunrises/01-thumb.svg') : css(glow+'a'+n)+', '+css(photo)
       };
     }
     return null;
@@ -54,7 +54,7 @@
 
   function mount(el, id, index, swatch=false) {
     unmount(el);
-    const artwork = pair(id,index);
+    const artwork = pair(id,index,swatch);
     const gate = window.FGFrameMotion?.observeVisibility;
     if (!artwork || !gate) return false;
     const state = {pair:artwork, swatch, visible:false, last:null, unobserve:null};
