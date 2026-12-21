@@ -130,3 +130,5 @@ require('./motion-visibility-unit.cjs');
 require('./koi-compact-layout.cjs');
 require('./mascot-visit-size-unit.cjs');
 require('./family-christmas-ownership.cjs');
+
+require('./flying-back-unit.cjs');

@@ -29,7 +29,7 @@ class Node {
 }
 const w={};vm.runInNewContext(fs.readFileSync(path.join(root,'living-set-motion.js'),'utf8'),{window:w,document:doc,matchMedia:()=>mm,IntersectionObserver:IO,ResizeObserver:RO,console});
 const intersect=el=>({target:el,isIntersecting:true,intersectionRatio:1});
-for(const rank of [10,11,13])for(const compact of [true,false]){
+for(const rank of [1,2,3,10,11,13])for(const compact of [true,false]){
  const name='koi-'+rank,grid=new Node('section');if(compact)grid.id='shop-cardfaces-grid';
  const card=new Node('div'),center=new Node('span'),fish=new Node('img');
  card.className='castle-card';center.className='standard-card-center';fish.className='rank-creature';fish.alt=name;
@@ -63,4 +63,4 @@ for(const rank of [10,11,13])for(const compact of [true,false]){
  scene.isConnected=false;fish.isConnected=false;w.FGFrameMotion.refreshVisibility();
  assert(!ioTargets.has(fish)&&!roTargets.has(fish)&&!ioTargets.has(scene)&&!roTargets.has(scene));
 }
-console.log('PASS Koi 10/11/13 compact/game fixture: scoped sizing rule, independent actor and lotus, zero-area gating, resize-only resume, native tempo and route, collapse cleanup');
+console.log('PASS Koi 1/2/3/10/11/13 compact/game fixture: scoped sizing rule, independent actor and lotus, zero-area gating, resize-only resume, native tempo and route, collapse cleanup');
