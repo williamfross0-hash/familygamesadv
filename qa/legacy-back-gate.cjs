@@ -38,6 +38,7 @@ const scenicItem=(id,theme,query)=>({id,name:theme,sceneCount:13,sunrises:Array.
 const lighthouse=scenicItem('rocky-coast-light','lighthouses','beam2'),fireworks=scenicItem('midnight-fireworks','fireworks','clear');
 const backs=[...holidays.map(hitem),halloween,cabins,saints,sunrise,lighthouse,fireworks,unsupported,ownedArt];
 const css=u=>'url("'+u+'")';
+const coldArt='linear-gradient(#342417, #342417)';
 const cardBackArt=item=>item===saints?'var(--fg-catholic-saints-back-1)':item===sunrise?'var(--glowing-sunrise-0)':css(item.sunrises?.[0]||item.picture||'other.webp');
 const swatches=new Map(),rows=new Map();function previous(){const grid=grids['shop-cardbacks-grid'];grid.replaceChildren();for(const item of backs){const row=new El('div'),swatch=new El('span'),buy=new El('button');swatch.className='card-back-swatch';swatch.style.backgroundImage=cardBackArt(item);row.append(swatch,buy);grid.append(row);swatches.set(item.id,swatch);rows.set(item.id,row)}}
 class IO{constructor(cb){this.cb=cb;this.targets=new Set();io=this}observe(el){this.targets.add(el)}unobserve(el){this.targets.delete(el)}}
@@ -45,7 +46,7 @@ class RO{constructor(cb){this.cb=cb;this.targets=new Set();ro=this}observe(el){t
 const window={},document={body,hidden:false,documentElement:{style:{setProperty(){}}},querySelectorAll:s=>s.startsWith('dialog')&&modal?[modal]:[],createElement:t=>new El(t),addEventListener:(k,v)=>listeners[k]=v,getElementById:id=>grids[id]};
 const host={id:'host',isHost:true};const wallet={ownedCardBacks:backs.map(v=>v.id),equippedCardBack:'new-year-scenes'};
 const gameState={players:[host],code:'public-room',roundNumber:2};
-const context=vm.createContext({window,document,SHOP_CARD_BACKS:backs,SHOP_CARD_FACES:[],SHOP_THEMES:[],SHOP_TILES:[],wallet,gameState,myPlayerId:'host',collectionBackAliases:new Map(),equippedFace:()=>({}),cardBackArt,renderShopModal:previous,$:id=>grids[id],cardElement:(parent,tag)=>{const e=new El(tag);parent.append(e);return e},Image:class{},IntersectionObserver:IO,ResizeObserver:RO,matchMedia:()=>reduced,console,performance:{now:()=>0},requestAnimationFrame(){return 1},cancelAnimationFrame(){}});
+const context=vm.createContext({window,document,SHOP_CARD_BACKS:backs,SHOP_CARD_FACES:[],SHOP_THEMES:[],SHOP_TILES:[],wallet,gameState,myPlayerId:'host',collectionBackAliases:new Map(),equippedFace:()=>({}),cardBackArt,renderShopModal:previous,$:id=>grids[id],cardElement:(parent,tag)=>{const e=new El(tag);parent.append(e);return e},Image:class{constructor(){this.naturalWidth=112;this.naturalHeight=112}set src(v){this.url=v;this.onload?.()}removeAttribute(){this.url=null}},IntersectionObserver:IO,ResizeObserver:RO,matchMedia:()=>reduced,console,performance:{now:()=>0},requestAnimationFrame(){return 1},cancelAnimationFrame(){}});
 function load(name,dir=root){vm.runInContext(fs.readFileSync(path.join(dir,name),'utf8'),context)}
 load('living-set-motion.js');
 if(!baseline)load('legacy-back-gate.js');
@@ -60,7 +61,7 @@ const expectedHoliday=(id,n,moving)=>moving&&id==='thanksgiving'&&(n===4||n===11
     :css('deck-art/holidays/'+id+'/scenes.svg#'+(moving?'r':'still')+n);
 context.renderShopModal();
 const sr=swatches.get('bubble-sub'), srStill=css('deck-art/sunrises/glow.svg#s1')+', '+css('deck-art/sunrises/01.svg?v=water#still'), srMotion=css('deck-art/sunrises/sunrise-1-thumb.webp?v=rig76-scenes')+', '+srStill;
-assert.equal(sr.style.backgroundImage,srStill);vis(sr,true);assert.equal(sr.style.backgroundImage,srMotion);reduce(true);assert.equal(sr.style.backgroundImage,srStill);reduce(false);assert.equal(sr.style.backgroundImage,srMotion);vis(sr,false);assert.equal(sr.style.backgroundImage,srStill);
+assert.equal(sr.style.backgroundImage,coldArt);vis(sr,true);assert.equal(sr.style.backgroundImage,srMotion);reduce(true);assert.equal(sr.style.backgroundImage,srStill);reduce(false);assert.equal(sr.style.backgroundImage,srMotion);vis(sr,false);assert.equal(sr.style.backgroundImage,srStill);
 const a=swatches.get('new-year-scenes');
 assert.equal(a.style.backgroundImage,expectedHoliday('new-year',1,false),'baseline exposed animated SVG before actual visibility');
 assert(io.targets.has(a)&&ro.targets.has(a));
@@ -115,7 +116,7 @@ const specs=[...holidays.map(id=>({id:id+'-scenes',n:13,still:n=>expectedHoliday
 let tested=0;
 for(const spec of specs)for(let n=1;n<=spec.n;n++){
  const el=new El('span');body.append(el);
- assert(helper.mount(el,spec.id,n-1));assert.equal(el.style['--card-back'],spec.still(n));
+ assert(helper.mount(el,spec.id,n-1));assert.equal(el.style['--card-back'],spec.moving(n).includes(', '+spec.still(n))?coldArt:spec.still(n));
  vis(el,true);assert.equal(el.style['--card-back'],spec.moving(n));reduce(true);assert.equal(el.style['--card-back'],spec.still(n));reduce(false);assert.equal(el.style['--card-back'],spec.moving(n));vis(el,false);assert.equal(el.style['--card-back'],spec.still(n));
  el.remove();refresh();assert(!io.targets.has(el)&&!ro.targets.has(el));tested++;
 }
@@ -123,7 +124,7 @@ assert.equal(tested,208);const invalid=new El('span');body.append(invalid);
 assert(!helper.mount(invalid,'halloween-scenes',0));assert(!helper.mount(invalid,'rocky-coast-light',13));assert(!helper.mount(invalid,'bubble-sub',52));assert(!helper.mount(invalid,'new-year-scenes',-1));
 for(const [id,theme] of [['rocky-coast-light','lighthouses'],['midnight-fireworks','fireworks']]){
  const element=new El('div');body.append(element);
- assert(helper.mount(element,id,0,true));assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-still.svg#r1'));
+ assert(helper.mount(element,id,0,true));assert.equal(element.style.backgroundImage,coldArt);
  vis(element,true);assert.equal(element.style.backgroundImage,(scenicNative[theme]?.includes(1)?scenicURL(theme,1,'thumb'):css('deck-art/collections/'+theme+'-thumb.svg#r1')));
  reduce(true);assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-still.svg#r1'));reduce(false);
  assert.equal(element.style.backgroundImage,(scenicNative[theme]?.includes(1)?scenicURL(theme,1,'thumb'):css('deck-art/collections/'+theme+'-thumb.svg#r1')));
@@ -154,7 +155,7 @@ for(const row of nativeScenicCases){
  const still=specs.find(v=>v.id===id).still(row.rank);
  const get=()=>compact?el.style.backgroundImage:el.style['--card-back'];
  const native=scenicURL(row.family,row.rank,row.mode);
- assert(helper.mount(el,id,row.rank-1,compact));assert.equal(get(),still);
+ assert(helper.mount(el,id,row.rank-1,compact));assert.equal(get(),coldArt);
  vis(el,true);assert.equal(get(),native);assert.equal(get(),scenicNativeURL(row.family,row.rank,row.mode)+', '+still,'visible native must continuously retain exact static underlay');reduce(true);assert.equal(get(),still);reduce(false);assert.equal(get(),native);
  document.hidden=true;listeners.visibilitychange();assert.equal(get(),still);document.hidden=false;listeners.visibilitychange();assert.equal(get(),native);
  vis(el,false);assert.equal(get(),still);el.remove();refresh();assert(!io.targets.has(el)&&!ro.targets.has(el));
@@ -167,14 +168,14 @@ console.log('PASS '+nativeScenicCases.length+' scenic + Saints/Sunrise native ex
 // Actual selected scenic Shop swatch/preview wrappers and equipped public scene index independent of hidden K♠.
 for(const [id,family] of [['rocky-coast-light','lighthouses'],['midnight-fireworks','fireworks'],['christmas-cabins','cabins'],['catholic-saints','saints'],['bubble-sub','sunrise']]){
  const spec=specs.find(v=>v.id===id),sw=swatches.get(id);vis(sw,false);
- assert.equal(sw.style.backgroundImage,spec.still(1));vis(sw,true);assert.equal(sw.style.backgroundImage,scenicURL(family,1,'thumb'));
+ assert.equal(sw.style.backgroundImage,family==='sunrise'?spec.still(1):coldArt);vis(sw,true);assert.equal(sw.style.backgroundImage,scenicURL(family,1,'thumb'));
  rows.get(id).lastElementChild.lastElementChild.onclick();refresh();
  const d=modal,stage=d.querySelector('section'),c=stage.children[0];
- assert.equal(c.style['--card-back'],spec.still(1));vis(c,true);assert.equal(c.style['--card-back'],scenicURL(family,1,'game'));
+ assert.equal(c.style['--card-back'],coldArt);vis(c,true);assert.equal(c.style['--card-back'],scenicURL(family,1,'game'));
  assert.equal(sw.style.backgroundImage,spec.still(1));d.close();refresh();assert(!io.targets.has(c));
  const equipScreen=new El('div'),pc=new El('span');body.append(equipScreen);equipScreen.append(pc);pc.dataset.rank='K';pc.dataset.suit='♠';equipScreen.tableCards=[pc];wallet.equippedCardBack=id;
  context.paintTableBacks(equipScreen);const n=Number(pc.dataset.backScene)+1;
- assert.equal(pc.style['--card-back'],spec.still(n));vis(pc,true);assert.equal(pc.style['--card-back'],spec.moving(n));
+ assert.equal(pc.style['--card-back'],spec.moving(n).includes(', '+spec.still(n))?coldArt:spec.still(n));vis(pc,true);assert.equal(pc.style['--card-back'],spec.moving(n));
  equipScreen.remove();refresh();assert(!io.targets.has(pc));wallet.equippedCardBack='owner-custom';
 }
 console.log('PASS 5 scenic actual wrapper fixture paths: Shop swatch, normal preview, equipped public scene binding; not live visual');
@@ -190,7 +191,7 @@ for(let rank=1;rank<=28;rank++){
   assert(!io.targets.has(previousCard)&&!ro.targets.has(previousCard),'prior card observer retained');
  }
  const current=coldFelt.children[0],spec=specs.find(v=>v.id==='bubble-sub');
- assert.equal(current.style['--card-back'],spec.still(rank));
+ assert.equal(current.style['--card-back'],spec.moving(rank).includes(', '+spec.still(rank))?coldArt:spec.still(rank));
  vis(current,true);
  assert.equal(current.style['--card-back'],spec.moving(rank));
  if(rank===21||rank===28){
@@ -208,3 +209,5 @@ context.renderShopModal();refresh();assert(!io.targets.has(a),'recreated shop sw
 assert.equal(wallet.equippedCardBack,'owner-custom');
 console.log(JSON.stringify({pairs:tested,lighthouses:13,fireworks:13,holiday:104,cabins:13,saints:13,sunrise:52,sunriseMovingBase:21,sunriseStaticBase:31,actualShop:true,actualPreview:true,actualEquipped:true,visibility:true,reducedMotion:true,unmount:true,halloweenStatic:true,contentChange:'Thanksgiving 4/9/10/11 retained; scoped scenic, Saints and Sunrise native ranks added',compactCadence:'new scoped scenic variants slowed with exact authored timing; prior Thanksgiving and other source mappings preserved',visual:'not claimed'}));
 console.log('PASS exact shared gate, real shop/preview/equipped code in deterministic DOM; no live browser visual PASS');
+
+require("./scenic-readiness.cjs");

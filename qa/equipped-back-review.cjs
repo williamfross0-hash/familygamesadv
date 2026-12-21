@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig74-holiday','legacy-back-gate.js?v=rig80-scenic-poster','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig74-holiday','legacy-back-gate.js?v=rig91-scenic-ready','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
@@ -61,7 +61,7 @@ class RO{constructor(cb){this.cb=cb;this.targets=new Set();ros.push(this)}observ
 class MO{constructor(cb){this.cb=cb}observe(){}}
 const document={body,hidden:false,documentElement:body,querySelectorAll:s=>body.querySelectorAll(s),createElement:t=>new El(t),addEventListener:(k,v)=>(listeners[k]||=[]).push(v),getElementById:id=>els[id]};
 const window={addEventListener(){}};
-const context=vm.createContext({document,window,Option,URLSearchParams,location:{search:'?set=sunrise-final&rank=28&zone=local&count=3'},innerWidth:1024,innerHeight:768,matchMedia:()=>reduced,IntersectionObserver:IO,ResizeObserver:RO,MutationObserver:MO,Image:class{},console,performance:{now:()=>0},requestAnimationFrame(){return 1},cancelAnimationFrame(){},queueMicrotask});
+const context=vm.createContext({document,window,Option,URLSearchParams,location:{search:'?set=sunrise-final&rank=28&zone=local&count=3'},innerWidth:1024,innerHeight:768,matchMedia:()=>reduced,IntersectionObserver:IO,ResizeObserver:RO,MutationObserver:MO,Image:class{constructor(){this.naturalWidth=112;this.naturalHeight=112}set src(v){this.url=v;this.onload?.()}removeAttribute(){this.url=null}},console,performance:{now:()=>0},requestAnimationFrame(){return 1},cancelAnimationFrame(){},queueMicrotask});
 const evaluate=src=>vm.runInContext(src,context);
 evaluate(inline[0]);for(const url of sourceURLs)evaluate(fs.readFileSync(path.join(root,url.split('?')[0]),'utf8'));evaluate(inline[1]);
 const groups=JSON.parse(evaluate('JSON.stringify(groups)'));
@@ -95,7 +95,7 @@ function scenes(){return cards().map(c=>Number(c.dataset.backScene)+1)}
 function assertMapping(group,first,number){
  const want=[];for(let i=0;i<number;i++){const n=(first-1+i)%group.sceneCount+1;if(!group.ranks.includes(n))break;want.push(n)}
  assert.deepEqual(scenes(),want);assert(!els.error.textContent,els.error.textContent);
- for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.tableBack,group.id);assert.equal(c.dataset.motionVisible,'false');assert.equal(art(c),expected(group,want[i]).still);assert(io.targets.has(c));assert(ros[0].targets.has(c));}
+ for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.tableBack,group.id);assert.equal(c.dataset.motionVisible,'false');assert.equal(art(c),'linear-gradient(#342417, #342417)');assert(io.targets.has(c));assert(ros[0].targets.has(c));}
  visibility(true);
  for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.motionVisible,'true');assert.equal(art(c),expected(group,want[i]).moving);}
  const before=cards().map(c=>[c.dataset.rank,c.dataset.suit,art(c)]);els.metadata.onclick();

@@ -11,11 +11,13 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   const css = url => 'url("' + url + '")';
-  // Paint the exact original still below a visible native scenic image. CSS
-  // can leave a fetching/undecoded/failed image transparent; preserving the
-  // lower static layers avoids discarding the already requested poster.
-  // Hidden/reduced states still reference the poster ONLY, with no motion.
-  const nativeScenicPair = (still, moving) => ({still, moving:moving+', '+still});
+  // Native scenic cards must have an opaque base before revealing any glow.
+  // Use only exact existing asset URLs; no hidden native animation request.
+  const loadingArt = 'linear-gradient(#342417, #342417)';
+  const nativeScenicPair = (baseURL, nativeURL, overlayURL = '') => {
+    const still = (overlayURL ? css(overlayURL)+', ' : '')+css(baseURL);
+    return {still, moving:css(nativeURL)+', '+still, baseURL, nativeURL};
+  };
 
   function pair(id, index, swatch) {
     if (!Number.isInteger(index) || index < 0) return null;
@@ -38,7 +40,7 @@
     if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {
       const light = id === 'rocky-coast-light', theme = light ? 'lighthouses' : 'fireworks';
       const path = 'deck-art/collections/'+theme;
-      if (scenicNative[theme]?.includes(n)) return nativeScenicPair(css(path+'-still.svg#r'+n),css(path+'-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig75-scenic'));
+      if (scenicNative[theme]?.includes(n)) return nativeScenicPair(path+'-still.svg#r'+n,path+'-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig75-scenic');
       return {
         still:css(path+'-still.svg#r'+n),
         moving:swatch && n===1 ? css(path+'-thumb.svg#r1') : css(path+'.svg?v='+(light?'beam2':'clear')+'#r'+n)
@@ -46,12 +48,12 @@
     }
     if (n <= 13 && id === 'christmas-cabins') {
       const path = 'deck-art/christmas/cabins/'+n;
-      if (scenicNative.cabins?.includes(n)) return nativeScenicPair(css(path+'.webp'),css('deck-art/christmas/cabins/cabins-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n<=6?'rig75-scenic':'rig76-scenes')));
+      if (scenicNative.cabins?.includes(n)) return nativeScenicPair(path+'.webp','deck-art/christmas/cabins/cabins-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n<=6?'rig75-scenic':'rig76-scenes'));
       return {still:css(path+'.webp'), moving:css(path+'.svg')};
     }
     if (n <= 13 && id === 'catholic-saints') {
       const path = 'deck-art/featured/catholic-saints/back-stills.svg?v=halo#';
-      if (scenicNative.saints?.includes(n)) return nativeScenicPair(css(path+'r'+n),css('deck-art/featured/catholic-saints/saints-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig76-scenes'));
+      if (scenicNative.saints?.includes(n)) return nativeScenicPair(path+'r'+n,'deck-art/featured/catholic-saints/saints-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig76-scenes');
       return {still:css(path+'r'+n), moving:css(path+'lit'+n)};
     }
     if (n <= 52 && id === 'bubble-sub') {
@@ -59,7 +61,7 @@
       const photo = 'deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water';
       const still = css(glow+'s'+n)+', '+css(photo+(movingSunrisePhotos.has(n)?'#still':''));
       if (scenicNative.sunrise?.includes(n)) {
-        return nativeScenicPair(still,css('deck-art/sunrises/sunrise-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes')));
+        return nativeScenicPair(photo+(movingSunrisePhotos.has(n)?'#still':''),'deck-art/sunrises/sunrise-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes'),glow+'s'+n);
       }
       return {
         still,
@@ -69,12 +71,63 @@
     return null;
   }
 
-  function render(el, state) {
-    const art = state.visible && !reduced.matches ? state.pair.moving : state.pair.still;
+  function applyArt(el,state,art) {
     if (state.last === art) return;
     state.last = art;
     if (state.swatch) el.style.backgroundImage = art;
     else el.style.setProperty('--card-back', art);
+  }
+
+  function cancel(state, kind) {
+    const attempt = state[kind+'Pending'];
+    if (!attempt) return;
+    state[kind+'Pending'] = null;
+    attempt.image.onload = attempt.image.onerror = null;
+    attempt.image.removeAttribute('src');
+  }
+
+  function prepare(el,state,kind,url) {
+    if (state[kind+'Pending'] || state[kind+'Ready'] || state[kind+'Failed']) return;
+    const image = new Image(), attempt = {image};
+    state[kind+'Pending'] = attempt;
+    const valid = () => active.get(el)===state && state[kind+'Pending']===attempt
+      && state.visible && el.isConnected && !document.hidden && (kind==='base' || !reduced.matches);
+    const done = ok => {
+      if (!valid()) return;
+      state[kind+'Pending'] = null;
+      state[kind+(ok?'Ready':'Failed')] = true;
+      image.onload = image.onerror = null;
+      render(el,state);
+    };
+    image.onload = () => {
+      if (!valid()) return;
+      if (!image.naturalWidth || !image.naturalHeight) { done(false); return; }
+      // decode() covers delayed decoder work after the resource load event.
+      // Older engines without decode() can only use the load event.
+      if (typeof image.decode !== 'function') { done(true); return; }
+      try { Promise.resolve(image.decode()).then(()=>done(true),()=>done(false)); }
+      catch { done(false); }
+    };
+    image.onerror = () => done(false);
+    image.src = url;
+  }
+
+  function render(el,state) {
+    if (!state.pair.baseURL) {
+      applyArt(el,state,state.visible && !reduced.matches ? state.pair.moving : state.pair.still);
+      return;
+    }
+    const visible = state.visible && el.isConnected && !document.hidden;
+    // Cold hidden cards never preload the animated image (or the static base).
+    // Once decoded, an exact still remains the hidden/reduced-motion fallback.
+    const enabled = visible && !reduced.matches;
+    if (!visible) cancel(state,'base');
+    if (!enabled) cancel(state,'native');
+    applyArt(el,state,!state.baseReady ? loadingArt
+      : enabled && state.nativeReady ? state.pair.moving : state.pair.still);
+    if (!visible) return;
+    if (!state.baseReady) { prepare(el,state,'base',state.pair.baseURL); return; }
+    if (enabled) prepare(el,state,'native',state.pair.nativeURL);
   }
 
   function unmount(el) {
@@ -82,6 +135,7 @@
     if (!state) return;
     active.delete(el);
     state.unobserve?.();
+    if (state.pair.baseURL) { state.visible=false; render(el,state); }
   }
 
   function mount(el, id, index, swatch=false) {
