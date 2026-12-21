@@ -12,3 +12,5 @@ jobs:
       - run: node qa/loader.cjs
       - run: node qa/recovery.cjs
       - run: node qa/pokes.cjs
+      - run: node qa/legacy-back-gate.cjs
+      - run: node qa/scenic-back-review.cjs

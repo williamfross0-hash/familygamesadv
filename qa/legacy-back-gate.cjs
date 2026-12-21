@@ -59,7 +59,7 @@ const expectedHoliday=(id,n,moving)=>moving&&id==='thanksgiving'&&(n===4||n===11
     ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig64-holiday')
     :css('deck-art/holidays/'+id+'/scenes.svg#'+(moving?'r':'still')+n);
 context.renderShopModal();
-const sr=swatches.get('bubble-sub'), srStill=css('deck-art/sunrises/glow.svg#s1')+', '+css('deck-art/sunrises/01.svg?v=water#still'), srMotion=css('deck-art/sunrises/sunrise-1-thumb.webp?v=rig76-scenes');
+const sr=swatches.get('bubble-sub'), srStill=css('deck-art/sunrises/glow.svg#s1')+', '+css('deck-art/sunrises/01.svg?v=water#still'), srMotion=css('deck-art/sunrises/sunrise-1-thumb.webp?v=rig76-scenes')+', '+srStill;
 assert.equal(sr.style.backgroundImage,srStill);vis(sr,true);assert.equal(sr.style.backgroundImage,srMotion);reduce(true);assert.equal(sr.style.backgroundImage,srStill);reduce(false);assert.equal(sr.style.backgroundImage,srMotion);vis(sr,false);assert.equal(sr.style.backgroundImage,srStill);
 const a=swatches.get('new-year-scenes');
 assert.equal(a.style.backgroundImage,expectedHoliday('new-year',1,false),'baseline exposed animated SVG before actual visibility');
@@ -96,7 +96,16 @@ screen.remove();refresh();
 // Exhaust exact pair count and per-source variant strings.
 const helper=window.FGLegacyBackMotion,movingPhotos=new Set([1,2,6,10,12,14,18,21,22,26,30,31,34,38,40,42,44,46,50,51,52]);
 const scenicNative={"cabins":[1,2,3,4,5,6,7,8,9,10,11,12,13],"saints":[1,2,3,4,5,6,7,8,9,10,11,12,13],"sunrise":[1,2,3,4,5,6,8,9,10,13,14,15,16,17,19,20,21,23,24,25,27,28,29,30,32,35,36,37,38,39,41,43,45,47,48,49,50,51,52],"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13]};
-const scenicURL=(theme,n,mode)=>css(({cabins:'deck-art/christmas/cabins/',saints:'deck-art/featured/catholic-saints/',sunrise:'deck-art/sunrises/'}[theme]||'deck-art/collections/')+theme+'-'+n+'-'+mode+'.webp?v='+(theme==='sunrise'&&n>=28?'rig78-sunrise':theme==='sunrise'&&n>=16?'rig77-sunrise':(theme==='cabins'&&n>6)||theme==='saints'||theme==='sunrise'?'rig76-scenes':'rig75-scenic'));
+const scenicNativeURL=(theme,n,mode)=>css(({cabins:'deck-art/christmas/cabins/',saints:'deck-art/featured/catholic-saints/',sunrise:'deck-art/sunrises/'}[theme]||'deck-art/collections/')+theme+'-'+n+'-'+mode+'.webp?v='+(theme==='sunrise'&&n>=28?'rig78-sunrise':theme==='sunrise'&&n>=16?'rig77-sunrise':(theme==='cabins'&&n>6)||theme==='saints'||theme==='sunrise'?'rig76-scenes':'rig75-scenic'));
+// Browser paints the first CSS image above the remaining layers. Preserve
+// exact static fallback beneath the native asset even during visible loading.
+const scenicPoster=(theme,n)=>{
+ if(theme==='sunrise')return css('deck-art/sunrises/glow.svg#s'+n)+', '+css('deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water'+(movingPhotos.has(n)?'#still':''));
+ if(theme==='cabins')return css('deck-art/christmas/cabins/'+n+'.webp');
+ if(theme==='saints')return css('deck-art/featured/catholic-saints/back-stills.svg?v=halo#r'+n);
+ return css('deck-art/collections/'+theme+'-still.svg#r'+n);
+};
+const scenicURL=(theme,n,mode)=>scenicNativeURL(theme,n,mode)+', '+scenicPoster(theme,n);
 const specs=[...holidays.map(id=>({id:id+'-scenes',n:13,still:n=>expectedHoliday(id,n,false),moving:n=>expectedHoliday(id,n,true)})),
 {id:'rocky-coast-light',n:13,still:n=>css('deck-art/collections/lighthouses-still.svg#r'+n),moving:n=>scenicNative.lighthouses?.includes(n)?scenicURL('lighthouses',n,'game'):css('deck-art/collections/lighthouses.svg?v=beam2#r'+n)},
 {id:'midnight-fireworks',n:13,still:n=>css('deck-art/collections/fireworks-still.svg#r'+n),moving:n=>scenicNative.fireworks?.includes(n)?scenicURL('fireworks',n,'game'):css('deck-art/collections/fireworks.svg?v=clear#r'+n)},
@@ -146,7 +155,7 @@ for(const row of nativeScenicCases){
  const get=()=>compact?el.style.backgroundImage:el.style['--card-back'];
  const native=scenicURL(row.family,row.rank,row.mode);
  assert(helper.mount(el,id,row.rank-1,compact));assert.equal(get(),still);
- vis(el,true);assert.equal(get(),native);reduce(true);assert.equal(get(),still);reduce(false);assert.equal(get(),native);
+ vis(el,true);assert.equal(get(),native);assert.equal(get(),scenicNativeURL(row.family,row.rank,row.mode)+', '+still,'visible native must continuously retain exact static underlay');reduce(true);assert.equal(get(),still);reduce(false);assert.equal(get(),native);
  document.hidden=true;listeners.visibilitychange();assert.equal(get(),still);document.hidden=false;listeners.visibilitychange();assert.equal(get(),native);
  vis(el,false);assert.equal(get(),still);el.remove();refresh();assert(!io.targets.has(el)&&!ro.targets.has(el));
  const b=fs.readFileSync(path.join(root,row.path)),ds=[];let loop=null;
@@ -169,6 +178,32 @@ for(const [id,family] of [['rocky-coast-light','lighthouses'],['midnight-firewor
  equipScreen.remove();refresh();assert(!io.targets.has(pc));wallet.equippedCardBack='owner-custom';
 }
 console.log('PASS 5 scenic actual wrapper fixture paths: Shop swatch, normal preview, equipped public scene binding; not live visual');
+// Reproduce ordinary Sunrise preview navigation through R21 and R28 without
+// preloading: each freshly mounted card must keep its own exact original
+// poster underneath the native URL; stale old-rank observers must unregister.
+rows.get('bubble-sub').lastElementChild.lastElementChild.onclick();refresh();
+const coldDialog=modal,coldFelt=coldDialog.querySelector('section');
+for(let rank=1;rank<=28;rank++){
+ const previousCard=coldFelt.children[0];
+ if(rank>1){
+  coldDialog.querySelector('[data-next]').onclick();refresh();
+  assert(!io.targets.has(previousCard)&&!ro.targets.has(previousCard),'prior card observer retained');
+ }
+ const current=coldFelt.children[0],spec=specs.find(v=>v.id==='bubble-sub');
+ assert.equal(current.style['--card-back'],spec.still(rank));
+ vis(current,true);
+ assert.equal(current.style['--card-back'],spec.moving(rank));
+ if(rank===21||rank===28){
+  assert.equal(current.style['--card-back'],scenicNativeURL('sunrise',rank,'game')+', '+spec.still(rank));
+  document.hidden=true;listeners.visibilitychange();
+  assert.equal(current.style['--card-back'],spec.still(rank));
+  document.hidden=false;listeners.visibilitychange();
+  assert.equal(current.style['--card-back'],scenicURL('sunrise',rank,'game'));
+ }
+}
+coldDialog.close();refresh();
+console.log('PASS cold-navigation Sunrise preview layer retention R21/R28 and observer cleanup; CSS fixture, not decoded pixel/first-poster readiness proof');
+
 context.renderShopModal();refresh();assert(!io.targets.has(a),'recreated shop swatch must unregister');
 assert.equal(wallet.equippedCardBack,'owner-custom');
 console.log(JSON.stringify({pairs:tested,lighthouses:13,fireworks:13,holiday:104,cabins:13,saints:13,sunrise:52,sunriseMovingBase:21,sunriseStaticBase:31,actualShop:true,actualPreview:true,actualEquipped:true,visibility:true,reducedMotion:true,unmount:true,halloweenStatic:true,contentChange:'Thanksgiving 4/9/10/11 retained; scoped scenic, Saints and Sunrise native ranks added',compactCadence:'new scoped scenic variants slowed with exact authored timing; prior Thanksgiving and other source mappings preserved',visual:'not claimed'}));
