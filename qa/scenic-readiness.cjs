@@ -65,8 +65,18 @@ async function test(){
   assert.equal(art(),poster);const native=last(),url='deck-art/sunrises/sunrise-'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig93-sunrise7-33';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
  }
- // Unauthored Sunrise rank and legacy holiday mappings stay unchanged/no preload.
- const old=node(),beforeOld=requests.length;gate.mount(old,'bubble-sub',11,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#s12')+', '+css('deck-art/sunrises/12.svg?v=water#still'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#a12')+', '+css('deck-art/sunrises/12.svg?v=water'));assert.equal(requests.length,beforeOld);
+ // All newly authored water-scene ranks retain original procedural photo #still; each variant must await decoding.
+ for(const rank of [12,18,22,26,31,34,40,42,44,46])for(const compact of [false,true]){
+  const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
+  const photo='deck-art/sunrises/'+String(rank).padStart(2,'0')+'.svg?v=water#still';
+  const poster=css('deck-art/sunrises/glow.svg#s'+rank)+', '+css(photo);
+  gate.mount(card,'bubble-sub',rank-1,compact);assert.equal(art(),neutral);visible(card,true);
+  const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  assert.equal(art(),poster);const native=last(),url='deck-art/sunrises/sunrise-'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig94-sunrise-water-final';assert.equal(native.url,url);
+  native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
+ }
+ // Untouched procedural Lighthouse rank and legacy holiday mappings stay unchanged/no preload; Sunrise is now all-native.
+ const old=node(),beforeOld=requests.length;gate.mount(old,'rocky-coast-light',12,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r13'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses.svg?v=beam2#r13'));assert.equal(requests.length,beforeOld);const outOfRange=node();assert.equal(gate.mount(outOfRange,'bubble-sub',52,true),false);assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);
  console.log('PASS scenic readiness: delayed base and native load/decode, exact static photo and tokens, opaque neutral, hide/reduce/error/remount/remove, untouched procedural mapping');
 }
