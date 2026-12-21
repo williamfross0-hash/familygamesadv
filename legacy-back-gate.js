@@ -6,6 +6,8 @@
   // The remaining 31 Sunrise base SVGs contain one static WebP photo; they
   // need no "#still" target. All 52 have an aN/sN light-overlay pair.
   const movingSunrisePhotos = new Set([1,2,6,10,12,14,18,21,22,26,30,31,34,38,40,42,44,46,50,51,52]);
+  // Independently authored scenic BACK cels; original stills and public scene indices remain unchanged.
+  const scenicNative = {"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13],"cabins":[1,2,3,4,5,6]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   const css = url => 'url("' + url + '")';
@@ -31,6 +33,7 @@
     if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {
       const light = id === 'rocky-coast-light', theme = light ? 'lighthouses' : 'fireworks';
       const path = 'deck-art/collections/'+theme;
+      if (scenicNative[theme]?.includes(n)) return {still:css(path+'-still.svg#r'+n),moving:css(path+'-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig75-scenic')};
       return {
         still:css(path+'-still.svg#r'+n),
         moving:swatch && n===1 ? css(path+'-thumb.svg#r1') : css(path+'.svg?v='+(light?'beam2':'clear')+'#r'+n)
@@ -38,6 +41,7 @@
     }
     if (n <= 13 && id === 'christmas-cabins') {
       const path = 'deck-art/christmas/cabins/'+n;
+      if (scenicNative.cabins?.includes(n)) return {still:css(path+'.webp'),moving:css('deck-art/christmas/cabins/cabins-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig75-scenic')};
       return {still:css(path+'.webp'), moving:css(path+'.svg')};
     }
     if (n <= 13 && id === 'catholic-saints') {
