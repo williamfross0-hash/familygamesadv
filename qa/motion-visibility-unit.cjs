@@ -134,3 +134,18 @@ vm.runInNewContext(fs.readFileSync('player-backs.js','utf8')+'\npaintTableBacks(
 assert.equal(seen.length,3);assert(seen.every(n=>Number.isInteger(n)&&n>=0&&n<13));
 assert.equal(seen[1],(seen[0]+1)%13);assert.equal(seen[2],(seen[1]+1)%13);
 console.log('PASS actual equipped back scene uses public seed and no hidden rank or suit');
+
+// Rig65: actual rank dispatch, scoped corrected source, exact decoder timings and still restoration.
+for(const [name,g,t] of [['ocean-8',1584,2608],['ocean-9',2160,3568]])for(const compact of [false,true]){
+ const a=img(name+compact,compact);a.parentNode={};a.alt=name;
+ w.FGLivingSets.mount(a,'ocean',Number(name.split('-')[1])-1,false);
+ const mode=compact?'thumb':'game',still='living-actions/stills/'+name+'.webp?v=rig65-repairs',file='living-actions/native/'+name+'-'+mode+'.webp',url=file+'?v=rig65-repairs';
+ assert.equal(a.dataset.frameAsset,name);assert.equal(a.src,still);
+ io([intersect(a,true)]);assert.equal(a.src,url);
+ assert.equal(+a.dataset.frameCount,16);assert.equal(+a.dataset.cycleMs,compact?t:g);
+ const b=fs.readFileSync(file),ds=[];
+ for(let i=12;i+8<=b.length;){const l=b.readUInt32LE(i+4);if(b.toString('ascii',i,i+4)==='ANMF')ds.push(b.readUIntLE(i+20,3));i+=8+l+(l&1)}
+ assert.equal(ds.length,16);assert.equal(ds.reduce((a,b)=>a+b,0),compact?t:g);
+ io([intersect(a,false)]);assert.equal(a.src,still);
+}
+console.log('PASS Rig65 Ocean8/9 actual rank dispatch, encoded frame timing, scoped poster/animation and visibility in both modes');

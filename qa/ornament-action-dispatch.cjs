@@ -10,6 +10,13 @@ const f=window.FGFrameMotion,g=window.FGLivingSets;
 const intersect=(el,visible)=>({target:el,isIntersecting:visible,intersectionRatio:visible?1:0});
 
 const cases=[
+ ['spades',1,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
+ ['spades',6,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
+ ['spades',8,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
+ ['spades',12,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
+ ['hearts',4,'fixed-hook-pomegranate-seed-glints',32,2560,4224,'rig65-repairs'],
+ ['hearts',6,'fixed-hook-bow-ribbon-ends',24,2040,3360,'rig65-repairs'],
+ ['hearts',11,'fixed-hook-loose-ribbon-end',24,2040,3360,'rig65-repairs'],
  ['clubs',1,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
  ['clubs',2,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
  ['clubs',7,'fixed-hook-faceted-glints',36,2520,4176,'rig64-repairs'],
@@ -55,4 +62,4 @@ for(const [mode,thumb] of [['game',false],['thumb',true]])for(const [suit,rank,a
 for(const [mode,thumb] of [['game',false],['thumb',true]]){
  const b=img('diamonds',2,thumb);g.mount(b,'ornament',1);assert.equal(b.dataset.livingAction,'fixed-hook-gravity-pendulum');assert.equal(b.dataset.frameCount,'72');io([intersect(b,true)]);assert(b.src.endsWith('ornament-diamonds-2-'+mode+'.webp'));
 }
-console.log('PASS 52 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
+console.log('PASS 66 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
