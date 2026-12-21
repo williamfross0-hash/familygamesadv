@@ -7,7 +7,7 @@
   // need no "#still" target. All 52 have an aN/sN light-overlay pair.
   const movingSunrisePhotos = new Set([1,2,6,10,12,14,18,21,22,26,30,31,34,38,40,42,44,46,50,51,52]);
   // Independently authored scenic BACK cels; original stills and public scene indices remain unchanged.
-  const scenicNative = {"cabins":[1,2,3,4,5,6,7,8,9,10,11,12,13],"saints":[1,2,3,4,5,6,7,8,9,10,11,12,13],"sunrise":[1,2,3,4,5,6,8,9,10,13,14,15,16,17,19,20,21,23,24,25,27],"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13]};
+  const scenicNative = {"cabins":[1,2,3,4,5,6,7,8,9,10,11,12,13],"saints":[1,2,3,4,5,6,7,8,9,10,11,12,13],"sunrise":[1,2,3,4,5,6,8,9,10,13,14,15,16,17,19,20,21,23,24,25,27,28,29,30,32,35,36,37,38,39,41,43,45,47,48,49,50,51,52],"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   const css = url => 'url("' + url + '")';
@@ -54,7 +54,7 @@
       const photo = 'deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water';
       return {
         still:css(glow+'s'+n)+', '+css(photo+(movingSunrisePhotos.has(n)?'#still':'')),
-        moving:scenicNative.sunrise?.includes(n) ? css('deck-art/sunrises/sunrise-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n>=16?'rig77-sunrise':'rig76-scenes')) : swatch && n===1 ? css('deck-art/sunrises/glow-thumb.svg#a1')+', '+css('deck-art/sunrises/01-thumb.svg') : css(glow+'a'+n)+', '+css(photo)
+        moving:scenicNative.sunrise?.includes(n) ? css('deck-art/sunrises/sunrise-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes')) : swatch && n===1 ? css('deck-art/sunrises/glow-thumb.svg#a1')+', '+css('deck-art/sunrises/01-thumb.svg') : css(glow+'a'+n)+', '+css(photo)
       };
     }
     return null;
