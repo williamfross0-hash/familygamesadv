@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "game",
+    "w": 256,
+    "h": 256,
+    "positions": 1001,
+    "forwardOnly": true,
+    "uniquePoseCount": 16,
+    "transparentWrap": true,
+    "duration": 5634.285714285714,
+    "cycle": 1360,
+    "nominalDistancePerCycle": 125.44,
+    "normalizedStride": 0.49,
+    "rootY": 220.16,
+    "initialX": 259.84,
+    "finalX": -259.84
+  },
+  {
+    "mode": "thumb",
+    "w": 112,
+    "h": 112,
+    "positions": 1001,
+    "forwardOnly": true,
+    "uniquePoseCount": 16,
+    "transparentWrap": true,
+    "duration": 9280,
+    "cycle": 2240,
+    "nominalDistancePerCycle": 54.879999999999995,
+    "normalizedStride": 0.48999999999999994,
+    "rootY": 96.32,
+    "initialX": 113.68,
+    "finalX": -113.68
+  }
+]

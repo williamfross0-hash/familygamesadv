@@ -1,0 +1,12 @@
+{
+ "post-8": {
+   "game": [16, 1360],
+   "thumb": [16, 2240],
+   "scale": 1,
+   "anchor": 0.8125,
+   "groundY": 0.86,
+   "stride": 0.49,
+   "direction": "left",
+   "bounds": [0.105, 0.133, 0.885, 0.822]
+ }
+}

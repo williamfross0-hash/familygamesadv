@@ -1,0 +1,6 @@
+lost-5 frames 0..4 approx region local midpoint 148.5->135.5, trial dx 4.5/frame, estimated span of world-midpoints 8px (imperfect contact proxy)
+lost-5 frames 8..12 approx region local midpoint 74.5->70, trial dx 4.5/frame, estimated span of world-midpoints 15.5px (imperfect contact proxy)
+lost-6 frames 0..3 approx region local midpoint 113.5->115.5, trial dx -5/frame, estimated span of world-midpoints 13px (imperfect contact proxy)
+lost-6 frames 3..7 approx region local midpoint 180.5->204.5, trial dx -5/frame, estimated span of world-midpoints 8.5px (imperfect contact proxy)
+lost-7 frames 0..3 approx region local midpoint 132.5->119, trial dx 8/frame, estimated span of world-midpoints 10.5px (imperfect contact proxy)
+lost-7 frames 4..7 approx region local midpoint 159->122.5, trial dx 8/frame, estimated span of world-midpoints 15px (imperfect contact proxy)

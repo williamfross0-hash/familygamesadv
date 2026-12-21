@@ -1,0 +1,2 @@
+/* Explicit containing width prevents zero-area actor viewports in compact shops. */
+.standard-card-center:has(> .fg-ground-face) {width:100%;min-width:0;}
