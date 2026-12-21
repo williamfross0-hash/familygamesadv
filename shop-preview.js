@@ -73,8 +73,9 @@
         const card = cardElement(felt,'span','','castle-card back');
         const scene = (position+i)%scenes;
         card.dataset.tableBack = back.id;
-        if (back.paintScene) back.paintScene(card,scene);
-        else card.style.setProperty('--card-back',back.sunrises ? 'url("'+back.sunrises[scene]+'")' : cardBackArt(back));
+        const legacyMounted = window.FGLegacyBackMotion?.mount(card,back.id,scene);
+        if (!legacyMounted && back.paintScene) back.paintScene(card,scene);
+        else if (!legacyMounted) card.style.setProperty('--card-back',back.sunrises ? 'url("'+back.sunrises[scene]+'")' : cardBackArt(back));
         card.setAttribute('aria-label',back.id==='crosshatch' ? galaxyPhotos[scene].slice(0,2).join(' · ') : back.name+' · back '+(scene+1));
       } else {
         const suit=suits[Math.floor(index/13)], card=cardElement(felt,'span',ranks[index%13]+suit,'castle-card');
@@ -115,6 +116,7 @@
         if(group==='backs'){
           const item=items[i], kind=item.id.match(/^studio-(frog|toast|post)$/)?.[1];
           const name=kind&&kind+'-back-1', swatch=row.querySelector('.card-back-swatch');
+          if(swatch)window.FGLegacyBackMotion?.mount(swatch,item.id,0,true);
           if(swatch&&item.id==='mythic-dragon'&&window.FGCurious&&!swatch.querySelector(':scope > .fg-curious-back')){
             // Public scene zero (A), never a hidden card value. Keep the existing
             // swatch image as a fallback until the portrait atlas is ready.

@@ -1,0 +1,76 @@
+// The background renderer cannot pause a CSS/SMIL timeline inside an external
+// SVG image. Only pairs audited at Rig56 are registered; use the original
+// still artwork when hidden/reduced, not a blank card or a disguised timer.
+(() => {
+  const holidays = new Set(['new-year','valentine','st-patrick','easter','memorial','independence','labor','thanksgiving']);
+  // The remaining 31 Sunrise base SVGs contain one static WebP photo; they
+  // need no "#still" target. All 52 have an aN/sN light-overlay pair.
+  const movingSunrisePhotos = new Set([1,2,6,10,12,14,18,21,22,26,30,31,34,38,40,42,44,46,50,51,52]);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const active = new Map();
+  const css = url => 'url("' + url + '")';
+
+  function pair(id, index) {
+    if (!Number.isInteger(index) || index < 0) return null;
+    const n = index+1;
+    const suffix = '-scenes';
+    if (n <= 13 && id.endsWith(suffix) && holidays.has(id.slice(0,-suffix.length))) {
+      const path = 'deck-art/holidays/' + id.slice(0,-suffix.length) + '/scenes.svg#';
+      return {still:css(path+'still'+n), moving:css(path+'r'+n)};
+    }
+    if (n <= 13 && id === 'christmas-cabins') {
+      const path = 'deck-art/christmas/cabins/'+n;
+      return {still:css(path+'.webp'), moving:css(path+'.svg')};
+    }
+    if (n <= 13 && id === 'catholic-saints') {
+      const path = 'deck-art/featured/catholic-saints/back-stills.svg?v=halo#';
+      return {still:css(path+'r'+n), moving:css(path+'lit'+n)};
+    }
+    if (n <= 52 && id === 'bubble-sub') {
+      const glow = 'deck-art/sunrises/glow.svg#';
+      const photo = 'deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water';
+      return {
+        still:css(glow+'s'+n)+', '+css(photo+(movingSunrisePhotos.has(n)?'#still':'')),
+        moving:css(glow+'a'+n)+', '+css(photo)
+      };
+    }
+    return null;
+  }
+
+  function render(el, state) {
+    const art = state.visible && !reduced.matches ? state.pair.moving : state.pair.still;
+    if (state.last === art) return;
+    state.last = art;
+    if (state.swatch) el.style.backgroundImage = art;
+    else el.style.setProperty('--card-back', art);
+  }
+
+  function unmount(el) {
+    const state = active.get(el);
+    if (!state) return;
+    active.delete(el);
+    state.unobserve?.();
+  }
+
+  function mount(el, id, index, swatch=false) {
+    unmount(el);
+    const artwork = pair(id,index);
+    const gate = window.FGFrameMotion?.observeVisibility;
+    if (!artwork || !gate) return false;
+    const state = {pair:artwork, swatch, visible:false, last:null, unobserve:null};
+    active.set(el,state);
+    render(el,state);
+    state.unobserve = gate(el,(visible,removed)=>{
+      if (active.get(el)!==state) return;
+      state.visible=visible;
+      render(el,state);
+      if (removed) active.delete(el);
+    });
+    return true;
+  }
+
+  reduced.addEventListener('change',()=>{
+    for (const [el,state] of active) render(el,state);
+  });
+  window.FGLegacyBackMotion = {mount,unmount};
+})();
