@@ -115,6 +115,18 @@
         if(group==='backs'){
           const item=items[i], kind=item.id.match(/^studio-(frog|toast|post)$/)?.[1];
           const name=kind&&kind+'-back-1', swatch=row.querySelector('.card-back-swatch');
+          if(swatch&&item.id==='mythic-dragon'&&window.FGCurious&&!swatch.querySelector(':scope > .fg-curious-back')){
+            // Public scene zero (A), never a hidden card value. Keep the existing
+            // swatch image as a fallback until the portrait atlas is ready.
+            swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
+            const slot=document.createElement('span');slot.className='fg-curious-back';
+            swatch.append(slot);
+            window.FGCurious.mount(slot,'dragon','A',{onReady:canvas=>{
+              if(canvas.parentNode!==swatch||!canvas.getContext('2d'))return;
+              canvas.setAttribute('aria-label',item.name+' card back');
+              swatch.style.backgroundImage='radial-gradient(ellipse,#604630,#281c14)';
+            }});
+          }
           if(swatch&&window.FGFrameMotion?.nativeInfo[name]){
             swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
             swatch.style.backgroundImage='url("deck-art/studio/'+kind+'/b1.webp")';
