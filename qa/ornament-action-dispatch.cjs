@@ -10,6 +10,7 @@ const f=window.FGFrameMotion,g=window.FGLivingSets;
 const intersect=(el,visible)=>({target:el,isIntersecting:visible,intersectionRatio:visible?1:0});
 
 const cases=[
+ ['hearts',12,'fixed-hook-independent-tassel',24,2040,3360,'rig63-repairs'],
  ['diamonds',8,'fixed-hook-candle-flame',16,1280,2112,'rig59-repairs'],
  ['hearts',8,'fixed-hook-lantern-flame',16,1280,2112,'rig61-repairs'],
  ['spades',2,'fixed-hook-clock-seconds-hand',60,60000,99000,'rig61-repairs'],
@@ -35,4 +36,4 @@ for(const [mode,thumb] of [['game',false],['thumb',true]])for(const [suit,rank,a
 for(const [mode,thumb] of [['game',false],['thumb',true]]){
  const b=img('diamonds',6,thumb);g.mount(b,'ornament',5);assert.equal(b.dataset.livingAction,'fixed-hook-gravity-pendulum');assert.equal(b.dataset.frameCount,'72');io([intersect(b,true)]);assert(b.src.endsWith('ornament-diamonds-6-'+mode+'.webp'));
 }
-console.log('PASS 16 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
+console.log('PASS 18 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
