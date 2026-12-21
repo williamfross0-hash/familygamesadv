@@ -75,6 +75,17 @@ async function test(){
   assert.equal(art(),poster);const native=last(),url='deck-art/sunrises/sunrise-'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig94-sunrise-water-final';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
  }
+ // Newly authored Thanksgiving BACK must wait exact existing rank's static poster before requesting native.
+ for(const rank of [1,2,3,5,6,7,8,12,13])for(const compact of [false,true]){
+  const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
+  const photo='deck-art/holidays/thanksgiving/scenes.svg#still'+rank,poster=css(photo);
+  const before=requests.length;
+  gate.mount(card,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
+  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  assert.equal(art(),poster);const native=last(),url='deck-art/holidays/thanksgiving/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig95-thanksgiving-back';assert.equal(native.url,url);
+  native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
+  reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
+ }
  // Untouched procedural Lighthouse rank and legacy holiday mappings stay unchanged/no preload; Sunrise is now all-native.
  const old=node(),beforeOld=requests.length;gate.mount(old,'rocky-coast-light',12,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r13'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses.svg?v=beam2#r13'));assert.equal(requests.length,beforeOld);const outOfRange=node();assert.equal(gate.mount(outOfRange,'bubble-sub',52,true),false);assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);

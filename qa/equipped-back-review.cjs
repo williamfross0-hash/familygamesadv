@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig94-sunrise-all-ready','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig95-thanksgiving-back-ready','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
@@ -69,6 +69,7 @@ const final=[28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,5
 assert.deepEqual(groups['sunrise-final'].ranks,final);
 assert.equal(groups.sunrise.ranks.length,52);assert.deepEqual(groups.sunrise.ranks,Array.from({length:52},(_,i)=>i+1));
 assert.equal(groups.sunrise.ranks.filter(n=>n>=28).join(','),final.join(','));
+assert.equal(groups.thanksgiving.id,'thanksgiving-scenes');assert.deepEqual(groups.thanksgiving.ranks,[1,2,3,4,5,6,7,8,9,10,11,12,13]);
 const cards=()=>els['fixture-table'].querySelectorAll('.fixture-card');
 const visibility=on=>io.cb(cards().map(target=>({target,isIntersecting:on,intersectionRatio:on?1:0})));
 const refresh=()=>window.FGFrameMotion.refreshVisibility();
@@ -80,6 +81,10 @@ function expected(group,n){
  if(group.id==='bubble-sub'){
   still=css('deck-art/sunrises/glow.svg#s'+n)+', '+css('deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water'+(movingPhotos.has(n)?'#still':''));
   media='deck-art/sunrises/sunrise-'+n+'-game.webp?v='+([12,18,22,26,31,34,40,42,44,46].includes(n)?'rig94-sunrise-water-final':(n===7||n===33)?'rig93-sunrise7-33':n===11?'rig92-sunrise11':n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes');
+ }else if(group.id==='thanksgiving-scenes'){
+  still=css('deck-art/holidays/thanksgiving/scenes.svg#still'+n);
+  media='deck-art/holidays/thanksgiving/'+n+'-game.webp?v='+([4,11].includes(n)?'rig63-holiday-flame':[9,10].includes(n)?'rig64-holiday':'rig95-thanksgiving-back');
+  if([4,9,10,11].includes(n))return {still,moving:css(media)};
  }else if(group.id==='christmas-cabins'){
   still=css('deck-art/christmas/cabins/'+n+'.webp');media='deck-art/christmas/cabins/cabins-'+n+'-game.webp?v='+(n<=6?'rig75-scenic':'rig76-scenes');
  }else if(group.id==='catholic-saints'){
@@ -95,7 +100,7 @@ function scenes(){return cards().map(c=>Number(c.dataset.backScene)+1)}
 function assertMapping(group,first,number){
  const want=[];for(let i=0;i<number;i++){const n=(first-1+i)%group.sceneCount+1;if(!group.ranks.includes(n))break;want.push(n)}
  assert.deepEqual(scenes(),want);assert(!els.error.textContent,els.error.textContent);
- for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.tableBack,group.id);assert.equal(c.dataset.motionVisible,'false');assert.equal(art(c),'linear-gradient(#342417, #342417)');assert(io.targets.has(c));assert(ros[0].targets.has(c));}
+ for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.tableBack,group.id);assert.equal(c.dataset.motionVisible,'false');assert.equal(art(c),group.id==='thanksgiving-scenes'&&[4,9,10,11].includes(want[i])?expected(group,want[i]).still:'linear-gradient(#342417, #342417)');assert(io.targets.has(c));assert(ros[0].targets.has(c));}
  visibility(true);
  for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.motionVisible,'true');assert.equal(art(c),expected(group,want[i]).moving);}
  const before=cards().map(c=>[c.dataset.rank,c.dataset.suit,art(c)]);els.metadata.onclick();
@@ -104,7 +109,7 @@ function assertMapping(group,first,number){
  return want.length;
 }
 let cases=0,mounted=0;
-for(const key of ['sunrise','cabins','saints','lighthouse','fireworks','sunrise-final']){
+for(const key of ['sunrise','cabins','saints','lighthouse','fireworks','sunrise-final','thanksgiving']){
  els.collection.value=key;els.collection.onchange();const group=groups[key];
  for(const mode of ['local','remote','bot','pile','deck','castle']){
   els.zone.value=mode;
@@ -116,7 +121,7 @@ for(const key of ['sunrise','cabins','saints','lighthouse','fireworks','sunrise-
   }
  }
 }
-assert.equal(cases,768);
+assert.equal(cases,846);
 // Distinguish the local/remote/host-fallback owner paths, not just same art.
 els.collection.value='sunrise-final';els.collection.onchange();els.rank.value='28';els.count.value='1';
 els.zone.value='remote';els.zone.onchange();assert.equal(cards()[0].dataset.tableBack,'bubble-sub');

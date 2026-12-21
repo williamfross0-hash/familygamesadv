@@ -35,6 +35,10 @@
       if (id==='thanksgiving-scenes' && (n===9 || n===10)) {
         return {still:css(path+'still'+n), moving:css(folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig64-holiday')};
       }
+      // New Thanksgiving BACK variants use the exact original static rank.
+      if (id==='thanksgiving-scenes' && [1,2,3,5,6,7,8,12,13].includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
+      }
       return {still:css(path+'still'+n), moving:css(path+'r'+n)};
     }
     if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {
