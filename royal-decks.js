@@ -134,7 +134,8 @@ const animateCardPath=(()=>{
     portrait.replaceWith(track);
     track.append(portrait);
     const flying=flyingRanks.has(card.dataset.rank);
-    animateCardPath(track,creatureLoop(cardIndex,flying?'flying-insect':'crawl'),cardIndex,flying?9+cardIndex%3:16+cardIndex%5);
+    const routeIndex=Math.floor(Math.random()*52);
+    animateCardPath(track,creatureLoop(routeIndex,flying?'flying-insect':'crawl'),routeIndex,flying?9+cardIndex%3:16+cardIndex%5);
   };
   install("chess", "Chess Royalty", "chess", ["Boxwood Pawn", "Ebony Pawn", "Rosewood Pawn", "Ivory Pawn", "Ivory Rook", "Ebony Rook", "Boxwood Knight", "Walnut Knight", "Ivory Bishop", "Ebony Bishop", "Armored Knight", "Royal Queen", "Royal King"]);
 })();

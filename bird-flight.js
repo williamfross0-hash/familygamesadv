@@ -26,6 +26,7 @@
     carrier.className = 'bird-flight';
     bird.replaceWith(carrier);
     carrier.append(bird);
-    animateCardPath(carrier,creatureLoop(index,'bird'),index,11+rank%5);
+    const routeIndex=Math.floor(Math.random()*52);
+    animateCardPath(carrier,creatureLoop(routeIndex,'bird'),routeIndex,11+rank%5);
   };
 })();
