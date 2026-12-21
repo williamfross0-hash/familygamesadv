@@ -10,6 +10,23 @@ const f=window.FGFrameMotion,g=window.FGLivingSets;
 const intersect=(el,visible)=>({target:el,isIntersecting:visible,intersectionRatio:visible?1:0});
 
 const cases=[
+ ['clubs',3,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['clubs',4,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['clubs',6,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['clubs',9,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['hearts',1,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['hearts',2,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['hearts',3,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['hearts',9,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['hearts',13,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['spades',7,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['spades',11,'fixed-hook-faceted-glints',36,2520,4176,'rig65-batch2'],
+ ['spades',13,'fixed-hook-independent-pendants',36,2520,4176,'rig65-batch2'],
+ ['diamonds',1,'fixed-hook-faceted-glints',40,2880,4800,'rig65-batch2'],
+ ['diamonds',2,'fixed-hook-bow-ribbon-ends',24,2040,3360,'rig65-batch2'],
+ ['diamonds',4,'fixed-hook-faceted-glints',40,2880,4800,'rig65-batch2'],
+ ['diamonds',11,'fixed-hook-faceted-glints',40,2880,4800,'rig65-batch2'],
+ ['diamonds',12,'fixed-hook-independent-tassel',24,2040,3360,'rig65-batch2'],
  ['spades',1,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
  ['spades',6,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
  ['spades',8,'fixed-hook-faceted-glints',36,2520,4176,'rig65-repairs'],
@@ -60,6 +77,6 @@ for(const [mode,thumb] of [['game',false],['thumb',true]])for(const [suit,rank,a
  assert.equal(ds.length,count);assert.equal(ds.reduce((a,b)=>a+b,0),thumb?compact:game);
 }
 for(const [mode,thumb] of [['game',false],['thumb',true]]){
- const b=img('diamonds',2,thumb);g.mount(b,'ornament',1);assert.equal(b.dataset.livingAction,'fixed-hook-gravity-pendulum');assert.equal(b.dataset.frameCount,'72');io([intersect(b,true)]);assert(b.src.endsWith('ornament-diamonds-2-'+mode+'.webp'));
+ const b=img('spades',10,thumb);g.mount(b,'ornament',9);assert.equal(b.dataset.livingAction,'fixed-hook-gravity-pendulum');assert.equal(b.dataset.frameCount,'72');io([intersect(b,true)]);assert(b.src.endsWith('ornament-spades-10-'+mode+'.webp'));
 }
-console.log('PASS 66 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
+console.log('PASS 100 repaired ornament dispatch/mode cases +2 untouched control cases; exact encoded timing, visibility/reduced motion and cleanup; no live visual PASS');
