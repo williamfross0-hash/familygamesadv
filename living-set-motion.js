@@ -548,7 +548,14 @@ function topModal(){
 function refreshVisibility(){
  const modal=topModal();
  for(const [el,t] of visibilityTracks){
-  if(!el.isConnected){visibilityObserver?.unobserve(el);visibilityResizeObserver?.unobserve(el);visibilityTracks.delete(el);el.dataset.motionVisible='false';t.callback(false,true);continue;}
+  if(!el.isConnected){
+   // A synchronously constructed row can still be detached when another
+   // connected track refreshes the shared registry. Don't drop a first mount
+   // until its construction turn settles.
+   if(t.pendingInsert)continue;
+   visibilityObserver?.unobserve(el);visibilityResizeObserver?.unobserve(el);visibilityTracks.delete(el);el.dataset.motionVisible='false';t.callback(false,true);continue;
+  }
+  t.pendingInsert=false;
   // IntersectionObserver can report a zero-area target as intersecting.
   // A collapsed layout is not visible artwork, even if it touches the viewport.
   let visible=!!(t.intersects&&!document.hidden&&!el.closest?.('[hidden],[inert]')&&(!modal||modal.contains(el)));
@@ -564,11 +571,17 @@ const visibilityObserver=typeof IntersectionObserver==='function'?new Intersecti
 // intersection ratio stays unchanged.
 const visibilityResizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(refreshVisibility):null;
 function observeVisibility(el,callback){
- const t={callback,intersects:!visibilityObserver,visible:undefined};
+ const t={callback,intersects:!visibilityObserver,visible:undefined,pendingInsert:!el.isConnected};
  visibilityTracks.set(el,t);visibilityObserver?.observe(el);visibilityResizeObserver?.observe(el);
  // Mounts are allowed before insertion; IO/MutationObserver will settle them.
  if(el.isConnected)refreshVisibility();
- else{t.visible=false;el.dataset.motionVisible='false';callback(false);}
+ else{
+  t.visible=false;el.dataset.motionVisible='false';callback(false);
+  Promise.resolve().then(()=>{
+   if(visibilityTracks.get(el)!==t||!t.pendingInsert)return;
+   t.pendingInsert=false;refreshVisibility();
+  });
+ }
  return ()=>{visibilityObserver?.unobserve(el);visibilityResizeObserver?.unobserve(el);visibilityTracks.delete(el);};
 }
 document.addEventListener?.('visibilitychange',refreshVisibility);

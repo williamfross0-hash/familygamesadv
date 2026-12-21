@@ -4,7 +4,7 @@ body{background:#233f33;color:#fff0d8;font:16px system-ui;margin:16px}h1{font-si
 // Minimal disposable painter/catalog fixture; no profile, unlock, or ownership APIs.
 const SHOP_CARD_FACES=[{id:'monarch',cost:0},{id:'koi',cost:0}];
 function paintFace(card,item){let center=document.createElement('span'),img=document.createElement('img');center.className='standard-card-center';img.className='rank-creature';img.alt=card.dataset.rank;img.src=item.rankArt?.[card.dataset.rank]?.picture||'living-actions/stills/koi-'+card.dataset.koi+'.webp';center.append(img);card.append(center);}
-</script><script src="royal-decks.js?v=creature-flight9"></script><script src="living-set-motion.js?v=rig53-route-fit"></script><script>
+</script><script src="royal-decks.js?v=creature-flight9"></script><script src="living-set-motion.js?v=rig55-lifecycle"></script><script>
 for(const grid of document.querySelectorAll('.samples')){
  for(const [kind,rank] of [['insect','2'],['insect','3'],['insect','K'],['koi','1'],['koi','2'],['koi','3'],['koi','10'],['koi','11'],['koi','13']]){
   const sample=document.createElement('div'),card=document.createElement('div'),caption=document.createElement('span');sample.className='sample';card.className='castle-card';card.dataset.rank=rank==='13'?'K':rank==='11'?'J':rank;card.dataset.suit='♥';card.dataset.koi=rank;card.dataset.kind=kind;
