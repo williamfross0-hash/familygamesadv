@@ -17,14 +17,14 @@ media=true;event.media();assert.equal(b.src,'static.webp');media=false;event.med
 modal=null;f.refreshVisibility();assert(a.src.endsWith('thumb.webp'));b.isConnected=false;f.refreshVisibility();assert.equal(b.src,'static.webp');assert(!targets.has(b));
 console.log('PASS initial static state, viewport, dialog, hidden-tab event, reduced motion, resume, cleanup');
 
-const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig46'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
+const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig47'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
 
 const choices=new Set();
 for(let i=0;i<64;i++){
  const koi=img('koi'+i,false);assert(f.mount(koi,'koi-4','forward-swim'));
  const direction=koi.dataset.motionDirection;choices.add(direction);
  const scale=koi.style.scale;assert(['-1 1','1 1'].includes(scale));
- io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig46'));
+ io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig47'));
  io([intersect(koi,false)]);assert(koi.src.endsWith('koi-4.webp'));
  assert.equal(koi.dataset.motionDirection,direction);assert.equal(koi.style.scale,scale);
 }
@@ -51,7 +51,7 @@ for(const [name,game,thumb] of [['opal-2',1600,2640],['opal-3',1760,2912],['opal
   assert(f.mount(actor,name,'authored action',{still:'living-actions/stills/'+name+'.webp'}));
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig46'));
+  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig47'));
   assert.equal(Number(actor.dataset.cycleMs),compact?thumb:game);
   io([intersect(actor,false)]);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
@@ -69,7 +69,7 @@ for (const name of ["garden-1", "garden-12", "garden-13", "garden-2", "garden-3"
   assert.equal(actor.dataset.frameAsset,name);assert.equal(actor.dataset.livingRank,rank);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig46'));
+  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig47'));
   assert.equal(Number(actor.dataset.cycleMs),timing[1]);
   assert.equal(Number(actor.dataset.frameCount),timing[0]);
   io([intersect(actor,false)]);assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
@@ -87,7 +87,7 @@ for (const name of ["lantern-1", "lantern-10", "lantern-11", "lantern-12", "lant
   assert.equal(actor.dataset.frameAsset,name);assert.equal(actor.dataset.livingRank,rank);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig46'));
+  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig47'));
   assert.equal(Number(actor.dataset.cycleMs),timing[1]);
   assert.equal(Number(actor.dataset.frameCount),timing[0]);
   io([intersect(actor,false)]);assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
@@ -111,7 +111,7 @@ for(const name of Object.keys(f.nativeInfo).filter(k=>k.includes('-back-'))){
   assert.equal(actor.dataset.frameAsset,name);assert.equal(actor.dataset.backScene,num);
   assert.equal(actor.dataset.livingRank,undefined);assert.equal(actor.style.objectFit,'cover');
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
-  io([intersect(actor,true)]);assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig46'));
+  io([intersect(actor,true)]);assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig47'));
   assert.equal(Number(actor.dataset.cycleMs),timing[1]);assert.equal(Number(actor.dataset.frameCount),timing[0]);
   io([intersect(actor,false)]);assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
  }
