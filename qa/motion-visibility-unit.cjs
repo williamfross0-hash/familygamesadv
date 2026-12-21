@@ -149,3 +149,18 @@ for(const [name,g,t] of [['ocean-8',1584,2608],['ocean-9',2160,3568]])for(const 
  io([intersect(a,false)]);assert.equal(a.src,still);
 }
 console.log('PASS Rig65 Ocean8/9 actual rank dispatch, encoded frame timing, scoped poster/animation and visibility in both modes');
+
+// Rig66: actual rank dispatch, scoped corrected source, exact decoder timings and still restoration.
+for(const [name,g,t] of [['reef-8',1760,2912],['reef-9',1600,2640]])for(const compact of [false,true]){
+ const a=img(name+compact,compact);a.parentNode={};a.alt=name;
+ w.FGLivingSets.mount(a,'reef',Number(name.split('-')[1])-1,false);
+ const mode=compact?'thumb':'game',still='living-actions/stills/'+name+'.webp?v=rig66-repairs',file='living-actions/native/'+name+'-'+mode+'.webp',url=file+'?v=rig66-repairs';
+ assert.equal(a.dataset.frameAsset,name);assert.equal(a.src,still);
+ io([intersect(a,true)]);assert.equal(a.src,url);
+ assert.equal(+a.dataset.frameCount,16);assert.equal(+a.dataset.cycleMs,compact?t:g);
+ const b=fs.readFileSync(file),ds=[];
+ for(let i=12;i+8<=b.length;){const l=b.readUInt32LE(i+4);if(b.toString('ascii',i,i+4)==='ANMF')ds.push(b.readUIntLE(i+20,3));i+=8+l+(l&1)}
+ assert.equal(ds.length,16);assert.equal(ds.reduce((a,b)=>a+b,0),compact?t:g);
+ io([intersect(a,false)]);assert.equal(a.src,still);
+}
+console.log('PASS Rig66 Reef8/9 actual rank dispatch, encoded frame timing, scoped poster/animation and visibility in both modes');
