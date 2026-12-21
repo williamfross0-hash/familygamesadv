@@ -126,6 +126,7 @@ require('./living-set-motion.cjs');
 
 // Rig48 focused shared ownership, native motion, compact actor and social checks.
 require('./native-frame-motion.cjs');
+require('./holiday-repair-ranks.cjs');
 require('./motion-visibility-unit.cjs');
 require('./koi-compact-layout.cjs');
 require('./mascot-visit-size-unit.cjs');

@@ -46,6 +46,15 @@ async function test(){
  // Detached gate cleanup, explicit unmount, and document visibility cancellation.
  gate.mount(el,'rocky-coast-light',3,true);visible(el,true);const light=last();assert.equal(light.url,'deck-art/collections/lighthouses-still.svg#r4');light.loaded();document.hidden=true;visible(el,false);assert(light.cancelled);light.resolve();await flush();assert.equal(el.style.backgroundImage,neutral);document.hidden=false;visible(el,true);await resolve(last());const late=last();late.loaded();el.isConnected=false;tracks.get(el)(false,true);assert(late.cancelled);late.resolve();await flush();assert.equal(el.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r4'));
  const fire=node();gate.mount(fire,'midnight-fireworks',7);visible(fire,true);await resolve(last());const lateFire=last();lateFire.loaded();gate.unmount(fire);assert(lateFire.cancelled);lateFire.resolve();await flush();assert.equal(fire.style['--card-back'],css('deck-art/collections/fireworks-still.svg#r8'));
+ // New Sunrise R11 specifically uses its original static opaque photo, not #still on a non-moving original.
+ for(const compact of [false,true]){
+  const dew=node(),art=()=>compact?dew.style.backgroundImage:dew.style['--card-back'];
+  const poster=css('deck-art/sunrises/glow.svg#s11')+', '+css('deck-art/sunrises/11.svg?v=water');
+  gate.mount(dew,'bubble-sub',10,compact);assert.equal(art(),neutral);visible(dew,true);
+  const dewBase=last();assert.equal(dewBase.url,'deck-art/sunrises/11.svg?v=water');dewBase.loaded();assert.equal(art(),neutral);dewBase.resolve();await flush();
+  assert.equal(art(),poster);const dewNative=last();const dewURL='deck-art/sunrises/sunrise-11-'+(compact?'thumb':'game')+'.webp?v=rig92-sunrise11';assert.equal(dewNative.url,dewURL);
+  dewNative.loaded();assert.equal(art(),poster);dewNative.resolve();await flush();assert.equal(art(),css(dewURL)+', '+poster);visible(dew,false);assert.equal(art(),poster);gate.unmount(dew);
+ }
  // Unauthored Sunrise rank and legacy holiday mappings stay unchanged/no preload.
  const old=node(),beforeOld=requests.length;gate.mount(old,'bubble-sub',6,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#s7')+', '+css('deck-art/sunrises/07.svg?v=water'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/sunrises/glow.svg#a7')+', '+css('deck-art/sunrises/07.svg?v=water'));assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);
