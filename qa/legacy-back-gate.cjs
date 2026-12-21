@@ -51,7 +51,9 @@ load('player-backs.js',baseline?path.join(root,'base'):root);
 load('shop-preview.js',baseline?path.join(root,'base'):root);
 const vis=(el,v)=>io.cb([{target:el,isIntersecting:v,intersectionRatio:v?1:0}]);
 const refresh=()=>window.FGFrameMotion.refreshVisibility();
-const expectedHoliday=(id,n,moving)=>css('deck-art/holidays/'+id+'/scenes.svg#'+(moving?'r':'still')+n);
+const expectedHoliday=(id,n,moving)=>moving&&id==='thanksgiving'&&(n===4||n===11)
+  ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig63-holiday-flame')
+  :css('deck-art/holidays/'+id+'/scenes.svg#'+(moving?'r':'still')+n);
 context.renderShopModal();
 const sr=swatches.get('bubble-sub'), srStill=css('deck-art/sunrises/glow.svg#s1')+', '+css('deck-art/sunrises/01.svg?v=water#still'), srMotion=css('deck-art/sunrises/glow-thumb.svg#a1')+', '+css('deck-art/sunrises/01-thumb.svg');
 assert.equal(sr.style.backgroundImage,srStill);vis(sr,true);assert.equal(sr.style.backgroundImage,srMotion);reduce(true);assert.equal(sr.style.backgroundImage,srStill);reduce(false);assert.equal(sr.style.backgroundImage,srMotion);vis(sr,false);assert.equal(sr.style.backgroundImage,srStill);
@@ -112,7 +114,15 @@ for(const [id,theme] of [['rocky-coast-light','lighthouses'],['midnight-firework
  assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-thumb.svg#r1'));
  element.remove();refresh();assert(!io.targets.has(element)&&!ro.targets.has(element));
 }
+for(const n of [4,11]){
+ const element=new El('div');body.append(element);
+ const still=expectedHoliday('thanksgiving',n,false),thumb=css('deck-art/holidays/thanksgiving/'+n+'-thumb.webp?v=rig63-holiday-flame');
+ assert(helper.mount(element,'thanksgiving-scenes',n-1,true));assert.equal(element.style.backgroundImage,still);
+ vis(element,true);assert.equal(element.style.backgroundImage,thumb);
+ reduce(true);assert.equal(element.style.backgroundImage,still);reduce(false);assert.equal(element.style.backgroundImage,thumb);
+ vis(element,false);assert.equal(element.style.backgroundImage,still);element.remove();refresh();assert(!io.targets.has(element)&&!ro.targets.has(element));
+}
 context.renderShopModal();refresh();assert(!io.targets.has(a),'recreated shop swatch must unregister');
 assert.equal(wallet.equippedCardBack,'owner-custom');
-console.log(JSON.stringify({pairs:tested,lighthouses:13,fireworks:13,holiday:104,cabins:13,saints:13,sunrise:52,sunriseMovingBase:21,sunriseStaticBase:31,actualShop:true,actualPreview:true,actualEquipped:true,visibility:true,reducedMotion:true,unmount:true,halloweenStatic:true,contentChange:false,compactCadence:'Sunrise, Lighthouse, Fireworks compact rank1 1.65x period; other SVG unchanged/open',visual:'not claimed'}));
+console.log(JSON.stringify({pairs:tested,lighthouses:13,fireworks:13,holiday:104,cabins:13,saints:13,sunrise:52,sunriseMovingBase:21,sunriseStaticBase:31,actualShop:true,actualPreview:true,actualEquipped:true,visibility:true,reducedMotion:true,unmount:true,halloweenStatic:true,contentChange:'only Thanksgiving 4/11',compactCadence:'Sunrise, Lighthouse, Fireworks compact rank1 1.65x; Thanksgiving 4/11 separate 1.65x authored WebP; other SVG unchanged/open',visual:'not claimed'}));
 console.log('PASS exact shared gate, real shop/preview/equipped code in deterministic DOM; no live browser visual PASS');

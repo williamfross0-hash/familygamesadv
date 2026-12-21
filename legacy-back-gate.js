@@ -15,7 +15,13 @@
     const n = index+1;
     const suffix = '-scenes';
     if (n <= 13 && id.endsWith(suffix) && holidays.has(id.slice(0,-suffix.length))) {
-      const path = 'deck-art/holidays/' + id.slice(0,-suffix.length) + '/scenes.svg#';
+      const folder = 'deck-art/holidays/' + id.slice(0,-suffix.length) + '/';
+      const path = folder+'scenes.svg#';
+      // Authored localized hearth/lantern cels retain the exact original still.
+      // Every other holiday scene keeps its legacy source, public index and gate.
+      if (id==='thanksgiving-scenes' && (n===4 || n===11)) {
+        return {still:css(path+'still'+n), moving:css(folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig63-holiday-flame')};
+      }
       return {still:css(path+'still'+n), moving:css(path+'r'+n)};
     }
     if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {
