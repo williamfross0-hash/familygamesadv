@@ -38,7 +38,10 @@ for(const rank of [1,2,3,10,11,13])for(const compact of [true,false]){
  const scene=center.children[0],lotus=scene.children[0];
  assert.equal(scene.className,'rank-creature fg-koi-scene');
  assert.equal(lotus.className,'fg-koi-lotus');assert(lotus.src.includes(name+'-lotus.webp'));
- assert.equal(fish.className,'fg-koi-actor');assert.equal(scene.style.width,'84%');
+ assert.equal(fish.className,'fg-koi-actor');assert.equal(scene.style.width,'96%');
+ assert.equal(fish.style.width,compact?'56%':'49%');
+ assert.equal(fish.style.left,compact?'22%':'25.5%');
+ assert.equal(lotus.style.width,'28%');assert.equal(lotus.style.left,'36%');
  assert.equal(scene.style.aspectRatio,'1 / 1');
  assert.equal(fish.dataset.livingTempo,compact?'thumb':'game');
  assert.equal(fish.src,'living-actions/stills/'+name+'.webp');
@@ -48,7 +51,7 @@ for(const rank of [1,2,3,10,11,13])for(const compact of [true,false]){
  assert.equal(fish.src,'living-actions/stills/'+name+'.webp');
  assert.equal(fish.animation,undefined);
  // Simulate positive measured size after the DOM reflows, without another IO event.
- const width=(compact?45:302)*.84;scene._size=[width,width];fish._size=[width*.38,width*.38];
+ const width=(compact?45:302)*.96,actor=compact?.56:.49;scene._size=[width,width];fish._size=[width*actor,width*actor];
  routeObservers.at(-1).callback();
  sharedResize.callback();
  assert.equal(scene.dataset.motionVisible,'true');assert.equal(fish.dataset.motionVisible,'true');

@@ -32,7 +32,7 @@ assert.equal(choices.size,2,'both direction choices should occur');
 console.log('PASS native random spatial direction and visibility persistence');
 
 for(const [width,height] of [[302,302],[62,85],[140,98],[24,24]])for(const clockwise of [false,true])for(const phase of [0,.7,2.7,5.2]){
- const frames=f.koiRoute(width,height,clockwise,phase),r=.225*Math.min(width,height);
+ const frames=f.koiRoute(width,height,clockwise,phase),r=.275*Math.min(width,height);
  assert.equal(frames.length,97);
  assert(Math.hypot(frames[0].x-frames[96].x,frames[0].y-frames[96].y)<1e-8);
  assert(Math.abs(frames[96].angle-frames[0].angle-(clockwise?360:-360))<1e-8);
@@ -40,8 +40,9 @@ for(const [width,height] of [[302,302],[62,85],[140,98],[24,24]])for(const clock
   const a=frames[i],b=frames[i+1],theta=a.angle*Math.PI/180,dx=b.x-a.x,dy=b.y-a.y;
   assert((Math.cos(theta)*dx+Math.sin(theta)*dy)/Math.hypot(dx,dy)>.99,'fish leads the travel heading');
   assert(Math.abs(Math.hypot(a.x,a.y)-r)<1e-8);
-  assert(Math.abs(a.x)+.38*Math.min(width,height)*Math.SQRT2/2<=width/2);
-  assert(Math.abs(a.y)+.38*Math.min(width,height)*Math.SQRT2/2<=height/2);
+  // The enlarged transparent actor square may extend past the scene; the
+  // actual opaque silhouette is covered by the all-pose raster geometry test.
+  assert(Math.abs(a.x)<=width/2&&Math.abs(a.y)<=height/2);
  }
 }
 console.log('PASS koi forward heading, exact continuous loop, safe route extent in 32 scenarios');

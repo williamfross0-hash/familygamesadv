@@ -716,7 +716,7 @@ reduced.addEventListener?.('change',()=>{
 // is deliberately deferred until the complete first-pass review.
 const koiActorName=name=>/^koi-(1|2|3|10|11|13)$/.test(name);
 function koiRoute(width,height,clockwise,phase=0){
- const r=.225*Math.min(width,height),steps=96,dir=clockwise?1:-1;
+ const r=.275*Math.min(width,height),steps=96,dir=clockwise?1:-1;
  return Array.from({length:steps+1},(_,i)=>{
   const t=phase+dir*2*Math.PI*i/steps,heading=t+dir*Math.PI/2;
   const x=r*Math.cos(t),y=r*Math.sin(t),angle=heading*180/Math.PI;
@@ -726,18 +726,21 @@ function koiRoute(width,height,clockwise,phase=0){
 function mountKoiActor(img,name){
  if(!koiActorName(name)||!nativeInfo[name]||!img.parentNode)return false;
  const parent=img.parentNode,box=document.createElement('span'),lotus=document.createElement('img');
+ // Thumbnail flipbooks have more transparent padding than gameplay. Give
+ // them a larger square while keeping the actual opaque fish/lotus apart.
+ const compact=!!img.closest('#shop-cardfaces-grid'),actorSize=compact?56:49,actorInset=(100-actorSize)/2+'%';
  box.className=img.className+' fg-koi-scene';
  const presentation=img.getAttribute('style');if(presentation)box.setAttribute('style',presentation);
- Object.assign(box.style,{display:'block',position:'relative',width:'84%',height:'auto',aspectRatio:'1 / 1',maxWidth:'100%',flexShrink:'0',pointerEvents:'none',margin:'auto',animation:'none'});
+ Object.assign(box.style,{display:'block',position:'relative',width:'96%',height:'auto',aspectRatio:'1 / 1',maxWidth:'100%',flexShrink:'0',pointerEvents:'none',margin:'auto',animation:'none'});
  lotus.className='fg-koi-lotus';lotus.alt='';lotus.setAttribute('aria-hidden','true');lotus.src='living-actions/stills/'+name+'-lotus.webp?v=rig49';
- Object.assign(lotus.style,{position:'absolute',left:'37%',top:'37%',width:'26%',height:'26%',objectFit:'contain',pointerEvents:'none',animation:'none'});
+ Object.assign(lotus.style,{position:'absolute',left:'36%',top:'36%',width:'28%',height:'28%',objectFit:'contain',pointerEvents:'none',animation:'none'});
  const clockwise=Math.random()<.5,phase=Math.random()*2*Math.PI;
  parent.replaceChild(box,img);box.append(lotus,img);
  img.className='fg-koi-actor';img.removeAttribute('style');
- Object.assign(img.style,{position:'absolute',left:'31%',top:'31%',width:'38%',height:'38%',maxWidth:'none',transformOrigin:'50% 50%',pointerEvents:'none'});
+ Object.assign(img.style,{position:'absolute',left:actorInset,top:actorInset,width:actorSize+'%',height:actorSize+'%',maxWidth:'none',transformOrigin:'50% 50%',pointerEvents:'none'});
  img.dataset.livingSet='koi';img.dataset.livingRank=name.slice(4);img.dataset.motionDirection=clockwise?'clockwise':'counterclockwise';
  mountNative(img,name,'forward-swim-independent-tailbeat',{still:'living-actions/stills/'+name+'.webp'});
- const duration=3420*(img.closest('#shop-cardfaces-grid')?1.65:1);
+ const duration=3420*(compact?1.65:1);
  let route=null,visible=false,progress=0,resize;
  function update(){
   if(!box.isConnected)return;
@@ -764,6 +767,7 @@ function mountKoiActor(img,name){
 // fixed 5:7 scene plates. Windward travel is left-to-right only. The wrap is
 // entirely outside the clipped portrait, never a visible teleport or reversal.
 const flyingBackConfig=Object.freeze({
+ 'post-back-3':{game:[16,1040],thumb:[16,1712],travel:6500},
  'toast-back-3':{game:[16,1040],thumb:[16,1712],travel:2450,scale:.77,groundY:.91,anchor:.884},
  'toast-back-12':{game:[16,1200],thumb:[16,1984],travel:2250,scale:.76,groundY:.90,anchor:.891},
  'post-back-4':{game:[16,992],thumb:[16,1648],scale:.74,travel:5200},
@@ -771,6 +775,25 @@ const flyingBackConfig=Object.freeze({
 });
 const flyingBackName=name=>Object.prototype.hasOwnProperty.call(flyingBackConfig,name);
 const toastGroundName=name=>/^toast-back-(3|12)$/.test(name);
+// Ground route uses independently posed rear-three-quarter bike sprite, moving
+// along the existing cobbled lane from the near lower-left to the right-hand
+// bend. Constant forward depth motion yields perspective reduction; no rotation
+// or mirrored/reversed anatomy. Only the fixed original right-hand building
+// and flowers are reapplied as an occluder; no opacity animation or actor mask.
+const bicycleBackName=name=>name==='post-back-3';
+const bicycleOcclusion=[[250,0],[207,0],[207,162],[204,178],[201,186],[195,197],[193,203],[202,212],[250,222]];
+function bicycleBackRoute(width,height,progress){
+ if(!(width>0&&height>0))return null;
+ const p=Math.max(0,Math.min(1,progress)),depth=1+7*p,u=(1-1/depth)/(1-1/8);
+ const size=width*.8/depth,rootX=width*(-126+351*u)/250,rootY=height*(338-141*u)/350;
+ return {x:rootX-size*107/256,y:rootY-size*239/256,size,rootX,rootY};
+}
+function paintBicycleOcclusion(ctx,bg,width,height){
+ ctx.save();ctx.beginPath();
+ bicycleOcclusion.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](x*width/250,y*height/350));
+ ctx.closePath();ctx.clip();ctx.drawImage(bg,0,0,width,height);ctx.restore();
+}
+
 // Fixed terrain, full authored gallop/run pose cycles, forward-only translation.
 // Entire square and its ground shadow clear the viewport before cycling.
 function toastGroundRoute(name,width,height,progress){
@@ -783,6 +806,7 @@ function paintToastGroundShadow(ctx,r,width,height){
  ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#311a11';ctx.beginPath();ctx.ellipse(r.rootX,r.rootY+height*.006,r.size*.18,r.size*.021,0,0,2*Math.PI);ctx.fill();ctx.restore();
 }
 function flyingBackRoute(name,width,height,progress){
+ if(bicycleBackName(name))return bicycleBackRoute(width,height,progress);
  if(toastGroundName(name))return toastGroundRoute(name,width,height,progress);
  const c=flyingBackConfig[name];if(!c||!(width>0&&height>0))return null;
  const size=Math.min(width*c.scale,height*.55),p=Math.max(0,Math.min(1,progress)),gap=width*.015;
@@ -797,7 +821,7 @@ let flyingTicker=0;
 function loadFlyingBack(name,mode){
  const key=name+'-'+mode;if(flyingCache.has(key))return flyingCache.get(key);
  const p=(async()=>{
-  const root='living-actions/'+(toastGroundName(name)?'ground/':'flying/')+name+'-',suffix='-'+mode+'.webp?v='+(toastGroundName(name)?'rig50-ground':'rig49-flight');
+  const root='living-actions/'+(toastGroundName(name)||bicycleBackName(name)?'ground/':'flying/')+name+'-',suffix='-'+mode+'.webp?v='+(bicycleBackName(name)?'rig50-bike':toastGroundName(name)?'rig50-ground':'rig49-flight');
   const load=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('flying back artwork unavailable'));im.src=url;});
   const [bg,atlas]=await Promise.all([load(root+'background'+suffix),load(root+'actor-atlas'+suffix)]);
   const expected=mode==='game'?[250,350,256]:[100,140,112];
@@ -815,11 +839,12 @@ function tickFlying(now){
   if(!box.isConnected){flyingActive.delete(box);continue;}
   if(document.hidden||reduced.matches||!a.visible||!a.assets){a.last=0;continue;}
   if(a.last)a.elapsed+=Math.max(0,now-a.last);a.last=now;
-  const {ctx,assets,canvas,name,mode}=a,c=flyingBackConfig[name],travel=c.travel*(mode==='thumb'?1.65:1),p=((a.elapsed/travel)+.5)%1;
+  const {ctx,assets,canvas,name,mode}=a,c=flyingBackConfig[name],travel=c.travel*(mode==='thumb'?1.65:1),p=((a.elapsed/travel)+(bicycleBackName(name) ? .10 : .5))%1;
   const r=flyingBackRoute(name,canvas.width,canvas.height,p),t=a.elapsed%assets.cycle;
   const f=Math.min(assets.count-1,Math.floor(t/assets.cycle*assets.count));
   ctx.drawImage(assets.bg,0,0,canvas.width,canvas.height);if(toastGroundName(name))paintToastGroundShadow(ctx,r,canvas.width,canvas.height);ctx.drawImage(assets.atlas,(f%4)*assets.cell,Math.floor(f/4)*assets.cell,assets.cell,assets.cell,r.x,r.y,r.size,r.size);
-  box.dataset.livingFrame=toastGroundName(name)?'authored-ground-actor':'authored-flying-actor';box.dataset.livingPose=String(f);box.dataset.routeProgress=p.toFixed(4);box.dataset.routeX=r.x.toFixed(2);box.dataset.routeDuration=String(travel);
+  if(bicycleBackName(name))paintBicycleOcclusion(ctx,assets.bg,canvas.width,canvas.height);
+  box.dataset.livingFrame=bicycleBackName(name)?'authored-cycling-actor':toastGroundName(name)?'authored-ground-actor':'authored-flying-actor';box.dataset.livingPose=String(f);box.dataset.routeProgress=p.toFixed(4);box.dataset.routeX=r.x.toFixed(2);box.dataset.routeDuration=String(travel);
   canvas.style.visibility='visible';a.poster.style.visibility='hidden';
  }
  wakeFlying();
@@ -829,8 +854,8 @@ function mountFlyingBack(img,name){
  const box=document.createElement('span'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx){img.style.animation='none';return true;}
  box.className=img.className+' fg-flying-back';const style=img.getAttribute('style');if(style)box.setAttribute('style',style);
  Object.assign(box.style,{display:'block',position:box.style.position||'relative',width:box.style.width||'100%',height:box.style.height||'100%',overflow:'hidden',pointerEvents:'none',animation:'none'});
- box.dataset.motion=toastGroundName(name)?'authored-ground-actor':'authored-flying-actor';box.dataset.livingSet=toastGroundName(name)?'toast-back':'post-back';box.dataset.backScene=name.split('-').pop();box.dataset.frameAsset=name;
- box.dataset.motionDirection='right';box.dataset.livingFrame='still';
+ box.dataset.motion=bicycleBackName(name)?'authored-cycling-actor':toastGroundName(name)?'authored-ground-actor':'authored-flying-actor';box.dataset.livingSet=toastGroundName(name)?'toast-back':'post-back';box.dataset.backScene=name.split('-').pop();box.dataset.frameAsset=name;
+ box.dataset.motionDirection=bicycleBackName(name)?'forward-away':'right';box.dataset.livingFrame='still';
  img.replaceWith(box);box.append(img,canvas);
  img.className='fg-flying-poster';Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',pointerEvents:'none',zIndex:'0',visibility:'visible',animation:'none'});
  canvas.className='fg-flying-actor-canvas';canvas.setAttribute('aria-hidden','true');
@@ -858,7 +883,7 @@ function mountFlyingBack(img,name){
  return true;
 }
 
-window.FGFrameMotion={mount:mountNative,mountKoiActor,koiRoute,mountFlyingBack,flyingBackRoute,flyingBackConfig,toastGroundRoute,setTempo,nativeSequences,nativeInfo,observeVisibility,refreshVisibility};
+window.FGFrameMotion={mount:mountNative,mountKoiActor,koiRoute,mountFlyingBack,flyingBackRoute,flyingBackConfig,toastGroundRoute,bicycleBackRoute,bicycleOcclusion,setTempo,nativeSequences,nativeInfo,observeVisibility,refreshVisibility};
 function mount(img,kind,index,back=false){
  // Violet Orchid is deliberately static in every context.
  if(kind==='orchid'){img.style.animation='none';return;}
