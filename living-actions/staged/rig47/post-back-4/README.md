@@ -1,0 +1,1 @@
+Rig47 staged swallow: do not deploy yet. Independent 16-pose actor 256/112 and fixed portrait backgrounds 250x350/100x140. Original static poster retained. Integrate flight direction, forward route and turnaround, visibility, loop, and visual acceptance before deployment. Sources exec-d18164d3-c42e-49b5-a02e-df79a4debd19.png and exec-ae8f4df9-aec4-4a50-8861-99ee2968eae3.png.
