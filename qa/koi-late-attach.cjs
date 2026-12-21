@@ -26,7 +26,7 @@ class Node {
 const w={};vm.runInNewContext(fs.readFileSync(src,'utf8'),{window:w,document:doc,matchMedia:()=>mm,IntersectionObserver:IO,ResizeObserver:RO,console});
 const intersect=el=>({target:el,isIntersecting:true,intersectionRatio:1});
 const failures=[];
-for(const rank of [1,2,3,10,11,13])for(const compact of [false,true]){
+for(const rank of [1,2,3,4,5,9,10,11,12,13])for(const compact of [false,true]){
  const grid=new Node('section');if(compact)grid.id='shop-cardfaces-grid';grid.propagate(true);
  const card=new Node('div'),center=new Node('span'),fish=new Node('img');
  card.className='castle-card';center.className='standard-card-center';fish.className='rank-creature';fish.alt='koi-'+rank;

@@ -21,11 +21,11 @@ const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-
 
 const choices=new Set();
 for(let i=0;i<64;i++){
- const koi=img('koi'+i,false);assert(f.mount(koi,'koi-4','forward-swim'));
+ const koi=img('butterfly'+i,false);assert(f.mount(koi,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'}));
  const direction=koi.dataset.motionDirection;choices.add(direction);
  const scale=koi.style.scale;assert(['-1 1','1 1'].includes(scale));
- io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig49'));
- io([intersect(koi,false)]);assert(koi.src.endsWith('koi-4.webp'));
+ io([intersect(koi,true)]);assert(koi.src.endsWith('butterfly-A-game.webp?v=rig49'));
+ io([intersect(koi,false)]);assert(koi.src.endsWith('butterfly-A.webp'));
  assert.equal(koi.dataset.motionDirection,direction);assert.equal(koi.style.scale,scale);
 }
 assert.equal(choices.size,2,'both direction choices should occur');

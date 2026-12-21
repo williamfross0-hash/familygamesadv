@@ -29,7 +29,7 @@ class Node {
 }
 const w={};vm.runInNewContext(fs.readFileSync(path.join(root,'living-set-motion.js'),'utf8'),{window:w,document:doc,matchMedia:()=>mm,IntersectionObserver:IO,ResizeObserver:RO,console});
 const intersect=el=>({target:el,isIntersecting:true,intersectionRatio:1});
-for(const rank of [1,2,3,10,11,13])for(const compact of [true,false]){
+for(const rank of [1,2,3,4,5,9,10,11,12,13])for(const compact of [true,false]){
  const name='koi-'+rank,grid=new Node('section');if(compact)grid.id='shop-cardfaces-grid';
  const card=new Node('div'),center=new Node('span'),fish=new Node('img');
  card.className='castle-card';center.className='standard-card-center';fish.className='rank-creature';fish.alt=name;
@@ -38,17 +38,17 @@ for(const rank of [1,2,3,10,11,13])for(const compact of [true,false]){
  const scene=center.children[0],lotus=scene.children[0];
  assert.equal(scene.className,'rank-creature fg-koi-scene');
  assert.equal(lotus.className,'fg-koi-lotus');assert(lotus.src.includes(name+'-lotus.webp'));
- assert.equal(fish.className,'fg-koi-actor');assert.equal(scene.style.width,'96%');
+ assert.equal(fish.className,'fg-koi-actor');assert(!fish.style.scale,'right-facing actor must not be mirrored');assert.equal(scene.style.width,'96%');
  assert.equal(fish.style.width,compact?'56%':'49%');
  assert.equal(fish.style.left,compact?'22%':'25.5%');
  assert.equal(lotus.style.width,'28%');assert.equal(lotus.style.left,'36%');
  assert.equal(scene.style.aspectRatio,'1 / 1');
  assert.equal(fish.dataset.livingTempo,compact?'thumb':'game');
- assert.equal(fish.src,'living-actions/stills/'+name+'.webp');
+ assert.equal(fish.src,'living-actions/stills/'+name+'.webp'+([9,12].includes(rank)?'?v=rig61-repairs':[4,5].includes(rank)?'?v=rig60-koi':''));
  // Reproduce the old symptom: IO says intersecting but layout has zero area.
  io([intersect(fish),intersect(scene)]);
  assert.equal(fish.dataset.motionVisible,'false');assert.equal(scene.dataset.motionVisible,'false');
- assert.equal(fish.src,'living-actions/stills/'+name+'.webp');
+ assert.equal(fish.src,'living-actions/stills/'+name+'.webp'+([9,12].includes(rank)?'?v=rig61-repairs':[4,5].includes(rank)?'?v=rig60-koi':''));
  assert.equal(fish.animation,undefined);
  // Simulate positive measured size after the DOM reflows, without another IO event.
  const width=(compact?45:302)*.96,actor=compact?.56:.49;scene._size=[width,width];fish._size=[width*actor,width*actor];
@@ -61,9 +61,9 @@ for(const rank of [1,2,3,10,11,13])for(const compact of [true,false]){
  // Collapse again, preserving still poster, pause state and no active route.
  scene._size=[0,0];fish._size=[0,0];sharedResize.callback();routeObservers.at(-1).callback();
  assert.equal(fish.dataset.motionVisible,'false');assert.equal(scene.dataset.motionVisible,'false');
- assert.equal(fish.src,'living-actions/stills/'+name+'.webp');
+ assert.equal(fish.src,'living-actions/stills/'+name+'.webp'+([9,12].includes(rank)?'?v=rig61-repairs':[4,5].includes(rank)?'?v=rig60-koi':''));
  assert.equal(fish.animation.playState,'idle');
  scene.isConnected=false;fish.isConnected=false;w.FGFrameMotion.refreshVisibility();
  assert(!ioTargets.has(fish)&&!roTargets.has(fish)&&!ioTargets.has(scene)&&!roTargets.has(scene));
 }
-console.log('PASS Koi 1/2/3/10/11/13 compact/game fixture: scoped sizing rule, independent actor and lotus, zero-area gating, resize-only resume, native tempo and route, collapse cleanup');
+console.log('PASS Koi 1/2/3/4/5/9/10/11/12/13 compact/game fixture: scoped sizing rule, independent actor and lotus, zero-area gating, resize-only resume, native tempo and route, collapse cleanup');
