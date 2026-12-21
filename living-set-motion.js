@@ -764,11 +764,26 @@ function mountKoiActor(img,name){
 // fixed 5:7 scene plates. Windward travel is left-to-right only. The wrap is
 // entirely outside the clipped portrait, never a visible teleport or reversal.
 const flyingBackConfig=Object.freeze({
+ 'toast-back-3':{game:[16,1040],thumb:[16,1712],travel:2450,scale:.77,groundY:.91,anchor:.884},
+ 'toast-back-12':{game:[16,1200],thumb:[16,1984],travel:2250,scale:.76,groundY:.90,anchor:.891},
  'post-back-4':{game:[16,992],thumb:[16,1648],scale:.74,travel:5200},
  'post-back-12':{game:[16,864],thumb:[16,1424],scale:.77,travel:5600}
 });
 const flyingBackName=name=>Object.prototype.hasOwnProperty.call(flyingBackConfig,name);
+const toastGroundName=name=>/^toast-back-(3|12)$/.test(name);
+// Fixed terrain, full authored gallop/run pose cycles, forward-only translation.
+// Entire square and its ground shadow clear the viewport before cycling.
+function toastGroundRoute(name,width,height,progress){
+ const c=flyingBackConfig[name];if(!c||!(width>0&&height>0))return null;
+ const p=Math.max(0,Math.min(1,progress)),size=Math.min(width*c.scale,height*c.groundY/c.anchor,height*(1-c.groundY)/(1-c.anchor)),gap=width*.015;
+ const x=-size-gap+(width+size+gap*2)*p,rootY=height*c.groundY;
+ return {x,y:rootY-size*c.anchor,size,rootX:x+size*.5,rootY};
+}
+function paintToastGroundShadow(ctx,r,width,height){
+ ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#311a11';ctx.beginPath();ctx.ellipse(r.rootX,r.rootY+height*.006,r.size*.18,r.size*.021,0,0,2*Math.PI);ctx.fill();ctx.restore();
+}
 function flyingBackRoute(name,width,height,progress){
+ if(toastGroundName(name))return toastGroundRoute(name,width,height,progress);
  const c=flyingBackConfig[name];if(!c||!(width>0&&height>0))return null;
  const size=Math.min(width*c.scale,height*.55),p=Math.max(0,Math.min(1,progress)),gap=width*.015;
  const x=-size-gap+(width+size+gap*2)*p;
@@ -782,7 +797,7 @@ let flyingTicker=0;
 function loadFlyingBack(name,mode){
  const key=name+'-'+mode;if(flyingCache.has(key))return flyingCache.get(key);
  const p=(async()=>{
-  const root='living-actions/flying/'+name+'-',suffix='-'+mode+'.webp?v=rig49-flight';
+  const root='living-actions/'+(toastGroundName(name)?'ground/':'flying/')+name+'-',suffix='-'+mode+'.webp?v='+(toastGroundName(name)?'rig50-ground':'rig49-flight');
   const load=url=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('flying back artwork unavailable'));im.src=url;});
   const [bg,atlas]=await Promise.all([load(root+'background'+suffix),load(root+'actor-atlas'+suffix)]);
   const expected=mode==='game'?[250,350,256]:[100,140,112];
@@ -803,8 +818,8 @@ function tickFlying(now){
   const {ctx,assets,canvas,name,mode}=a,c=flyingBackConfig[name],travel=c.travel*(mode==='thumb'?1.65:1),p=((a.elapsed/travel)+.5)%1;
   const r=flyingBackRoute(name,canvas.width,canvas.height,p),t=a.elapsed%assets.cycle;
   const f=Math.min(assets.count-1,Math.floor(t/assets.cycle*assets.count));
-  ctx.drawImage(assets.bg,0,0,canvas.width,canvas.height);ctx.drawImage(assets.atlas,(f%4)*assets.cell,Math.floor(f/4)*assets.cell,assets.cell,assets.cell,r.x,r.y,r.size,r.size);
-  box.dataset.livingFrame='authored-flying-actor';box.dataset.livingPose=String(f);box.dataset.routeProgress=p.toFixed(4);box.dataset.routeX=r.x.toFixed(2);box.dataset.routeDuration=String(travel);
+  ctx.drawImage(assets.bg,0,0,canvas.width,canvas.height);if(toastGroundName(name))paintToastGroundShadow(ctx,r,canvas.width,canvas.height);ctx.drawImage(assets.atlas,(f%4)*assets.cell,Math.floor(f/4)*assets.cell,assets.cell,assets.cell,r.x,r.y,r.size,r.size);
+  box.dataset.livingFrame=toastGroundName(name)?'authored-ground-actor':'authored-flying-actor';box.dataset.livingPose=String(f);box.dataset.routeProgress=p.toFixed(4);box.dataset.routeX=r.x.toFixed(2);box.dataset.routeDuration=String(travel);
   canvas.style.visibility='visible';a.poster.style.visibility='hidden';
  }
  wakeFlying();
@@ -814,7 +829,7 @@ function mountFlyingBack(img,name){
  const box=document.createElement('span'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx){img.style.animation='none';return true;}
  box.className=img.className+' fg-flying-back';const style=img.getAttribute('style');if(style)box.setAttribute('style',style);
  Object.assign(box.style,{display:'block',position:box.style.position||'relative',width:box.style.width||'100%',height:box.style.height||'100%',overflow:'hidden',pointerEvents:'none',animation:'none'});
- box.dataset.motion='authored-flying-actor';box.dataset.livingSet='post-back';box.dataset.backScene=name.slice(10);box.dataset.frameAsset=name;
+ box.dataset.motion=toastGroundName(name)?'authored-ground-actor':'authored-flying-actor';box.dataset.livingSet=toastGroundName(name)?'toast-back':'post-back';box.dataset.backScene=name.split('-').pop();box.dataset.frameAsset=name;
  box.dataset.motionDirection='right';box.dataset.livingFrame='still';
  img.replaceWith(box);box.append(img,canvas);
  img.className='fg-flying-poster';Object.assign(img.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',pointerEvents:'none',zIndex:'0',visibility:'visible',animation:'none'});
@@ -843,7 +858,7 @@ function mountFlyingBack(img,name){
  return true;
 }
 
-window.FGFrameMotion={mount:mountNative,mountKoiActor,koiRoute,mountFlyingBack,flyingBackRoute,flyingBackConfig,setTempo,nativeSequences,nativeInfo,observeVisibility,refreshVisibility};
+window.FGFrameMotion={mount:mountNative,mountKoiActor,koiRoute,mountFlyingBack,flyingBackRoute,flyingBackConfig,toastGroundRoute,setTempo,nativeSequences,nativeInfo,observeVisibility,refreshVisibility};
 function mount(img,kind,index,back=false){
  // Violet Orchid is deliberately static in every context.
  if(kind==='orchid'){img.style.animation='none';return;}
