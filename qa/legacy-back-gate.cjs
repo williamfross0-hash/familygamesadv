@@ -90,6 +90,8 @@ screen.remove();refresh();
 // Exhaust exact pair count and per-source variant strings.
 const helper=window.FGLegacyBackMotion,movingPhotos=new Set([1,2,6,10,12,14,18,21,22,26,30,31,34,38,40,42,44,46,50,51,52]);
 const specs=[...holidays.map(id=>({id:id+'-scenes',n:13,still:n=>expectedHoliday(id,n,false),moving:n=>expectedHoliday(id,n,true)})),
+{id:'rocky-coast-light',n:13,still:n=>css('deck-art/collections/lighthouses-still.svg#r'+n),moving:n=>css('deck-art/collections/lighthouses.svg?v=beam2#r'+n)},
+{id:'midnight-fireworks',n:13,still:n=>css('deck-art/collections/fireworks-still.svg#r'+n),moving:n=>css('deck-art/collections/fireworks.svg?v=clear#r'+n)},
 {id:'christmas-cabins',n:13,still:n=>css('deck-art/christmas/cabins/'+n+'.webp'),moving:n=>css('deck-art/christmas/cabins/'+n+'.svg')},
 {id:'catholic-saints',n:13,still:n=>css('deck-art/featured/catholic-saints/back-stills.svg?v=halo#r'+n),moving:n=>css('deck-art/featured/catholic-saints/back-stills.svg?v=halo#lit'+n)},
 {id:'bubble-sub',n:52,still:n=>css('deck-art/sunrises/glow.svg#s'+n)+', '+css('deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water'+(movingPhotos.has(n)?'#still':'')),moving:n=>css('deck-art/sunrises/glow.svg#a'+n)+', '+css('deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water')}];
@@ -100,9 +102,17 @@ for(const spec of specs)for(let n=1;n<=spec.n;n++){
  vis(el,true);assert.equal(el.style['--card-back'],spec.moving(n));reduce(true);assert.equal(el.style['--card-back'],spec.still(n));reduce(false);assert.equal(el.style['--card-back'],spec.moving(n));vis(el,false);assert.equal(el.style['--card-back'],spec.still(n));
  el.remove();refresh();assert(!io.targets.has(el)&&!ro.targets.has(el));tested++;
 }
-assert.equal(tested,182);const invalid=new El('span');body.append(invalid);
-assert(!helper.mount(invalid,'halloween-scenes',0));assert(!helper.mount(invalid,'rocky-coast-light',0));assert(!helper.mount(invalid,'bubble-sub',52));assert(!helper.mount(invalid,'new-year-scenes',-1));
+assert.equal(tested,208);const invalid=new El('span');body.append(invalid);
+assert(!helper.mount(invalid,'halloween-scenes',0));assert(!helper.mount(invalid,'rocky-coast-light',13));assert(!helper.mount(invalid,'bubble-sub',52));assert(!helper.mount(invalid,'new-year-scenes',-1));
+for(const [id,theme] of [['rocky-coast-light','lighthouses'],['midnight-fireworks','fireworks']]){
+ const element=new El('div');body.append(element);
+ assert(helper.mount(element,id,0,true));assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-still.svg#r1'));
+ vis(element,true);assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-thumb.svg#r1'));
+ reduce(true);assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-still.svg#r1'));reduce(false);
+ assert.equal(element.style.backgroundImage,css('deck-art/collections/'+theme+'-thumb.svg#r1'));
+ element.remove();refresh();assert(!io.targets.has(element)&&!ro.targets.has(element));
+}
 context.renderShopModal();refresh();assert(!io.targets.has(a),'recreated shop swatch must unregister');
 assert.equal(wallet.equippedCardBack,'owner-custom');
-console.log(JSON.stringify({pairs:tested,holiday:104,cabins:13,saints:13,sunrise:52,sunriseMovingBase:21,sunriseStaticBase:31,actualShop:true,actualPreview:true,actualEquipped:true,visibility:true,reducedMotion:true,unmount:true,halloweenStatic:true,contentChange:false,compactCadence:'Sunrise compact rank1 generated 1.65x period; other SVG unchanged/open',visual:'not claimed'}));
+console.log(JSON.stringify({pairs:tested,lighthouses:13,fireworks:13,holiday:104,cabins:13,saints:13,sunrise:52,sunriseMovingBase:21,sunriseStaticBase:31,actualShop:true,actualPreview:true,actualEquipped:true,visibility:true,reducedMotion:true,unmount:true,halloweenStatic:true,contentChange:false,compactCadence:'Sunrise, Lighthouse, Fireworks compact rank1 1.65x period; other SVG unchanged/open',visual:'not claimed'}));
 console.log('PASS exact shared gate, real shop/preview/equipped code in deterministic DOM; no live browser visual PASS');

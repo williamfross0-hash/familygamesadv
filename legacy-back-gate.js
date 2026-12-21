@@ -18,6 +18,14 @@
       const path = 'deck-art/holidays/' + id.slice(0,-suffix.length) + '/scenes.svg#';
       return {still:css(path+'still'+n), moving:css(path+'r'+n)};
     }
+    if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {
+      const light = id === 'rocky-coast-light', theme = light ? 'lighthouses' : 'fireworks';
+      const path = 'deck-art/collections/'+theme;
+      return {
+        still:css(path+'-still.svg#r'+n),
+        moving:swatch && n===1 ? css(path+'-thumb.svg#r1') : css(path+'.svg?v='+(light?'beam2':'clear')+'#r'+n)
+      };
+    }
     if (n <= 13 && id === 'christmas-cabins') {
       const path = 'deck-art/christmas/cabins/'+n;
       return {still:css(path+'.webp'), moving:css(path+'.svg')};
