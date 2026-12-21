@@ -57,6 +57,13 @@
 #design-preview .theme-sample {align-items:flex-end;box-sizing:border-box;padding:clamp(1rem,4vmin,3rem)}
 .theme-sample .castle-card:nth-child(n) {display:inline-flex;--piece-width:min(16cqw,22cqh,7rem)}
 
+/* A koi scene has no in-flow image content, so it needs a definite
+   containing width even on the shrink-to-content shop cards. The rule
+   automatically releases when a different face replaces the scene. */
+.standard-card-center:has(> .fg-koi-scene) {
+  width:100%;min-width:0;
+}
+
 .castle-card .standard-card-center:has(.insect-track) {
   position:absolute;inset:0;overflow:hidden;pointer-events:none;
 }
