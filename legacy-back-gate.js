@@ -11,6 +11,11 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   const css = url => 'url("' + url + '")';
+  // Paint the exact original still below a visible native scenic image. CSS
+  // can leave a fetching/undecoded/failed image transparent; preserving the
+  // lower static layers avoids discarding the already requested poster.
+  // Hidden/reduced states still reference the poster ONLY, with no motion.
+  const nativeScenicPair = (still, moving) => ({still, moving:moving+', '+still});
 
   function pair(id, index, swatch) {
     if (!Number.isInteger(index) || index < 0) return null;
@@ -33,7 +38,7 @@
     if (n <= 13 && (id === 'rocky-coast-light' || id === 'midnight-fireworks')) {
       const light = id === 'rocky-coast-light', theme = light ? 'lighthouses' : 'fireworks';
       const path = 'deck-art/collections/'+theme;
-      if (scenicNative[theme]?.includes(n)) return {still:css(path+'-still.svg#r'+n),moving:css(path+'-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig75-scenic')};
+      if (scenicNative[theme]?.includes(n)) return nativeScenicPair(css(path+'-still.svg#r'+n),css(path+'-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig75-scenic'));
       return {
         still:css(path+'-still.svg#r'+n),
         moving:swatch && n===1 ? css(path+'-thumb.svg#r1') : css(path+'.svg?v='+(light?'beam2':'clear')+'#r'+n)
@@ -41,20 +46,24 @@
     }
     if (n <= 13 && id === 'christmas-cabins') {
       const path = 'deck-art/christmas/cabins/'+n;
-      if (scenicNative.cabins?.includes(n)) return {still:css(path+'.webp'),moving:css('deck-art/christmas/cabins/cabins-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n<=6?'rig75-scenic':'rig76-scenes'))};
+      if (scenicNative.cabins?.includes(n)) return nativeScenicPair(css(path+'.webp'),css('deck-art/christmas/cabins/cabins-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n<=6?'rig75-scenic':'rig76-scenes')));
       return {still:css(path+'.webp'), moving:css(path+'.svg')};
     }
     if (n <= 13 && id === 'catholic-saints') {
       const path = 'deck-art/featured/catholic-saints/back-stills.svg?v=halo#';
-      if (scenicNative.saints?.includes(n)) return {still:css(path+'r'+n),moving:css('deck-art/featured/catholic-saints/saints-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig76-scenes')};
+      if (scenicNative.saints?.includes(n)) return nativeScenicPair(css(path+'r'+n),css('deck-art/featured/catholic-saints/saints-'+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig76-scenes'));
       return {still:css(path+'r'+n), moving:css(path+'lit'+n)};
     }
     if (n <= 52 && id === 'bubble-sub') {
       const glow = 'deck-art/sunrises/glow.svg#';
       const photo = 'deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water';
+      const still = css(glow+'s'+n)+', '+css(photo+(movingSunrisePhotos.has(n)?'#still':''));
+      if (scenicNative.sunrise?.includes(n)) {
+        return nativeScenicPair(still,css('deck-art/sunrises/sunrise-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes')));
+      }
       return {
-        still:css(glow+'s'+n)+', '+css(photo+(movingSunrisePhotos.has(n)?'#still':'')),
-        moving:scenicNative.sunrise?.includes(n) ? css('deck-art/sunrises/sunrise-'+n+'-'+(swatch?'thumb':'game')+'.webp?v='+(n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes')) : swatch && n===1 ? css('deck-art/sunrises/glow-thumb.svg#a1')+', '+css('deck-art/sunrises/01-thumb.svg') : css(glow+'a'+n)+', '+css(photo)
+        still,
+        moving:swatch && n===1 ? css('deck-art/sunrises/glow-thumb.svg#a1')+', '+css('deck-art/sunrises/01-thumb.svg') : css(glow+'a'+n)+', '+css(photo)
       };
     }
     return null;
