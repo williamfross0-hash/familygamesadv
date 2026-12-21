@@ -52,7 +52,7 @@ for(const [name,game,thumb] of [['opal-2',1600,2640],['opal-3',1760,2912],['opal
   assert(f.mount(actor,name,'authored action',{still:'living-actions/stills/'+name+'.webp'}));
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig49'));
+  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v='+(['opal-2','opal-10'].includes(name)?'rig59-repairs':'rig49')));
   assert.equal(Number(actor.dataset.cycleMs),compact?thumb:game);
   io([intersect(actor,false)]);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
