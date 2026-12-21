@@ -3,7 +3,7 @@ let io,modal=null,hidden=false,media=false;
 const w={},event={},targets=new Set(),doc={createElement:()=>({getContext:()=>null}),querySelectorAll:(selector)=>selector==='img[data-native-url]'?[...targets]:modal?[modal]:[],get hidden(){return hidden},addEventListener:(n,f)=>event[n]=f};
 const mm={get matches(){return media},addEventListener:(n,f)=>event.media=f};
 class IO{constructor(cb){io=cb;}observe(el){targets.add(el)}unobserve(el){targets.delete(el)}}
-function img(id,thumb){let src='static.webp';return {id,dataset:{},style:{},isConnected:true,closest:q=>q==='#shop-cardfaces-grid'&&thumb?{}:null,getAttribute:()=>src,set src(v){src=v},get src(){return src},addEventListener(){}}}
+function img(id,thumb){let src='static.webp';return {id,dataset:{},style:{},isConnected:true,closest:q=>q===(thumb==='back'?'#shop-cardbacks-grid':'#shop-cardfaces-grid')&&thumb?{}:null,getAttribute:()=>src,set src(v){src=v},get src(){return src},addEventListener(){}}}
 let randomTick=0;const controlledMath=Object.create(Math);controlledMath.random=()=>randomTick++%2?.75:.25;
 vm.runInNewContext(fs.readFileSync('living-set-motion.js','utf8'),{Math:controlledMath,window:w,document:doc,matchMedia:()=>mm,IntersectionObserver:IO,console});
 const f=w.FGFrameMotion,a=img('a',true),b=img('b',false);
@@ -17,14 +17,14 @@ media=true;event.media();assert.equal(b.src,'static.webp');media=false;event.med
 modal=null;f.refreshVisibility();assert(a.src.endsWith('thumb.webp'));b.isConnected=false;f.refreshVisibility();assert.equal(b.src,'static.webp');assert(!targets.has(b));
 console.log('PASS initial static state, viewport, dialog, hidden-tab event, reduced motion, resume, cleanup');
 
-const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig45'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
+const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig46'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
 
 const choices=new Set();
 for(let i=0;i<64;i++){
  const koi=img('koi'+i,false);assert(f.mount(koi,'koi-4','forward-swim'));
  const direction=koi.dataset.motionDirection;choices.add(direction);
  const scale=koi.style.scale;assert(['-1 1','1 1'].includes(scale));
- io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig45'));
+ io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig46'));
  io([intersect(koi,false)]);assert(koi.src.endsWith('koi-4.webp'));
  assert.equal(koi.dataset.motionDirection,direction);assert.equal(koi.style.scale,scale);
 }
@@ -51,7 +51,7 @@ for(const [name,game,thumb] of [['opal-2',1600,2640],['opal-3',1760,2912],['opal
   assert(f.mount(actor,name,'authored action',{still:'living-actions/stills/'+name+'.webp'}));
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig45'));
+  assert(actor.src.endsWith(name+(compact?'-thumb':'-game')+'.webp?v=rig46'));
   assert.equal(Number(actor.dataset.cycleMs),compact?thumb:game);
   io([intersect(actor,false)]);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
@@ -60,7 +60,7 @@ for(const [name,game,thumb] of [['opal-2',1600,2640],['opal-3',1760,2912],['opal
 console.log('PASS Rig44 native candidate mappings, tempo and visibility');
 
 // Rig44 candidates use actual face rank dispatch (not just mount-by-name).
-for (const name of ["garden-1", "garden-12", "garden-13", "garden-2", "garden-3", "garden-4", "garden-6", "garden-7", "garden-9", "orchid-1", "orchid-2", "post-13", "post-3", "post-6", "post-9"]) {
+for (const name of ["garden-1", "garden-12", "garden-13", "garden-2", "garden-3", "garden-4", "garden-6", "garden-7", "garden-9", "post-13", "post-3", "post-6", "post-9"]) {
  const [kind,rank]=name.split('-');
  for (const compact of [true,false]) {
   const actor=img(name+compact,compact);actor.parentNode={};actor.alt=name;
@@ -69,7 +69,7 @@ for (const name of ["garden-1", "garden-12", "garden-13", "garden-2", "garden-3"
   assert.equal(actor.dataset.frameAsset,name);assert.equal(actor.dataset.livingRank,rank);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig45'));
+  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig46'));
   assert.equal(Number(actor.dataset.cycleMs),timing[1]);
   assert.equal(Number(actor.dataset.frameCount),timing[0]);
   io([intersect(actor,false)]);assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
@@ -78,7 +78,7 @@ for (const name of ["garden-1", "garden-12", "garden-13", "garden-2", "garden-3"
 console.log('PASS Rig44 actual rank dispatch, native tempo, poster and visibility');
 
 // Rig45 candidates use actual face rank dispatch (not just mount-by-name).
-for (const name of ["lantern-1", "lantern-10", "lantern-11", "lantern-12", "lantern-13", "lantern-2", "lantern-3", "lantern-4", "lantern-5", "lantern-6", "lantern-7", "lantern-8", "lantern-9", "orchid-10", "orchid-11", "orchid-12", "orchid-13", "orchid-3", "orchid-4", "orchid-5", "orchid-7", "orchid-8", "orchid-9"]) {
+for (const name of ["lantern-1", "lantern-10", "lantern-11", "lantern-12", "lantern-13", "lantern-2", "lantern-3", "lantern-4", "lantern-5", "lantern-6", "lantern-7", "lantern-8", "lantern-9"]) {
  const [kind,rank]=name.split('-');
  for (const compact of [true,false]) {
   const actor=img(name+compact,compact);actor.parentNode={};actor.alt=name;
@@ -87,10 +87,49 @@ for (const name of ["lantern-1", "lantern-10", "lantern-11", "lantern-12", "lant
   assert.equal(actor.dataset.frameAsset,name);assert.equal(actor.dataset.livingRank,rank);
   assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
   io([intersect(actor,true)]);
-  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig45'));
+  assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig46'));
   assert.equal(Number(actor.dataset.cycleMs),timing[1]);
   assert.equal(Number(actor.dataset.frameCount),timing[0]);
   io([intersect(actor,false)]);assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
  }
 }
 console.log('PASS Rig45 actual rank dispatch, native tempo, poster and visibility');
+
+// Rig46 Violet Orchid is static, including its native demo path.
+for(let index=0;index<13;index++){
+ const actor=img('orchid-static-'+index,true);actor.parentNode={};
+ w.FGLivingSets.mount(actor,'orchid',index,false);
+ assert.equal(actor.src,'static.webp');assert.equal(actor.style.animation,'none');assert(!actor.dataset.frameAsset);
+}
+assert(!Object.keys(f.nativeInfo).some(k=>k.startsWith('orchid-')));
+for(const name of Object.keys(f.nativeInfo).filter(k=>k.includes('-back-'))){
+ const [,kind,num]=name.match(/^(.*-back)-(\d+)$/);
+ for(const compact of [false,'back']){
+  const actor=img(name+compact,compact);actor.parentNode={};actor.alt=name;
+  w.FGLivingSets.mount(actor,kind,Number(num)-1,true);
+  const mode=compact?'thumb':'game', timing=f.nativeInfo[name][mode];
+  assert.equal(actor.dataset.frameAsset,name);assert.equal(actor.dataset.backScene,num);
+  assert.equal(actor.dataset.livingRank,undefined);assert.equal(actor.style.objectFit,'cover');
+  assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
+  io([intersect(actor,true)]);assert(actor.src.endsWith(name+'-'+mode+'.webp?v=rig46'));
+  assert.equal(Number(actor.dataset.cycleMs),timing[1]);assert.equal(Number(actor.dataset.frameCount),timing[0]);
+  io([intersect(actor,false)]);assert.equal(actor.src,'living-actions/stills/'+name+'.webp');
+ }
+}
+console.log('PASS all 13 Orchid static paths, native portrait back mapping and visibility');
+
+// Exercise actual equipped public back scene selector against hidden-rank access.
+// A getter throws if this rendering path reads a hidden rank or suit.
+const seen=[];
+const hiddenCard=()=>({dataset:new Proxy({},{
+ get(t,k){if(k==='rank'||k==='suit')throw Error('private card information read');return t[k]},
+ set(t,k,v){t[k]=v;return true}
+}),closest:()=>null,querySelector:()=>null,style:{setProperty(){}}});
+const cards=[hiddenCard(),hiddenCard(),hiddenCard()];
+const player={id:'host',isHost:true,cardBackId:'studio-frog'};
+const item={id:'studio-frog',sceneCount:13,paintScene:(card,index)=>seen.push(index)};
+const backEnv={SHOP_CARD_BACKS:[item],collectionBackAliases:new Map(),gameState:{players:[player],code:'fixture',roundNumber:1},myPlayerId:'host',wallet:{ownedCardBacks:['studio-frog'],equippedCardBack:'studio-frog'},document:{},screen:{dataset:{pieceType:'card'},querySelectorAll:()=>cards}};
+vm.runInNewContext(fs.readFileSync('player-backs.js','utf8')+'\npaintTableBacks(screen)',backEnv);
+assert.equal(seen.length,3);assert(seen.every(n=>Number.isInteger(n)&&n>=0&&n<13));
+assert.equal(seen[1],(seen[0]+1)%13);assert.equal(seen[2],(seen[1]+1)%13);
+console.log('PASS actual equipped back scene uses public seed and no hidden rank or suit');

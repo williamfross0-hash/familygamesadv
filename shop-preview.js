@@ -111,6 +111,19 @@
         const button=cardElement(actions,'button','Try on table','preview-button');
         button.type='button';button.setAttribute('aria-label','Try '+items[i].name+' on table');
         button.onclick=()=>open(group,items[i]);
+        // Card backs use a public scene index (first artwork here), not any hidden rank/suit.
+        if(group==='backs'){
+          const item=items[i], kind=item.id.match(/^studio-(frog|toast|post)$/)?.[1];
+          const name=kind&&kind+'-back-1', swatch=row.querySelector('.card-back-swatch');
+          if(swatch&&window.FGFrameMotion?.nativeInfo[name]){
+            swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
+            swatch.style.backgroundImage='url("deck-art/studio/'+kind+'/b1.webp")';
+            const im=document.createElement('img');im.className='fg-living-back';
+            im.alt=item.name+' card back';im.src='deck-art/studio/'+kind+'/b1.webp';
+            im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit';
+            swatch.append(im);window.FGFrameMotion.mount(im,name,'authored back scene',{back:true});
+          }
+        }
       });
     }
   };
