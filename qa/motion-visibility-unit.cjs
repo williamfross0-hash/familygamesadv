@@ -17,16 +17,31 @@ media=true;event.media();assert.equal(b.src,'static.webp');media=false;event.med
 modal=null;f.refreshVisibility();assert(a.src.endsWith('thumb.webp'));b.isConnected=false;f.refreshVisibility();assert.equal(b.src,'static.webp');assert(!targets.has(b));
 console.log('PASS initial static state, viewport, dialog, hidden-tab event, reduced motion, resume, cleanup');
 
-const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig40'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
+const butterfly=img('butterfly',true);f.mount(butterfly,'butterfly-A','complete-forward-flight-cycle',{still:'living-actions/stills/butterfly-A.webp'});assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');io([intersect(butterfly,true)]);assert(butterfly.src.endsWith('butterfly-A-thumb.webp?v=rig41'));io([intersect(butterfly,false)]);assert.equal(butterfly.src,'living-actions/stills/butterfly-A.webp');
 
 const choices=new Set();
 for(let i=0;i<64;i++){
  const koi=img('koi'+i,false);assert(f.mount(koi,'koi-4','forward-swim'));
  const direction=koi.dataset.motionDirection;choices.add(direction);
  const scale=koi.style.scale;assert(['-1 1','1 1'].includes(scale));
- io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig40'));
+ io([intersect(koi,true)]);assert(koi.src.endsWith('koi-4-game.webp?v=rig41'));
  io([intersect(koi,false)]);assert(koi.src.endsWith('koi-4.webp'));
  assert.equal(koi.dataset.motionDirection,direction);assert.equal(koi.style.scale,scale);
 }
 assert.equal(choices.size,2,'both direction choices should occur');
 console.log('PASS native random spatial direction and visibility persistence');
+
+for(const [width,height] of [[302,302],[62,85],[140,98],[24,24]])for(const clockwise of [false,true])for(const phase of [0,.7,2.7,5.2]){
+ const frames=f.koiRoute(width,height,clockwise,phase),r=.225*Math.min(width,height);
+ assert.equal(frames.length,97);
+ assert(Math.hypot(frames[0].x-frames[96].x,frames[0].y-frames[96].y)<1e-8);
+ assert(Math.abs(frames[96].angle-frames[0].angle-(clockwise?360:-360))<1e-8);
+ for(let i=0;i<96;i++){
+  const a=frames[i],b=frames[i+1],theta=a.angle*Math.PI/180,dx=b.x-a.x,dy=b.y-a.y;
+  assert((Math.cos(theta)*dx+Math.sin(theta)*dy)/Math.hypot(dx,dy)>.99,'fish leads the travel heading');
+  assert(Math.abs(Math.hypot(a.x,a.y)-r)<1e-8);
+  assert(Math.abs(a.x)+.38*Math.min(width,height)*Math.SQRT2/2<=width/2);
+  assert(Math.abs(a.y)+.38*Math.min(width,height)*Math.SQRT2/2<=height/2);
+ }
+}
+console.log('PASS koi forward heading, exact continuous loop, safe route extent in 32 scenarios');
