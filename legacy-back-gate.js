@@ -14,6 +14,22 @@
   const holiday101Native = {"memorial":[5,10,12],"independence":[2,6]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
+  // Only decoded static posters, bounded per document. Never retain moving images.
+  const posterCache = new Map();
+  const posterLimit = 12;
+  function posterKey(state) { return state.pair.baseURL+'|'+(state.swatch?'thumb':'game'); }
+  function rememberPoster(state,image) {
+    const key = posterKey(state);
+    posterCache.delete(key);
+    posterCache.set(key,image);
+    if (posterCache.size>posterLimit) posterCache.delete(posterCache.keys().next().value);
+  }
+  function warmPoster(state) {
+    const key = posterKey(state), image = posterCache.get(key);
+    if (!image) return;
+    rememberPoster(state,image);
+    state.baseReady = true;
+  }
   const css = url => 'url("' + url + '")';
   // Native scenic cards must have an opaque base before revealing any glow.
   // Use only exact existing asset URLs; no hidden native animation request.
@@ -118,6 +134,9 @@
       state[kind+'Pending'] = null;
       state[kind+(ok?'Ready':'Failed')] = true;
       image.onload = image.onerror = null;
+      // A load-only fallback without decode() remains valid for this mount,
+      // but is not evidence for sharing a decoded poster across mounts.
+      if (ok && kind==='base' && typeof image.decode==='function') rememberPoster(state,image);
       render(el,state);
     };
     image.onload = () => {
@@ -166,6 +185,7 @@
     if (!artwork || !gate) return false;
     const state = {pair:artwork, swatch, visible:false, last:null, unobserve:null};
     active.set(el,state);
+    if (artwork.baseURL) warmPoster(state);
     render(el,state);
     state.unobserve = gate(el,(visible,removed)=>{
       if (active.get(el)!==state) return;

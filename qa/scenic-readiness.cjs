@@ -130,6 +130,36 @@ async function test(){
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
  }
+ // A truly warm exact rank/mode remount immediately retains the decoded poster,
+ // with no hidden native request. Native data is never shared across remounts.
+ const warmFamily='new-year-scenes',warmRank=12,warmStill=css('deck-art/holidays/new-year/scenes.svg#still13');
+ const warm=node(),a0=requests.length;
+ gate.mount(warm,warmFamily,warmRank);
+ assert.equal(warm.style['--card-back'],neutral);visible(warm,true);await resolve(last());
+ const anim0=last();await resolve(anim0);gate.unmount(warm);
+ const warm2=node(),a1=requests.length;assert.equal(a1,a0+2);
+ gate.mount(warm2,warmFamily,warmRank);
+ assert.equal(warm2.style['--card-back'],warmStill);assert.equal(requests.length,a1);
+ visible(warm2,true);assert.equal(requests.length,a1+1);assert.notEqual(last(),anim0);assert.equal(last().url,anim0.url);
+ gate.unmount(warm2);
+ // A different mode and wrong rank cannot borrow an existing decoded image.
+ for(const [rank,compact] of [[warmRank,true],[warmRank-1,false]]){
+  const c=node(),before=requests.length;gate.mount(c,warmFamily,rank,compact);
+  assert.equal(compact?c.style.backgroundImage:c.style['--card-back'],neutral);
+  assert.equal(requests.length,before);gate.unmount(c);
+ }
+ // Failed/cancelled base decode does not seed cache.
+ const failure=node();gate.mount(failure,'st-patrick-scenes',0,true);visible(failure,true);await reject(last());gate.unmount(failure);
+ const retry=node(),beforeRetry=requests.length;gate.mount(retry,'st-patrick-scenes',0,true);assert.equal(retry.style.backgroundImage,neutral);assert.equal(requests.length,beforeRetry);visible(retry,true);
+ const cancelPoster=last();cancelPoster.loaded();gate.unmount(retry);cancelPoster.resolve();await flush();
+ const retry2=node();gate.mount(retry2,'st-patrick-scenes',0,true);assert.equal(retry2.style.backgroundImage,neutral);gate.unmount(retry2);
+ // Twelve distinct decoded posters evict the older entry (bounded LRU).
+ reduce(true);
+ for(let n=0;n<12;n++){const c=node();gate.mount(c,'new-year-scenes',n,true);visible(c,true);
+  const poster=last();await resolve(poster);assert.equal(c.style.backgroundImage,css('deck-art/holidays/new-year/scenes.svg#still'+(n+1)));gate.unmount(c);}
+ const evicted=node();gate.mount(evicted,warmFamily,warmRank);assert.equal(evicted.style['--card-back'],neutral);gate.unmount(evicted);
+ const hot=node(),beforeHot=requests.length;gate.mount(hot,warmFamily,11,true);assert.equal(hot.style.backgroundImage,css('deck-art/holidays/new-year/scenes.svg#still12'));visible(hot,true);assert.equal(requests.length,beforeHot);gate.unmount(hot);reduce(false);
+ console.log('PASS bounded exact decoded static poster warm-remount reuse; native remains visible-only and uncached, failure/cancel and wrong rank/mode stay cold, LRU eviction');
  // Untouched procedural Lighthouse rank and legacy holiday mappings stay unchanged/no preload; Sunrise is now all-native.
  const old=node(),beforeOld=requests.length;gate.mount(old,'rocky-coast-light',12,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r13'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses.svg?v=beam2#r13'));assert.equal(requests.length,beforeOld);const outOfRange=node();assert.equal(gate.mount(outOfRange,'bubble-sub',52,true),false);assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);

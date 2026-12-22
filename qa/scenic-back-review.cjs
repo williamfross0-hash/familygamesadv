@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','scenic-back-review.html'),'utf8');
 const sources=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sources,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig101-holiday-back-ready']);
+assert.deepEqual(sources,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig101-warm-static-cache']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,1);
 new vm.Script(inline[0]);
