@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig123-labor-toast-native','legacy-back-gate.js?v=rig122-holiday-back-ready','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig125-toast13-native','legacy-back-gate.js?v=rig122-holiday-back-ready','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
