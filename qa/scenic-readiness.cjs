@@ -26,13 +26,14 @@ const last=()=>requests.at(-1);
 const still28=css('deck-art/sunrises/glow.svg#s28')+', '+css('deck-art/sunrises/28.svg?v=water');
 const still30=css('deck-art/sunrises/glow.svg#s30')+', '+css('deck-art/sunrises/30.svg?v=water#still');
 const native28=css('deck-art/sunrises/sunrise-28-game.webp?v=rig78-sunrise')+', '+still28;
-const posterURL=(family,n)=>(['memorial','independence','labor','st-patrick','valentine','easter','new-year'].includes(family)||(family==='thanksgiving'&&![4,9,10,11].includes(n)))?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
+const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine','easter','new-year','thanksgiving'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 async function test(){
+ const expectedOldNative={"deck-art/holidays/thanksgiving/11-game.webp": "3cd99923b0ca33bc9499f13f1fbccd143edcf809d5453e7b35f48944f572200a", "deck-art/holidays/thanksgiving/11-thumb.webp": "0eebba7f45ac566532d6716943e69dc3410faa55ffb1304a3a81ddade8175e75", "deck-art/holidays/thanksgiving/10-game.webp": "a95ccc01396c3c92d010c69b00ff47e1c508ff4872e82b9c31621929b0094b5a", "deck-art/holidays/thanksgiving/4-thumb.webp": "c1cc21b6ba446ef9c8682bf1915708f6d2219be2939bfc04808bf0b793ab1a5b", "deck-art/holidays/thanksgiving/10-thumb.webp": "bcd093a3f425ef67b546d70ca5d4145d41a2a0a8904195c391150b4764502467", "deck-art/holidays/thanksgiving/9-game.webp": "0cdfcaca41d62c59a0d36781e87f2a6dfaa0892e3ef5f91e5b80d5d91e126e50", "deck-art/holidays/thanksgiving/9-thumb.webp": "56e66b31d949d41d7998f92a0c32804bf50c57d75aaffc86e8fa5fa70d05afad", "deck-art/holidays/thanksgiving/4-game.webp": "529a014ae334c55fa4ca29dc00d9319b25db148f8040c11c6b11bb524ea135c7"};
+ for(const [file,sha] of Object.entries(expectedOldNative))assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'..',file))).digest('hex'),sha);
  // Exact single-image source fragments and new static copies must agree byte-for-byte.
  for(const family of ['memorial','independence','labor','st-patrick','valentine','easter','new-year','thanksgiving']){
   const dir=path.resolve(__dirname,'../deck-art/holidays',family),svg=fs.readFileSync(path.join(dir,'scenes.svg'),'utf8');
   for(let n=1;n<=13;n++){
-   if(family==='thanksgiving'&&[4,9,10,11].includes(n))continue;
    const pid=family==='new-year'?n:n-1;
    assert(svg.includes('<g class="scene" id="still'+n+'"><use href="#p'+pid+'"/></g>'));
    const fragment=family==='new-year'?'<image id="p'+pid+'" href="data:image/webp;base64,':'<g id="p'+pid+'"><image width="256" height="256" href="data:image/webp;base64,';
@@ -410,7 +411,19 @@ async function test(){
  await resolve(yearMotion);assert.equal(newYearFail.style['--card-back'],css(yearMotion.url)+', '+css(yearOriginal.url));gate.unmount(newYearFail);
  // Untouched procedural Lighthouse rank and legacy holiday mappings stay unchanged/no preload; Sunrise is now all-native.
  const old=node(),beforeOld=requests.length;gate.mount(old,'rocky-coast-light',12,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r13'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses.svg?v=beam2#r13'));assert.equal(requests.length,beforeOld);const outOfRange=node();assert.equal(gate.mount(outOfRange,'bubble-sub',52,true),false);assert.equal(requests.length,beforeOld);
- const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);
+ // The older four localized native pairs now use the same exact decoded poster readiness.
+ for(const rank of [4,9,10,11])for(const compact of [false,true]){
+  const c=node(),before=requests.length,art=()=>compact?c.style.backgroundImage:c.style['--card-back'];
+  const photo=posterURL('thanksgiving',rank),still=css(photo);
+  gate.mount(c,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
+  visible(c,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);assert.equal(requests.length,before+1);
+  base.resolve();await flush();assert.equal(art(),still);
+  const media=last(),url='deck-art/holidays/thanksgiving/'+rank+'-'+(compact?'thumb':'game')+'.webp?v='+([4,11].includes(rank)?'rig63-holiday-flame':'rig64-holiday');
+  assert.equal(media.url,url);media.loaded();assert.equal(art(),still);media.resolve();await flush();assert.equal(art(),css(url)+', '+still);
+  reduce(true);assert.equal(art(),still);reduce(false);assert.equal(art(),css(url)+', '+still);
+  visible(c,false);assert.equal(art(),still);gate.unmount(c);
+ }
+
  console.log('PASS scenic readiness: delayed base and native load/decode, exact static photo and tokens, opaque neutral, hide/reduce/error/remount/remove, untouched procedural mapping');
 }
 test().catch(error=>{console.error(error);process.exitCode=1});

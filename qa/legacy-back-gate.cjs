@@ -54,11 +54,11 @@ load('player-backs.js',baseline?path.join(root,'base'):root);
 load('shop-preview.js',baseline?path.join(root,'base'):root);
 const vis=(el,v)=>io.cb([{target:el,isIntersecting:v,intersectionRatio:v?1:0}]);
 const refresh=()=>window.FGFrameMotion.refreshVisibility();
-const posterURL=(family,n)=>(['memorial','independence','labor','st-patrick','valentine','easter','new-year'].includes(family)||(family==='thanksgiving'&&![4,9,10,11].includes(n)))?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
+const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine','easter','new-year','thanksgiving'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 const expectedHoliday=(id,n,moving)=>moving&&id==='thanksgiving'&&(n===4||n===11)
-  ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig63-holiday-flame')
+  ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig63-holiday-flame')+', '+css(posterURL('thanksgiving',n))
   :moving&&id==='thanksgiving'&&(n===9||n===10)
-    ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig64-holiday')
+    ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig64-holiday')+', '+css(posterURL('thanksgiving',n))
     :moving&&id==='thanksgiving'&&[1,2,3,5,6,7,8,12,13].includes(n)
       ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig95-thanksgiving-back')+', '+css(posterURL('thanksgiving',n))
       :moving&&({"independence":[10],"labor":[11],"memorial":[3],"st-patrick":[9]})[id]?.includes(n)
@@ -185,16 +185,16 @@ for(const [id,theme] of [['rocky-coast-light','lighthouses'],['midnight-firework
 }
 for(const n of [4,11]){
  const element=new El('div');body.append(element);
- const still=expectedHoliday('thanksgiving',n,false),thumb=css('deck-art/holidays/thanksgiving/'+n+'-thumb.webp?v=rig63-holiday-flame');
- assert(helper.mount(element,'thanksgiving-scenes',n-1,true));assert.equal(element.style.backgroundImage,still);
+ const still=expectedHoliday('thanksgiving',n,false),thumb=css('deck-art/holidays/thanksgiving/'+n+'-thumb.webp?v=rig63-holiday-flame')+', '+still;
+ assert(helper.mount(element,'thanksgiving-scenes',n-1,true));assert.equal(element.style.backgroundImage,coldArt);
  vis(element,true);assert.equal(element.style.backgroundImage,thumb);
  reduce(true);assert.equal(element.style.backgroundImage,still);reduce(false);assert.equal(element.style.backgroundImage,thumb);
  vis(element,false);assert.equal(element.style.backgroundImage,still);element.remove();refresh();assert(!io.targets.has(element)&&!ro.targets.has(element));
 }
 for(const n of [9,10]){
  const element=new El('div');body.append(element);
- const still=expectedHoliday('thanksgiving',n,false),thumb=css('deck-art/holidays/thanksgiving/'+n+'-thumb.webp?v=rig64-holiday');
- assert(helper.mount(element,'thanksgiving-scenes',n-1,true));assert.equal(element.style.backgroundImage,still);
+ const still=expectedHoliday('thanksgiving',n,false),thumb=css('deck-art/holidays/thanksgiving/'+n+'-thumb.webp?v=rig64-holiday')+', '+still;
+ assert(helper.mount(element,'thanksgiving-scenes',n-1,true));assert.equal(element.style.backgroundImage,coldArt);
  vis(element,true);assert.equal(element.style.backgroundImage,thumb);
  reduce(true);assert.equal(element.style.backgroundImage,still);reduce(false);assert.equal(element.style.backgroundImage,thumb);
  vis(element,false);assert.equal(element.style.backgroundImage,still);element.remove();refresh();assert(!io.targets.has(element)&&!ro.targets.has(element));
