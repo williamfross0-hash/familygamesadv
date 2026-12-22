@@ -37,7 +37,15 @@ function attachReviewReadiness(stage,card,im,still,back){
  status.setAttribute('role','status');im.classList.add('review-native');
  stage.append(poster,status);
  let posterReady=false,posterFailed=false,posterPending=false,epoch=0,shownUrl=null,pendingUrl=null,disposed=false;
- let posterRequest=still,posterRetried=false;
+ // Exact direct still bytes for the three observed shared SVG face suits.
+ const direct=still.match(/^(deck-art\/holidays\/(?:st-patrick|easter)\/hearts|deck-art\/holidays\/labor\/clubs)\.svg(?:\?[^#]*)?#r([1-9]|1[0-3])$/);
+ let posterRequest=direct?direct[1]+'-poster-'+direct[2]+'.webp?v=rig137-face-poster':still,posterRetried=false;
+ let directPending=!!direct;
+ function fallbackDirect(){
+  if(!directPending||!alive())return false;
+  directPending=false;posterPending=false;posterReady=false;posterFailed=false;
+  posterRequest=still;poster.src=posterRequest;repaint();return true;
+ }
  const alive=()=>!disposed&&im.isConnected&&poster.isConnected;
  function display(native){
   im.style.visibility=native?'visible':'hidden';
@@ -121,17 +129,18 @@ function attachReviewReadiness(stage,card,im,still,back){
   }
   const requested=posterRequest;posterPending=true;
   decode(poster).then(()=>{
-   if(!alive())return;
+   if(!alive()||requested!==posterRequest)return;
    posterPending=false;
-   if(requested===posterRequest&&exactDecodedSource(poster,requested)){posterReady=true;posterFailed=false;repaint()}
+   if(requested===posterRequest&&exactDecodedSource(poster,requested)){directPending=false;posterReady=true;posterFailed=false;repaint()}
    else settlePoster();
   },()=>{
    if(!alive())return;
-   posterPending=false;posterFailed=true;fail();repaint();
+   if(requested!==posterRequest)return;
+   posterPending=false;if(!fallbackDirect()){posterFailed=true;fail();repaint();}
   });
  }
  poster.onload=settlePoster;
- poster.onerror=()=>{if(alive()){posterReady=false;posterFailed=true;fail();repaint()}};
+ poster.onerror=()=>{if(alive()&&!fallbackDirect()){posterReady=false;posterFailed=true;fail();repaint()}};
  poster.src=posterRequest;display(false);settlePoster();sync();
  return dispose;
 }
