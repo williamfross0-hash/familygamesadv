@@ -11,6 +11,7 @@
   const holidayNative = {"new-year":[1,2,3,4,5,6,7,8,9,10,11,12,13],"valentine":[1,2,3]};
   const holiday98Native = {"valentine":[4,5,6,7,8,9,11,13],"st-patrick":[1,2,3,4,5,6,7,8,11,12,13],"easter":[1,2,3,4,5,7,9]};
   const holiday99Native = {"easter":[6,10,12],"independence":[1,8,11,13],"labor":[7,8,9,13]};
+  const holiday101Native = {"memorial":[5,10,12],"independence":[2,6]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   const css = url => 'url("' + url + '")';
@@ -43,6 +44,9 @@
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
       }
       // Newly authored holiday scene cels (not FACE or Halloween static).
+      if (holiday101Native[id.slice(0,-suffix.length)]?.includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig101-holiday-back');
+      }
       if (holiday99Native[id.slice(0,-suffix.length)]?.includes(n)) {
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig99-holiday-back');
       }
