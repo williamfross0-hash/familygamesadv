@@ -12,7 +12,7 @@
 <label><input type="checkbox" id="pause"> Pause (original static reference)</label></header>
 <section id="stage" aria-label="Side-by-side animation comparison">
 <figure><figcaption>Original native</figcaption><div class="art"><img id="old" alt="Original native artwork"></div><p class="status" id="old-status" role="status"></p></figure>
-<figure><figcaption>Repair study — HOLD</figcaption><div class="art"><img id="new" alt="Unapproved repair study"></div><p class="status" id="new-status" role="status"></p></figure>
+<figure><figcaption>Repair study Rig 155 — HOLD</figcaption><div class="art"><img id="new" alt="Unapproved repair study"></div><p class="status" id="new-status" role="status"></p></figure>
 <figure><figcaption>Original static artwork</figcaption><div class="art"><img id="poster" alt="Original transparent reference"></div><p class="status" id="poster-status" role="status"></p></figure>
 </section></main>
 <script>
@@ -27,7 +27,7 @@ function render(){
  stage.style.setProperty('--size',m==='game'?'358px':'73px');stage.style.setProperty('--bg',bg.value);
  const enabled=!pause.checked&&!document.hidden&&!suspended&&!reduce.matches;
  set(poster,still());
- for(const [el,path] of [[old,'living-actions/native/frog-'+r+'-'+m+'.webp'],[candidate,'qa-art/frogs/frog-'+r+'-'+m+'.webp?v=rig153-frog-review']]){
+ for(const [el,path] of [[old,'living-actions/native/frog-'+r+'-'+m+'.webp'],[candidate,'qa-art/frogs/frog-'+r+'-'+m+'.webp?v=rig155-frog-review']]){
   set(el,enabled&&visible.get(el)?path:still());
  }
 }

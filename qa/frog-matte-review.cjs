@@ -7,7 +7,7 @@ for(const id of ['rank','mode','bg','pause','stage','old','new','poster','old-st
 const doc={hidden:false,querySelector(s){return nodes[s.slice(1)]},addEventListener(k,f){events[k]=f}};
 let observe;class IO{constructor(f){observe=f}observe(){}}
 vm.runInNewContext(source,{document:doc,window:{addEventListener(k,f){win[k]=f}},matchMedia:()=>r,IntersectionObserver:IO,Map});
-const still=n=>'deck-art/studio/frog/f'+n+'.webp',path=(n,m)=>'living-actions/native/frog-'+n+'-'+m+'.webp',study=(n,m)=>'qa-art/frogs/frog-'+n+'-'+m+'.webp?v=rig153-frog-review';
+const still=n=>'deck-art/studio/frog/f'+n+'.webp',path=(n,m)=>'living-actions/native/frog-'+n+'-'+m+'.webp',study=(n,m)=>'qa-art/frogs/frog-'+n+'-'+m+'.webp?v=rig155-frog-review';
 assert.equal(nodes.old.attrs.src,still(6));assert.equal(nodes.new.attrs.src,still(6));assert.equal(nodes.poster.attrs.src,still(6));
 observe([{target:nodes.old,isIntersecting:true},{target:nodes.new,isIntersecting:true}]);
 for(const n of ['6','7'])for(const m of ['game','thumb']){
