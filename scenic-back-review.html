@@ -11,7 +11,7 @@
 <h2 style="font-size:1rem">Compact card backs</h2><section id="shop-cardbacks-grid" class="thumb-stage" aria-label="Compact renderer diagnostic"></section><div id="thumb-readout" class="readout" aria-label="Compact render measurements"></div><div id="environment" class="diagnostic-note"></div>
 <dialog id="design-preview" aria-labelledby="preview-title"><header><h2 id="preview-title">Game-size preview</h2><button id="close" type="button">Close</button></header><section class="preview-felt" aria-label="Sample table"></section><footer><button id="game-prev" type="button" aria-label="Previous design">←</button><span id="game-selection" role="status"></span><button id="game-next" type="button" aria-label="Next design">→</button><div id="game-readout" class="readout" aria-label="Game render measurements"></div></footer></dialog>
 </main>
-<script src="living-set-motion.js?v=rig92-holiday-repairs"></script><script src="legacy-back-gate.js?v=rig95-thanksgiving-back-ready"></script>
+<script src="living-set-motion.js?v=rig92-holiday-repairs"></script><script src="legacy-back-gate.js?v=rig97-holiday-back-ready"></script>
 <script>
 'use strict';
 const groups={
@@ -21,6 +21,8 @@ const groups={
   saints:{id:'catholic-saints',title:'Catholic Saints — native',ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   lighthouse:{id:'rocky-coast-light',title:'Lighthouses — native',ranks:[1,2,3,4,5,6,7,8,9,10,11,12]},
   thanksgiving:{id:'thanksgiving-scenes',title:'Thanksgiving — native backs',ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
+  'new-year':{id:'new-year-scenes',title:'Midnight Celebrations — native backs',ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
+  'valentine':{id:'valentine-scenes',title:'Valentine’s Day Scenes — native backs',ranks:[1,2,3]},
   fireworks:{id:'midnight-fireworks',title:'Fireworks — native',ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]}
 };
 const $=id=>document.getElementById(id),coll=$('collection'),rank=$('rank'),count=$('count'),compact=$('shop-cardbacks-grid'),dialog=$('design-preview'),game=dialog.querySelector('.preview-felt'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
