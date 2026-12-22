@@ -13,6 +13,7 @@
   const holiday99Native = {"easter":[6,10,12],"independence":[1,8,11,13],"labor":[7,8,9,13]};
   const holiday101Native = {"memorial":[5,10,12],"independence":[2,6]};
   const holiday103Native = {"valentine":[10,12],"memorial":[6]};
+  const holiday104Native = {"labor":[6],"st-patrick":[10],"easter":[13]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   // Only decoded static posters, bounded per document. Never retain moving images.
@@ -61,6 +62,9 @@
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
       }
       // Newly authored holiday scene cels (not FACE or Halloween static).
+      if (holiday104Native[id.slice(0,-suffix.length)]?.includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig104-holiday-back');
+      }
       if (holiday103Native[id.slice(0,-suffix.length)]?.includes(n)) {
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig103-holiday-back');
       }
