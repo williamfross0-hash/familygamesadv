@@ -37,7 +37,7 @@
   // Only decoded static posters, bounded per document. Never retain moving images.
   const posterCache = new Map();
   const posterLimit = 12;
-  function posterKey(state) { return state.pair.baseURL+'|'+(state.swatch?'thumb':'game'); }
+  function posterKey(state) { return state.pair.baseURL+'|'+(state.pair.original?'direct':state.swatch?'thumb':'game'); }
   function rememberPoster(state,image) {
     const key = posterKey(state);
     posterCache.delete(key);
