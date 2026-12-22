@@ -9,7 +9,7 @@
   // Independently authored scenic BACK cels; original stills and public scene indices remain unchanged.
   const scenicNative = {"cabins":[1,2,3,4,5,6,7,8,9,10,11,12,13],"saints":[1,2,3,4,5,6,7,8,9,10,11,12,13],"sunrise":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13]};
   const holidayNative = {"new-year":[1,2,3,4,5,6,7,8,9,10,11,12,13],"valentine":[1,2,3]};
-  const holiday98Native = {"valentine":[5,6,11],"st-patrick":[1,2,3,5,6,8,11,12],"easter":[1,4,5,7]};
+  const holiday98Native = {"valentine":[5,6],"st-patrick":[1,2,3,5,6,8,11,12],"easter":[1,4,7]};
   const holiday99Native = {"easter":[6,12],"independence":[1,8,11],"labor":[9]};
   const holiday101Native = {"memorial":[5,10,12],"independence":[2]};
   const holiday103Native = {"valentine":[10,12],"memorial":[6]};
@@ -23,6 +23,7 @@
   const holiday111Native = {"easter":[9],"independence":[13],"labor":[12]};
   const holiday112Native = {"independence":[4],"labor":[13],"st-patrick":[7],"valentine":[8]};
   const holiday113Native = {"easter":[8],"independence":[3,6],"valentine":[9]};
+  const holiday114Native = {"easter":[5],"independence":[5],"valentine":[11]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   // Only decoded static posters, bounded per document. Never retain moving images.
@@ -71,6 +72,9 @@
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
       }
       // Newly authored holiday scene cels (not FACE or Halloween static).
+      if (holiday114Native[id.slice(0,-suffix.length)]?.includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig114-holiday-back');
+      }
       if (holiday113Native[id.slice(0,-suffix.length)]?.includes(n)) {
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig113-holiday-back');
       }
