@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync(require('node:path').join(__dirname,'..','scenic-back-review.html'),'utf8');
 const sources=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sources,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig111-holiday-back-ready']);
+assert.deepEqual(sources,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig112-holiday-back-ready']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,1);
 new vm.Script(inline[0]);
@@ -20,7 +20,7 @@ assert.equal(groups['new-year'].id,'new-year-scenes');assert.deepEqual(Array.fro
 assert.equal(groups['valentine'].id,'valentine-scenes');assert.deepEqual(Array.from(groups['valentine'].ranks),[1,2,3,4,5,6,7,8,9,10,11,12,13]);
 assert.equal(groups['st-patrick'].id,'st-patrick-scenes');assert.deepEqual(Array.from(groups['st-patrick'].ranks),[1,2,3,4,5,6,7,8,10,11,12,13]);
 assert.equal(groups['easter'].id,'easter-scenes');assert.deepEqual(Array.from(groups['easter'].ranks),[1,2,3,4,5,6,7,9,10,11,12,13]);
-assert.equal(groups['independence'].id,'independence-scenes');assert.deepEqual(Array.from(groups['independence'].ranks),[1,2,6,8,9,11,12,13]);
+assert.equal(groups['independence'].id,'independence-scenes');assert.deepEqual(Array.from(groups['independence'].ranks),[1,2,4,6,8,9,11,12,13]);
 assert.equal(groups['memorial'].id,'memorial-scenes');assert.deepEqual(Array.from(groups['memorial'].ranks),[4,5,6,7,9,10,12]);
 assert.equal(groups['labor'].id,'labor-scenes');assert.deepEqual(Array.from(groups['labor'].ranks),[5,6,7,8,9,12,13]);
 assert.match(inline[0],/FGLegacyBackMotion\.mount\(card,groups\[coll\.value\]\.id,n-1,isCompact\)/);
