@@ -26,14 +26,16 @@ const last=()=>requests.at(-1);
 const still28=css('deck-art/sunrises/glow.svg#s28')+', '+css('deck-art/sunrises/28.svg?v=water');
 const still30=css('deck-art/sunrises/glow.svg#s30')+', '+css('deck-art/sunrises/30.svg?v=water#still');
 const native28=css('deck-art/sunrises/sunrise-28-game.webp?v=rig78-sunrise')+', '+still28;
-const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
+const posterURL=(family,n)=>(['memorial','independence','labor','st-patrick','valentine','easter','new-year'].includes(family)||(family==='thanksgiving'&&![4,9,10,11].includes(n)))?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 async function test(){
  // Exact single-image source fragments and new static copies must agree byte-for-byte.
- for(const family of ['memorial','independence','labor','st-patrick','valentine']){
+ for(const family of ['memorial','independence','labor','st-patrick','valentine','easter','new-year','thanksgiving']){
   const dir=path.resolve(__dirname,'../deck-art/holidays',family),svg=fs.readFileSync(path.join(dir,'scenes.svg'),'utf8');
   for(let n=1;n<=13;n++){
-   assert(svg.includes('<g class="scene" id="still'+n+'"><use href="#p'+(n-1)+'"/></g>'));
-   const fragment='<g id="p'+(n-1)+'"><image width="256" height="256" href="data:image/webp;base64,';
+   if(family==='thanksgiving'&&[4,9,10,11].includes(n))continue;
+   const pid=family==='new-year'?n:n-1;
+   assert(svg.includes('<g class="scene" id="still'+n+'"><use href="#p'+pid+'"/></g>'));
+   const fragment=family==='new-year'?'<image id="p'+pid+'" href="data:image/webp;base64,':'<g id="p'+pid+'"><image width="256" height="256" href="data:image/webp;base64,';
    const start=svg.indexOf(fragment);assert(start>=0);
    const bytes=Buffer.from(svg.slice(start+fragment.length).split('"',1)[0],'base64');
    assert.deepEqual(fs.readFileSync(path.join(dir,'poster-'+n+'.webp')),bytes);
@@ -91,7 +93,7 @@ async function test(){
  // Newly authored Thanksgiving BACK must wait exact existing rank's static poster before requesting native.
  for(const rank of [1,2,3,5,6,7,8,12,13])for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/thanksgiving/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL('thanksgiving',rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -365,7 +367,7 @@ async function test(){
  }
  // A truly warm exact rank/mode remount immediately retains the decoded poster,
  // with no hidden native request. Native data is never shared across remounts.
- const warmFamily='new-year-scenes',warmRank=12,warmStill=css('deck-art/holidays/new-year/scenes.svg#still13');
+ const warmFamily='new-year-scenes',warmRank=12,warmStill=css(posterURL('new-year',13));
  const warm=node(),a0=requests.length;
  gate.mount(warm,warmFamily,warmRank);
  assert.equal(warm.style['--card-back'],neutral);visible(warm,true);await resolve(last());
@@ -389,9 +391,9 @@ async function test(){
  // Twelve distinct decoded posters evict the older entry (bounded LRU).
  reduce(true);
  for(let n=0;n<12;n++){const c=node();gate.mount(c,'new-year-scenes',n,true);visible(c,true);
-  const poster=last();await resolve(poster);assert.equal(c.style.backgroundImage,css('deck-art/holidays/new-year/scenes.svg#still'+(n+1)));gate.unmount(c);}
+  const poster=last();await resolve(poster);assert.equal(c.style.backgroundImage,css(posterURL('new-year',n+1)));gate.unmount(c);}
  const evicted=node();gate.mount(evicted,warmFamily,warmRank);assert.equal(evicted.style['--card-back'],neutral);gate.unmount(evicted);
- const hot=node(),beforeHot=requests.length;gate.mount(hot,warmFamily,11,true);assert.equal(hot.style.backgroundImage,css('deck-art/holidays/new-year/scenes.svg#still12'));visible(hot,true);assert.equal(requests.length,beforeHot);gate.unmount(hot);reduce(false);
+ const hot=node(),beforeHot=requests.length;gate.mount(hot,warmFamily,11,true);assert.equal(hot.style.backgroundImage,css(posterURL('new-year',12)));visible(hot,true);assert.equal(requests.length,beforeHot);gate.unmount(hot);reduce(false);
  console.log('PASS bounded exact decoded static poster warm-remount reuse; native remains visible-only and uncached, failure/cancel and wrong rank/mode stay cold, LRU eviction');
  // Exact poster failure must load the original static source before native.
  const directCard=node();gate.mount(directCard,'memorial-scenes',1);visible(directCard,true);
@@ -400,6 +402,12 @@ async function test(){
  await resolve(original);const loaded=last();assert(loaded.url.includes('2-game.webp'));assert.equal(directCard.style['--card-back'],css(original.url));
  await resolve(loaded);assert.equal(directCard.style['--card-back'],css(loaded.url)+', '+css(original.url));gate.unmount(directCard);
  const doubleFail=node();gate.mount(doubleFail,'labor-scenes',1);visible(doubleFail,true);last().errored();const originalFail=last();originalFail.errored();assert.equal(doubleFail.style['--card-back'],neutral);assert.equal(last(),originalFail);gate.unmount(doubleFail);
+ // New Year uses one-based direct image IDs, not the other holiday group shape.
+ const newYearFail=node();gate.mount(newYearFail,'new-year-scenes',0,false);visible(newYearFail,true);
+ const newYearDirect=last();assert.equal(newYearDirect.url,posterURL('new-year',1));
+ await reject(newYearDirect);const yearOriginal=last();assert.equal(yearOriginal.url,'deck-art/holidays/new-year/scenes.svg#still1');
+ await resolve(yearOriginal);const yearMotion=last();assert(yearMotion.url.includes('1-game.webp'));assert.equal(newYearFail.style['--card-back'],css(yearOriginal.url));
+ await resolve(yearMotion);assert.equal(newYearFail.style['--card-back'],css(yearMotion.url)+', '+css(yearOriginal.url));gate.unmount(newYearFail);
  // Untouched procedural Lighthouse rank and legacy holiday mappings stay unchanged/no preload; Sunrise is now all-native.
  const old=node(),beforeOld=requests.length;gate.mount(old,'rocky-coast-light',12,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r13'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses.svg?v=beam2#r13'));assert.equal(requests.length,beforeOld);const outOfRange=node();assert.equal(gate.mount(outOfRange,'bubble-sub',52,true),false);assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);
