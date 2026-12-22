@@ -59,7 +59,7 @@
     const original = {still, moving:css(nativeURL)+', '+still, baseURL, nativeURL};
     // Exact original decoded image bytes from a verified single-image SVG
     // still fragment; no re-encoding, no change to native or legacy ranks.
-    const direct = !overlayURL && baseURL.match(/^(deck-art\/holidays\/(?:memorial|independence|labor|st-patrick|valentine)\/)scenes\.svg#still([1-9]|1[0-3])$/);
+    const direct = !overlayURL && baseURL.match(/^(deck-art\/holidays\/(?:memorial|independence|labor|st-patrick|valentine|easter|new-year|thanksgiving)\/)scenes\.svg#still([1-9]|1[0-3])$/);
     if (!direct) return original;
     const poster = direct[1]+'poster-'+direct[2]+'.webp?v=rig129-exact-poster';
     const art = css(poster);

@@ -54,13 +54,13 @@ load('player-backs.js',baseline?path.join(root,'base'):root);
 load('shop-preview.js',baseline?path.join(root,'base'):root);
 const vis=(el,v)=>io.cb([{target:el,isIntersecting:v,intersectionRatio:v?1:0}]);
 const refresh=()=>window.FGFrameMotion.refreshVisibility();
-const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
+const posterURL=(family,n)=>(['memorial','independence','labor','st-patrick','valentine','easter','new-year'].includes(family)||(family==='thanksgiving'&&![4,9,10,11].includes(n)))?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 const expectedHoliday=(id,n,moving)=>moving&&id==='thanksgiving'&&(n===4||n===11)
   ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig63-holiday-flame')
   :moving&&id==='thanksgiving'&&(n===9||n===10)
     ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig64-holiday')
     :moving&&id==='thanksgiving'&&[1,2,3,5,6,7,8,12,13].includes(n)
-      ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig95-thanksgiving-back')+', '+css('deck-art/holidays/thanksgiving/scenes.svg#still'+n)
+      ?css('deck-art/holidays/thanksgiving/'+n+'-game.webp?v=rig95-thanksgiving-back')+', '+css(posterURL('thanksgiving',n))
       :moving&&({"independence":[10],"labor":[11],"memorial":[3],"st-patrick":[9]})[id]?.includes(n)
         ?css('deck-art/holidays/'+id+'/'+n+'-game.webp?v=rig121-holiday-back')+', '+css(posterURL(id,n))
       :moving&&({"independence":[2],"labor":[2],"memorial":[1],"st-patrick":[11]})[id]?.includes(n)

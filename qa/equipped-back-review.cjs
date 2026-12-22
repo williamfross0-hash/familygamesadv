@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
+const posterURL=(family,n)=>(['memorial','independence','labor','st-patrick','valentine','easter','new-year'].includes(family)||(family==='thanksgiving'&&![4,9,10,11].includes(n)))?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig125-toast13-native','legacy-back-gate.js?v=rig130-exact-poster-ready','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig125-toast13-native','legacy-back-gate.js?v=rig131-all-exact-poster-ready','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
@@ -90,7 +90,7 @@ function expected(group,n){
   still=css('deck-art/sunrises/glow.svg#s'+n)+', '+css('deck-art/sunrises/'+String(n).padStart(2,'0')+'.svg?v=water'+(movingPhotos.has(n)?'#still':''));
   media='deck-art/sunrises/sunrise-'+n+'-game.webp?v='+([12,18,22,26,31,34,40,42,44,46].includes(n)?'rig94-sunrise-water-final':(n===7||n===33)?'rig93-sunrise7-33':n===11?'rig92-sunrise11':n>=28?'rig78-sunrise':n>=16?'rig77-sunrise':'rig76-scenes');
  }else if(group.id==='thanksgiving-scenes'){
-  still=css('deck-art/holidays/thanksgiving/scenes.svg#still'+n);
+  still=css(posterURL('thanksgiving',n));
   media='deck-art/holidays/thanksgiving/'+n+'-game.webp?v='+([4,11].includes(n)?'rig63-holiday-flame':[9,10].includes(n)?'rig64-holiday':'rig95-thanksgiving-back');
   if([4,9,10,11].includes(n))return {still,moving:css(media)};
  }else if(({"independence":[10],"labor":[11],"memorial":[3],"st-patrick":[9]})[group.id.slice(0,-7)]?.includes(n)){
