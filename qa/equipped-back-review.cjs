@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const posterURL=(family,n)=>(['memorial','independence','labor','st-patrick','valentine','easter','new-year'].includes(family)||(family==='thanksgiving'&&![4,9,10,11].includes(n)))?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
+const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine','easter','new-year','thanksgiving'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig125-toast13-native','legacy-back-gate.js?v=rig131-all-exact-poster-ready','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig125-toast13-native','legacy-back-gate.js?v=rig132-all-poster-readiness','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
@@ -92,7 +92,6 @@ function expected(group,n){
  }else if(group.id==='thanksgiving-scenes'){
   still=css(posterURL('thanksgiving',n));
   media='deck-art/holidays/thanksgiving/'+n+'-game.webp?v='+([4,11].includes(n)?'rig63-holiday-flame':[9,10].includes(n)?'rig64-holiday':'rig95-thanksgiving-back');
-  if([4,9,10,11].includes(n))return {still,moving:css(media)};
  }else if(({"independence":[10],"labor":[11],"memorial":[3],"st-patrick":[9]})[group.id.slice(0,-7)]?.includes(n)){
   const family=group.id.slice(0,-7);
   still=css(posterURL(family,n));media='deck-art/holidays/'+family+'/'+n+'-game.webp?v=rig121-holiday-back';
@@ -180,7 +179,7 @@ function scenes(){return cards().map(c=>Number(c.dataset.backScene)+1)}
 function assertMapping(group,first,number){
  const want=[];for(let i=0;i<number;i++){const n=(first-1+i)%group.sceneCount+1;if(!group.ranks.includes(n))break;want.push(n)}
  assert.deepEqual(scenes(),want);assert(!els.error.textContent,els.error.textContent);
- for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.tableBack,group.id);assert.equal(c.dataset.motionVisible,'false');assert.equal(art(c),group.id==='thanksgiving-scenes'&&[4,9,10,11].includes(want[i])?expected(group,want[i]).still:'linear-gradient(#342417, #342417)');assert(io.targets.has(c));assert(ros[0].targets.has(c));}
+ for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.tableBack,group.id);assert.equal(c.dataset.motionVisible,'false');assert.equal(art(c),'linear-gradient(#342417, #342417)');assert(io.targets.has(c));assert(ros[0].targets.has(c));}
  visibility(true);
  for(let i=0;i<want.length;i++){const c=cards()[i];assert.equal(c.dataset.motionVisible,'true');assert.equal(art(c),expected(group,want[i]).moving);}
  const before=cards().map(c=>[c.dataset.rank,c.dataset.suit,art(c)]);els.metadata.onclick();

@@ -76,11 +76,11 @@
       // Authored localized hearth/lantern cels retain the exact original still.
       // Every other holiday scene keeps its legacy source, public index and gate.
       if (id==='thanksgiving-scenes' && (n===4 || n===11)) {
-        return {still:css(path+'still'+n), moving:css(folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig63-holiday-flame')};
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig63-holiday-flame');
       }
       // Original reflection and candle cels; rank-specific still and seed intact.
       if (id==='thanksgiving-scenes' && (n===9 || n===10)) {
-        return {still:css(path+'still'+n), moving:css(folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig64-holiday')};
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig64-holiday');
       }
       // New Thanksgiving BACK variants use the exact original static rank.
       if (id==='thanksgiving-scenes' && [1,2,3,5,6,7,8,12,13].includes(n)) {
