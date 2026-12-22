@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'equipped-back-review.html'),'utf8');
 const sourceURLs=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig92-holiday-repairs','legacy-back-gate.js?v=rig121-holiday-back-ready','player-backs.js?v=rig57-legacy-poster']);
+assert.deepEqual(sourceURLs,['living-set-motion.js?v=rig122-face-reflections','legacy-back-gate.js?v=rig122-holiday-back-ready','player-backs.js?v=rig57-legacy-poster']);
 const inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 assert.equal(inline.length,2);inline.forEach(src=>new vm.Script(src));
 assert.doesNotMatch(inline.join('\n'),/\b(localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|syncEquippedBack|sendPeerMessage|broadcastState|getPlayerById)\b/);
@@ -98,7 +98,10 @@ function expected(group,n){
  }else if(({"independence":[2],"labor":[2],"memorial":[1],"st-patrick":[11]})[group.id.slice(0,-7)]?.includes(n)){
   const family=group.id.slice(0,-7);
   still=css('deck-art/holidays/'+family+'/scenes.svg#still'+n);media='deck-art/holidays/'+family+'/'+n+'-game.webp?v=rig120-holiday-back';
- }else if(({"labor":[3],"memorial":[2],"valentine":[6]})[group.id.slice(0,-7)]?.includes(n)){
+ }else if(({"valentine":[6]})[group.id.slice(0,-7)]?.includes(n)){
+  const family=group.id.slice(0,-7);
+  still=css('deck-art/holidays/'+family+'/scenes.svg#still'+n);media='deck-art/holidays/'+family+'/'+n+'-game.webp?v=rig122-holiday-back';
+ }else if(({"labor":[3],"memorial":[2]})[group.id.slice(0,-7)]?.includes(n)){
   const family=group.id.slice(0,-7);
   still=css('deck-art/holidays/'+family+'/scenes.svg#still'+n);media='deck-art/holidays/'+family+'/'+n+'-game.webp?v=rig119-holiday-back';
  }else if(({"independence":[7],"labor":[4],"memorial":[11],"st-patrick":[6],"valentine":[1]})[group.id.slice(0,-7)]?.includes(n)){

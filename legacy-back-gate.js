@@ -28,7 +28,8 @@
   const holiday116Native = {"independence":[8,11],"labor":[1],"st-patrick":[12],"valentine":[2]};
   const holiday117Native = {"labor":[9],"memorial":[8,13],"st-patrick":[8],"valentine":[3]};
   const holiday118Native = {"independence":[7],"labor":[4],"memorial":[11],"st-patrick":[6],"valentine":[1]};
-  const holiday119Native = {"labor":[3],"memorial":[2],"valentine":[6]};
+  const holiday119Native = {"labor":[3],"memorial":[2]};
+  const holiday122Native = {"valentine":[6]};
   const holiday120Native = {"independence":[2],"labor":[2],"memorial":[1],"st-patrick":[11]};
   const holiday121Native = {"independence":[10],"labor":[11],"memorial":[3],"st-patrick":[9]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -79,6 +80,9 @@
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
       }
       // Newly authored holiday scene cels (not FACE or Halloween static).
+      if (holiday122Native[id.slice(0,-suffix.length)]?.includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig122-holiday-back');
+      }
       if (holiday121Native[id.slice(0,-suffix.length)]?.includes(n)) {
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig121-holiday-back');
       }

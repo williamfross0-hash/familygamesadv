@@ -64,7 +64,9 @@ const expectedHoliday=(id,n,moving)=>moving&&id==='thanksgiving'&&(n===4||n===11
         ?css('deck-art/holidays/'+id+'/'+n+'-game.webp?v=rig121-holiday-back')+', '+css('deck-art/holidays/'+id+'/scenes.svg#still'+n)
       :moving&&({"independence":[2],"labor":[2],"memorial":[1],"st-patrick":[11]})[id]?.includes(n)
         ?css('deck-art/holidays/'+id+'/'+n+'-game.webp?v=rig120-holiday-back')+', '+css('deck-art/holidays/'+id+'/scenes.svg#still'+n)
-      :moving&&({"labor":[3],"memorial":[2],"valentine":[6]})[id]?.includes(n)
+      :moving&&({"valentine":[6]})[id]?.includes(n)
+        ?css('deck-art/holidays/'+id+'/'+n+'-game.webp?v=rig122-holiday-back')+', '+css('deck-art/holidays/'+id+'/scenes.svg#still'+n)
+      :moving&&({"labor":[3],"memorial":[2]})[id]?.includes(n)
         ?css('deck-art/holidays/'+id+'/'+n+'-game.webp?v=rig119-holiday-back')+', '+css('deck-art/holidays/'+id+'/scenes.svg#still'+n)
       :moving&&({"independence":[7],"labor":[4],"memorial":[11],"st-patrick":[6],"valentine":[1]})[id]?.includes(n)
         ?css('deck-art/holidays/'+id+'/'+n+'-game.webp?v=rig118-holiday-back')+', '+css('deck-art/holidays/'+id+'/scenes.svg#still'+n)
@@ -515,7 +517,7 @@ for(const row of holiday118Cases){
 }
 console.log('PASS '+holiday118Cases.length+' Rig118 holiday BACK native rank/variant mappings, encoded timing, visibility/reduced/cleanup');
 
-const holiday119Cases=[{"family":"labor","rank":3,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/labor/3-game.webp"},{"family":"labor","rank":3,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/labor/3-thumb.webp"},{"family":"memorial","rank":2,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/memorial/2-game.webp"},{"family":"memorial","rank":2,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/memorial/2-thumb.webp"},{"family":"valentine","rank":6,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/valentine/6-game.webp"},{"family":"valentine","rank":6,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/valentine/6-thumb.webp"}];
+const holiday119Cases=[{"family":"labor","rank":3,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/labor/3-game.webp"},{"family":"labor","rank":3,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/labor/3-thumb.webp"},{"family":"memorial","rank":2,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/memorial/2-game.webp"},{"family":"memorial","rank":2,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/memorial/2-thumb.webp"}];
 for(const row of holiday119Cases){
  const el=new El('span');body.append(el);const compact=row.mode==='thumb';
  const still=expectedHoliday(row.family,row.rank,false),get=()=>compact?el.style.backgroundImage:el.style['--card-back'];
@@ -529,6 +531,21 @@ for(const row of holiday119Cases){
  assert.equal(ds.length,row.frames);assert.equal(ds.reduce((a,b)=>a+b,0),row.cycle);assert.equal(loop,0);
 }
 console.log('PASS '+holiday119Cases.length+' Rig119 holiday BACK native rank/variant mappings, encoded timing, visibility/reduced/cleanup');
+
+const holiday122Cases=[{"family":"valentine","rank":6,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/valentine/6-game.webp"},{"family":"valentine","rank":6,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/valentine/6-thumb.webp"}];
+for(const row of holiday122Cases){
+ const el=new El('span');body.append(el);const compact=row.mode==='thumb';
+ const still=expectedHoliday(row.family,row.rank,false),get=()=>compact?el.style.backgroundImage:el.style['--card-back'];
+ const native=css(row.path+'?v=rig122-holiday-back')+', '+still;
+ assert(helper.mount(el,row.family+'-scenes',row.rank-1,compact));assert.equal(get(),coldArt);
+ vis(el,true);assert.equal(get(),native);reduce(true);assert.equal(get(),still);reduce(false);assert.equal(get(),native);
+ document.hidden=true;listeners.visibilitychange();assert.equal(get(),still);document.hidden=false;listeners.visibilitychange();assert.equal(get(),native);
+ vis(el,false);assert.equal(get(),still);el.remove();refresh();assert(!io.targets.has(el)&&!ro.targets.has(el));
+ const b=fs.readFileSync(path.join(root,row.path)),ds=[];let loop=null;
+ for(let i=12;i+8<=b.length;){let l=b.readUInt32LE(i+4),tag=b.toString('ascii',i,i+4);if(tag==='ANMF')ds.push(b.readUIntLE(i+20,3));if(tag==='ANIM')loop=b.readUInt16LE(i+12);i+=8+l+(l&1)}
+ assert.equal(ds.length,row.frames);assert.equal(ds.reduce((a,b)=>a+b,0),row.cycle);assert.equal(loop,0);
+}
+console.log('PASS '+holiday122Cases.length+' Rig122 holiday BACK native rank/variant mappings, encoded timing, visibility/reduced/cleanup');
 
 const holiday120Cases=[{"family":"independence","rank":2,"mode":"game","frames":96,"cycle":4800,"path":"deck-art/holidays/independence/2-game.webp"},{"family":"independence","rank":2,"mode":"thumb","frames":96,"cycle":7920,"path":"deck-art/holidays/independence/2-thumb.webp"},{"family":"labor","rank":2,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/labor/2-game.webp"},{"family":"labor","rank":2,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/labor/2-thumb.webp"},{"family":"memorial","rank":1,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/memorial/1-game.webp"},{"family":"memorial","rank":1,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/memorial/1-thumb.webp"},{"family":"st-patrick","rank":11,"mode":"game","frames":72,"cycle":4800,"path":"deck-art/holidays/st-patrick/11-game.webp"},{"family":"st-patrick","rank":11,"mode":"thumb","frames":72,"cycle":7920,"path":"deck-art/holidays/st-patrick/11-thumb.webp"}];
 for(const row of holiday120Cases){
