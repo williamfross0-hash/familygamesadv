@@ -86,6 +86,11 @@ const settle=async()=>{for(let i=0;i<5;i++){const requests=imageRequests.splice(
  run('Toast5 exact original poster and portrait fit',()=>{assert.equal(src(),'deck-art/studio/toast/b5.webp');assert.equal(image().style.objectFit,'cover')});
  visibility(true);await settle();run('Toast5 exact scoped compact gaze native',()=>{assert.equal(src(),'living-actions/native/toast-back-5-thumb.webp?v=rig123-toast-gaze');assert.equal(image().dataset.frameCount,'48');assert.equal(image().dataset.cycleMs,'7920')});
  visibility(false);await settle();run('Toast5 hidden exact original still',()=>assert.equal(src(),'deck-art/studio/toast/b5.webp'));
+ selectRank('toast-back','toast-back-13');await settle();
+ run('Toast13 exact original poster and portrait fit',()=>{assert.equal(src(),'deck-art/studio/toast/b13.webp');assert.equal(image().style.objectFit,'cover')});
+ visibility(true);await settle();run('Toast13 exact scoped compact gaze native',()=>{assert.equal(src(),'living-actions/native/toast-back-13-thumb.webp?v=rig125-toast13-gaze');assert.equal(image().dataset.frameCount,'48');assert.equal(image().dataset.cycleMs,'7920')});
+ visibility(false);await settle();run('Toast13 hidden exact original still',()=>assert.equal(src(),'deck-art/studio/toast/b13.webp'));
+ visibility(true);await settle();image().fire('error');await settle();run('Toast13 failure exact original still',()=>assert.equal(src(),'deck-art/studio/toast/b13.webp'));
  selectRank('holiday-labor-clubs','holiday-labor-clubs-3');await settle();
  run('Labor C3 exact original SVG poster',()=>assert.equal(src(),'deck-art/holidays/labor/clubs.svg#r3'));
  visibility(true);await settle();run('Labor C3 exact scoped outer digit native',()=>{assert.equal(src(),'living-actions/native/holiday-labor-clubs-3-thumb.webp?v=rig123-labor-glove');assert.equal(image().dataset.cycleMs,'4176')});
