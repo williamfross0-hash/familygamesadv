@@ -96,8 +96,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL('thanksgiving',rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/thanksgiving/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig95-thanksgiving-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -107,8 +107,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig97-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -118,8 +118,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig98-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -129,8 +129,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig99-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -140,8 +140,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig101-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -151,8 +151,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig103-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -162,8 +162,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig104-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -173,8 +173,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig105-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -184,8 +184,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig106-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -195,8 +195,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig107-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -206,8 +206,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig108-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -217,8 +217,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig109-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -228,8 +228,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig110-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -239,8 +239,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig111-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -250,8 +250,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig112-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -261,8 +261,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig113-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -272,8 +272,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig114-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -283,8 +283,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig115-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -294,8 +294,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig116-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -305,8 +305,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig117-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -316,8 +316,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig118-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -327,8 +327,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig119-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -338,8 +338,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig122-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -349,8 +349,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig120-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -360,8 +360,8 @@ async function test(){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
   const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
-  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
+  gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),compact?poster:neutral);assert.equal(requests.length,before);
+  visible(card,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();}else assert.equal(requests.length,before+1);
   assert.equal(art(),poster);const native=last(),url='deck-art/holidays/'+family+'/'+rank+'-'+(compact?'thumb':'game')+'.webp?v=rig121-holiday-back';assert.equal(native.url,url);
   native.loaded();assert.equal(art(),poster);native.resolve();await flush();assert.equal(art(),css(url)+', '+poster);
   reduce(true);assert.equal(art(),poster);reduce(false);assert.equal(art(),css(url)+', '+poster);visible(card,false);assert.equal(art(),poster);gate.unmount(card);
@@ -378,10 +378,10 @@ async function test(){
  assert.equal(warm2.style['--card-back'],warmStill);assert.equal(requests.length,a1);
  visible(warm2,true);assert.equal(requests.length,a1+1);assert.notEqual(last(),anim0);assert.equal(last().url,anim0.url);
  gate.unmount(warm2);
- // A different mode and wrong rank cannot borrow an existing decoded image.
+ // An exact direct file shares decoded still across sizes, wrong rank remains cold.
  for(const [rank,compact] of [[warmRank,true],[warmRank-1,false]]){
   const c=node(),before=requests.length;gate.mount(c,warmFamily,rank,compact);
-  assert.equal(compact?c.style.backgroundImage:c.style['--card-back'],neutral);
+  assert.equal(compact?c.style.backgroundImage:c.style['--card-back'],compact?warmStill:neutral);
   assert.equal(requests.length,before);gate.unmount(c);
  }
  // Failed/cancelled base decode does not seed cache.
@@ -395,13 +395,21 @@ async function test(){
   const poster=last();await resolve(poster);assert.equal(c.style.backgroundImage,css(posterURL('new-year',n+1)));gate.unmount(c);}
  const evicted=node();gate.mount(evicted,warmFamily,warmRank);assert.equal(evicted.style['--card-back'],neutral);gate.unmount(evicted);
  const hot=node(),beforeHot=requests.length;gate.mount(hot,warmFamily,11,true);assert.equal(hot.style.backgroundImage,css(posterURL('new-year',12)));visible(hot,true);assert.equal(requests.length,beforeHot);gate.unmount(hot);reduce(false);
- console.log('PASS bounded exact decoded static poster warm-remount reuse; native remains visible-only and uncached, failure/cancel and wrong rank/mode stay cold, LRU eviction');
+ console.log('PASS bounded exact decoded static poster warm-remount reuse; native remains visible-only and uncached, failure/cancel and wrong rank stay cold; direct exact poster cross-mode warm, LRU eviction');
  // Exact poster failure must load the original static source before native.
  const directCard=node();gate.mount(directCard,'memorial-scenes',1);visible(directCard,true);
  const direct=last();assert.equal(direct.url,posterURL('memorial',2));direct.errored();
  const original=last();assert.equal(original.url,'deck-art/holidays/memorial/scenes.svg#still2');assert.equal(directCard.style['--card-back'],neutral);
  await resolve(original);const loaded=last();assert(loaded.url.includes('2-game.webp'));assert.equal(directCard.style['--card-back'],css(original.url));
  await resolve(loaded);assert.equal(directCard.style['--card-back'],css(loaded.url)+', '+css(original.url));gate.unmount(directCard);
+ // Failed direct source may not share a successful fallback SVG across modes.
+ const fallbackCompact=node(),fallbackStart=requests.length;gate.mount(fallbackCompact,'memorial-scenes',1,true);
+ assert.equal(fallbackCompact.style.backgroundImage,neutral);assert.equal(requests.length,fallbackStart);
+ visible(fallbackCompact,true);assert.equal(last().url,posterURL('memorial',2));last().errored();
+ assert.equal(last().url,original.url);assert.equal(fallbackCompact.style.backgroundImage,neutral);
+ await resolve(last());assert(last().url.includes('2-thumb.webp'));assert.equal(fallbackCompact.style.backgroundImage,css(original.url));
+ gate.unmount(fallbackCompact);
+
  const doubleFail=node();gate.mount(doubleFail,'labor-scenes',1);visible(doubleFail,true);last().errored();const originalFail=last();originalFail.errored();assert.equal(doubleFail.style['--card-back'],neutral);assert.equal(last(),originalFail);gate.unmount(doubleFail);
  // New Year uses one-based direct image IDs, not the other holiday group shape.
  const newYearFail=node();gate.mount(newYearFail,'new-year-scenes',0,false);visible(newYearFail,true);
@@ -415,9 +423,8 @@ async function test(){
  for(const rank of [4,9,10,11])for(const compact of [false,true]){
   const c=node(),before=requests.length,art=()=>compact?c.style.backgroundImage:c.style['--card-back'];
   const photo=posterURL('thanksgiving',rank),still=css(photo);
-  gate.mount(c,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
-  visible(c,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);assert.equal(requests.length,before+1);
-  base.resolve();await flush();assert.equal(art(),still);
+  gate.mount(c,'thanksgiving-scenes',rank-1,compact);assert.equal(art(),compact?still:neutral);assert.equal(requests.length,before);
+  visible(c,true);if(!compact){const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);assert.equal(requests.length,before+1);base.resolve();await flush();}else assert.equal(requests.length,before+1);assert.equal(art(),still);
   const media=last(),url='deck-art/holidays/thanksgiving/'+rank+'-'+(compact?'thumb':'game')+'.webp?v='+([4,11].includes(rank)?'rig63-holiday-flame':'rig64-holiday');
   assert.equal(media.url,url);media.loaded();assert.equal(art(),still);media.resolve();await flush();assert.equal(art(),css(url)+', '+still);
   reduce(true);assert.equal(art(),still);reduce(false);assert.equal(art(),css(url)+', '+still);
@@ -426,4 +433,24 @@ async function test(){
 
  console.log('PASS scenic readiness: delayed base and native load/decode, exact static photo and tokens, opaque neutral, hide/reduce/error/remount/remove, untouched procedural mapping');
 }
-test().catch(error=>{console.error(error);process.exitCode=1});
+// Independent cold-compact -> warm game direction, one fresh gate per rank.
+// No hidden native requests; exact direct source and size-specific moving URL.
+async function reverseMatrix(){
+ for(const family of ['memorial','independence','labor','st-patrick','valentine','easter','new-year','thanksgiving'])for(let rank=1;rank<=13;rank++){
+  const rq=[],tr=new Map(),listeners=[],r={matches:false,addEventListener(_,fn){listeners.push(fn)}};
+  class ProbeImage extends ControlledImage{constructor(){super();requests.pop();rq.push(this)}}
+  const w={FGFrameMotion:{observeVisibility(el,cb){tr.set(el,cb);cb(false);return ()=>tr.delete(el)}}};
+  vm.runInNewContext(fs.readFileSync(source,'utf8'),{window:w,document:{hidden:false},Image:ProbeImage,matchMedia:()=>r,Promise});
+  const g=w.FGLegacyBackMotion,c=node(),d=node(),poster=posterURL(family,rank),still=css(poster);
+  assert(g.mount(c,family+'-scenes',rank-1,true));assert.equal(c.style.backgroundImage,neutral);assert.equal(rq.length,0);
+  tr.get(c)(true);const base=rq.at(-1);assert.equal(base.url,poster);base.loaded();assert.equal(c.style.backgroundImage,neutral);
+  base.resolve();await flush();assert.equal(c.style.backgroundImage,still);const thumb=rq.at(-1);
+  assert(thumb.url.includes('/'+rank+'-thumb.webp'));await resolve(thumb);assert.equal(c.style.backgroundImage,css(thumb.url)+', '+still);g.unmount(c);
+  const before=rq.length;assert(g.mount(d,family+'-scenes',rank-1,false));assert.equal(d.style['--card-back'],still);assert.equal(rq.length,before);
+  tr.get(d)(true);assert.equal(rq.length,before+1);const game=rq.at(-1);assert(game.url.includes('/'+rank+'-game.webp'));assert.equal(d.style['--card-back'],still);
+  await resolve(game);assert.equal(d.style['--card-back'],css(game.url)+', '+still);
+  r.matches=true;listeners.forEach(fn=>fn());assert.equal(d.style['--card-back'],still);g.unmount(d);
+ }
+ console.log('PASS all104 cold compact -> warm game exact direct-only poster reuse, independent native decode, visibility and reduced motion');
+}
+test().then(reverseMatrix).catch(error=>{console.error(error);process.exitCode=1});
