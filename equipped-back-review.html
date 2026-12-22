@@ -27,6 +27,7 @@ const groups={
   cabins:{id:'christmas-cabins',title:'Christmas Cabins — native',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   saints:{id:'catholic-saints',title:'Catholic Saints — native',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   lighthouse:{id:'rocky-coast-light',title:'Lighthouses — native',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12]},
+  thanksgiving:{id:'thanksgiving-scenes',title:'Thanksgiving — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   fireworks:{id:'midnight-fireworks',title:'Fireworks — native',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]}
 };
 const fixtureCatalog=[...new Map(Object.values(groups).map(group=>[group.id,{id:group.id,name:group.title,sceneCount:group.sceneCount}])).values()];
@@ -50,7 +51,7 @@ const zoneInfo={
  castle:{key:'pile/table',className:'castle-card back',title:'Synthetic castle back'}
 };
 </script>
-<script src="living-set-motion.js?v=rig92-holiday-repairs"></script><script src="legacy-back-gate.js?v=rig94-sunrise-all-ready"></script><script src="player-backs.js?v=rig57-legacy-poster"></script>
+<script src="living-set-motion.js?v=rig92-holiday-repairs"></script><script src="legacy-back-gate.js?v=rig95-thanksgiving-back-ready"></script><script src="player-backs.js?v=rig57-legacy-poster"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),coll=$('collection'),rank=$('rank'),zone=$('zone'),count=$('count'),screen=$('fixture-table'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
