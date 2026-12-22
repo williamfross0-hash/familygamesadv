@@ -56,7 +56,14 @@
   const loadingArt = 'linear-gradient(#342417, #342417)';
   const nativeScenicPair = (baseURL, nativeURL, overlayURL = '') => {
     const still = (overlayURL ? css(overlayURL)+', ' : '')+css(baseURL);
-    return {still, moving:css(nativeURL)+', '+still, baseURL, nativeURL};
+    const original = {still, moving:css(nativeURL)+', '+still, baseURL, nativeURL};
+    // Exact original decoded image bytes from a verified single-image SVG
+    // still fragment; no re-encoding, no change to native or legacy ranks.
+    const direct = !overlayURL && baseURL.match(/^(deck-art\/holidays\/(?:memorial|independence|labor|st-patrick|valentine)\/)scenes\.svg#still([1-9]|1[0-3])$/);
+    if (!direct) return original;
+    const poster = direct[1]+'poster-'+direct[2]+'.webp?v=rig129-exact-poster';
+    const art = css(poster);
+    return {still:art,moving:css(nativeURL)+', '+art,baseURL:poster,nativeURL,original};
   };
 
   function pair(id, index, swatch) {
@@ -212,8 +219,16 @@
     const done = ok => {
       if (!valid()) return;
       state[kind+'Pending'] = null;
-      state[kind+(ok?'Ready':'Failed')] = true;
       image.onload = image.onerror = null;
+      // A failed independent exact-poster request must fall back to the
+      // original still fragment. Never start native before this is ready.
+      if (!ok && kind==='base' && state.pair.original) {
+        state.pair = state.pair.original;
+        warmPoster(state);
+        render(el,state);
+        return;
+      }
+      state[kind+(ok?'Ready':'Failed')] = true;
       // A load-only fallback without decode() remains valid for this mount,
       // but is not evidence for sharing a decoded poster across mounts.
       if (ok && kind==='base' && typeof image.decode==='function') rememberPoster(state,image);

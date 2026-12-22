@@ -26,7 +26,20 @@ const last=()=>requests.at(-1);
 const still28=css('deck-art/sunrises/glow.svg#s28')+', '+css('deck-art/sunrises/28.svg?v=water');
 const still30=css('deck-art/sunrises/glow.svg#s30')+', '+css('deck-art/sunrises/30.svg?v=water#still');
 const native28=css('deck-art/sunrises/sunrise-28-game.webp?v=rig78-sunrise')+', '+still28;
+const posterURL=(family,n)=>['memorial','independence','labor','st-patrick','valentine'].includes(family)?'deck-art/holidays/'+family+'/poster-'+n+'.webp?v=rig129-exact-poster':'deck-art/holidays/'+family+'/scenes.svg#still'+n;
 async function test(){
+ // Exact single-image source fragments and new static copies must agree byte-for-byte.
+ for(const family of ['memorial','independence','labor','st-patrick','valentine']){
+  const dir=path.resolve(__dirname,'../deck-art/holidays',family),svg=fs.readFileSync(path.join(dir,'scenes.svg'),'utf8');
+  for(let n=1;n<=13;n++){
+   assert(svg.includes('<g class="scene" id="still'+n+'"><use href="#p'+(n-1)+'"/></g>'));
+   const fragment='<g id="p'+(n-1)+'"><image width="256" height="256" href="data:image/webp;base64,';
+   const start=svg.indexOf(fragment);assert(start>=0);
+   const bytes=Buffer.from(svg.slice(start+fragment.length).split('"',1)[0],'base64');
+   assert.deepEqual(fs.readFileSync(path.join(dir,'poster-'+n+'.webp')),bytes);
+  }
+ }
+
  const el=node();assert(gate.mount(el,'bubble-sub',27));assert.equal(el.style['--card-back'],neutral,'cold base pending must not expose glow/native');assert.equal(requests.length,0,'cold hidden mount must not preload');
  visible(el,true);const base=last();assert.equal(base.url,'deck-art/sunrises/28.svg?v=water');assert.equal(requests.length,1);assert.equal(el.style['--card-back'],neutral);
  base.loaded();assert(base.decodeCalled);assert.equal(el.style['--card-back'],neutral,'load event before decode must not reveal partial glow');assert.equal(requests.length,1,'native request must await base decode');
@@ -89,7 +102,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"new-year":[1,2,3,4,5,6,7,8,9,10,11,12,13],"valentine":[]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -100,7 +113,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"valentine":[],"st-patrick":[1,2,3,5],"easter":[1,4]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -111,7 +124,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[6,12],"independence":[],"labor":[]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -122,7 +135,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"memorial":[5,10,12],"independence":[]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -133,7 +146,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"valentine":[10,12],"memorial":[6]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -144,7 +157,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"labor":[6],"st-patrick":[10],"easter":[13]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -155,7 +168,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[10],"st-patrick":[4],"memorial":[7],"independence":[12]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -166,7 +179,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[2],"valentine":[4],"labor":[8]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -177,7 +190,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[3],"st-patrick":[13],"labor":[7]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -188,7 +201,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"memorial":[4],"valentine":[13]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -199,7 +212,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[11],"memorial":[9]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -210,7 +223,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"independence":[9],"labor":[5],"valentine":[7]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -221,7 +234,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[9],"independence":[13],"labor":[12]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -232,7 +245,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"independence":[4],"labor":[13],"st-patrick":[7],"valentine":[8]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -243,7 +256,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[8],"independence":[3,6],"valentine":[9]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -254,7 +267,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[5],"independence":[5],"valentine":[11]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -265,7 +278,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"easter":[7],"independence":[1],"labor":[10],"valentine":[5]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -276,7 +289,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"independence":[8,11],"labor":[1],"st-patrick":[12],"valentine":[2]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -287,7 +300,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"labor":[9],"memorial":[8,13],"st-patrick":[8],"valentine":[3]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -298,7 +311,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"independence":[7],"labor":[4],"memorial":[11],"st-patrick":[6],"valentine":[1]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -309,7 +322,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"labor":[3],"memorial":[2]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -320,7 +333,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"valentine":[6]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -331,7 +344,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"independence":[2],"labor":[2],"memorial":[1],"st-patrick":[11]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -342,7 +355,7 @@ async function test(){
  // Actual new native holiday pair readiness, pending original poster first.
  for(const [family,ranks] of Object.entries({"independence":[10],"labor":[11],"memorial":[3],"st-patrick":[9]}))for(const rank of ranks)for(const compact of [false,true]){
   const card=node(),art=()=>compact?card.style.backgroundImage:card.style['--card-back'];
-  const photo='deck-art/holidays/'+family+'/scenes.svg#still'+rank,poster=css(photo);
+  const photo=posterURL(family,rank),poster=css(photo);
   const before=requests.length;
   gate.mount(card,family+'-scenes',rank-1,compact);assert.equal(art(),neutral);assert.equal(requests.length,before);
   visible(card,true);const base=last();assert.equal(base.url,photo);base.loaded();assert.equal(art(),neutral);base.resolve();await flush();
@@ -369,7 +382,7 @@ async function test(){
   assert.equal(requests.length,before);gate.unmount(c);
  }
  // Failed/cancelled base decode does not seed cache.
- const failure=node();gate.mount(failure,'st-patrick-scenes',0,true);visible(failure,true);await reject(last());gate.unmount(failure);
+ const failure=node();gate.mount(failure,'st-patrick-scenes',0,true);visible(failure,true);await reject(last());assert.equal(last().url,'deck-art/holidays/st-patrick/scenes.svg#still1');last().errored();gate.unmount(failure);
  const retry=node(),beforeRetry=requests.length;gate.mount(retry,'st-patrick-scenes',0,true);assert.equal(retry.style.backgroundImage,neutral);assert.equal(requests.length,beforeRetry);visible(retry,true);
  const cancelPoster=last();cancelPoster.loaded();gate.unmount(retry);cancelPoster.resolve();await flush();
  const retry2=node();gate.mount(retry2,'st-patrick-scenes',0,true);assert.equal(retry2.style.backgroundImage,neutral);gate.unmount(retry2);
@@ -380,6 +393,13 @@ async function test(){
  const evicted=node();gate.mount(evicted,warmFamily,warmRank);assert.equal(evicted.style['--card-back'],neutral);gate.unmount(evicted);
  const hot=node(),beforeHot=requests.length;gate.mount(hot,warmFamily,11,true);assert.equal(hot.style.backgroundImage,css('deck-art/holidays/new-year/scenes.svg#still12'));visible(hot,true);assert.equal(requests.length,beforeHot);gate.unmount(hot);reduce(false);
  console.log('PASS bounded exact decoded static poster warm-remount reuse; native remains visible-only and uncached, failure/cancel and wrong rank/mode stay cold, LRU eviction');
+ // Exact poster failure must load the original static source before native.
+ const directCard=node();gate.mount(directCard,'memorial-scenes',1);visible(directCard,true);
+ const direct=last();assert.equal(direct.url,posterURL('memorial',2));direct.errored();
+ const original=last();assert.equal(original.url,'deck-art/holidays/memorial/scenes.svg#still2');assert.equal(directCard.style['--card-back'],neutral);
+ await resolve(original);const loaded=last();assert(loaded.url.includes('2-game.webp'));assert.equal(directCard.style['--card-back'],css(original.url));
+ await resolve(loaded);assert.equal(directCard.style['--card-back'],css(loaded.url)+', '+css(original.url));gate.unmount(directCard);
+ const doubleFail=node();gate.mount(doubleFail,'labor-scenes',1);visible(doubleFail,true);last().errored();const originalFail=last();originalFail.errored();assert.equal(doubleFail.style['--card-back'],neutral);assert.equal(last(),originalFail);gate.unmount(doubleFail);
  // Untouched procedural Lighthouse rank and legacy holiday mappings stay unchanged/no preload; Sunrise is now all-native.
  const old=node(),beforeOld=requests.length;gate.mount(old,'rocky-coast-light',12,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses-still.svg#r13'));visible(old,true);assert.equal(old.style.backgroundImage,css('deck-art/collections/lighthouses.svg?v=beam2#r13'));assert.equal(requests.length,beforeOld);const outOfRange=node();assert.equal(gate.mount(outOfRange,'bubble-sub',52,true),false);assert.equal(requests.length,beforeOld);
  const holiday=node();gate.mount(holiday,'thanksgiving-scenes',3,true);visible(holiday,true);assert.equal(holiday.style.backgroundImage,css('deck-art/holidays/thanksgiving/4-thumb.webp?v=rig63-holiday-flame'));assert.equal(requests.length,beforeOld);
