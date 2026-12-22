@@ -9,6 +9,7 @@
   // Independently authored scenic BACK cels; original stills and public scene indices remain unchanged.
   const scenicNative = {"cabins":[1,2,3,4,5,6,7,8,9,10,11,12,13],"saints":[1,2,3,4,5,6,7,8,9,10,11,12,13],"sunrise":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13]};
   const holidayNative = {"new-year":[1,2,3,4,5,6,7,8,9,10,11,12,13],"valentine":[1,2,3]};
+  const holiday98Native = {"valentine":[4,5,6,7,8,9,11,13],"st-patrick":[1,2,3,4,5,6,7,8,11,12,13],"easter":[1,2,3,4,5,7,9]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   const css = url => 'url("' + url + '")';
@@ -41,6 +42,9 @@
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
       }
       // Newly authored holiday scene cels (not FACE or Halloween static).
+      if (holiday98Native[id.slice(0,-suffix.length)]?.includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig98-holiday-back');
+      }
       if (holidayNative[id.slice(0,-suffix.length)]?.includes(n)) {
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig97-holiday-back');
       }
