@@ -37,6 +37,7 @@ function attachReviewReadiness(stage,card,im,still,back){
  status.setAttribute('role','status');im.classList.add('review-native');
  stage.append(poster,status);
  let posterReady=false,posterFailed=false,posterPending=false,epoch=0,shownUrl=null,pendingUrl=null,disposed=false;
+ let posterRequest=still,posterRetried=false;
  const alive=()=>!disposed&&im.isConnected&&poster.isConnected;
  function display(native){
   im.style.visibility=native?'visible':'hidden';
@@ -96,13 +97,34 @@ function attachReviewReadiness(stage,card,im,still,back){
  observer.observe(im,{attributes:true,attributeOldValue:true,attributeFilter:['src','data-native-url','data-motion-visible','data-native-failed']});
  im.onload=sync;im.onerror=()=>{if(alive()){fail();invalidate()}};
  function repaint(){if(alive())display(!!shownUrl&&allowed(shownUrl)&&exactDecodedSource(im,shownUrl))}
+ // A shared SVG resource may report another rank fragment in currentSrc.
+ // Do not relax the equality guard: retry only this diagnostic poster with
+ // a rank-specific request key, preserving original fragment/version.
+ function retryFragmentAlias(){
+  if(posterRetried||poster.getAttribute('src')!==posterRequest||!poster.complete||!poster.naturalWidth)return false;
+  try{
+   const wanted=new URL(posterRequest,document.baseURI),actual=new URL(poster.currentSrc);
+   if(!wanted.pathname.endsWith('.svg')||!/^#r(?:[1-9]|1[0-3])$/.test(wanted.hash)
+    ||!/^#r(?:[1-9]|1[0-3])$/.test(actual.hash)||wanted.hash===actual.hash
+    ||wanted.origin!==actual.origin||wanted.pathname!==actual.pathname||wanted.search!==actual.search)return false;
+   const hash=posterRequest.indexOf('#'),head=posterRequest.slice(0,hash);
+   posterRetried=true;posterRequest=head+(head.includes('?')?'&':'?')+'review-rank='+wanted.hash.slice(1)+posterRequest.slice(hash);
+   poster.src=posterRequest;return true;
+  }catch(e){return false}
+ }
  function settlePoster(){
-  if(!alive()||posterReady||posterPending||!exactDecodedSource(poster,still))return;
-  posterPending=true;
+  if(!alive()||posterReady||posterPending)return;
+  if(!exactDecodedSource(poster,posterRequest)){
+   if(retryFragmentAlias())return;
+   if(posterRetried&&poster.complete&&poster.naturalWidth){posterFailed=true;fail();repaint()}
+   return;
+  }
+  const requested=posterRequest;posterPending=true;
   decode(poster).then(()=>{
    if(!alive())return;
    posterPending=false;
-   if(exactDecodedSource(poster,still)){posterReady=true;posterFailed=false;repaint()}
+   if(requested===posterRequest&&exactDecodedSource(poster,requested)){posterReady=true;posterFailed=false;repaint()}
+   else settlePoster();
   },()=>{
    if(!alive())return;
    posterPending=false;posterFailed=true;fail();repaint();
@@ -110,7 +132,7 @@ function attachReviewReadiness(stage,card,im,still,back){
  }
  poster.onload=settlePoster;
  poster.onerror=()=>{if(alive()){posterReady=false;posterFailed=true;fail();repaint()}};
- poster.src=still;display(false);settlePoster();sync();
+ poster.src=posterRequest;display(false);settlePoster();sync();
  return dispose;
 }
 function draw(){for(const dispose of reviewDisposals)dispose();reviewDisposals.clear();g.replaceChildren();g.id=compact.checked?'shop-cardfaces-grid':'gallery';const mode=compact.checked?'thumb':'game';for(const name of (asset.value?[asset.value]:groups[select.value]||[])){const card=document.createElement('div');card.className=asset.value?'card single':'card';const back=name.includes('-back-');const stage=document.createElement('div');stage.className='art-stage'+(back?' back':'');const im=document.createElement('img');im.alt=name;im.onload=()=>{if(im.isConnected){card.dataset.loaded='true';if(im.dataset.nativeFailed==='true')card.dataset.fail='true';}};im.onerror=()=>{if(im.isConnected)card.dataset.fail='true'};const caption=document.createElement('div');caption.className='label';caption.textContent=name;const detail=document.createElement('span');detail.className='timing';detail.textContent=info[name][mode][0]+' frames · '+(info[name][mode][1]/1000).toFixed(2)+'s';caption.append(detail);stage.append(im);card.append(stage,caption);g.append(card);if(FGFrameMotion.mountKoiActor(im,name))continue;const still=reviewStill(name);if(!still||!FGFrameMotion.mount(im,name,name+' — authored action',{still,back})){card.dataset.fail='true';continue;}reviewDisposals.add(attachReviewReadiness(stage,card,im,still,back)); }}

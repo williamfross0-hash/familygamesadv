@@ -19,7 +19,7 @@ class E {
 class MO{constructor(cb){this.cb=cb;observers.push(this)}observe(){}disconnect(){this.disconnected=true}mutate(...a){this.cb(a.map(attributeName=>({attributeName})))}records(...r){this.cb(r)}}
 const cx=vm.createContext({document:doc,reduce,MutationObserver:MO,URL});vm.runInContext(src,cx);
 const attach=vm.runInContext('attachReviewReadiness',cx);
-const mount=(rank='1',back=false)=>{let stage=new E('stage'),card=new E('div'),im=new E('img');const posterUrl='deck-art/holidays/new-year/diamonds.svg#r'+rank,nativeUrl='living-actions/native/holiday-new-year-diamonds-'+rank+'-thumb.webp?v=rig66-holiday';im.src=posterUrl;im.dataset.nativeUrl=nativeUrl;im.dataset.motionVisible='false';stage.append(im);const dispose=attach(stage,card,im,posterUrl,back);let [_,poster,status]=stage.children;return {stage,card,im,poster,status,dispose,obs:observers.at(-1),posterUrl,nativeUrl}};
+const mount=(rank='1',back=false,query='')=>{let stage=new E('stage'),card=new E('div'),im=new E('img');const posterUrl='deck-art/holidays/new-year/diamonds.svg'+query+'#r'+rank,nativeUrl='living-actions/native/holiday-new-year-diamonds-'+rank+'-thumb.webp?v=rig66-holiday';im.src=posterUrl;im.dataset.nativeUrl=nativeUrl;im.dataset.motionVisible='false';stage.append(im);const dispose=attach(stage,card,im,posterUrl,back);let [_,poster,status]=stage.children;return {stage,card,im,poster,status,dispose,obs:observers.at(-1),posterUrl,nativeUrl}};
 const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve()};
 const posterShown=x=>{assert.equal(x.poster.style.visibility,'visible');assert.equal(x.im.style.visibility,'hidden');assert.equal(x.status.style.visibility,'hidden')};
 const nativeShown=x=>{assert.equal(x.poster.style.visibility,'hidden');assert.equal(x.im.style.visibility,'visible');assert.equal(x.status.style.visibility,'hidden')};
@@ -56,5 +56,33 @@ const hidden=x=>{x.im.src=x.posterUrl;x.im.dataset.motionVisible='false';x.obs.m
  // Poster completion while native has become hidden cannot revive old native layer.
  let t=mount('6');t.poster.load();visible(t);t.im.load();t.im.pending[0].resolve();await flush();nativeShown(t);
  doc.hidden=true;t.poster.pending[0].resolve();await flush();posterShown(t);doc.hidden=false;
+ // Browser-observed same-resource SVG fragment alias must not become ready.
+ // A one-shot differentiated request preserves exact fragment and native safety.
+ let a=mount('7');a.poster.complete=true;a.poster.naturalWidth=112;
+ a.poster._currentSrc=new URL(a.posterUrl.replace('#r7','#r1'),doc.baseURI).href;
+ a.poster.onload();assert.equal(a.poster.src,a.posterUrl.replace('#r7','?review-rank=r7#r7'));assert.equal(a.poster.pending.length,0);
+ assert.equal(a.card.dataset.reviewState,'poster-loading');
+ a.poster.load();const retry=a.poster.pending[0];retry.resolve();await flush();posterShown(a);
+ visible(a);a.im.complete=true;a.im.naturalWidth=112;a.im._currentSrc=new URL(a.nativeUrl.replace('-7-thumb','-1-thumb'),doc.baseURI).href;
+ a.im.onload();assert.equal(a.im.pending.length,0);posterShown(a);
+ // Existing revision query retained; alias emerging during decode retries.
+ let q=mount('11',false,'?v=prior');q.poster.load();const stalePoster=q.poster.pending[0];
+ q.poster._currentSrc=new URL(q.posterUrl.replace('#r11','#r1'),doc.baseURI).href;
+ stalePoster.resolve();await flush();assert.equal(q.poster.src,q.posterUrl.replace('#r11','&review-rank=r11#r11'));
+ assert.equal(q.card.dataset.reviewState,'poster-loading');q.poster.load();q.poster.pending[1].resolve();await flush();posterShown(q);
+ // A different URL base is not a fragment alias and must not bypass exact decode.
+ let b=mount('8');b.poster.complete=true;b.poster.naturalWidth=112;
+ b.poster._currentSrc=new URL(b.posterUrl.replace('diamonds','clubs'),doc.baseURI).href;b.poster.onload();
+ assert.equal(b.poster.src,b.posterUrl);assert.equal(b.poster.pending.length,0);assert.equal(b.card.dataset.reviewState,'poster-loading');
+ // If the retry still aliases, never issue unbounded requests or reveal it.
+ let j=mount('9');j.poster.complete=true;j.poster.naturalWidth=112;
+ j.poster._currentSrc=new URL(j.posterUrl.replace('#r9','#r1'),doc.baseURI).href;j.poster.onload();
+ const one=j.poster.src;j.poster.complete=true;j.poster.naturalWidth=112;
+ j.poster._currentSrc=new URL(one.replace('#r9','#r1'),doc.baseURI).href;j.poster.onload();
+ assert.equal(j.poster.src,one);assert.equal(j.poster.pending.length,0);assert.equal(j.card.dataset.reviewState,'poster-failed');assert.equal(j.status.textContent,'Artwork unavailable');
+ // A disposed alias callback cannot retry or reveal a stale rank.
+ let d=mount('10'),latePoster=d.poster.onload;d.dispose();d.poster.complete=true;d.poster.naturalWidth=112;
+ d.poster._currentSrc=new URL(d.posterUrl.replace('#r10','#r1'),doc.baseURI).href;latePoster();assert.equal(d.poster.src,d.posterUrl);
+ console.log('PASS diagnostic same-SVG fragment alias isolated retry; exact native guard, failed retry, different base, disposal');
  console.log('PASS diagnostic retained poster, pending/decode readiness, generation stale, redundant callbacks, explicit disposal, hidden/reduced, portrait fit (mock asynchronous decoded states; not real browser pixels)');
 })().catch(e=>{console.error(e);process.exitCode=1});
