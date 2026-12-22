@@ -82,6 +82,14 @@ const settle=async()=>{for(let i=0;i<5;i++){const requests=imageRequests.splice(
  run('back rank9 exact revised poster and portrait fit',()=>{assert.equal(src(),'living-actions/stills/frog-back-9.webp?v=rig64-repairs');assert.equal(image().style.objectFit,'cover')});
  visibility(true);await settle();run('back rank9 exact revised compact sequence',()=>{assert.equal(src(),'living-actions/native/frog-back-9-thumb.webp?v=rig64-repairs');assert.equal(image().dataset.cycleMs,'3345')});
  visibility(false);await settle();run('back rank9 hidden exact revised still',()=>assert.equal(src(),'living-actions/stills/frog-back-9.webp?v=rig64-repairs'));
+ selectRank('toast-back','toast-back-5');await settle();
+ run('Toast5 exact original poster and portrait fit',()=>{assert.equal(src(),'deck-art/studio/toast/b5.webp');assert.equal(image().style.objectFit,'cover')});
+ visibility(true);await settle();run('Toast5 exact scoped compact gaze native',()=>{assert.equal(src(),'living-actions/native/toast-back-5-thumb.webp?v=rig123-toast-gaze');assert.equal(image().dataset.frameCount,'48');assert.equal(image().dataset.cycleMs,'7920')});
+ visibility(false);await settle();run('Toast5 hidden exact original still',()=>assert.equal(src(),'deck-art/studio/toast/b5.webp'));
+ selectRank('holiday-labor-clubs','holiday-labor-clubs-3');await settle();
+ run('Labor C3 exact original SVG poster',()=>assert.equal(src(),'deck-art/holidays/labor/clubs.svg#r3'));
+ visibility(true);await settle();run('Labor C3 exact scoped outer digit native',()=>{assert.equal(src(),'living-actions/native/holiday-labor-clubs-3-thumb.webp?v=rig123-labor-glove');assert.equal(image().dataset.cycleMs,'4176')});
+ image().fire('error');await settle();run('Labor C3 failure uses exact original SVG',()=>assert.equal(src(),'deck-art/holidays/labor/clubs.svg#r3'));
  selectRank('holiday-thanksgiving-diamonds','holiday-thanksgiving-diamonds-1');await settle();
  run('holiday D1 exact SVG rank fragment retained before IO',()=>assert.equal(src(),'deck-art/holidays/thanksgiving/diamonds.svg#r1'));
  visibility(true);await settle();run('holiday D1 exact scoped compact revision/timing',()=>{assert.equal(src(),'living-actions/native/holiday-thanksgiving-diamonds-1-thumb.webp?v=rig74-holiday');assert.equal(image().dataset.cycleMs,'4176')});
