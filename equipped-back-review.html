@@ -30,11 +30,11 @@ const groups={
   thanksgiving:{id:'thanksgiving-scenes',title:'Thanksgiving — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   'new-year':{id:'new-year-scenes',title:'Midnight Celebrations — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   'valentine':{id:'valentine-scenes',title:'Valentine’s Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
-  'st-patrick':{id:'st-patrick-scenes',title:'St Patrick’s Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,10,11,12,13]},
+  'st-patrick':{id:'st-patrick-scenes',title:'St Patrick’s Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   'easter':{id:'easter-scenes',title:'Easter Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
-  'independence':{id:'independence-scenes',title:'Independence Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,11,12,13]},
-  'memorial':{id:'memorial-scenes',title:'Memorial Day Scenes — native backs',sceneCount:13,ranks:[1,2,4,5,6,7,8,9,10,11,12,13]},
-  'labor':{id:'labor-scenes',title:'Labor Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,12,13]},
+  'independence':{id:'independence-scenes',title:'Independence Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
+  'memorial':{id:'memorial-scenes',title:'Memorial Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
+  'labor':{id:'labor-scenes',title:'Labor Day Scenes — native backs',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]},
   fireworks:{id:'midnight-fireworks',title:'Fireworks — native',sceneCount:13,ranks:[1,2,3,4,5,6,7,8,9,10,11,12,13]}
 };
 const fixtureCatalog=[...new Map(Object.values(groups).map(group=>[group.id,{id:group.id,name:group.title,sceneCount:group.sceneCount}])).values()];
@@ -58,7 +58,7 @@ const zoneInfo={
  castle:{key:'pile/table',className:'castle-card back',title:'Synthetic castle back'}
 };
 </script>
-<script src="living-set-motion.js?v=rig92-holiday-repairs"></script><script src="legacy-back-gate.js?v=rig120-holiday-back-ready"></script><script src="player-backs.js?v=rig57-legacy-poster"></script>
+<script src="living-set-motion.js?v=rig92-holiday-repairs"></script><script src="legacy-back-gate.js?v=rig121-holiday-back-ready"></script><script src="player-backs.js?v=rig57-legacy-poster"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),coll=$('collection'),rank=$('rank'),zone=$('zone'),count=$('count'),screen=$('fixture-table'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
