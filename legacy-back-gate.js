@@ -8,8 +8,8 @@
   const movingSunrisePhotos = new Set([1,2,6,10,12,14,18,21,22,26,30,31,34,38,40,42,44,46,50,51,52]);
   // Independently authored scenic BACK cels; original stills and public scene indices remain unchanged.
   const scenicNative = {"cabins":[1,2,3,4,5,6,7,8,9,10,11,12,13],"saints":[1,2,3,4,5,6,7,8,9,10,11,12,13],"sunrise":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52],"lighthouses":[1,2,3,4,5,6,7,8,9,10,11,12],"fireworks":[1,2,3,4,5,6,7,8,9,10,11,12,13]};
-  const holidayNative = {"new-year":[1,2,3,4,5,6,7,8,9,10,11,12,13],"valentine":[1]};
-  const holiday98Native = {"valentine":[6],"st-patrick":[1,2,3,5,6,11],"easter":[1,4]};
+  const holidayNative = {"new-year":[1,2,3,4,5,6,7,8,9,10,11,12,13],"valentine":[]};
+  const holiday98Native = {"valentine":[6],"st-patrick":[1,2,3,5,11],"easter":[1,4]};
   const holiday99Native = {"easter":[6,12],"independence":[],"labor":[]};
   const holiday101Native = {"memorial":[5,10,12],"independence":[2]};
   const holiday103Native = {"valentine":[10,12],"memorial":[6]};
@@ -27,6 +27,7 @@
   const holiday115Native = {"easter":[7],"independence":[1],"labor":[10],"valentine":[5]};
   const holiday116Native = {"independence":[8,11],"labor":[1],"st-patrick":[12],"valentine":[2]};
   const holiday117Native = {"labor":[9],"memorial":[8,13],"st-patrick":[8],"valentine":[3]};
+  const holiday118Native = {"independence":[7],"labor":[4],"memorial":[11],"st-patrick":[6],"valentine":[1]};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
   // Only decoded static posters, bounded per document. Never retain moving images.
@@ -75,6 +76,9 @@
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig95-thanksgiving-back');
       }
       // Newly authored holiday scene cels (not FACE or Halloween static).
+      if (holiday118Native[id.slice(0,-suffix.length)]?.includes(n)) {
+        return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig118-holiday-back');
+      }
       if (holiday117Native[id.slice(0,-suffix.length)]?.includes(n)) {
         return nativeScenicPair(path+'still'+n,folder+n+'-'+(swatch?'thumb':'game')+'.webp?v=rig117-holiday-back');
       }
