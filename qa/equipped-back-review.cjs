@@ -29,13 +29,19 @@ class El{
  replaceChildren(){for(const n of this.children)n.parentNode=null;this.children=[];if(this.tagName==='SELECT')this.value=''}
  add(n){this.append(n);if(!this.value)this.value=n.value}
  setAttribute(n,v){this.attrs[n]=String(v)}
+ getAttribute(n){return this.attrs[n]??null}
+ get src(){return this.attrs.src||''}
+ set src(v){this.attrs.src=String(v)}
+ addEventListener(k,cb){(this.events??={})[k]=cb}
+ fire(k){this.events?.[k]?.()}
  matches(s){
   const cls=this.className.split(/\s+/);
   if(s==='[hidden],[inert]')return this.hidden||this.inert;
   if(s==='[data-back-owner]')return this.dataset.backOwner!==undefined;
   if(s==='.table-seat-card:not(.tile)')return cls.includes('table-seat-card')&&!cls.includes('tile');
   if(s==='.counted-deck:not(.empty)')return cls.includes('counted-deck')&&!cls.includes('empty');
-  if(s==='dialog:modal'||s==='dialog[open]'||s==='img[data-native-url]')return false;
+  if(s==='img[data-native-url]')return this.tagName==='IMG'&&this.dataset.nativeUrl!==undefined;
+  if(s==='dialog:modal'||s==='dialog[open]')return false;
   if(s.startsWith('.'))return s.slice(1).split('.').every(c=>cls.includes(c));
   return false;
  }
@@ -62,7 +68,7 @@ class RO{constructor(cb){this.cb=cb;this.targets=new Set();ros.push(this)}observ
 class MO{constructor(cb){this.cb=cb}observe(){}}
 const document={body,hidden:false,documentElement:body,querySelectorAll:s=>body.querySelectorAll(s),createElement:t=>new El(t),addEventListener:(k,v)=>(listeners[k]||=[]).push(v),getElementById:id=>els[id]};
 const window={addEventListener(){}};
-const context=vm.createContext({document,window,Option,URLSearchParams,location:{search:'?set=sunrise-final&rank=28&zone=local&count=3'},innerWidth:1024,innerHeight:768,matchMedia:()=>reduced,IntersectionObserver:IO,ResizeObserver:RO,MutationObserver:MO,Image:class{constructor(){this.naturalWidth=112;this.naturalHeight=112}set src(v){this.url=v;this.onload?.()}removeAttribute(){this.url=null}},console,performance:{now:()=>0},requestAnimationFrame(){return 1},cancelAnimationFrame(){},queueMicrotask});
+const context=vm.createContext({document,window,Option,URLSearchParams,location:{search:'?set=sunrise-final&rank=28&zone=local&count=3'},innerWidth:1024,innerHeight:768,getComputedStyle:()=>({position:'static'}),matchMedia:()=>reduced,IntersectionObserver:IO,ResizeObserver:RO,MutationObserver:MO,Image:class{constructor(){this.naturalWidth=112;this.naturalHeight=112}set src(v){this.url=v;this.onload?.()}removeAttribute(){this.url=null}},console,performance:{now:()=>0},requestAnimationFrame(){return 1},cancelAnimationFrame(){},queueMicrotask});
 const evaluate=src=>vm.runInContext(src,context);
 evaluate(inline[0]);for(const url of sourceURLs)evaluate(fs.readFileSync(path.join(root,url.split('?')[0]),'utf8'));evaluate(inline[1]);
 const groups=JSON.parse(evaluate('JSON.stringify(groups)'));
@@ -79,7 +85,7 @@ assert.equal(groups['independence'].id,'independence-scenes');assert.deepEqual(g
 assert.equal(groups['memorial'].id,'memorial-scenes');assert.deepEqual(groups['memorial'].ranks,[1,2,3,4,5,6,7,8,9,10,11,12,13]);
 assert.equal(groups['labor'].id,'labor-scenes');assert.deepEqual(groups['labor'].ranks,[1,2,3,4,5,6,7,8,9,10,11,12,13]);
 const cards=()=>els['fixture-table'].querySelectorAll('.fixture-card');
-const visibility=on=>io.cb(cards().map(target=>({target,isIntersecting:on,intersectionRatio:on?1:0})));
+const visibility=on=>io.cb(cards().map(c=>c.querySelector(':scope > .fg-living-back')||c).map(target=>({target,isIntersecting:on,intersectionRatio:on?1:0})));
 const refresh=()=>window.FGFrameMotion.refreshVisibility();
 const emitDocument=()=>listeners.visibilitychange.forEach(cb=>cb());
 const css=u=>'url("'+u+'")';
@@ -201,6 +207,47 @@ for(const key of ['sunrise','cabins','saints','lighthouse','fireworks','sunrise-
  }
 }
 assert.equal(cases,1392);
+// Same actual painter and studio native wrapper used by the ordinary runtime.
+const studioRanks={toast:[1,2,5,6,8,9,10,11,13],post:[1,2,5,6,7,9,10,11,13]};
+let studioCases=0,studioMounted=0;
+for(const [family,ranks] of Object.entries(studioRanks)){
+ assert.deepEqual(groups[family].ranks,ranks);assert.equal(groups[family].id,'studio-'+family);
+ els.collection.value=family;els.collection.onchange();
+ for(const mode of ['local','remote','bot','pile','deck','castle']){
+  els.zone.value=mode;
+  for(const first of ranks){
+   const old=cards().map(c=>c.querySelector(':scope > .fg-living-back')).filter(Boolean);
+   els.rank.value=String(first);els.count.value='3';els.rank.onchange();
+   old.forEach(im=>{assert(!io.targets.has(im));assert(!ros[0].targets.has(im));});
+   const want=[];for(let i=0;i<3;i++){const n=(first-1+i)%13+1;if(!ranks.includes(n))break;want.push(n)}
+   assert.deepEqual(scenes(),want);assert(!els.error.textContent);
+   const children=cards().map(c=>c.querySelector(':scope > .fg-living-back'));
+   for(let i=0;i<want.length;i++){
+    const n=want[i],im=children[i],still=n===5&&family==='toast'||n===13&&family==='toast'?'deck-art/studio/toast/b'+n+'.webp':'living-actions/stills/'+family+'-back-'+n+'.webp';
+    assert.equal(art(cards()[i]),css('deck-art/studio/'+family+'/b'+n+'.webp'));
+    assert.equal(im.dataset.frameAsset,family+'-back-'+n);assert.equal(im.src,still);assert.equal(im.dataset.motionVisible,'false');assert(io.targets.has(im));
+   }
+   visibility(true);
+   for(let i=0;i<want.length;i++){
+    const n=want[i],im=children[i],token=family==='toast'&&n===13?'rig125-toast13-gaze':family==='toast'&&n===5?'rig123-toast-gaze':'rig49';
+    assert.equal(im.dataset.motionVisible,'true');assert.equal(im.src,'living-actions/native/'+family+'-back-'+n+'-game.webp?v='+token);
+   }
+   const before=children.map(im=>im.src);els.metadata.onclick();assert.match(els['metadata-result'].textContent,/unchanged/);assert.deepEqual(children.map(im=>im.src),before);
+   els.hide.onchange({currentTarget:{checked:true}});refresh();children.forEach(im=>{assert.equal(im.dataset.motionVisible,'false');assert.equal(im.src,im.dataset.nativeStill)});
+   els.hide.onchange({currentTarget:{checked:false}});refresh();assert.deepEqual(children.map(im=>im.src),before);
+   reduce(true);children.forEach(im=>assert.equal(im.src,im.dataset.nativeStill));reduce(false);assert.deepEqual(children.map(im=>im.src),before);
+   studioMounted+=want.length;studioCases++;
+  }
+ }
+}
+assert.equal(studioCases,108);console.log('PASS studio native wrapper '+studioCases+' rank/zone cases '+studioMounted+' mounts, exact art/src, metadata, visibility, reduced and observer cleanup');
+// Actual shared child native error preserves rank-specific static fallback.
+els.collection.value='toast';els.collection.onchange();els.zone.value='local';els.rank.value='13';els.count.value='1';els.rank.onchange();
+visibility(true);const failedChild=cards()[0].querySelector(':scope > .fg-living-back');assert.equal(failedChild.src,'living-actions/native/toast-back-13-game.webp?v=rig125-toast13-gaze');
+failedChild.fire('error');assert.equal(failedChild.src,'deck-art/studio/toast/b13.webp');assert.equal(failedChild.dataset.nativeFailed,'true');
+els.hide.onchange({currentTarget:{checked:true}});refresh();els.hide.onchange({currentTarget:{checked:false}});refresh();
+assert.equal(failedChild.src,'deck-art/studio/toast/b13.webp');
+els.rank.onchange();visibility(true);assert(!io.targets.has(failedChild));assert.equal(cards()[0].querySelector(':scope > .fg-living-back').src,'living-actions/native/toast-back-13-game.webp?v=rig125-toast13-gaze');
 // Distinguish the local/remote/host-fallback owner paths, not just same art.
 els.collection.value='sunrise-final';els.collection.onchange();els.rank.value='28';els.count.value='1';
 els.zone.value='remote';els.zone.onchange();assert.equal(cards()[0].dataset.tableBack,'bubble-sub');
