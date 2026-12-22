@@ -19,7 +19,7 @@ class E {
 class MO{constructor(cb){this.cb=cb;observers.push(this)}observe(){}disconnect(){this.disconnected=true}mutate(...a){this.cb(a.map(attributeName=>({attributeName})))}records(...r){this.cb(r)}}
 const cx=vm.createContext({document:doc,reduce,MutationObserver:MO,URL});vm.runInContext(src,cx);
 const attach=vm.runInContext('attachReviewReadiness',cx);
-const mount=(rank='1',back=false,query='')=>{let stage=new E('stage'),card=new E('div'),im=new E('img');const posterUrl='deck-art/holidays/new-year/diamonds.svg'+query+'#r'+rank,nativeUrl='living-actions/native/holiday-new-year-diamonds-'+rank+'-thumb.webp?v=rig66-holiday';im.src=posterUrl;im.dataset.nativeUrl=nativeUrl;im.dataset.motionVisible='false';stage.append(im);const dispose=attach(stage,card,im,posterUrl,back);let [_,poster,status]=stage.children;return {stage,card,im,poster,status,dispose,obs:observers.at(-1),posterUrl,nativeUrl}};
+const mount=(rank='1',back=false,query='',family='new-year',suit='diamonds')=>{let stage=new E('stage'),card=new E('div'),im=new E('img');const posterUrl='deck-art/holidays/'+family+'/'+suit+'.svg'+query+'#r'+rank,nativeUrl='living-actions/native/holiday-new-year-diamonds-'+rank+'-thumb.webp?v=rig66-holiday';im.src=posterUrl;im.dataset.nativeUrl=nativeUrl;im.dataset.motionVisible='false';stage.append(im);const dispose=attach(stage,card,im,posterUrl,back);let [_,poster,status]=stage.children;return {stage,card,im,poster,status,dispose,obs:observers.at(-1),posterUrl,nativeUrl}};
 const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve()};
 const posterShown=x=>{assert.equal(x.poster.style.visibility,'visible');assert.equal(x.im.style.visibility,'hidden');assert.equal(x.status.style.visibility,'hidden')};
 const nativeShown=x=>{assert.equal(x.poster.style.visibility,'hidden');assert.equal(x.im.style.visibility,'visible');assert.equal(x.status.style.visibility,'hidden')};
@@ -83,6 +83,20 @@ const hidden=x=>{x.im.src=x.posterUrl;x.im.dataset.motionVisible='false';x.obs.m
  // A disposed alias callback cannot retry or reveal a stale rank.
  let d=mount('10'),latePoster=d.poster.onload;d.dispose();d.poster.complete=true;d.poster.naturalWidth=112;
  d.poster._currentSrc=new URL(d.posterUrl.replace('#r10','#r1'),doc.baseURI).href;latePoster();assert.equal(d.poster.src,d.posterUrl);
+ // Exact direct still selection across all three affected suits and ranks.
+ for(const [family,suit] of [['easter','hearts'],['st-patrick','hearts'],['labor','clubs']])for(let n=1;n<=13;n++){
+  const v=mount(String(n),false,n===12?'?v=old':'',family,suit);
+  assert.equal(v.poster.src,'deck-art/holidays/'+family+'/'+suit+'-poster-'+n+'.webp?v=rig137-face-poster');
+  v.poster.load();v.poster.pending[0].resolve();await flush();posterShown(v);v.dispose()
+ }
+ // Failed direct decode falls back to exact old SVG then PR49 isolated retry.
+ const f=mount('7',false,'','easter','hearts');f.poster.load();f.poster.pending[0].reject(Error('failed'));await flush();
+ assert.equal(f.poster.src,f.posterUrl);assert.equal(f.card.dataset.reviewState,'poster-loading');
+ f.poster.complete=true;f.poster.naturalWidth=188;f.poster._currentSrc=new URL(f.posterUrl.replace('#r7','#r1'),doc.baseURI).href;f.poster.onload();
+ assert.equal(f.poster.src,f.posterUrl.replace('#r7','?review-rank=r7#r7'));f.poster.load();f.poster.pending[1].resolve();await flush();posterShown(f);
+ // Failure while direct decode pending: late direct decode cannot revive artwork.
+ const h=mount('4',false,'','labor','clubs');h.poster.load();const staleDirect=h.poster.pending[0];h.poster.onerror();assert.equal(h.poster.src,h.posterUrl);
+ h.poster.load();staleDirect.resolve();await flush();assert.equal(h.card.dataset.reviewState,'poster-loading');h.poster.pending[1].resolve();await flush();posterShown(h);
  console.log('PASS diagnostic same-SVG fragment alias isolated retry; exact native guard, failed retry, different base, disposal');
  console.log('PASS diagnostic retained poster, pending/decode readiness, generation stale, redundant callbacks, explicit disposal, hidden/reduced, portrait fit (mock asynchronous decoded states; not real browser pixels)');
 })().catch(e=>{console.error(e);process.exitCode=1});
