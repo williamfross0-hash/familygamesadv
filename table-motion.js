@@ -153,10 +153,17 @@
         const layer=face.querySelector(selector);
         if(layer)layer.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit;display:block!important;z-index:'+zIndex+'!important';
       }
+      // Absolute grid children retain grid-cell positioning; that was
+      // the V8 14px rotated pip displacement. Freeze every visible box in
+      // the same face coordinate space, not its former grid-cell origin.
+      face.style.setProperty('display','block','important');
+      const insetLeft=(parseFloat(css.borderLeftWidth)||0)*z,
+        insetTop=(parseFloat(css.borderTopWidth)||0)*z;
       const a=[...el.querySelectorAll('.pip-half,.domino-pip')],b=[...face.querySelectorAll('.pip-half,.domino-pip')];
       for(let i=0;i<a.length&&i<b.length;i++){
-        const q=local(a[i].getBoundingClientRect()),base=a[i].classList.contains('domino-pip')?local(a[i].parentElement.getBoundingClientRect()):physical;
-        b[i].style.cssText+=';position:absolute!important;inset:auto!important;left:'+(q.left-base.left)+'px!important;top:'+(q.top-base.top)+'px!important;width:'+q.width+'px!important;height:'+q.height+'px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;padding:0!important';
+        const pip=a[i].classList.contains('domino-pip'),q=local(a[i].getBoundingClientRect());
+        if(pip)face.append(b[i]); // preserve source paint order above both halves
+        b[i].style.cssText+=';display:block!important;grid-area:auto!important;position:absolute!important;inset:auto!important;left:'+(q.left-physical.left-insetLeft)+'px!important;top:'+(q.top-physical.top-insetTop)+'px!important;width:'+q.width+'px!important;height:'+q.height+'px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;padding:0!important;z-index:'+(pip?1:0)+'!important';
         physicalStyle(b[i],a[i],['box-shadow','border-radius','border-width','border-style','border-color','background'],a[i].currentCSSZoom||z);
       }
     }
