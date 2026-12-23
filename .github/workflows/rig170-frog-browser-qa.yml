@@ -18,6 +18,7 @@ jobs:
             frog-rig169-preview-studio.js
             living-actions/native/frog-repairs-rig166
             qa/rig170-frog-browser.cjs
+            qa/rig170-frog-final.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -42,13 +43,14 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
           npx playwright install --with-deps chromium
+          sudo apt-get -qq install -y openbox
       - name: Run isolated actual Chromium fixture (headed if Xvfb available)
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rig170-frog-http.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/frog-rig169-equipped-preview.html -o /dev/null && break; sleep 1; done
-          if command -v xvfb-run >/dev/null; then HEADED=1 xvfb-run -a node qa/rig170-frog-browser.cjs; else node qa/rig170-frog-browser.cjs; fi
+          xvfb-run -a -s '-screen 0 2048x1200x24' sh -c 'openbox > /tmp/rig170-openbox.log 2>&1 & wm_pid=$!; trap "kill $wm_pid || true" EXIT; sleep 1; node qa/rig170-frog-final.cjs'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
