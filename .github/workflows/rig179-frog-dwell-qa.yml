@@ -1,0 +1,79 @@
+name: Rig179 isolated long-vs-short actual native dwell study (unmerged)
+on:
+  push:
+    branches: [rig179-frog-dwell-study-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, chrome]
+        variant: [fix, short]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            frog-rig174-authored-preview-studio.js
+            frog-rig175-tuned-dwell-living.js
+            frog-rig177-swap-selection-living.js
+            frog-rig179-dwell-preview.html
+            qa/rig179-frog-dwell-native.cjs
+            frog-rig179-short-dwell-living.js
+            living-actions/native/frog-repairs-rig173
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source and isolated scope
+        run: |
+          set -eux
+          test ! -e index.html
+          test ! -e unlock.js
+          test "$(git hash-object frog-rig174-authored-preview-studio.js)" = 9abcdfb381fd3bbf2648d86d62fbc18b766c1011
+          test "$(git hash-object frog-rig175-tuned-dwell-living.js)" = 2dde301a7af9f75a443aba6be7182e8d8a7f9a5f
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-6-game.webp)" = 5a2699b2e56b0af92faaf4ad48e8258e118a0337
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-6-thumb.webp)" = c82cff69d0dd8c9d6546b182346586021abf8889
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-7-game.webp)" = ec1591e259eae313d52cc2a5e9e1ea27f5b6c695
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-7-thumb.webp)" = b05ec0c6ff17056f6886215678938b9615d51752
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-6-game-still.webp)" = dcdc9a617bee3ce4c7173820439d7eb4214517e6
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-6-thumb-still.webp)" = 469373dbc05d02dbe723da46951d8f456ab6d1d4
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-7-game-still.webp)" = 6a2bc694bb540608ca444106d0174dba9563aa7c
+          test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-7-thumb-still.webp)" = e8067cfdde655c8ee487129e50a1b7388f62dbbb
+          test "$(git hash-object frog-rig177-swap-selection-living.js)" = 8625ff92cd1e8b83edae2fcc0b6fd4f83044bce1
+          test "$(git hash-object frog-rig179-short-dwell-living.js)" = 7469d4d256e209a6906fae5fb8b7a61db76d386b
+          test "$(git hash-object frog-rig179-dwell-preview.html)" = 9d65cc98f7b9f355eb9b44f631d9a25e02931a4a
+          test "$(git hash-object qa/rig179-frog-dwell-native.cjs)" = 3970b1d52e230775e54940c36b029a418b06a817
+          node --check qa/rig179-frog-dwell-native.cjs
+      - name: Prepare native tools
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y openbox xdotool wmctrl ffmpeg
+          npm install --no-save --ignore-scripts playwright@1.51.1
+      - name: Native Firefox dependencies
+        if: matrix.engine == 'firefox'
+        run: npx playwright install --with-deps firefox
+      - name: Native stock Chrome version
+        if: matrix.engine == 'chrome'
+        run: google-chrome --version
+      - name: Actual headed X11 warm swap and cancellation trace
+        env:
+          RIG177_ENGINE: ${{ matrix.engine }}
+          RIG177_VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p frog-qa-evidence
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig177-http.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/frog-rig179-dwell-preview.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox >/tmp/rig177-openbox.log 2>&1 & sleep 1; node qa/rig179-frog-dwell-native.cjs'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig179-Frog-Dwell-${{ matrix.engine }}-${{ matrix.variant }}-evidence
+          path: frog-qa-evidence/
+          retention-days: 14
+          if-no-files-found: warn
