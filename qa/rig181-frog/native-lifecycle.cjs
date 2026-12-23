@@ -68,8 +68,7 @@ async function capture(page,name,action){
   });
   await page.screenshot({path:path.join(out,'settled-after-remount.png')});
   await check('Actual native modal occlusion and restore',async()=>{const before=await until(page,'pre modal',all);await click(page,'#showModal');await until(page,'actual modal native and obscured exact posters',s=>s.cards.every(c=>ownPoster(c)&&c.visible==='false'));await page.waitForFunction(()=>[...document.querySelectorAll('#modal-grid img.rank-creature')].length===2&&[...document.querySelectorAll('#modal-grid img.rank-creature')].every(x=>x.complete&&x.dataset.motionVisible==='true'&&x.currentSrc.startsWith('blob:')&&x.src===x.currentSrc&&Number(x.dataset.frogRasterSize)===x.naturalWidth));await click(page,'#closeModal');const s=await until(page,'all native post-modal',s=>all(s)&&s.cards.every(c=>c.src!==before.cards.find(b=>b.id===c.id).src));return s.cards;});
-  await check('Actual tab visibility hide / fresh return',async()=>{const before=await until(page,'pre tab',all);const second=await context.newPage();await second.goto(base+'/frog-rig181-runtime-preview.html');await second.bringToFront();await until(page,'hidden tab exact selected stills',s=>s.hidden&&s.cards.every(c=>ownPoster(c)));await second.close();await page.bringToFront();const s=await until(page,'fresh native tab return',s=>all(s)&&s.cards.every(c=>c.src!==before.cards.find(b=>b.id===c.id).src));return s.cards;});
-  for (const [g,t] of [[112,56],[256,96]]) {
+  for (const [g,t] of [[112,56],dpr===2?[128,48]:[256,96]]) {
    await check('Actual warm swap at '+g+'/'+t+' physical artwork size; retain exact geometry',async()=>{
      await page.locator('#gameSize').selectOption(String(g));await page.locator('#thumbSize').selectOption(String(t));
      await page.evaluate(()=>window.scrollTo(0,0));
@@ -79,6 +78,22 @@ async function capture(page,name,action){
      return after.cards;
    });
   }
+  await check('Actual OS-tab visibility hide / fresh return (last independent check)',async()=>{
+   const before=await until(page,'pre native OS tab',all);
+   const key=(...args)=>cp.execFileSync('xdotool',['key','--clearmodifiers',...args]);
+   cp.execFileSync('wmctrl',['-ia',id]);await wait(200);
+   try {
+    key('ctrl+t');await wait(400);
+    cp.execFileSync('xdotool',['type','--clearmodifiers',base+'/frog-rig181-runtime-preview.html']);key('Return');
+    await until(page,'native OS hidden tab exact selected stills',s=>s.hidden&&s.cards.every(c=>ownPoster(c)&&c.visible==='false'));
+   } finally {
+    // No subsequent size/route check runs while a background tab remains.
+    for(const x of context.pages())if(x!==page)await x.close().catch(()=>{});
+    cp.execFileSync('wmctrl',['-ia',id]);await page.bringToFront();
+   }
+   const s=await until(page,'native OS fresh return',s=>!s.hidden&&all(s)&&s.cards.every(c=>c.src!==before.cards.find(b=>b.id===c.id).src));return s.cards;
+  });
+
  }
 }finally{if(page)report.final=await state(page).catch(()=>null);if(context)await context.close();}
 })().catch(e=>{report.checks.push({label:'top-level',ok:false,error:String(e.stack||e)});process.exitCode=1;console.error(e)}).finally(()=>fs.writeFileSync(path.join(out,'rig181-native-report.json'),JSON.stringify(report,null,2)));
