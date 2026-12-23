@@ -1,0 +1,78 @@
+name: Rig194 alternate prewarm timer-only (unmerged)
+on:
+  push:
+    branches: [rig194-frog-native-prewarm-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, chrome]
+        dpr: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            index.html
+            unlock.js
+            living-set-motion.js
+            studio-collections.js
+            frog-rig181-runtime-preview.html
+            qa/rig181-frog
+            living-actions/native/frog-repairs-rig173
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact main lease, actual staged runtime and native assets
+        run: |
+          set -eux
+          mkdir frog-qa-evidence
+          sudo apt-get -qq update -o Acquire::Retries=3
+          sudo apt-get -qq install -y -o Acquire::Retries=3 python3-pil openbox xdotool wmctrl ffmpeg
+          /usr/bin/python3 qa/rig181-frog/build-source-art.py
+          cp living-actions/native/frog-repairs-rig181/source-audit.json frog-qa-evidence/
+          /usr/bin/python3 qa/rig181-frog/split-first-hold.py
+          /usr/bin/python3 qa/rig181-frog/patch-runtime.py | tee frog-qa-evidence/runtime-audit.json
+          node --check living-set-motion.js
+          node --check studio-collections.js
+      - name: Stock Mozilla Firefox 135.0 exact official release
+        if: matrix.engine == 'firefox'
+        run: |
+          set -eux
+          mkdir -p /tmp/rig183-mozilla/linux-x86_64/en-US
+          cd /tmp/rig183-mozilla
+          base=https://archive.mozilla.org/pub/firefox/releases/135.0
+          curl --fail --location --retry 2 --max-time 120 "$base/SHA512SUMS" -o SHA512SUMS
+          curl --fail --location --retry 2 --max-time 120 "$base/linux-x86_64/en-US/firefox-135.0.tar.xz" -o linux-x86_64/en-US/firefox-135.0.tar.xz
+          grep -E ' linux-x86_64/en-US/firefox-135[.]0[.]tar[.]xz$' SHA512SUMS > verify-sha512.txt
+          test "$(wc -l < verify-sha512.txt)" -eq 1
+          grep -q '^6e04b2dacb6ef428ca9248b9ecac7a66ad13e3268a8a7bfb54418afb336583a9ce2694c39954ca0352b897ed7553ffb1a493cd72763770781ccffcef9ce5425a ' verify-sha512.txt
+          sha512sum -c verify-sha512.txt
+          tar -xJf linux-x86_64/en-US/firefox-135.0.tar.xz
+          test -x /tmp/rig183-mozilla/firefox/firefox
+          cp verify-sha512.txt "$GITHUB_WORKSPACE/frog-qa-evidence/"
+          echo "RIG183_STOCK_FIREFOX=/tmp/rig183-mozilla/firefox/firefox" >> "$GITHUB_ENV"
+      - name: Detached native browser real OS tab lifecycle
+        env:
+          RIG177_ENGINE: ${{ matrix.engine }}
+          RIG181_DPR: ${{ matrix.dpr }}
+          GDK_BACKEND: x11
+          MOZ_ENABLE_WAYLAND: '0'
+        run: |
+          export RIG181_SCREEN=2048x1200
+          if [ "$RIG181_DPR" = 2 ]; then export RIG181_SCREEN=2560x1800; fi
+          export RIG185_RESTART_VARIANT=one
+          xvfb-run -a -s "-screen 0 ${RIG181_SCREEN}x24" dbus-run-session -- sh -c 'openbox >/tmp/rig182-openbox.log 2>&1 & sleep 1; bash qa/rig181-frog/detached-tab.sh'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig194-Frog-Native-Prewarm-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
+          path: |
+            frog-qa-evidence/
+
