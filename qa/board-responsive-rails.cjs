@@ -3,7 +3,8 @@ const source=(require.main===module&&process.argv[2])||path.resolve(__dirname,'.
 const css=fs.readFileSync(source,'utf8');
 const start=css.indexOf('/* Rig171: Sequence\'s actual right rail');
 assert.ok(start>=0,'missing scoped responsive rail candidate (baseline negative)');
-const added=css.slice(start),div=added.indexOf('/* Checkers action rail:');
+const estateEnd=css.indexOf('/* Rig173 Estate controls:',start);
+const added=css.slice(start,estateEnd<0?css.length:estateEnd),div=added.indexOf('/* Checkers action rail:');
 assert.ok(div>0);
 const sequence=added.slice(0,div),checkers=added.slice(div);
 // No unscoped declarations, selectors, renderer/gesture changes or other modes.
