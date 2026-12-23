@@ -8,7 +8,8 @@ const snap=page=>page.evaluate(()=>{
  const seats=[...document.querySelectorAll('.fg-table-seat')].map(e=>{
   const r=rr(e),p=e.querySelector('.studio-pet>.seat-portrait'),text=[...e.querySelectorAll(':scope>.fg-seat-name,:scope>.fg-cash-total,:scope>.fg-seat-detail,:scope>.fg-bill-tray')].filter(visible).map(c=>({rect:rr(c),name:c.className,text:c.textContent,scroll:[c.scrollWidth,c.clientWidth,c.scrollHeight,c.clientHeight]}));
   const boxes=[...text.map(x=>x.rect),...(p?[rr(p)]:[])];
-  return {rect:r,p:rr(p),text,grid:getComputedStyle(e).gridTemplateColumns,rows:getComputedStyle(e).gridTemplateRows,scroll:[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight],local:e.hasAttribute('data-local-seat'),union:[Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1])),Math.max(...boxes.map(b=>b[0]+b[2])),Math.max(...boxes.map(b=>b[1]+b[3]))]};
+  const style=getComputedStyle(e),desc=e.hasAttribute('data-local-seat')?[...e.querySelectorAll('*')].map(c=>{const cs=getComputedStyle(c);return {tag:c.tagName,class:c.className,rect:rr(c),display:cs.display,visibility:cs.visibility,position:cs.position,margin:cs.margin,padding:cs.padding,overflow:cs.overflow,scroll:[c.scrollWidth,c.clientWidth,c.scrollHeight,c.clientHeight]}}):[];
+  return {rect:r,p:rr(p),text,desc,css:{padding:style.padding,border:style.border,overflow:style.overflow,zoom:style.zoom,scroll:[e.scrollLeft,e.scrollTop]},grid:getComputedStyle(e).gridTemplateColumns,rows:getComputedStyle(e).gridTemplateRows,scroll:[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight],local:e.hasAttribute('data-local-seat'),union:[Math.min(...boxes.map(b=>b[0])),Math.min(...boxes.map(b=>b[1])),Math.max(...boxes.map(b=>b[0]+b[2])),Math.max(...boxes.map(b=>b[1]+b[3]))]};
  });
  return {viewport:[innerWidth,innerHeight],screen:rr(document.querySelector('#screen-game')),screenScroll:[document.querySelector('#screen-game').scrollWidth,document.querySelector('#screen-game').scrollHeight],bodyScroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],seats,floating:rr(document.querySelector('.fg-local-mascot')),ghost:[...document.querySelectorAll('[data-fg-status-ghost]')].map(rr)};
 });
@@ -37,9 +38,11 @@ function diagnostics(state){
    for(const variant of [true,false]){
     const id=[width+'x'+height,mode,seats,variant?'baseline':'candidate'].join('-');
     await page.evaluate(([m,n,v])=>fixture(m,n,true,v,'qa-'+m+'-'+n+'-'+v),[mode,seats,variant]);
-    await page.waitForTimeout(80);const actual=await snap(page),problems=diagnostics(actual);
-    report.records.push({id,actual,problems});console.log(id,problems.join(';')||'clean fixture');
-    await page.screenshot({path:path.join(out,id+'.png')});fs.writeFileSync(path.join(out,id+'.json'),JSON.stringify({actual,problems},null,2));
+    await page.waitForTimeout(120);const first=await snap(page);
+    await page.evaluate(()=>syncLocalMascots());await page.waitForTimeout(120);
+    const actual=await snap(page),problems=diagnostics(actual);
+    report.records.push({id,first,actual,problems});console.log(id,problems.join(';')||'clean fixture');
+    await page.screenshot({path:path.join(out,id+'.png')});fs.writeFileSync(path.join(out,id+'.json'),JSON.stringify({first,actual,problems},null,2));
    }
   }
  }
