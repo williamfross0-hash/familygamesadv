@@ -1,4 +1,4 @@
-name: Rig197 Cash V13 one-paid-pet corrected native diagnostic HOLD
+name: Rig197 Cash V14 one-paid-pet corrected native diagnostic HOLD
 on:
   push:
     branches: [rig197-cash-paid-native-qa]
@@ -45,11 +45,11 @@ jobs:
             cash-status-compact.css
             cash-action-sheet.js
             status-turn-hotfix.css
-            yahtzee-compact-v13.css
+            yahtzee-compact-v14.css
             rig197-cash-paid-shell.html
-            rig197-cash-v13-paid.css
-            rig197-monopoly-v13-paid.js
-            rig197-cash-action-sheet-v13-paid.js
+            rig197-cash-v14-paid.css
+            rig197-monopoly-v14-paid.js
+            rig197-cash-action-sheet-v14-paid.js
             qa/rig197-cash-paid-shell.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
@@ -68,7 +68,7 @@ jobs:
           const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
           const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
           if(a<0||b<=a)throw Error('exact source slice missing');
-          const slice=s.slice(a,b).replace("    const seatRect=seated[0]?.getBoundingClientRect()", `    if(table.id==='screen-game'){
+          const slice=s.slice(a,b).replace("    const badge=table.id==='screen-game'?localBadge():null;", "    let badge=table.id==='screen-game'?localBadge():null;").replace("    const seated=badge?[...badge.children]:[],pets=", "    let seated=badge?[...badge.children]:[],pets=").replace("    const seatRect=seated[0]?.getBoundingClientRect()", `    if(table.id==='screen-game'){
           const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
           const eligible=matchMedia('(max-width:359px) and (orientation:portrait)').matches&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=5&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
           if(eligible&&rail&&dock){
@@ -76,12 +76,13 @@ jobs:
             if(d.top-r.top>=81&&r.width>=84){table.style.setProperty('--fg-paid-anchor-x',(r.left+4)+'px');table.style.setProperty('--fg-paid-anchor-y',(r.top+1)+'px');table.dataset.fgPaidCashAnchor='';}else{delete table.dataset.fgPaidCashAnchor;table.style.removeProperty('--fg-paid-anchor-x');table.style.removeProperty('--fg-paid-anchor-y');}
           }else{delete table.dataset.fgPaidCashAnchor;table.style.removeProperty('--fg-paid-anchor-x');table.style.removeProperty('--fg-paid-anchor-y');}
           }
+          if(table.id==='screen-game'){badge=localBadge();seated=badge?[...badge.children]:[];}
           const seatRect=seated[0]?.getBoundingClientRect()`);
           fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
           fs.writeFileSync('rig197-mascot-candidate.js',slice);
           NODE
           cp rig197-cash-paid-shell.html rig197-cash-paid-shell-baseline.html
-          sed -e 's@href="cash-status-compact.css?v=9"@href="rig197-cash-v13-paid.css"@' -e 's@src="monopoly.js"@src="rig197-monopoly-v13-paid.js"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig197-mascot-candidate.js"@' -e 's@src="cash-action-sheet.js"@src="rig197-cash-action-sheet-v13-paid.js"@' rig197-cash-paid-shell.html > rig197-cash-paid-shell-candidate.html
+          sed -e 's@href="cash-status-compact.css?v=9"@href="rig197-cash-v14-paid.css"@' -e 's@src="monopoly.js"@src="rig197-monopoly-v14-paid.js"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig197-mascot-candidate.js"@' -e 's@src="cash-action-sheet.js"@src="rig197-cash-action-sheet-v14-paid.js"@' rig197-cash-paid-shell.html > rig197-cash-paid-shell-candidate.html
       - name: Native chromium diagnostic
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -94,7 +95,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig197-Cash-V13-Paid-Shell-${{ matrix.study }}-Native-HOLD
+          name: Rig197-Cash-V14-Paid-Shell-${{ matrix.study }}-Native-HOLD
           path: rig197-cash-paid-native-evidence/
           retention-days: 14
           if-no-files-found: warn
