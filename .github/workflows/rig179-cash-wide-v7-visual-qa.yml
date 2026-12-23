@@ -1,0 +1,89 @@
+name: Rig179 wider cash center actual atlas v7 study (no release)
+on:
+  push:
+    branches: [rig179-cash-wide-v7-native-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            status-cash-wide-candidate.css
+            status-cash-wide-isolated-qa.html
+            qa/rig179-cash-wide-v7-browser.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact public source leases and construct isolated fixture
+        run: |
+          set -eux
+          test "$(git hash-object table-games.css)" = 8113019f63d0b48487f6ea96523cfce1eca53fa0
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object monopoly.css)" = 7646f6f4314f5c5fff72ebb37e8629aa2adcf527
+          test "$(git hash-object life.css)" = 8c133adc453e4fb47430ef6d78857657dc4e4ddc
+          test "$(git hash-object shared-board.css)" = 7d722e2a2230dca1c0ae3e66a9fd01766e48cd41
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object board-left-layout.css)" = b1fca6c6bf005cc2c212215b7134d7b6e1a0a138
+          test "$(git hash-object active-turn.css)" = 90560b77a04c85ad433d697f3038b24cd757dc7b
+          test "$(git hash-object display-fit.css)" = bf4934d8d0025b7162b6d9050656db4e57bb9f77
+          test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object shared-board.js)" = 2b9409bd2356fbc5681868fff38259b6af5464ab
+          test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
+          test "$(git hash-object status-drag.js)" = 53568607b35b582df1b6d6e60673f43072e69117
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
+          test "$(git hash-object status-cash-wide-candidate.css)" = 8116b888529a1ad2ced13d8db2a9485ecd0302fa
+          test "$(git hash-object estate-art/miniatures-0.webp)" = 4c6d093b9c015c9825e924c367cccba0f0cf5b3f
+          test "$(git hash-object life-photo/milestones.webp)" = dc1bbeca122c4d64143a1e681abe6849082cb6ea
+          test ! -e index.html
+          test ! -e unlock.js
+          cp status-cash-wide-isolated-qa.html status-cash-wide-baseline.html
+          sed 's/href="status-content-center.css"/href="status-cash-wide-candidate.css"/' status-cash-wide-isolated-qa.html > status-cash-wide-candidate.html
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+      - name: Install actual Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native separate baseline and candidate fixture study
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig179-cash-wide-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/status-cash-wide-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig179-cash-wide-v7-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig179-Wider-Cash-Atlas-V7-Native-Visual-Study-HOLD
+          path: rig179-cash-wide-v7-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn
