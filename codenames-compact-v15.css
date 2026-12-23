@@ -1,0 +1,113 @@
+@media(max-width:740px){
+#screen-game#screen-game[data-piece-type="codenames"]>header{
+   padding:3px 5px!important;gap:3px!important;align-content:center!important
+ }
+#screen-game#screen-game[data-piece-type="codenames"]>header>div{gap:3px!important;flex-wrap:wrap!important}
+#screen-game#screen-game[data-piece-type="codenames"]>header :is(button,select){
+   min-height:24px!important;padding:3px 4px!important;font-size:11px!important;line-height:1.08!important;max-width:100%;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .fg-table-seat:has(>.at-code-seat){
+   padding:1px!important;gap:1px!important;align-content:center!important;justify-content:center!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-code-seat{
+   min-width:0!important;width:100%!important;max-width:100%!important;gap:1px!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-code-seat :is(strong,small){
+   line-height:1.05!important;overflow-wrap:anywhere!important;white-space:normal!important;
+   font-size:clamp(9px,1.65vmin,11px)!important;text-align:center;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side.fg-rail-tools{
+   padding:2px!important;gap:2px!important;line-height:1.08!important;font-size:clamp(10px,1.7vmin,12px)!important;
+   display:grid;align-content:center;justify-items:stretch;min-height:0!important;min-width:0!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side .at-head{
+   min-block-size:0!important;min-height:0!important;padding:0!important;margin:0!important;
+   display:block!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side .at-head h3,
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side .action-prompt{
+   font-size:clamp(10px,1.8vmin,13px)!important;line-height:1.05!important;
+   margin:0!important;overflow-wrap:anywhere!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side :is(p,small){margin:1px 0!important;line-height:1.08!important;overflow-wrap:anywhere!important;}
+#screen-game#screen-game[data-piece-type="codenames"] .at-side :is(form,label,.at-controls){min-width:0!important;max-width:100%!important;gap:2px!important;margin:0!important}
+#screen-game#screen-game[data-piece-type="codenames"] .at-side :is(input,select,button){
+   box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;
+   padding:2px!important;margin:0!important;min-height:22px!important;font-size:inherit!important;
+   line-height:1.05!important;overflow-wrap:anywhere!important;white-space:normal!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-agent-counts{gap:2px!important;margin:1px 0!important}
+#screen-game#screen-game[data-piece-type="codenames"] .at-agent-count{padding:1px!important}
+#screen-game#screen-game[data-piece-type="codenames"] .at-agent-count strong{font-size:12px!important;line-height:1!important}
+}
+@media(max-height:550px) and (orientation:landscape){
+#screen-game#screen-game[data-piece-type="codenames"] .at-code-seat :is(strong,small){font-size:9px!important;line-height:1.0!important}
+}
+@media(max-height:550px) and (orientation:landscape){
+#screen-game#screen-game[data-piece-type="codenames"] .at-code-seat{
+   display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center!important;gap:1px!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-code-seat :is(strong,small){
+   min-width:0!important;line-height:1!important;font-size:8px!important;white-space:normal!important;overflow-wrap:normal!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side form{display:grid!important;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+#screen-game#screen-game[data-piece-type="codenames"] .at-side form>label{grid-column:1/-1}
+}
+@media(min-width:741px) and (max-width:1024px){
+#screen-game#screen-game[data-piece-type="codenames"] .at-side.fg-rail-tools{
+  align-self:flex-start!important;max-height:none!important;max-width:118px!important;
+  padding:2px!important;gap:2px!important;line-height:1.05!important;
+  font-size:11px!important;min-width:0!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side .at-head{
+  min-height:0!important;min-block-size:0!important;padding:0!important;margin:0!important;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side :is(h3,p,small){
+  margin:1px 0!important;line-height:1.05!important;overflow-wrap:anywhere;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side :is(input,select,button){
+  min-width:0!important;width:100%!important;max-width:100%!important;margin:1px 0!important;
+  padding:2px!important;font-size:inherit!important;line-height:1.05!important;
+  min-height:22px!important;white-space:normal!important;overflow-wrap:anywhere;
+ }
+#screen-game#screen-game[data-piece-type="codenames"] .at-side form{gap:2px!important;}
+}
+
+/* Compact action host owns two real rows: live turn status and the table.
+   Recover the redundant 16px of vertical transparent furniture, never word artwork.
+   Preserve the former classic scrollbar gutter for identical horizontal budgeting. */
+@media(max-width:650px){
+ #screen-game#screen-game[data-piece-type="codenames"] #card-hand-dock:has(>.at-codenames){
+  display:grid!important;grid-template-rows:auto minmax(0,1fr);align-content:stretch;align-items:stretch;scrollbar-gutter:stable;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] #card-hand-dock>.at-codenames{
+  height:100%!important;min-height:0!important;padding-block:0!important;border-block-width:0!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] #card-hand-dock .at-layout:has(.fg-board-table){
+  margin-block-start:0!important;
+ }
+}
+
+/* Remaining 651x700 local 8-seat status: reduce interline leading only;
+   keep label font and the existing 42px mascot/art unit unchanged. */
+@media(min-width:651px) and (max-width:740px) and (max-height:740px) and (orientation:portrait){
+ #screen-game#screen-game[data-piece-type="codenames"] .fg-board-table[data-seat-count="8"] .fg-table-seat[data-local-seat="true"]:has(>.at-code-seat)>.at-code-seat{gap:0!important}
+ #screen-game#screen-game[data-piece-type="codenames"] .fg-board-table[data-seat-count="8"] .fg-table-seat[data-local-seat="true"]>.at-code-seat :is(strong,small){line-height:1!important}
+}
+
+/* V15: Reserve the exact default local floating portrait width in the
+   seated column instead of allowing a tiny placeholder to encroach into
+   the word board or name ink. Preserve word and actual portrait size. */
+@media(min-width:651px) and (max-width:950px) and (min-height:551px){
+ #screen-game#screen-game[data-piece-type="codenames"]:not([data-wide-mascots]) .fg-table-seat.studio-seat[data-seat-pets="1"]:has(>.at-code-seat):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]){
+   --fg-code-local-pet:calc(42px / var(--fg-display-scale,1));
+   grid-template-columns:minmax(0,1fr) var(--fg-code-local-pet)!important;
+   grid-template-rows:minmax(0,1fr)!important;gap:1px!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"]:not([data-wide-mascots]) .fg-table-seat.studio-seat[data-seat-pets="1"]:has(>.at-code-seat)>.studio-pet[data-local-pet][data-team="poke-smiley"]{
+   width:var(--fg-code-local-pet)!important;height:var(--fg-code-local-pet)!important;max-width:none!important;max-height:none!important;transform:none!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"]:not([data-wide-mascots]) .fg-table-seat.studio-seat[data-seat-pets="1"]:has(>.at-code-seat)>.studio-pet[data-local-pet][data-team="poke-smiley"]>.seat-portrait{
+   width:var(--fg-code-local-pet)!important;height:var(--fg-code-local-pet)!important;max-width:none!important;max-height:none!important;transform:none!important;
+ }
+}
