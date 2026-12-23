@@ -244,6 +244,33 @@
     if(panel)panel.open=!compactStats.matches||statsExpanded;
   });
   let diceLane;
+  function fitCrowdedDice(){
+    const lane=diceLane,center=lane?.parentElement,root=center?.closest('#screen-game');
+    if(!lane||!center||!root)return;
+    lane.classList.remove('fg-cash-dice-relocated');
+    const table=root.querySelector('.fg-board-table'),deed=center.querySelector('.estate-deed'),track=lane.querySelector('.estate-dice');
+    if(!matchMedia('(max-width:420px) and (orientation:portrait)').matches||root.hasAttribute('data-wide-mascots')||!table||Number(table.dataset.seatCount)<5||table.querySelector('.studio-pet:not([data-local-pet][data-team="poke-smiley"])')||!deed||!track)return;
+    const R=e=>e.getBoundingClientRect(), intersect=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+    if(!intersect(R(deed),R(track)))return;
+    const board=R(center.parentElement), view=R(root.querySelector('#tabletop-area')||root), c=R(center);
+    const obstacles=[board,...[...root.querySelectorAll('.fg-table-seat,#card-hand-dock,header,.fg-seats-right')].map(R)].filter(r=>r.width&&r.height);
+    const zoom=lane.currentCSSZoom||1;
+    lane.classList.add('fg-cash-dice-relocated');
+    lane.style.setProperty('--fg-cash-dice-left','0px');lane.style.setProperty('--fg-cash-dice-top','0px');
+    for(const axis of ['row','column']){
+      lane.style.setProperty('--fg-cash-dice-axis',axis);
+      const {width:w,height:h}=R(track),margin=3;
+      for(const [x,y] of [[board.right-w,board.top-h-margin],[board.left-w-margin,board.top+margin],[board.right+margin,board.top+margin],[board.right-w,board.bottom+margin]]){
+        const a={left:x,top:y,right:x+w,bottom:y+h};
+        if(x<Math.max(0,view.left)||y<Math.max(0,view.top)||a.right>Math.min(innerWidth,view.right)||a.bottom>Math.min(innerHeight,view.bottom)||obstacles.some(b=>intersect(a,b)))continue;
+        const old=R(track);
+        lane.style.setProperty('--fg-cash-dice-left',((x-old.left)/zoom)+'px');lane.style.setProperty('--fg-cash-dice-top',((y-old.top)/zoom)+'px');
+        return;
+      }
+    }
+    lane.classList.remove('fg-cash-dice-relocated');
+  }
+  window.addEventListener('resize',()=>requestAnimationFrame(fitCrowdedDice));
   function render(root,me,v){
     const t=v.table,theme=currentTheme(),mine=gameState.players.indexOf(me);
     if(lastGame!==v.id){lastGame=v.id;inspectIndex=null;diceLane=null;statsExpanded=false;}
@@ -281,7 +308,7 @@
         cell.setAttribute('aria-label',cell.title+' · '+present.map(s=>player(s).name+' ('+pieces[t.piece[s]]+')').join(', '));
         present.forEach(s=>{const piece=token(markers,theme,t.piece[s]);piece.title=player(s).name+' · '+pieces[t.piece[s]];});
       }
-      cell.onclick=()=>{inspectIndex=i;inspect(i);};
+      cell.onclick=()=>{inspectIndex=i;inspect(i);requestAnimationFrame(fitCrowdedDice);};
     }
     const side=cardElement(layout,'div','','estate-side');
     if(!motion.pending&&t.card){const event=cardElement(side,'div','','estate-event');cardElement(event,'b',t.card.deck);cardElement(event,'span',t.card.label);}
@@ -289,7 +316,7 @@
     if(t.debt)cardElement(side,'p','Amount due · $'+t.debt.amount);
     if(t.auction)cardElement(side,'p','Auction · '+streets[t.auction.lot]+' · $'+t.auction.bid);
     if(!diceLane)diceLane=cardElement(center,'div','','estate-lane');else center.append(diceLane);
-    showDice(diceLane,t,v.id);
+    showDice(diceLane,t,v.id);requestAnimationFrame(fitCrowdedDice);
     motion.arm();
     const controls=cardPanel(root,v.phase==='Choose your piece'?'Choose your playing piece':phase+' · '+player(actor).name);
     skin(controls,theme);const actions=cardElement(controls,'div','','castle-row estate-actions');
@@ -305,6 +332,7 @@
         btn.disabled=owner>=0||t.piece[mine]!==null||!v.choices.length||isHostDisconnected;btn.onclick=()=>submit(i);
       }
     }else if(motion.pending){cardElement(actions,'small','Waiting for the dice and piece movement…');}else for(const [i,m] of v.choices.entries()){const btn=cardElement(actions,'button',m.label,'castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>submit(i);}
+    window.FGCashActions?.group(actions,controls);
     FGBoardTable.tools(stage,side);
     $('turn-status-text').textContent=v.phase==='Choose your piece'?'Choose an available piece':player(actor).name+' · '+phase;
   }
