@@ -1202,3 +1202,230 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
    row-gap:0!important;
  }
 }
+
+/* Rig172: Sevens / Knock-Out Whist public tables. The old captured generic
+   seat minimum and implicit Taken row stretched into the real trick.
+   Reserve an explicit roster, real board, and stable local dock. In these
+   two modes all tangible cards share the same physical unit and cumulative
+   ancestor zoom; compact phone seats retain the truthful public counts. */
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]){
+ --fg-public-card-w:max(1px,min(72px,calc((100vw - 88px)/13),calc((100dvh - 314px)/9.7)));
+ --fg-public-card-h:calc(var(--fg-public-card-w) * 3.8 / 2.75);
+ --fg-public-gap:2px;
+ --fg-public-hand-columns:13;
+ --fg-dock-height:max(112px,calc(2 * var(--fg-public-card-h) + 82px))!important;
+ --table-card-scale:1!important;
+}
+#screen-game[data-piece-type="knockoutwhist"]{
+ --fg-public-card-w:max(1px,min(72px,calc((100vw - 132px)/14),calc((100dvh - 318px)/4.15)));
+ --fg-public-hand-columns:7;
+ --fg-dock-height:max(112px,calc(var(--fg-public-card-h) + 70px))!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #tabletop-area{
+ padding:4px!important;gap:3px;min-height:0!important;min-width:0!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table{
+ box-sizing:border-box;display:flex!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+ width:100%;max-width:100%;zoom:1!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table>.castle-panel{
+ box-sizing:border-box;display:flex!important;flex:1 1 auto!important;flex-flow:column nowrap;
+ justify-content:flex-start;gap:3px;padding:5px!important;min-width:0!important;min-height:0!important;width:100%;max-width:100%;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table>.castle-panel>h3,
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table>.castle-panel>p{
+ flex:none;margin:0!important;min-width:0;min-height:0!important;line-height:1.15;text-align:center;overflow-wrap:anywhere;
+ font-size:clamp(11px,1.6vmin,17px)!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats{
+ --nn-pet:clamp(20px,3.7vmin,38px);
+ box-sizing:border-box;display:grid!important;grid-template-columns:repeat(var(--nn-columns),minmax(0,1fr))!important;
+ grid-template-rows:none!important;grid-auto-rows:auto;align-items:stretch!important;align-content:start;
+ flex:none;gap:4px!important;width:100%!important;max-width:100%!important;min-width:0;min-height:0!important;
+ margin:0!important;padding:0!important;zoom:1!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats>.extra-seat{
+ box-sizing:border-box;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-areas:"name name" "stats stats" "hand taken" "action action";
+ grid-template-rows:minmax(2.16em,auto) minmax(2.16em,auto) calc(var(--fg-public-card-h) + 16px) auto!important;
+ grid-auto-rows:auto;align-items:center;align-content:start;justify-items:center;
+ min-height:0!important;height:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;
+ padding:3px!important;padding-block-start:calc(var(--nn-pet) + 3px)!important;margin:0!important;gap:2px!important;
+ text-align:center;font-size:clamp(10px,1.45vmin,16px)!important;line-height:1.08;
+}
+#screen-game[data-piece-type="sevens"] #castle-table .fg-stable-extra-seats>.extra-seat{
+ grid-template-areas:"name name" "stats stats" "hand hand" "action action";
+ grid-template-rows:minmax(2.16em,auto) minmax(1.08em,auto) var(--fg-public-card-h) auto!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-name{
+ grid-area:name!important;align-self:center;justify-self:stretch;justify-content:center!important;min-width:0;
+ height:auto!important;min-height:0!important;max-width:100%;line-height:1.08;overflow:visible!important;overflow-wrap:anywhere;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-stats{
+ grid-area:stats!important;display:block;min-width:0;max-width:100%;white-space:normal!important;
+ line-height:1.08;text-align:center;overflow-wrap:anywhere;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-stats>*{
+ white-space:normal!important;overflow-wrap:anywhere;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-hand{
+ grid-area:hand!important;width:100%;min-width:0;min-height:0;height:auto!important;margin:0!important;
+ align-self:end;justify-self:center;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-seat-action{
+ grid-area:action!important;width:100%;min-height:0;height:auto!important;white-space:normal;justify-self:center;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-seat-action:empty{display:none}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .studio-pet{
+ right:3px!important;top:2px!important;max-width:calc(100% - 6px)!important;
+}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken{
+ grid-area:taken!important;box-sizing:border-box;align-self:end;justify-self:center;display:flex;
+ flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;max-width:100%;margin:0;
+ font-size:clamp(9px,1.1vmin,12px);line-height:1.05;text-align:center;
+}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken>span:first-child{display:block!important}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken>.counted-deck.empty{display:none!important}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken:has(>.counted-deck.empty)>span:first-child{display:none!important}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken:has(>.counted-deck.empty)>.fg-pile-count-compact{display:block!important}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats :is(.nn-hand,.fg-whist-taken) .counted-deck,
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table :is(.fg-sevens-face,.fg-knockout-face),
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel .dock-cards>.castle-card{
+ --piece-width:var(--fg-public-card-w);--piece-height:var(--fg-public-card-h);
+ box-sizing:border-box;zoom:1!important;width:var(--fg-public-card-w)!important;height:var(--fg-public-card-h)!important;aspect-ratio:auto!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;flex:none;margin:0!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table :is(.fg-sevens-face,.fg-knockout-face),
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel .dock-cards>.castle-card{
+ padding:clamp(1px,calc(var(--fg-public-card-w) * .075),5px)!important;
+}
+#screen-game[data-piece-type="sevens"] #castle-table .fg-sevens-board{
+ flex:1 1 0;min-width:0;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;width:100%;
+}
+#screen-game[data-piece-type="sevens"] #castle-table .fg-sevens-row{
+ grid-template-columns:18px minmax(0,1fr);gap:2px;min-width:0;min-height:0;
+}
+#screen-game[data-piece-type="sevens"] #castle-table .fg-sevens-ranks{
+ grid-template-columns:repeat(13,var(--fg-public-card-w));justify-content:center;
+ gap:var(--fg-public-gap);min-width:0;min-height:0;
+}
+#screen-game[data-piece-type="sevens"] #castle-table .fg-sevens-suit{
+ font-size:clamp(11px,1.8vmin,19px);
+}
+#screen-game[data-piece-type="sevens"] #castle-table .fg-sevens-empty{
+ font-size:clamp(10px,1.4vmin,15px);
+}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-knockout-board{
+ flex:1 1 0;min-height:0;min-width:0;gap:4px;
+}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-knockout-trick{
+ display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;
+ gap:var(--fg-public-gap);width:100%;min-width:0;min-height:0;
+}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-knockout-play{
+ flex:0 0 var(--fg-public-card-w);max-width:100%;min-width:0;line-height:1.1;font-size:clamp(10px,1.2vmin,14px);gap:2px;
+}
+#screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-knockout-summary{
+ text-align:center;font-size:clamp(11px,1.6vmin,18px);line-height:1.1;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock:not([hidden]){
+ padding:3px!important;scrollbar-gutter:auto;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock>.stable-card-panel{
+ box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:auto minmax(0,1fr) auto;align-content:start;justify-items:stretch;gap:3px!important;
+ width:100%;max-width:100%;min-height:0!important;height:auto!important;padding:3px!important;margin:0!important;zoom:1!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>h3{
+ grid-column:1;grid-row:1;min-width:0;min-height:0!important;min-block-size:0!important;height:auto!important;
+ line-height:1.1;font-size:clamp(11px,1.5vmin,15px)!important;margin:0!important;padding:0!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>h3 .action-prompt{
+ font-size:clamp(10px,1.35vmin,14px)!important;line-height:1.1;margin:0!important;padding:0!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.fg-hand-sorts{
+ grid-column:2;grid-row:1;min-height:0!important;min-width:0;align-self:start;justify-self:end;margin:0!important;padding:0!important;
+ font-size:clamp(10px,1.2vmin,14px);line-height:1.1;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.dock-cards{
+ box-sizing:border-box;display:grid!important;grid-column:1/-1;grid-row:2;
+ grid-template-columns:repeat(var(--fg-public-hand-columns),var(--fg-public-card-w))!important;
+ grid-auto-rows:var(--fg-public-card-h);align-content:start;align-items:start;justify-content:center!important;
+ gap:var(--fg-public-gap)!important;min-height:0!important;height:auto!important;min-width:0;width:100%;max-width:100%;
+ margin:0!important;padding:1px 0!important;overflow:visible!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.dock-details{
+ grid-column:1/-1;grid-row:3;margin:0!important;padding:0!important;min-height:0!important;
+}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.dock-details:empty{display:none}
+#screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.dock-details :is(button,select){
+ font-size:clamp(10px,1.3vmin,14px)!important;line-height:1.1;min-height:24px;padding:3px 6px!important;max-width:100%;white-space:normal;
+}
+@media(max-width:700px) and (orientation:portrait),(max-height:550px) and (orientation:landscape){
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"])>header{padding:3px 4px!important;gap:3px!important}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"])>header>div,
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"])>header .poke-tools{gap:2px!important}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"])>header :is(button,select){font-size:11px!important;min-height:23px!important;padding:2px 4px!important;line-height:1.1!important}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"])>header .poke-tools select:disabled{display:none!important}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats{
+  --nn-pet:clamp(14px,3.7vmin,23px);gap:2px!important;
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats>.extra-seat{
+  grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"name" "stats" "taken" "action";
+  grid-template-rows:auto auto auto auto!important;padding:2px!important;padding-block-start:calc(var(--nn-pet) + 2px)!important;
+  gap:1px!important;font-size:clamp(9px,2.5vmin,12px)!important;
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-hand{display:none!important}
+ #screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken{font-size:inherit;align-self:center;line-height:1.08}
+ #screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken>.counted-deck,
+ #screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken>span:first-child{display:none!important}
+ #screen-game[data-piece-type="knockoutwhist"] #castle-table .fg-stable-extra-seats .fg-whist-taken>.fg-pile-count-compact{display:block!important;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #screen-game[data-piece-type="knockoutwhist"]{--fg-public-card-w:max(1px,min(54px,calc((100vw - 42px)/7)))}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats{
+  grid-template-columns:repeat(var(--nn-compact-columns),minmax(0,1fr))!important;
+ }
+}
+@media(max-height:550px) and (orientation:landscape){
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]):not(.hidden){
+  --fg-public-hand-columns:7;
+  --fg-public-card-w:max(1px,min(54px,calc((64vw - 56px)/13),calc((36vw - 24px)/7),calc((100dvh - 174px)/5.53)));
+  --fg-dock-height:100%!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(148px,36%);grid-template-rows:auto minmax(0,1fr);
+ }
+ #screen-game[data-piece-type="knockoutwhist"]:not(.hidden){
+  --fg-public-hand-columns:4;
+  --fg-public-card-w:max(1px,min(54px,calc((64vw - 35px)/7),calc((36vw - 24px)/4),calc((100dvh - 145px)/2.77)));
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"])>header{grid-column:1/-1;grid-row:1}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #tabletop-area{grid-column:1;grid-row:2;padding:2px!important;gap:2px}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock:not([hidden]){
+  grid-column:2;grid-row:2;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table>.castle-panel{padding:2px!important;gap:2px}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats{
+  grid-template-columns:repeat(var(--nn-columns),minmax(0,1fr))!important;
+  --nn-pet:clamp(12px,3.5vmin,20px);
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock>.stable-card-panel{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:2px!important;
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>h3{grid-column:1;grid-row:1}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.fg-hand-sorts{grid-column:1;grid-row:2;justify-self:start}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1;grid-row:3}
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #card-hand-dock .stable-card-panel>.dock-details{grid-column:1;grid-row:4}
+}
+
+/* Keep concealed physical racks on the ordinary portrait phone when the
+   taller layout can afford them; only short-landscape/smallest portrait
+   seats use their established count text without miniature card backs. */
+@media(min-width:360px) and (max-width:700px) and (orientation:portrait){
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats>.extra-seat{
+  grid-template-areas:"name" "stats" "hand" "taken" "action";
+  grid-template-rows:auto auto var(--fg-public-card-h) auto auto!important;
+ }
+ #screen-game:is([data-piece-type="sevens"],[data-piece-type="knockoutwhist"]) #castle-table .fg-stable-extra-seats .nn-hand{
+  display:grid!important;
+ }
+}
