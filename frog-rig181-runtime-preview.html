@@ -17,9 +17,11 @@ button:not(.castle-card),select{border:1px solid #a8b594;border-radius:5px;paddi
 /* Isolated QA hypothesis: both sources paint at exact intrinsic source dimensions, then a
    shared compositor transform scales to the same fixed art slot. No source edits/frame work.
    This is fixture-only; ordinary game's actual layout and pointer behavior need separate acceptance. */
-.standard-card-center{display:grid;place-items:center;position:relative;min-width:0;width:var(--art);height:var(--art)}
+.standard-card-center{display:grid;place-items:center;position:relative;min-width:0;width:calc(var(--art) / .84);height:calc(var(--art) / .84)}
 .rank-creature{position:absolute;display:block;top:50%;left:50%;width:var(--art);height:var(--art);max-width:none;object-fit:contain;aspect-ratio:1;animation:none;transform:translate(-50%,-50%);transform-origin:center}
 html[data-qa-pixel-snap] .rank-creature{top:calc(50% + var(--qa-snap-y,0px));left:calc(50% + var(--qa-snap-x,0px))}
+html[data-qa-transform-free] .rank-creature{top:var(--qa-snap-y,0px);left:var(--qa-snap-x,0px);transform:none}
+html[data-qa-exact-sampling] .rank-creature{image-rendering:pixelated}
 .card-ink{position:absolute;top:2px;left:3px;font-size:clamp(8px,calc(var(--w)*.16),22px);font-weight:800;line-height:1;pointer-events:none}
 .card-ink.bottom{top:auto;left:auto;right:3px;bottom:2px;transform:rotate(180deg)}
 .readout{display:grid;gap:4px;min-height:165px;max-height:195px;overflow:auto;font:12px/1.35 ui-monospace,monospace;background:#152b22;padding:8px;border-radius:5px;overflow-wrap:anywhere}
@@ -97,8 +99,11 @@ function fill(grid,tag){for(const [rank,suit] of [[6,'♣'],[7,'♦']])card(rank
 // Independent QA-only hypothesis: exact physical native raster but fractional
 // CSS placement can still cause browser interpolation. Do not change wrapper,
 // image width/height, card or rank layout. Test <=0.5 device-pixel center offset.
-const qaSnap=new URLSearchParams(location.search).get('pixelSnap')==='1';
+const sampleVariant=new URLSearchParams(location.search).get('pixelSnap')||'0';
+const qaSnap=['1','2','3'].includes(sampleVariant);
 if(qaSnap)document.documentElement.dataset.qaPixelSnap='';
+if(sampleVariant==='2'||sampleVariant==='3')document.documentElement.dataset.qaTransformFree='';
+if(sampleVariant==='3')document.documentElement.dataset.qaExactSampling='';
 const snapTrace=window.__rig183SnapTrace=[];
 function snapArt(){
  if(!qaSnap||!started)return;
@@ -224,8 +229,8 @@ document.addEventListener('visibilitychange',()=>{render();});motions.addEventLi
 if(new URLSearchParams(location.search).get('detached')==='1' && gate){
  const session=crypto.randomUUID();
  function detachedReport(kind,evt){
-  const cards=[...$('fixture').querySelectorAll('img.rank-creature')].map(im=>({id:im.closest('[data-qa-card]').dataset.qaCard,mode:im.dataset.livingTempo,source:im.getAttribute('src'),current:im.currentSrc,still:im.dataset.nativeStill,route:im.dataset.nativeUrl,visible:im.dataset.motionVisible,failed:im.dataset.nativeFailed,natural:[im.naturalWidth,im.naturalHeight],raster:Number(im.dataset.frogRasterSize),complete:im.complete,restart:im.dataset.nativeRestart,rect:(()=>{const q=im.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})(),slot:(()=>{const q=im.parentElement.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})()}));
-  const data={kind,session,t:performance.now(),time:Date.now(),hidden:document.hidden,visibility:document.visibilityState,focused:document.hasFocus(),trusted:evt?.isTrusted??null,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],qaRestartTiming:(window.__frogQaRestartTiming||[]).slice(-150),snapEnabled:qaSnap,snapTrace:snapTrace.slice(-4),swapRect:(()=>{const r=$('swap').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})(),cards};
+  const cards=[...$('fixture').querySelectorAll('img.rank-creature')].map(im=>({id:im.closest('[data-qa-card]').dataset.qaCard,mode:im.dataset.livingTempo,source:im.getAttribute('src'),current:im.currentSrc,still:im.dataset.nativeStill,route:im.dataset.nativeUrl,visible:im.dataset.motionVisible,failed:im.dataset.nativeFailed,natural:[im.naturalWidth,im.naturalHeight],raster:Number(im.dataset.frogRasterSize),complete:im.complete,restart:im.dataset.nativeRestart,placement:im.dataset.frogPlacement||null,computedTransform:getComputedStyle(im).transform,rect:(()=>{const q=im.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})(),slot:(()=>{const q=im.parentElement.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})()}));
+  const data={kind,session,t:performance.now(),time:Date.now(),hidden:document.hidden,visibility:document.visibilityState,focused:document.hasFocus(),trusted:evt?.isTrusted??null,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],sampleVariant,snapEnabled:qaSnap,snapTrace:snapTrace.slice(-4),swapRect:(()=>{const r=$('swap').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})(),cards};
   navigator.sendBeacon('/rig182-trace',JSON.stringify(data));
  }
  for(const k of ['visibilitychange','focus','blur','pageshow','pagehide'])window.addEventListener(k,e=>{detachedReport(k,e);if(k==='visibilitychange'){setTimeout(()=>detachedReport('visibility+150'),150);setTimeout(()=>detachedReport('visibility+1100'),1100);}},true);
@@ -241,4 +246,3 @@ if(new URLSearchParams(location.search).get('detached')==='1' && gate){
  setInterval(()=>detachedReport('heartbeat'),750);
 }
 </script></body></html>
-

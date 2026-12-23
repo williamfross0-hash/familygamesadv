@@ -1,7 +1,7 @@
-name: Rig187 native split first-hold one-RAF 8ms native retry (unmerged)
+name: Rig189 native split plus exact transform-free placement one-RAF 8ms native retry (unmerged)
 on:
   push:
-    branches: [rig187-frog-native-split-hold-qa]
+    branches: [rig189-frog-split-placement-qa]
 permissions:
   contents: read
 jobs:
@@ -72,6 +72,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig187-Frog-Native-Split-Hold-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
+          name: Rig189-Frog-Native-Split-Placement-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
           path: |
             frog-qa-evidence/
