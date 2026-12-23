@@ -1,7 +1,7 @@
-name: Rig187 independent stage01 UNO wide center isolated native study (no release)
+name: Rig190 R4 independent stage01 UNO wide center isolated native study (no release)
 on:
   push:
-    branches: [rig189-saved-01-native-v3]
+    branches: [rig190-saved-01-uno-r4-qa]
 permissions:
   contents: read
 jobs:
