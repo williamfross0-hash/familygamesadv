@@ -94,7 +94,14 @@ function renderFrogRestart(img){
  state.route=route;state.pending=true;
  img.dataset.livingFrame='native-poster-pending';
  const dwell=frogWarmDwell(img,state,epoch,route);
- Promise.all([frogBytes(route).then(blob=>{frogQaTrace(img,'bytes-ready',route);return blob;}),dwell]).then(([blob,ready])=>{
+ Promise.all([frogBytes(route).then(async blob=>{
+  // A new URL alone may still permit a browser's cached Blob-backed decoder
+  // to be shared. Materialize independently owned immutable bytes before each
+  // activation; never instantiate or decode an animated image off-screen.
+  const ownBytes=await blob.arrayBuffer();
+  const uniqueBlob=new Blob([ownBytes],{type:blob.type});
+  frogQaTrace(img,'independent-bytes-ready',route);return uniqueBlob;
+ }),dwell]).then(([blob,ready])=>{
   if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return;
   if(!ready){img.dataset.nativeFailed='true';frogStill(img,state);return;}
   // Create only after eligibility is checked, assign synchronously. The first
@@ -110,3 +117,4 @@ function renderFrogRestart(img){
   img.dataset.nativeFailed='true';frogStill(img,state);
  });
 }
+
