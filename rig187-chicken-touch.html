@@ -228,7 +228,7 @@ window.footerGeometry=()=>{
  const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height,sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight}};
  const chain=table.querySelector('.chicken-branches'),yard=table.querySelector('.extra-board'),score=table.querySelector(':scope>p');
  const rects=e=>{const range=document.createRange();range.selectNodeContents(e);return [...range.getClientRects()].filter(r=>r.width&&r.height).map(r=>({x:r.x,y:r.y,r:r.right,b:r.bottom,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}))};
- return {chain:box(chain),yard:box(yard),score:box(score),area:box(area),table:box(table),yardText:yard.textContent,scoreText:score.textContent,yardInk:rects(yard),scoreInk:rects(score)};
+ return {chain:box(chain),yard:box(yard),score:box(score),area:box(area),table:box(table),diagnostics:{match:table.matches('#screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table:has(>.chicken-branches)'),media:matchMedia('(max-width:599px) and (max-height:400px) and (orientation:landscape)').matches,viewport:[innerWidth,innerHeight],css:[table,chain,yard,score].map(e=>{const s=getComputedStyle(e);return{display:s.display,grid:s.grid,area:s.gridArea,height:s.height,minHeight:s.minHeight,maxHeight:s.maxHeight,padding:s.padding,margin:s.margin,align:s.alignSelf,transform:s.transform,position:s.position}})},yardText:yard.textContent,scoreText:score.textContent,yardInk:rects(yard),scoreInk:rects(score)};
 };
 window.dragOptions=()=>{
  const scope=$('screen-game'),g=gameState.family,table=$('castle-table'),rack=$('card-hand-dock');
