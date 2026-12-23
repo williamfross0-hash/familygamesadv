@@ -21,6 +21,7 @@ function frogStill(img,state){
  state.epoch++;
  state.cancelDwell?.();state.cancelDwell=null;
  state.pending=null;
+ if(state.prepared){URL.revokeObjectURL(state.prepared);state.prepared=null;}
  const still=img.dataset.nativeStill;
  if(still&&img.getAttribute('src')!==still)img.src=still;
  if(state.active){URL.revokeObjectURL(state.active);state.active=null;}
@@ -97,7 +98,7 @@ function frogWarmDwell(img,state,epoch,route){
 }
 function renderFrogRestart(img){
  let state=frogPlayback.get(img);
- if(!state){state={epoch:0,pending:null,active:null,route:null,everActivated:false,cancelDwell:null};frogPlayback.set(img,state);}
+ if(!state){state={epoch:0,pending:null,active:null,prepared:null,route:null,everActivated:false,cancelDwell:null};frogPlayback.set(img,state);}
  const route=img.dataset.nativeUrl;
  if(!frogNativeEnabled(img)||!route){frogStill(img,state);return;}
  if(state.route===route&&(state.active||state.pending))return;
@@ -106,15 +107,27 @@ function renderFrogRestart(img){
  state.route=route;state.pending=true;
  img.dataset.livingFrame='native-poster-pending';
  const dwell=frogWarmDwell(img,state,epoch,route);
- Promise.all([frogBytes(route).then(blob=>{frogQaTrace(img,'bytes-ready',route);return blob;}),dwell]).then(([blob,ready])=>{
-  if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return;
-  if(!ready){img.dataset.nativeFailed='true';frogStill(img,state);return;}
-  // Create only after eligibility is checked, assign synchronously. The first
-  // pose is exactly the static poster and is held for 180ms (game)/300ms
-  // (compact). Unlike decode() of a separate animated element, this never
-  // advances the new timeline before assignment to the visible element.
-  const fresh=URL.createObjectURL(blob);
-  state.pending=null;state.active=fresh;state.everActivated=true;
+ // Prepare only a resource identity while the exact still gate runs. There
+ // is no element, predecode or animation start until assignment below.
+ // Keeping URL allocation off the critical post-dwell path may reduce warm
+ // swap scheduler jitter; cancellation revokes it and epoch guards stale work.
+ const prepareWarm=state.everActivated&&new URLSearchParams(location.search).get('restartVariant')==='one';
+ const prepared=frogBytes(route).then(blob=>{
+  frogQaTrace(img,'bytes-ready',route);
+  if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return null;
+  if(!prepareWarm)return blob;
+  const fresh=URL.createObjectURL(blob);state.prepared=fresh;
+  frogQaTrace(img,'fresh-identity-prepared',route);return fresh;
+ });
+ Promise.all([prepared,dwell]).then(([resource,ready])=>{
+  if(state.epoch!==epoch)return;
+  if(!frogNativeEnabled(img)||img.dataset.nativeUrl!==route){frogStill(img,state);return;}
+  if(!ready||!resource||(prepareWarm&&state.prepared!==resource)){img.dataset.nativeFailed='true';frogStill(img,state);return;}
+  // Assign synchronously only after both guards. The first pose is exactly
+  // the static poster, with native authored 180ms/300ms first-frame durations.
+  // Merely allocating a blob URL did not attach it to an image or decode it.
+  const fresh=prepareWarm?resource:URL.createObjectURL(resource);
+  state.prepared=null;state.pending=null;state.active=fresh;state.everActivated=true;
   img.dataset.nativeRestart=String(epoch);img.dataset.livingFrame='authored-native';
   frogQaTrace(img,'assign-fresh',route);img.src=fresh;
  },()=>{

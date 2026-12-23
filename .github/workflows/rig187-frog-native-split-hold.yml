@@ -1,7 +1,7 @@
-name: Rig191 native warm overlapped gates (unmerged)
+name: Rig192 native prepared identity (unmerged)
 on:
   push:
-    branches: [rig191-frog-warm-overlapped-dwell-qa]
+    branches: [rig192-frog-prepared-identity-qa]
 permissions:
   contents: read
 jobs:
