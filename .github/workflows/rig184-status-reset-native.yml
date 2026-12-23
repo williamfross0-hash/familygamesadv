@@ -1,0 +1,82 @@
+name: Rig184 independent native status reset (no release)
+on:
+  push:
+    branches: [rig184-status-reset-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            table-games.css
+            table-games.js
+            monopoly.css
+            life.css
+            disc-games.css
+            disc-games.js
+            shop-studio.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            status-drag.js
+            estate-art/civic.webp
+            reversi-art/felt.webp
+            qa/rig184-reset-public.html
+            qa/rig184-status-reset-native.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lease exact current public source, isolate registration only
+        run: |
+          set -eux
+          git show HEAD^:status-drag.js > status-drag-old.js
+          test "$(git hash-object status-drag-old.js)" = d957d4411309b71102960e371f448ee7a8fc921d
+          test "$(git hash-object table-games.js)" = a79cd83e628dd5b5c5254a201668e8d43178bc3c
+          test "$(git hash-object disc-games.js)" = 860eaa9f61005e05a69a3d63d205bcf9228ef5df
+          test "$(git hash-object disc-games.css)" = d16ddec7f790368a9a3557eab3551dc8f8ca85af
+          for f in table-games.css monopoly.css life.css shop-studio.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js estate-art/civic.webp reversi-art/felt.webp; do test "$(git hash-object "$f")" = "$(git rev-parse HEAD^:"$f")"; done
+          test ! -e index.html
+          test ! -e unlock.js
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('table-games.js','utf8'),a=s.indexOf('function registerTable('),b=s.indexOf('// Public tabletop inventory',a);
+          if(a<0||b<=a)throw Error('registration slice missing');
+          fs.writeFileSync('table-games-qa-render.js',s.slice(0,a)+'function registerTable(id,config){tableGames.set(id,config)}\n'+s.slice(b));
+          NODE
+          cp qa/rig184-reset-public.html reset-candidate.html
+          sed 's/src="status-drag.js"/src="status-drag-old.js"/' reset-candidate.html > reset-parent.html
+      - name: Install native browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual native public renderer and trusted pointer/click
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig183-portal-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/reset-parent.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig184-status-reset-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig184-Public-Status-Reset-${{ matrix.engine }}-HOLD
+          path: rig184-reset-${{ matrix.engine }}/
+          retention-days: 14
+          if-no-files-found: warn
