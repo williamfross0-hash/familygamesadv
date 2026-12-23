@@ -1,4 +1,4 @@
-name: Rig197 Cash one-paid-pet deed native diagnostic HOLD
+name: Rig197 Cash V13 one-paid-pet corrected native diagnostic HOLD
 on:
   push:
     branches: [rig197-cash-paid-native-qa]
@@ -45,10 +45,11 @@ jobs:
             cash-status-compact.css
             cash-action-sheet.js
             status-turn-hotfix.css
-            yahtzee-compact-v12.css
+            yahtzee-compact-v13.css
             rig197-cash-paid-shell.html
-            rig197-cash-v12-paid.css
-            rig197-monopoly-v12-paid.js
+            rig197-cash-v13-paid.css
+            rig197-monopoly-v13-paid.js
+            rig197-cash-action-sheet-v13-paid.js
             qa/rig197-cash-paid-shell.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
@@ -80,7 +81,7 @@ jobs:
           fs.writeFileSync('rig197-mascot-candidate.js',slice);
           NODE
           cp rig197-cash-paid-shell.html rig197-cash-paid-shell-baseline.html
-          sed -e 's@href="cash-status-compact.css?v=9"@href="rig197-cash-v12-paid.css"@' -e 's@src="monopoly.js"@src="rig197-monopoly-v12-paid.js"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig197-mascot-candidate.js"@' rig197-cash-paid-shell.html > rig197-cash-paid-shell-candidate.html
+          sed -e 's@href="cash-status-compact.css?v=9"@href="rig197-cash-v13-paid.css"@' -e 's@src="monopoly.js"@src="rig197-monopoly-v13-paid.js"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig197-mascot-candidate.js"@' -e 's@src="cash-action-sheet.js"@src="rig197-cash-action-sheet-v13-paid.js"@' rig197-cash-paid-shell.html > rig197-cash-paid-shell-candidate.html
       - name: Native chromium diagnostic
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -93,7 +94,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig197-Cash-Paid-Shell-${{ matrix.study }}-Native-HOLD
+          name: Rig197-Cash-V13-Paid-Shell-${{ matrix.study }}-Native-HOLD
           path: rig197-cash-paid-native-evidence/
           retention-days: 14
           if-no-files-found: warn
