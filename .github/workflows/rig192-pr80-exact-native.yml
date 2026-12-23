@@ -1,0 +1,64 @@
+name: Rig192 exact rebased PR80 Chicken Foot first-paint synthetic no-release
+on:
+  push:
+    branches: [rig192-pr80-exact-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig183-chicken-pr80.html
+            qa/rig183-chicken-pr80.cjs
+            table-games.css
+            table-games.js
+            tile-styles.css
+            tile-styles.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            chicken-foot-first-paint.js
+            shop-studio.css
+            play-design.css
+            tile-art/ivory.svg
+            unlock.js
+            index.html
+          sparse-checkout-cone-mode: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact runtime source leases
+        run: |
+          test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
+          test "$(git hash-object table-games.js)" = a79cd83e628dd5b5c5254a201668e8d43178bc3c
+          test "$(git hash-object tile-styles.css)" = de6e16549cc86f8e8b2745896efc4adbe0aa7ab4
+          test "$(git hash-object tile-styles.js)" = e5e64ded1f5af94b08d26882c30debb18122510c
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
+          test "$(git hash-object status-turn-hotfix.js)" = a906adeb672f78da525af54d0eb2b216b870b88d
+          test "$(git hash-object chicken-foot-first-paint.js)" = 3ff0b0e0e75d7a0222d54ec28abcd8c36850dbbb
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object play-design.css)" = 6a5f42b5ddbe32f611b20482925a4759a176d02a
+          test "$(git hash-object tile-art/ivory.svg)" = aea353293a74ac20af43649f203132586f2aa9fe
+          test "$(git hash-object unlock.js)" = 522f2179ee46e73416c428111825893c591c46c4
+          test "$(git hash-object index.html)" = 86eb76fc8c68556244aec6f67b951169cccbb6c2
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 > /tmp/rig176-first-paint-server.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig183-chicken-pr80.html >/dev/null
+          xvfb-run -a node qa/rig183-chicken-pr80.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig183-chicken-pr80-evidence
+          path: rig183-chicken-pr80-evidence/
+          if-no-files-found: error
+          retention-days: 30
