@@ -1,0 +1,86 @@
+/* Separate scoped public-renderer trial. No card/dice dimensions or board
+   grid or behavior changes. Do not target paid/multi mascot cases. */
+@media (min-width:600px) and (min-height:650px) {
+#screen-game[data-piece-type="codenames"]:not([data-wide-mascots]) .fg-table-seat:not(.studio-seat) > .at-code-seat {
+  width:100%!important;max-width:100%;min-width:0;gap:1px!important;
+}
+#screen-game[data-piece-type="codenames"]:not([data-wide-mascots]) .fg-table-seat:has(.at-code-seat) {
+  padding:2px!important;gap:1px!important;
+}
+#screen-game[data-piece-type="codenames"] .at-code-seat > :is(strong,small) {
+  overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important;max-width:100%;line-height:1.12!important;text-align:center;
+}
+#screen-game[data-piece-type="codenames"]:not([data-wide-mascots]) .fg-table-seat[data-rig183-free] {
+  display:grid!important;grid-template-columns:minmax(0,1fr) var(--rig183-pet)!important;grid-template-rows:auto auto!important;
+  justify-content:center!important;align-content:center!important;justify-items:center!important;align-items:center!important;
+}
+#screen-game[data-piece-type="codenames"] .fg-table-seat[data-rig183-free]>.at-code-seat {display:contents!important}
+#screen-game[data-piece-type="codenames"] .fg-table-seat[data-rig183-free] .at-seat-name {grid-column:1/-1;grid-row:1}
+#screen-game[data-piece-type="codenames"] .fg-table-seat[data-rig183-free] .at-team-role {grid-column:1;grid-row:2}
+#screen-game[data-piece-type="codenames"] .fg-table-seat[data-rig183-free]>.studio-pet {grid-column:2;grid-row:2}
+#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats:has(>.y-seat:nth-child(5)):not(:has(.studio-pet:not([data-team="poke-smiley"]))) {
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(var(--rig183-pet,42px),auto);gap:2px!important;
+}
+#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats:has(>.y-seat:nth-child(5)):not(:has(.studio-pet:not([data-team="poke-smiley"])))>.y-seat {
+  float:none!important;width:100%!important;height:100%;min-height:0;margin:0!important;padding:1px!important;
+  display:grid!important;grid-template-rows:auto auto;justify-items:center;align-content:center;gap:1px!important;
+}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free] {
+  display:grid!important;grid-template-columns:minmax(0,1fr) var(--rig183-pet)!important;grid-template-rows:auto auto!important;
+  justify-items:center;align-items:center;align-content:center;gap:1px!important;
+}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>strong {grid-column:1;grid-row:1}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>small {grid-column:1;grid-row:2}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>.studio-pet {grid-column:2;grid-row:1/-1}
+#screen-game:is([data-piece-type="yahtzee"],[data-piece-type="codenames"]) [data-rig183-free]>.studio-pet[data-local-pet][data-team="poke-smiley"] {
+  position:static!important;inset:auto!important;transform:none!important;margin:0!important;zoom:1!important;align-self:center!important;justify-self:center!important;
+  width:var(--rig183-pet)!important;height:var(--rig183-pet)!important;min-width:var(--rig183-pet)!important;min-height:var(--rig183-pet)!important;max-width:none!important;max-height:none!important
+}
+#screen-game:is([data-piece-type="yahtzee"],[data-piece-type="codenames"]) [data-rig183-free]>.studio-pet>.seat-portrait {
+  width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;zoom:1!important
+}
+}
+
+@media(min-width:600px) and (min-height:650px){
+#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats:has(>.y-seat:nth-child(2)):not(:has(>.y-seat:nth-child(3))) {display:grid!important;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:center;grid-auto-rows:1fr;gap:2px!important}
+#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats:has(>.y-seat:nth-child(5)):not(:has(.studio-pet:not([data-team="poke-smiley"]))) {justify-content:center;grid-auto-rows:1fr;}
+}
+
+/* Keep the baseline dice size: at <=700px the existing cup cap is 2.7rem.
+   Reclaim scorecard height from spacing and arrange tray/sheet beside one
+   another where the existing physical rack can fit. Do not hide any categories. */
+@media(max-width:700px) {
+#screen-game[data-piece-type="yahtzee"] .y-paper{padding:2px!important}
+#screen-game[data-piece-type="yahtzee"] .y-paper table{border-spacing:1px;line-height:1.10!important;font-size:clamp(10px,1.7vmin,14px)!important}
+#screen-game[data-piece-type="yahtzee"] .y-paper :is(td,th){padding:1px 2px!important;line-height:1.10!important}
+#screen-game[data-piece-type="yahtzee"] .y-paper td button{padding:1px 2px!important;min-height:18px!important;font-size:inherit!important;line-height:1.10!important}
+#screen-game[data-piece-type="yahtzee"] .y-compare{padding:0!important;gap:2px;font-size:12px}
+#screen-game[data-piece-type="yahtzee"] .y-tray{gap:2px!important;padding:3px!important;border-width:4px}
+#screen-game[data-piece-type="yahtzee"] .y-tray>.castle-action{margin:0!important;padding:3px 5px!important;min-height:24px!important}
+#screen-game[data-piece-type="yahtzee"] .y-title{padding:2px 3px!important}
+}
+@media(min-width:550px) and (max-width:700px){
+#screen-game[data-piece-type="yahtzee"] .y-layout{grid-template-columns:minmax(258px, .9fr) minmax(0,1.1fr)!important;gap:3px!important;align-items:center}
+}
+@media(max-width:599px) {
+#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:2px!important}
+#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats:not(:has(>.y-seat:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}
+#screen-game[data-piece-type="yahtzee"] .y-seats>.y-seat{float:none!important;width:100%!important;min-width:0;max-width:none;margin:0!important;padding:1px!important;display:grid!important;grid-template-rows:auto auto auto;justify-items:center;align-content:center;text-align:center;gap:0!important;font-size:10px!important}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>strong{grid-row:1;grid-column:1}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>small{grid-row:2;grid-column:1}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>.studio-pet{grid-row:3;grid-column:1}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>.studio-pet[data-local-pet][data-team="poke-smiley"]{position:static!important;inset:auto!important;transform:none!important;margin:0!important;zoom:1!important;width:var(--rig183-pet)!important;height:var(--rig183-pet)!important;min-width:var(--rig183-pet)!important;min-height:var(--rig183-pet)!important;max-width:none!important;max-height:none!important}
+#screen-game[data-piece-type="yahtzee"] .y-seat[data-rig183-free]>.studio-pet>.seat-portrait{width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;transform:none!important;zoom:1!important}
+}
+/* Codenames compact control rail: retain board and word dimensions from the
+   existing field; prioritize visible text and buttons, remove only whitespace. */
+@media(max-width:740px){
+#screen-game[data-piece-type="codenames"] .at-side{padding:2px!important;font-size:clamp(10px,1.7vmin,13px)!important;line-height:1.1!important}
+#screen-game[data-piece-type="codenames"] .at-side :is(button,input,select){min-width:0!important;max-width:100%!important;padding:2px!important;min-height:22px!important;font-size:inherit!important;line-height:1.1!important}
+#screen-game[data-piece-type="codenames"] .at-agent-counts{gap:2px!important;margin:2px 0!important}
+#screen-game[data-piece-type="codenames"] .at-agent-count{padding:1px!important}
+#screen-game[data-piece-type="codenames"] .at-side :is(h3,p){margin:1px 0!important}
+#screen-game[data-piece-type="codenames"] .at-code-seat{gap:1px!important}
+#screen-game[data-piece-type="codenames"] .at-team-role{padding:0!important;font-size:10px!important;white-space:normal!important;overflow-wrap:normal!important}
+#screen-game[data-piece-type="codenames"] .fg-table-seat:has(.at-code-seat){padding:1px!important;gap:0!important}
+}
