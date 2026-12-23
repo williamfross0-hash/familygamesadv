@@ -58,7 +58,7 @@ jobs:
           test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
           test "$(git hash-object status-drag.js)" = 53568607b35b582df1b6d6e60673f43072e69117
           test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
-          test "$(git hash-object status-uno-candidate.css)" = 7bdb2927bc8097981d93405475f4b24bbcf99b48
+          test "$(git hash-object status-uno-candidate.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
           test ! -e index.html
           test ! -e unlock.js
           cp status-uno-isolated-qa.html status-uno-baseline.html
