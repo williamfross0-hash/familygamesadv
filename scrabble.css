@@ -1,3 +1,45 @@
 .estate-stage .word-board{grid-template:repeat(15,minmax(0,1fr))/repeat(15,minmax(0,1fr));padding:.75%;gap:1px;background:linear-gradient(#17352880,#17352880),var(--estate-scene) center/cover;border:4px ridge var(--rack-frame)}
 .word-cell{min-width:0;min-height:0;background:#f4ecce99;font:bold clamp(6px,1.4vmin,14px) Georgia,serif;color:#152620}.word-cell[data-premium=TW]{background:#da8a79}.word-cell[data-premium=DW]{background:#fac7aa}.word-cell[data-premium=TL]{background:#64aeb9}.word-cell[data-premium=DL]{background:#b8dbe0}.word-cell.chosen,.word-rack [aria-pressed=true]{outline:3px solid #ffda62;outline-offset:-3px}.word-cell:disabled{opacity:1}
 .word-tile{display:inline-grid;position:relative;place-items:center;width:100%;height:100%;border-radius:10%;background:linear-gradient(140deg,#fff0ccba,#e9cda6a6),var(--letter-grain) center/cover;box-shadow:inset 0 -2px 2px #432a1959,0 1px 2px #0006;color:#291f19;font:bold clamp(11px,2.8vmin,30px) Georgia,serif}.word-tile small{position:absolute;right:5%;bottom:2%;font:600 .37em sans-serif}.word-rack{display:flex;gap:.2rem;background:linear-gradient(#422c1b66,#261a1099),var(--estate-scene) center/cover;padding:.35rem;border-bottom:4px ridge var(--rack-frame)}.word-rack button,.estate-examples .word-tile{width:2rem;height:2rem}.word-side{background:#153a30;color:white;padding:.55rem}.word-form{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.3rem}.word-form input{color:#151c19;width:8rem;padding:.25rem}.word-form button{background:#315a48;color:white;padding:.25rem .45rem;border-radius:.3rem}.word-form button:disabled{opacity:.5}
+
+/* Rig172 Scrabble only: outside edge labels reserve a true gutter; letter
+   tiles share a measured physical unit without changing the hit squares. */
+#screen-game[data-piece-type="scrabble"] .fg-board-field>.word-board{
+ --word-coordinate-gutter:clamp(10px,1.6vmin,18px);
+ position:relative;overflow:visible!important;
+ width:min(calc(100cqw - 2 * var(--word-coordinate-gutter)),calc(100cqh - 2 * var(--word-coordinate-gutter)))!important;
+ height:min(calc(100cqw - 2 * var(--word-coordinate-gutter)),calc(100cqh - 2 * var(--word-coordinate-gutter)))!important;
+}
+#screen-game[data-piece-type="scrabble"] .word-board>.word-coordinate{
+ position:absolute;display:block;pointer-events:none;user-select:none;z-index:1;
+ font:650 clamp(8px,1.3vmin,14px)/1 system-ui,sans-serif;color:#fff5d6;text-shadow:0 1px 2px #000;
+ white-space:nowrap;
+}
+#screen-game[data-piece-type="scrabble"] .word-board>.word-coordinate-column{
+ top:calc(-1 * var(--word-coordinate-gutter));left:calc(.75% + (98.5% * (var(--word-coordinate-index) + .5) / 15));
+ transform:translate(-50%,0);
+}
+#screen-game[data-piece-type="scrabble"] .word-board>.word-coordinate-row{
+ left:calc(-1 * var(--word-coordinate-gutter));top:calc(.75% + (98.5% * (var(--word-coordinate-index) + .5) / 15));
+ transform:translate(0,-50%);
+}
+#screen-game[data-piece-type="scrabble"] .fg-table-seat .word-seat-summary{
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+}
+#screen-game[data-piece-type="scrabble"] .fg-table-seat .word-rack-backs,
+#screen-game[data-piece-type="scrabble"] #card-hand-dock .word-rack{
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+}
+#screen-game[data-piece-type="scrabble"] .word-board[data-word-fit]>.word-cell{
+ display:grid;place-items:center;min-width:0;min-height:0;
+}
+#screen-game[data-piece-type="scrabble"] .word-board[data-word-fit]>.word-cell>.word-tile,
+#screen-game[data-piece-type="scrabble"] #card-hand-dock .word-rack[data-word-fit]>button,
+#screen-game[data-piece-type="scrabble"] .word-rack-backs[data-word-fit]>.word-tile-back{
+ box-sizing:border-box;width:var(--word-tile-size)!important;height:var(--word-tile-size)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;flex:none;
+}
+#screen-game[data-piece-type="scrabble"] .word-board[data-word-fit]>.word-cell>.word-tile,
+#screen-game[data-piece-type="scrabble"] #card-hand-dock .word-rack[data-word-fit] .word-tile{
+ font-size:calc(var(--word-tile-size) * .63)!important;
+}
