@@ -125,3 +125,21 @@ console.log('PASS 3 actual host-rule move transitions: stock draw, discard repla
 
 const css=read('table-games.css');assert.match(css,/\.fg-extra-public-pile\s*\{[^}]*background:transparent!important/);assert.match(css,/@media\(max-width:700px\)\{\s*#screen-game \.fg-extra-public-pile \.fg-extra-discard-visual \{display:none\}/);
 console.log('PASS 9 actual renderer scenarios: physical public inventory and empty stock, discard face and phone labels, no concealed identity, no state mutation. Real-browser geometry/visual QA required.');
+
+// Local private rack is already on the play dock: do not draw a second
+// concealed local copy, while the local status and opponent count remain.
+for(const mode of ['thirtyone','ninetynine']) {
+  for(const host of [false,true]) {
+    const {root,ctx}=fixture(mode,3,[{rank:13,suit:2,id:'shown'}],host);
+    for(const seatIndex of [0,1]){
+      vm.runInContext('renderFamily(gameState.players['+seatIndex+'])',ctx);
+      const seats=root.querySelectorAll('.extra-seat');
+      assert.equal(seats.length,2);
+      assert(seats[seatIndex].querySelector('.nn-card-count'),'local status count remains');
+      assert(!seats[seatIndex].querySelector('.nn-hand'),'no local duplicate concealed hand');
+      assert(seats[1-seatIndex].querySelector('.nn-hand .counted-deck') || seats[1-seatIndex].querySelector('.nn-hand').querySelector('.counted-deck'),'opponent concealed hand remains');
+      if(mode==='ninetynine')assert(seats[seatIndex].querySelector('.ninetynine-lives'),'local life count remains');
+    }
+  }
+}
+console.log('PASS 8 actual renderer local/opponent guest/host statuses; private dock unchanged; no claim physical CSS parity.');
