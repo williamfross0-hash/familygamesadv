@@ -109,6 +109,92 @@
     if (paintCartoonBoard(el,t[0])) return;
     el.style.setProperty('--fg-grid-scene','url("life-art/'+t[0]+'-road.webp")');
     const i=themes.indexOf(t);el.style.setProperty('--estate-scene','url("life-art/'+t[0]+'.webp")');el.style.setProperty('--estate-dark',t[3]);el.style.setProperty('--estate-light',t[2]);el.style.setProperty('--letter-grain','url("tile-art/'+materials[i]+'.webp")');el.style.setProperty('--rack-frame',t[5]);}
+  // Keep real board coordinates outside the 225 playable targets. These
+  // labels carry no input handler and never change the existing A1–O15
+  // accessibility labels or the legal move indices.
+  function addWordCoordinates(board){
+    for(let i=0;i<15;i++){
+      for(const [kind,label] of [['column',String.fromCharCode(65+i)],['row',String(i+1)]]){
+        const mark=cardElement(board,'span',label,'word-coordinate word-coordinate-'+kind);
+        mark.style.setProperty('--word-coordinate-index',String(i));
+        mark.setAttribute('aria-hidden','true');
+      }
+    }
+  }
+  function wordZoom(el){
+    if(Number.isFinite(el?.currentCSSZoom)&&el.currentCSSZoom>0)return el.currentCSSZoom;
+    let total=1;
+    for(let node=el;node;node=node.parentElement){
+      const raw=getComputedStyle(node).zoom,val=parseFloat(raw);
+      if(Number.isFinite(val)&&val>0)total*=String(raw).endsWith('%')?val/100:val;
+    }
+    return total;
+  }
+  // A full seven-tile rack may occupy one or two rows, never a third.
+  // Use the largest shared physical unit possible within both dimensions.
+  function wordRackFit(width,height,gap){
+    if(![width,height,gap].every(Number.isFinite)||width<=0||height<=0||gap<0)return 0;
+    let unit=0;
+    for(let cols=4;cols<=7;cols++){
+      const rows=Math.ceil(7/cols);
+      unit=Math.max(unit,Math.min((width-(cols-1)*gap)/cols,(height-(rows-1)*gap)/rows));
+    }
+    return Math.max(0,unit);
+  }
+  let wordFitObserver,wordFitFrame=0;
+  function fitWordTiles(board,rack){
+    wordFitObserver?.disconnect();
+    if(wordFitFrame)cancelAnimationFrame(wordFitFrame);
+    const screen=board.closest('#screen-game'),dock=document.getElementById('card-hand-dock');
+    const seats=[...screen?.querySelectorAll('.fg-table-seat')||[]].filter(seat=>seat.querySelector('.word-rack-backs'));
+    if(!screen||!dock)return;
+    function put(el,physical){
+      const value=(Math.round(physical/wordZoom(el)*1000)/1000)+'px';
+      if(el.style.getPropertyValue('--word-tile-size')!==value)el.style.setProperty('--word-tile-size',value);
+      if(!el.hasAttribute('data-word-fit'))el.setAttribute('data-word-fit','');
+    }
+    function update(){
+      wordFitFrame=0;
+      // The normal renderer moves the existing controls panel to the dock
+      // after it is constructed; never size against the temporary location.
+      if(!board.isConnected||!rack.isConnected||!dock.contains(rack)||screen.dataset.pieceType!=='scrabble'||screen.hidden||screen.classList.contains('hidden'))return;
+      const first=board.querySelector('.word-cell');
+      if(!first)return;
+      const b=first.getBoundingClientRect(),r=rack.getBoundingClientRect(),d=dock.getBoundingClientRect();
+      const css=getComputedStyle(rack),rz=wordZoom(rack);
+      const pad=(parseFloat(css.paddingLeft)||0)+(parseFloat(css.paddingRight)||0);
+      const gap=(parseFloat(css.columnGap)||3)*rz;
+      // Reserve the independent full heading/form/buttons even when the
+      // current turn temporarily has no controls. No fit based on changing
+      // tile count or intrinsically tile-sized descendants.
+      const panel=rack.parentElement,dz=wordZoom(dock);
+      const controlHeight=[...panel.children].filter(el=>el!==rack&&getComputedStyle(el).display!=='none')
+        .reduce((sum,el)=>sum+el.getBoundingClientRect().height,0)+18*dz;
+      const reservedChrome=Math.max(controlHeight,Math.min(128*dz,Math.max(95*dz,d.height*.50)));
+      const rackCap=wordRackFit(r.width-pad*rz-2,d.height-reservedChrome,gap);
+      const caps=[b.width,b.height,rackCap];
+      const visible=[];
+      for(const seat of seats){
+        const backs=seat.querySelector('.word-rack-backs');
+        const cs=getComputedStyle(backs);
+        if(cs.display==='none')continue;
+        const sr=seat.getBoundingClientRect(),ss=getComputedStyle(seat),sz=wordZoom(seat);
+        const inset=((parseFloat(ss.paddingLeft)||0)+(parseFloat(ss.paddingRight)||0)+4)*sz;
+        const cap=wordRackFit(sr.width-inset,sr.height-74*sz,(parseFloat(cs.columnGap)||2)*wordZoom(backs));
+        caps.push(cap);visible.push(backs);
+      }
+      const unit=Math.min(...caps);
+      if(!Number.isFinite(unit)||unit<=0)return;
+      put(board,unit);put(rack,unit);for(const backs of visible)put(backs,unit);
+    }
+    function schedule(){if(!wordFitFrame)wordFitFrame=requestAnimationFrame(update);}
+    if(typeof ResizeObserver==='function'){
+      wordFitObserver=new ResizeObserver(schedule);
+      wordFitObserver.observe(board);wordFitObserver.observe(dock);
+      for(const seat of seats)wordFitObserver.observe(seat);
+    }
+    schedule();
+  }
   function tile(el,c){const n=cardElement(el,'span',c==='?'?'◇':c.toUpperCase(),'word-tile');cardElement(n,'small',String(c==='?'?0:points(c)));return n;}
   const current=registerBoardShop({mode:'scrabble',title:'Scrabble sets',themes,ownedKey:'wordSets',selectedKey:'wordTheme',cost:300000,skin,preview(stage){
     const board=cardElement(stage,'div','','estate-board word-board');for(let i=0;i<225;i++){const cell=cardElement(board,'div','','word-cell');cell.dataset.premium=premiums[i];if(i>=110&&i<=114)tile(cell,'TILES'[i-110]);else if(i===97||i===127)tile(cell,i===97?'A':'E');else cell.textContent=premiums[i];}
@@ -168,6 +254,7 @@
           const cell=el?.closest('.word-cell');return boardPicks.keys(i).length===1&&cell&&board.contains(cell)&&!v.table.board[Number(cell.dataset.wordAt)]&&!draft.has(Number(cell.dataset.wordAt))?cell:null;
         },target=>{for(const at of boardPicks.keys(i))draft.delete(at);if(target!==rack)draft.set(Number(target.dataset.wordAt),staged);shareDraft();},()=>boardPicks.nodes(i,b),boardPicks.clear);
       });
+      addWordCoordinates(board);
       const controls=cardPanel(root,mine?'Your turn':'Your rack');skin(controls,t);rack=cardElement(controls,'div','','word-rack');
       const used=new Set([...draft.values()].map(x=>x.index)),nodes=new Map();
       v.letters.forEach((c,i)=>{
@@ -196,6 +283,7 @@
         const mask=[...exchange].reduce((m,i)=>m|(1<<i),0);for(const [label,value] of [['Exchange',mask||-1],['Pass',0]]){const b=cardElement(form,'button',label);b.type='button';const choice=v.choices.findIndex(m=>m.target===value);b.disabled=choice<0||draft.size>0;b.onclick=()=>sendAction({type:'familyMove',round:v.id,turn:v.turn,choice});}
       }
       if(isHost&&!dictionary){const b=cardElement(controls,'button',error?'Retry word list':'Loading word list…');b.disabled=!error;b.onclick=load;}
+      fitWordTiles(board,rack);
       $('turn-status-text').textContent=gameState.players[gameState.turnIndex].name+' · Build a word';
     }});
 })();
