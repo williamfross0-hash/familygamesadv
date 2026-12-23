@@ -5,7 +5,8 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
  const ctx=await browser.newContext({reducedMotion:'reduce',hasTouch:true});await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
  const sizes=[[320,568],[568,320],[390,844],[651,700],[700,740],[650,844],[651,844],[768,1024],[1024,768],[1920,975]];
  const bit=(r,s)=>r&&s&&Math.min(r[0]+r[2],s[0]+s[2])-Math.max(r[0],s[0])>.5&&Math.min(r[1]+r[3],s[1]+s[3])-Math.max(r[1],s[1])>.5;
- for(const [width,height] of sizes)for(const count of [4,5,6,7,8])for(const paid of [false,true])for(const phase of ['clue','guess']){
+ for(const [width,height] of sizes)for(const count of [4,5,6,7,8])for(const paid of [false,true])for(const phase of ['clue','guess','botclue','botguess']){
+  if(phase.startsWith('bot')&&!(paid&&count===8&&[320,568].includes(width)))continue;
   if(phase==='guess'&&!([7,8].includes(count)&&[320,568,1024].includes(width)))continue;
   const id=[width+'x'+height,count,paid?'paid':'free',phase].join('-'),pair={id};await page.setViewportSize({width,height});
   for(const arm of ['baseline','candidate']){const url='http://127.0.0.1:8765/rig200-'+arm+'.html?count='+count+'&phase='+phase+(paid?'&paid':'');await page.goto(url);await page.waitForTimeout(80);
@@ -21,16 +22,17 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
       await page.goto(url);await page.waitForTimeout(80);const form=page.locator('.at-side form');
       const input=form.locator('input'),select=form.locator('select'),submit=form.locator('button');const ib=await input.boundingBox(),sb=await submit.boundingBox();
       if(ib&&sb&&s.controls.every(c=>c.hit)){await page.touchscreen.tap(ib.x+ib.width/2,ib.y+ib.height/2);await input.fill('umbrella');await select.selectOption('2');await page.touchscreen.tap(sb.x+sb.width/2,sb.y+sb.height/2);pair.manual=(await page.evaluate(()=>state())).clue==='umbrella';}else pair.manual=false;
-    }else{
+    }else if(phase==='guess'){
       const b=page.locator('.at-word:enabled').first(),r=await b.boundingBox();const hit=await b.evaluate(e=>{const r=e.getBoundingClientRect(),p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return p===e||e.contains(p)});
       if(r&&hit){await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);action=(await page.evaluate(()=>state())).revealed.some(v=>v!==null);}
     }
+    if(phase.startsWith('bot'))action=s.controls.length===0;
     pair.action=action===true;
    }
   }
   const a=pair.baseline,b=pair.candidate;const expected=paid?(width<=600||height<=500&&width<=1023?80:84):(width<=600||height<=500&&width<=1023?40:42);
   const valid=v=>v.dockChildren.length===1&&v.dockChildren[0]==='at-table at-codenames'&&v.seats.length===count&&v.seats.every(s=>s.rect[2]>0&&s.rect[3]>0)&&v.pieces.length===25&&v.pieces.every(r=>r[2]>20&&r[3]>15);
-  pair.valid=[a,b].every(valid);pair.art={expected,exact:!!b.placeholder&&[b.float,b.placeholder].every(r=>r&&Math.abs(r[2]-expected)<.15&&Math.abs(r[3]-expected)<.15),overlap:b.seats.some(s=>s.text.some(t=>t.ink.some(i=>bit(i,b.float))))||b.pieces.some(r=>bit(r,b.float))||b.controls.some(c=>bit(c.r,b.float))};
+  pair.valid=valid(b);pair.baselineValid=valid(a);pair.art={expected,exact:!!b.placeholder&&[b.float,b.placeholder].every(r=>r&&Math.abs(r[2]-expected)<.15&&Math.abs(r[3]-expected)<.15),overlap:b.seats.some(s=>s.text.some(t=>t.ink.some(i=>bit(i,b.float))))||b.pieces.some(r=>bit(r,b.float))||b.controls.some(c=>bit(c.r,b.float))};
   const rail=b.computed.find(e=>e.class.includes("fg-seats-left"))?.rect;
   const inside=(rect,container,tol=1)=>rect&&container&&rect[0]>=container[0]-tol&&rect[1]>=container[1]-tol&&rect[0]+rect[2]<=container[0]+container[2]+tol&&rect[1]+rect[3]<=container[1]+container[3]+tol;
   pair.art.inRail=inside(b.float,rail)&&inside(b.placeholder,rail);
@@ -40,7 +42,8 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
   pair.noScroll=b.scrolls.length===0&&b.top[1]<=b.top[0]&&b.top[3]<=b.top[2]&&b.screen[1]<=b.screen[0]&&b.screen[3]<=b.screen[2]&&b.seats.every(seat=>seat.scroll[1]<=seat.scroll[0]&&seat.scroll[3]<=seat.scroll[2]);
   pair.minPiece=b.pieces.length>0?b.pieces[0].slice(2):null;
   pair.centered=b.seats.every(seat=>{const rs=seat.text.flatMap(t=>t.ink);if(!rs.length)return false;const top=Math.min(...rs.map(r=>r[1])),bottom=Math.max(...rs.map(r=>r[1]+r[3]));return Math.abs((top+bottom)/2-(seat.rect[1]+seat.rect[3]/2))<=2;});
-  pair.pass=pair.valid&&pair.art.exact&&!pair.art.overlap&&pair.art.inRail&&pair.inkInside&&pair.equalSeats&&pair.noScroll&&pair.centered&&pair.strict44===b.controls.length&&pair.action&&(phase!=='clue'||pair.manual);
+  pair.activeGrid=!(width<=650&&width<height||height<=550&&width>height)||b.computed.find(e=>e.class==='fg-seat-list')?.css[0]==='grid';
+  pair.pass=pair.activeGrid&&pair.valid&&pair.art.exact&&!pair.art.overlap&&pair.art.inRail&&pair.inkInside&&pair.equalSeats&&pair.noScroll&&pair.centered&&pair.strict44===b.controls.length&&pair.action&&(phase!=='clue'||pair.manual);
   report.pairs.push(pair);console.log(id,pair.valid,pair.art.exact,!pair.art.overlap,pair.art.inRail,pair.inkInside,pair.equalSeats,pair.noScroll,pair.controls+'/'+b.controls.length,pair.action,pair.manual,pair.minPiece);
  }
  await ctx.close();if(report.pairs.some(p=>!p.pass))process.exitCode=1;

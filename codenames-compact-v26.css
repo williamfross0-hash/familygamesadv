@@ -219,3 +219,30 @@
   flex:none;max-width:100%;line-height:1.05!important;
  }
 }
+/* The observed live compact .fg-seat-list was a flex container after
+   overlays loaded. A grid-template declaration alone cannot activate it.
+   Force the scoped grid explicitly; do not change shared board styles. */
+@media(max-width:650px) and (orientation:portrait){
+ #screen-game#screen-game[data-piece-type="codenames"] .fg-board-table .fg-seat-list{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(var(--seat-count),minmax(0,1fr))!important;
+  align-content:stretch!important;align-items:stretch!important;justify-items:stretch!important;
+ }
+}
+@media(max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game[data-piece-type="codenames"] .fg-board-table .fg-seat-list{
+  display:grid!important;align-items:stretch!important;justify-items:stretch!important;
+ }
+}
+/* Fit the visible human clue controls under the measured shorter landscape
+   tabletop. Three 44px-or-wider targets share one horizontal form row;
+   their labels remain visible and no manual/suggested action is removed. */
+@media(max-width:600px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side form{
+  grid-template-columns:minmax(44px,1fr) minmax(44px,1fr) minmax(44px,1fr);
+  align-items:end;gap:2px!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side form>label{
+  grid-column:auto;display:flex;flex-direction:column;justify-content:end;line-height:1.05!important;
+ }
+}
