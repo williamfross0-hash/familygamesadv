@@ -1,0 +1,45 @@
+name: Rig184 exact tested generated source bytes recovery (no release)
+on:
+  push:
+    branches: [rig184-frog-verified-source-pack-qa]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            index.html
+            unlock.js
+            living-set-motion.js
+            studio-collections.js
+            frog-rig181-runtime-preview.html
+            qa/rig181-frog
+            qa/rig180-wrist
+            living-actions/native/frog-repairs-rig173
+          sparse-checkout-cone-mode: false
+      - name: Reproduce source-only assets using native runner's Python Pillow
+        run: |
+          set -eux
+          sudo apt-get -qq update -o Acquire::Retries=3
+          sudo apt-get -qq install -y -o Acquire::Retries=3 python3-pil
+          /usr/bin/python3 qa/rig181-frog/build-source-art.py
+          /usr/bin/python3 qa/rig181-frog/build-wrist.py
+          /usr/bin/python3 qa/rig181-frog/patch-runtime.py > runtime-audit.json
+          sha256sum living-actions/native/frog-repairs-rig181/*.webp living-actions/native/frog-repairs-rig183-wrist/*.webp > source-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig184-Frog-Exact-Generated-Source-Pack
+          path: |
+            living-actions/native/frog-repairs-rig181/
+            living-actions/native/frog-repairs-rig183-wrist/
+            runtime-audit.json
+            source-sha256.txt
+            living-set-motion.js
+            studio-collections.js
+            unlock.js
