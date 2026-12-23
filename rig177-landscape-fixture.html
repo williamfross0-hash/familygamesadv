@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>Rig177 structural fitter isolated fixture</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101f2a;font:12px system-ui,sans-serif;color:#f9f7de}#head{padding:8px;overflow:hidden;background:#1c3344}#body,.table,.dock{position:relative;overflow:hidden}.table,.dock,.shell{position:absolute}.table{background:#153e33}.dock{background:#244151}.shell{overflow:auto;scrollbar-width:thin;background:#203837}.role{position:relative;flex:none}.seat{background:#2a6251;text-align:center;overflow:visible;border-radius:3px}.name{line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seatRow{display:flex;justify-content:center;align-items:center}.tile{background:#e6d8aa;border:1px solid #a99256;border-radius:3px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;color:#302c23;font-weight:700;overflow:hidden}.tile.vertical{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.dot{border-radius:100%;background:#262217;width:24%;aspect-ratio:1}.mascot{display:grid;place-items:center;border-radius:100%;background:#faa940;color:#202020;font-weight:bold;flex:none}.note{padding:3px;color:#d9f2ed;font-weight:bold}.rackRole,.rosterRole{display:grid;align-content:start;justify-content:start}
+</style>
+<script>window.module={exports:{}}</script><script src="qa/rig177-landscape-plan.cjs"></script>
+<div id="head">Rig177 isolated structural fitter • model only, synthetic DOM — no release</div><div id="body"></div>
+<script>
+const fitPlan=module.exports.plan, head=document.querySelector('#head'), root=document.querySelector('#body');
+function el(tag,classes,parent){const e=document.createElement(tag);e.className=classes;parent.append(e);return e}
+const px=v=> Math.max(0,v)+'px';
+function wh(e,w,h){e.style.width=px(w);e.style.height=px(h)}
+function pos(e,x,y,w,h){e.style.position='absolute';e.style.left=px(x);e.style.top=px(y);wh(e,w,h)}
+function z(e){if(!(e.currentCSSZoom>0))throw Error('native currentCSSZoom unavailable');return e.currentCSSZoom}
+function shell(parent,id,x,y,w,h){const q=el('div','shell',parent);q.id=id;pos(q,x,y,w,h);return q}
+function piece(parent,p,vertical=false,extra=1){
+ const wrap=el('div','tileWrap',parent);wrap.style.zoom=extra;
+ const tile=el('div','tile'+(vertical?' vertical':''),wrap);const zoom=z(wrap);
+ wh(tile,p.unit*(vertical?1:2)/zoom,p.unit*(vertical?2:1)/zoom);tile.dataset.vertical=String(vertical);
+ for(let k=0;k<2;k++)el('div','dot',tile);return wrap
+}
+window.renderFixture=(input,zooms)=>{
+ root.replaceChildren();const p=fitPlan(input);head.textContent='Rig177 isolated synthetic • '+input.W+'×'+input.H+' • '+input.seats+' seats • U '+p.unit+'px • '+p.rail+'/'+p.rosterRail+' • '+(p.limited?'LIMITED / HOLD':'model fit');wh(head,input.W,input.header);wh(root,input.W,input.H-input.header);
+ const table=el('div','table',root),dock=el('div','dock',root);
+ pos(table,0,0,p.tableW,p.tableH);
+ pos(dock,p.rail==='side'?p.tableW+4:0,p.rail==='side'?0:p.tableH+4,p.dockW,p.dockH);
+ const compact=input.W<=600||input.H<=480,chrome=p.chrome,dockChrome=p.rail==='side'?72:54;
+ const tableInnerW=Math.max(0,p.tableW-16),tableInnerH=Math.max(0,p.tableH-16-chrome);
+ const note=el('div','note',table);note.textContent='Boneyard and table status';
+ if(p.sideShort){note.style.position='absolute';note.style.left=px(16+2*p.unit);note.style.top='8px';note.style.padding='0';note.style.width=px(p.tableW-32-2*p.unit);note.style.whiteSpace='nowrap';} const boneyard=el('div','boneyard',table);boneyard.style.zoom=zooms.boneyard;pos(boneyard,8/zooms.boneyard,(p.sideShort?8:23)/zooms.boneyard,2*p.unit/zooms.boneyard,p.unit/zooms.boneyard);piece(boneyard,p,false,.9);
+ const rosterW=Math.min(p.rosterW,tableInnerW),rosterH=Math.min(p.rosterH,tableInnerH);
+ const roster=shell(table,'roster',8,8+chrome,rosterW,rosterH),rosterRole=el('div','role rosterRole',roster);rosterRole.style.zoom=zooms.roster;
+ const rz=z(rosterRole),seatW=(p.rosterW-4*(p.rosterCols-1))/p.rosterCols;
+ wh(rosterRole,p.rosterW/rz,p.rosterH/rz);rosterRole.style.gridTemplateColumns='repeat('+p.rosterCols+', '+px(seatW/rz)+')';rosterRole.style.gridTemplateRows='repeat('+p.rosterRows+', '+px(p.seatHeight/rz)+')';rosterRole.style.gap=px(4/rz);
+ for(let i=0;i<input.seats;i++){
+  const seat=el('div','seat',rosterRole),name=el('div','name',seat);name.textContent='Seat '+(i+1);name.style.height=px(p.seatChrome/rz);name.style.fontSize=px(11/rz);name.style.paddingTop=px(3/rz);
+  const row=el('div','seatRow',seat);row.style.height=px(Math.max(p.unit,input.mascots?p.mascotSize:0)/rz);row.style.gap=px(4/rz);piece(row,p,false,i%2?.8:1.12);
+  if(input.mascots){const mascot=el('div','mascot',row);wh(mascot,p.mascotSize/rz,p.mascotSize/rz);mascot.style.fontSize=px(12/rz);mascot.textContent=':)'}
+ }
+ const board=shell(table,'board',8+(p.rosterRail==='left'?rosterW+4:0),8+chrome+(p.rosterRail==='top'?rosterH+4:0),p.boardW,p.boardH);const tree=el('div','role branchRole',board);tree.style.zoom=zooms.branch;
+ const tz=z(tree);wh(tree,p.canvasW/tz,p.canvasH/tz);
+ const first=el('div','branchOrigin',tree);pos(first,4/tz,4/tz,2*p.unit/tz,p.unit/tz);piece(first,p,false,1.05);
+ const endpoint=el('div','branchEndpoint',tree);pos(endpoint,(p.branchW-p.unit-4)/tz,(p.branchH-2*p.unit-4)/tz,p.unit/tz,2*p.unit/tz);piece(endpoint,p,true,.82);
+ const dnote=el('div','note',dock);dnote.textContent='Your rack • draw/pass • game controls';
+ const rack=shell(dock,'rack',8,dockChrome+8,p.dockW-16,p.rackH),rackRole=el('div','role rackRole',rack);rackRole.style.zoom=zooms.dock;
+ const dz=z(rackRole);wh(rackRole,(p.rackCols*(2*p.unit+4)-4)/dz,p.rackNatural/dz);rackRole.style.gridTemplateColumns='repeat('+p.rackCols+', '+px(2*p.unit/dz)+')';rackRole.style.gridTemplateRows='repeat('+p.rackRows+', '+px(p.unit/dz)+')';rackRole.style.gap=px(4/dz);for(let i=0;i<input.rack;i++)piece(rackRole,p,false,i%2?.7:1.08);
+ const rect=e=>{let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}};
+ const boxes=()=>Array.from(document.querySelectorAll('.tile')).map(e=>({r:rect(e),vertical:e.dataset.vertical==='true',zoom:z(e),group:e.closest('.shell')?.id||'boneyard'}));
+ const scrollers=()=>[roster,board,rack].map(e=>({id:e.id,rect:rect(e),cw:e.clientWidth,ch:e.clientHeight,sw:e.scrollWidth,sh:e.scrollHeight}));
+ const seats=()=>[...document.querySelectorAll('.seat')].map(e=>({seat:rect(e),name:rect(e.querySelector('.name')),tile:rect(e.querySelector('.tile')),mascot:e.querySelector('.mascot')?rect(e.querySelector('.mascot')):null}));
+ const pre={p,infoRow:{note:rect(note),boneyard:rect(boneyard),textOverflow:note.scrollWidth>note.clientWidth+1},boxes:boxes(),scrollers:scrollers(),seats:seats(),endpoint:rect(endpoint),viewport:{w:innerWidth,h:innerHeight},rosterZoom:rz,branchZoom:tz,dockZoom:dz};
+ // Native scroll reach; preserve initial screenshot for human inspection.
+ window.scrollEndpoint=()=>{board.scrollLeft=board.scrollWidth;board.scrollTop=board.scrollHeight;return {endpoint:rect(endpoint),board:rect(board),sl:board.scrollLeft,st:board.scrollTop,cw:board.clientWidth,ch:board.clientHeight}};
+ return pre;
+};
+</script>
