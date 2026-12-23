@@ -159,6 +159,7 @@ require('./skipbo-fit.cjs');
 require('./skipbo-landscape-fit.cjs');
 require('./skipbo-caption-fit.cjs');
 require('./skipbo-caption-tablet.cjs');
+require('./skipbo-tight-landscape.cjs');
 require('./skipbo-status-hit.cjs');
 require('./uno-roster-fit.cjs');
 require('./uno-compact-landscape.cjs');

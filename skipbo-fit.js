@@ -113,7 +113,12 @@
         grid-column:1;grid-row:3;min-width:0;min-height:0;padding:3px!important;gap:0;
       }
       #screen-game#screen-game.skipbo-game > #card-hand-dock{
-        grid-column:2;grid-row:3;min-width:0;min-height:0!important;max-height:none!important;padding:3px!important;
+        /* The generic stable-controls dock has a fixed height!important;
+           the side rail must occupy the actual grid row, not that stale
+           bottom-dock height. Both declarations and logical axes matter. */
+        grid-column:2;grid-row:3;min-width:0;min-height:0!important;
+        width:100%!important;height:100%!important;max-height:100%!important;
+        align-self:stretch;padding:3px!important;
       }
       #screen-game#screen-game.skipbo-game #castle-table,
       #screen-game#screen-game.skipbo-game #card-hand-dock > .castle-panel{
@@ -207,7 +212,9 @@
         display:flex!important;flex-direction:column;align-items:stretch;gap:3px;padding:0!important;
       }
       #screen-game#screen-game.skipbo-game #card-hand-dock h3{
-        font-size:11px;line-height:12px;margin:0;min-height:0;
+        font-size:11px;line-height:12px;margin:0;
+        min-height:0!important;min-block-size:0!important;
+        max-height:none!important;height:auto!important;block-size:auto!important;
       }
       #screen-game#screen-game.skipbo-game #card-hand-dock h3 [role="status"]{
         display:block;font-size:10px;line-height:11px;white-space:normal;overflow-wrap:anywhere;
@@ -224,8 +231,39 @@
         gap:3px!important;margin:0!important;padding:0!important;
       }
     }
+    /* Tight landscape: label the four discard slots as one semantic group,
+       with their visible indices 1–4. The original full text remains in the
+       DOM and the accessible tree. Apply only to recognized exact labels;
+       unknown or future renderer forms keep their original presentation. */
+    @media(orientation:landscape) and (min-width:480px) and (max-width:599px) and (max-height:500px){
+      #screen-game#screen-game.skipbo-game .skipbo-seat{
+        grid-template-columns:repeat(2,minmax(28px,1fr)) repeat(4,minmax(0,1fr))!important;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-seat-decks > * > span{
+        font-size:10px!important;line-height:10px;overflow-wrap:normal!important;word-break:normal;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-discards[data-fg-skipbo-numbered-discards]{
+        grid-template-rows:10px auto!important;gap:1px 2px!important;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-discards[data-fg-skipbo-numbered-discards]::before{
+        content:"Discards";content:"Discards" / "";grid-column:1/-1;grid-row:1;text-align:center;
+        font-size:10px;line-height:10px;white-space:nowrap;pointer-events:none;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-discards[data-fg-skipbo-numbered-discards] > .skipbo-pile{
+        grid-row:2;min-width:0;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-discards[data-fg-skipbo-numbered-discards] > .skipbo-pile > span[data-fg-skipbo-discard-index]{
+        /* Original text stays accessible; the common visible heading plus
+           exact numeric index replaces only its redundant visual prefix. */
+        font-size:0!important;line-height:0!important;min-height:10px!important;
+        display:block!important;white-space:nowrap!important;text-align:center;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-discards[data-fg-skipbo-numbered-discards] > .skipbo-pile > span[data-fg-skipbo-discard-index]::after{
+        content:attr(data-fg-skipbo-discard-index);content:attr(data-fg-skipbo-discard-index) / "";font-size:10px;line-height:10px;
+      }
+    }
   `;document.head.append(style);
-  let factor=1,frame=0,observed=[],compactSignature='',compactBudgetKey='',instructionReserve=0,nameReserve=11,captionReserve=11,captionSignature='',captionInputKey='';
+  let factor=1,frame=0,observed=[],compactSignature='',compactBudgetKey='',instructionReserve=0,nameReserve=11,captionReserve=11,captionSignature='',captionInputKey='',dockChromeReserve=70;
   const landscape=()=>typeof matchMedia==='function'&&matchMedia('(orientation:landscape) and (min-width:480px) and (max-width:950px) and (max-height:500px)').matches;
   const captionDesktop=()=>typeof matchMedia==='function'&&matchMedia('(min-width:951px) and (min-height:750px)').matches;
   function clearCaption(){
@@ -256,12 +294,57 @@
       captionSignature=key;screen.style.setProperty('--fg-skipbo-caption-reserve',key);
     }
   }
+  // Only exact renderer labels Discard 1–4 may be visually grouped.
+  // Do not rewrite text, titles, aria, buttons, or card states.
+  const labelled=new Set();
+  function clearDiscardLabels(){
+    for(const container of labelled){
+      container.removeAttribute('data-fg-skipbo-numbered-discards');
+      for(const el of container.querySelectorAll('[data-fg-skipbo-discard-index]'))el.removeAttribute('data-fg-skipbo-discard-index');
+    }
+    labelled.clear();
+  }
+  function annotateDiscardLabels(tight){
+    if(!tight){clearDiscardLabels();return;}
+    for(const container of [...labelled])if(!screen.contains?.(container)){
+      container.removeAttribute('data-fg-skipbo-numbered-discards');
+      for(const el of container.querySelectorAll('[data-fg-skipbo-discard-index]'))el.removeAttribute('data-fg-skipbo-discard-index');
+      labelled.delete(container);
+    }
+    for(const container of screen.querySelectorAll('.skipbo-discards')){
+      if(typeof container.querySelectorAll!=='function')continue;
+      const piles=[...container.querySelectorAll(':scope > .skipbo-pile')];
+      const labels=piles.map(p=>[...p.querySelectorAll(':scope > span')]);
+      const valid=piles.length===4 && labels.every((ls,i)=>ls.length===1 && !ls[0].children.length && /^Discard [1-4]$/i.test(ls[0].textContent.trim().replace(/\s+/g,' ')) && Number(ls[0].textContent.trim().slice(-1))===i+1);
+      if(!valid){
+        if(labelled.delete(container)){
+          container.removeAttribute('data-fg-skipbo-numbered-discards');
+          for(const el of container.querySelectorAll('[data-fg-skipbo-discard-index]'))el.removeAttribute('data-fg-skipbo-discard-index');
+        }
+        continue;
+      }
+      labels.forEach(([label],i)=>{const val=String(i+1);if(label.getAttribute('data-fg-skipbo-discard-index')!==val)label.setAttribute('data-fg-skipbo-discard-index',val);});
+      if(!container.hasAttribute('data-fg-skipbo-numbered-discards'))container.setAttribute('data-fg-skipbo-numbered-discards','');
+      labelled.add(container);
+    }
+  }
+  function measureDockChrome(dock){
+    const panel=dock.querySelector?.(':scope > .castle-panel');
+    if(!panel?.children||typeof getComputedStyle!=='function')return 70;
+    const children=[...panel.children];
+    if(!children.some(el=>el.matches('.castle-row.fitted-hand')))return 70;
+    const px=(v)=>Number.parseFloat(v)||0;
+    const style=getComputedStyle(panel);
+    const other=children.filter(el=>!el.matches('.castle-row.fitted-hand') && !el.hidden && getComputedStyle(el).display!=='none');
+    const blocks=other.reduce((sum,el)=>{const cs=getComputedStyle(el);return sum+el.offsetHeight+px(cs.marginTop)+px(cs.marginBottom);},0);
+    return Math.max(70,Math.ceil(blocks+other.length*px(style.rowGap)+px(style.paddingTop)+px(style.paddingBottom)+8));
+  }
   // Model six physical cards per seat (2 deck/stock, 4 discards), compact
   // name/mascot row and the central draw/last/four builds. Solve the number
   // of roster columns and shared card width against actual available area.
   // Keep a five-card dock capacity across a turn, not a changing hand count.
-  function compactLayout(width,height,dockW,dockH,seats,instructionsHeight,nameHeight,captionHeight){
-    const w=Math.max(0,width-10),h=Math.max(0,height-10-instructionsHeight-4),dw=Math.max(0,dockW-8),dh=Math.max(0,dockH-70);
+  function compactLayout(width,height,dockW,dockH,seats,instructionsHeight,nameHeight,captionHeight,dockReserve=70,tight=false){
+    const w=Math.max(0,width-10),h=Math.max(0,height-10-instructionsHeight-4),dw=Math.max(0,dockW-8),dh=Math.max(0,dockH-dockReserve);
     const ratio=1.35,seatGap=3,seatPadding=4,trackGap=2,seatLabels=27+Math.max(11,nameHeight),buildLabels=34+Math.max(0,captionHeight-11);
     let dockBest=0,dockCols=1;
     for(let c=1;c<=5;c++){
@@ -272,17 +355,28 @@
     let best=0,columns=1;
     for(let c=1;c<=seats;c++){
       const rows=Math.ceil(seats/c);
-      const seatLimit=(w-(c-1)*seatGap-c*(seatPadding+5*trackGap))/(6*c);
+      const seatInner=(w-(c-1)*seatGap-c*(seatPadding+5*trackGap))/c;
+      const uniform=seatInner/6;
+      // Tight phone tracks reserve a readable Hand/Stock word, not the
+      // previous card-width letter column. All six physical cards still
+      // have the one shared fit width.
+      const seatLimit=tight&&uniform<28?(seatInner-56)/4:uniform;
       const heightLimit=(h-rows*seatLabels-(rows-1)*seatGap-buildLabels-4)/((rows+1)*ratio);
       const buildLimit=(w-2*Math.max(42,Math.min(48,seatLimit))-15)/4;
       const size=Math.min(48,seatLimit,heightLimit,buildLimit,dockBest);
       if(size>best){best=size;columns=c;}
     }
-    const cardWidth=Math.max(12,Math.floor(best));
-    return {columns,dockCols,width:cardWidth,height:Math.round(cardWidth*ratio)};
+    const cardWidth=Math.max(12,Math.floor(best)),cardHeight=Math.round(cardWidth*ratio);
+    // The board may be the real constraint: once width is chosen, use the
+    // fewest rows that can actually hold all five cards at that same size.
+    for(let c=5;c>=dockCols;c--){
+      const rows=Math.ceil(5/c);
+      if(c*cardWidth+(c-1)*3<=dw && rows*cardHeight+(rows-1)*3<=dh){dockCols=c;break;}
+    }
+    return {columns,dockCols,width:cardWidth,height:cardHeight};
   }
   function clearCompact(){
-    compactBudgetKey='';instructionReserve=0;nameReserve=11;captionReserve=11;
+    compactBudgetKey='';instructionReserve=0;nameReserve=11;captionReserve=11;dockChromeReserve=70;clearDiscardLabels();
     if(!compactSignature)return;
     compactSignature='';
     for(const key of ['--fg-skipbo-landscape-cols','--fg-skipbo-landscape-dock-cols','--fg-skipbo-landscape-width','--fg-skipbo-landscape-height','--fg-skipbo-landscape-caption-h'])screen.style.removeProperty(key);
@@ -307,17 +401,20 @@
         const instructions=screen.querySelector('.skipbo-instructions');
         const names=[...roster.querySelectorAll(':scope > .skipbo-seat > strong')];
         const caption=screen.querySelector('.skipbo-table-head > .skipbo-last > span');
+        const tight=matchMedia('(orientation:landscape) and (min-width:480px) and (max-width:599px) and (max-height:500px)').matches;
+        annotateDiscardLabels(tight);
         observe([screen,roster,area,dock,...(instructions?[instructions]:[]),...names,...(caption?[caption]:[])]);
-        const budgetKey=[area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats].join('/');
+        const budgetKey=[area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats,tight].join('/');
         if(budgetKey!==compactBudgetKey){
-          compactBudgetKey=budgetKey;instructionReserve=0;nameReserve=11;captionReserve=11;
+          compactBudgetKey=budgetKey;instructionReserve=0;nameReserve=11;captionReserve=11;dockChromeReserve=70;
         }
         // A wrap may require more height, but short subsequent prompts must
         // not make cards jump larger again, or oscillate between seat columns.
         instructionReserve=Math.max(instructionReserve,instructions?.offsetHeight||22);
         nameReserve=Math.max(nameReserve,...names.map(el=>el.offsetHeight||11));
         captionReserve=Math.max(captionReserve,caption?.offsetHeight||11);
-        const m=compactLayout(area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats,instructionReserve,nameReserve,captionReserve);
+        dockChromeReserve=Math.max(dockChromeReserve,measureDockChrome(dock));
+        const m=compactLayout(area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats,instructionReserve,nameReserve,captionReserve,dockChromeReserve,tight);
         const key=[m.columns,m.dockCols,m.width,m.height,captionReserve].join('/');
         if(key!==compactSignature){
           compactSignature=key;
