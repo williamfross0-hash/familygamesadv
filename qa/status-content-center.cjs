@@ -4,8 +4,8 @@ const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=2-board-local1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1"/,'cache-bust unlocking script');
+assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=3-compact-board1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1"/,'cache-bust unlocking script');
 const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
 assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
 assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);
@@ -96,3 +96,62 @@ for(const width of [120,150,200,260,490]){
  assert(content>0&&content+42+4<=width-8,'model shrinkable text, fixed free mascot reserve');
 }
 console.log('PASS exact status source contracts; actual baseline measured center offset '+(observed.anchor-center).toFixed(1)+'px; two-player domino model group '+groupW.toFixed(1)+'px centered, mascot reset reserve 48 scale combinations; '+cases+' illustrative natural cash tracks. DOM/actual first paint/paid/compact visual HOLD.');
+
+// Exact connected PR82 baseline, not a screenshot/render of this candidate.
+// 568x320: local seat x6..167, row x9..151, placeholder x152..164;
+// floating 40px x138..178 crosses seat right by 11px.
+// 390x844: local seat x6..109, row x9..93, placeholder x94..106;
+// floating free mascot overlaps row and reaches board edge.
+const compact=css.slice(css.indexOf('/* Compact two-player non-cash strategy seat:'));
+assert(compact.startsWith('/* Compact two-player non-cash strategy seat:'),'missing compact physical group');
+assert.match(compact,/@media\(max-width:600px\),\(max-height:500px\) and \(max-width:1023px\)/);
+assert.match(compact,/@media\(max-width:600px\) and \(orientation:portrait\)/);
+assert.match(compact,/grid-template-columns:minmax\(0,max-content\) 40px!important/);
+assert.match(compact,/grid-template-columns:minmax\(0,max-content\)!important;\s*grid-template-rows:auto 40px!important/);
+assert.match(compact,/grid-column:1;grid-row:2/);
+assert.match(compact,/width:40px!important;height:40px!important/g);
+const compactRules=[...compact.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+assert.equal(compactRules.length,7);
+for(const [,s,d] of compactRules){
+ assert(s.includes('.fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat'));
+ assert(s.includes(':not([data-wide-mascots])'));
+ assert(s.includes(':has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])'));
+ assert(s.includes(':not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet)))'));
+ assert.doesNotMatch(d,/\b(?:padding|font-size|transform|zoom|overflow|position|display|visibility)\s*:/);
+}
+const shared=read('shared-board.css'),sharedJs=read('shared-board.js');
+assert.match(shared,/grid-template-columns:minmax\(0,1fr\) minmax\(0,min\(52%,calc\(var\(--seat-pet-size\)\*var\(--seat-pet-count,1\)\)\)\)/);
+assert.match(shared,/--seat-pet-size:clamp\(12px,3vmin,20px\)/);
+assert.match(shared,/\.fg-table-seat :is\(\.disc-player,\.candy-seat,\.extra-seat\)\s*\{[^}]*flex-wrap:wrap/);
+assert.match(sharedJs,/shell.dataset.seatCount=String\(players.length\)/);
+assert.match(sharedJs,/seat.append\(options.rows\[s\]\)/);
+for(const mode of ['disc-games.js','strategy-games.js','go.js'])assert.match(read(mode),/FGBoardTable.surround\([^;]*rows:Array.from\(side.querySelectorAll\('\.disc-player'\)\)/);
+const compactLandscape={left:6,right:167,top:206,bottom:315,oldAnchor:158,oldPetWidth:40};
+const compactPortrait={left:6,right:109,top:369,bottom:641,oldRowRight:93,oldAnchor:100};
+assert.equal(compactLandscape.oldAnchor+20-compactLandscape.right,11);
+assert.equal(compactPortrait.oldRowRight-(compactPortrait.oldAnchor-20),13);
+const gapCompact=3,pet40=40,pad=3;
+let compactCases=0;
+for(const width of [149,161,205,260])for(const natural of [58,84,110,142,180,240]){
+ const row=Math.min(natural,width-2*pad-gapCompact-pet40),span=row+gapCompact+pet40,start=(width-span)/2;
+ assert(row>0&&span<=width-2*pad);
+ assert(Math.abs(start+span/2-width/2)<1e-6);
+ assert(start>=pad&&start+span<=width-pad);
+ assert(start+row+gapCompact>=start+row);
+ compactCases++;
+}
+// Portrait: width/height alternatives are illustrative including a narrow
+// 320px viewport, not measured. The real 390 seat is 103x272.
+// Preserve all text by flex wrapping in the full box; reserve a separate
+// physical mascot row rather than assume a measured text height.
+for(const width of [58,75,83,103,130])for(const height of [135,202,272,300])for(const rowHeight of [24,48,72,90]){
+ const span=rowHeight+gapCompact+pet40;
+ if(span<=height-2*pad){
+   const start=(height-span)/2;
+   assert(start>=pad&&start+span<=height-pad);
+   assert(Math.abs(start+span/2-height/2)<1e-6);
+ }
+ assert((width-pet40)/2>=pad);
+ compactCases++;
+}
+console.log('PASS exact compact two-player status source guards; measured PR82 geometry crosses seat by 11px/overlaps status by 13px; '+compactCases+' illustrative landscape/portrait reservation cases. Actual 320/390 portrait, 568 landscape, first paint, drag/reset, all modes HOLD.');

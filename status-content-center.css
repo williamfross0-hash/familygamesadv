@@ -158,3 +158,42 @@
     width:100%!important;justify-self:center;justify-content:center;
   }
 }
+
+
+/* Compact two-player non-cash strategy seat: the free local floating portrait
+   is physically 40px. Keep the full reset anchor inside the central group.
+   Landscape uses adjacent intrinsic tracks; portrait stacks the row and
+   portrait to avoid shrinking the name/token inside a narrow left rail.
+   No board, outer seat, token, drag, paid, wide or multi-seat geometry changes. */
+@media(max-width:600px),(max-height:500px) and (max-width:1023px) {
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet))) {
+    grid-template-columns:minmax(0,max-content) 40px!important;
+    grid-template-rows:auto!important;
+    align-content:safe center!important;justify-content:safe center!important;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet)))>.disc-player {
+    width:fit-content;max-width:100%;justify-self:center;
+    justify-content:safe center;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet)))>.studio-pet[data-local-pet][data-team="poke-smiley"] {
+    width:40px!important;height:40px!important;
+    min-width:40px;min-height:40px;max-width:40px;max-height:40px;
+    justify-self:center;justify-content:center;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet)))>.studio-pet[data-local-pet][data-team="poke-smiley"]>.seat-portrait {
+    width:40px!important;height:40px!important;
+    min-width:40px;min-height:40px;max-width:40px;max-height:40px;
+  }
+}
+@media(max-width:600px) and (orientation:portrait) {
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet))) {
+    grid-template-columns:minmax(0,max-content)!important;
+    grid-template-rows:auto 40px!important;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet)))>.disc-player {
+    grid-column:1;grid-row:1;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table[data-seat-count="2"] .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)):not(:has(>:not(.disc-player,.studio-pet)))>.studio-pet[data-local-pet][data-team="poke-smiley"] {
+    grid-column:1;grid-row:2;
+  }
+}
