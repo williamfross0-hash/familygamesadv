@@ -1,0 +1,128 @@
+<!doctype html><meta charset="utf-8"><title>Rig176 Chicken Foot public renderer isolation • no release</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:16px system-ui,sans-serif;color:#fff4df;background:#163e32}body{overflow:hidden}[hidden],.hidden{display:none!important}
+#screen-lobby{height:100%;display:grid;place-items:center;background:#192f38}#screen-lobby>div{text-align:center}button,select{font:inherit;color:#273a31}
+#screen-game{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;gap:0;--layout-zoom:1;--table-card-scale:1;--compact-status-zoom:1}
+#screen-game>header{height:83px;flex:0 0 83px;display:flex;flex-direction:column;justify-content:center;background:#243c38}#screen-game>header>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px}#turn-status-text{overflow-wrap:anywhere}
+#tabletop-area{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:stretch;overflow:auto}
+#castle-table{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;width:100%}
+#castle-table .castle-panel{min-width:0;margin:0;padding:3px;background:#164b37}.castle-panel h3{font-size:1rem;margin:.1rem 0}
+#card-hand-dock{flex:0 1 auto;width:100%;background:#133c39;padding:3px;overflow:auto}
+#card-hand-dock .stable-card-panel{display:grid;gap:3px;padding:3px;justify-items:center;align-content:start}
+#card-hand-dock .dock-cards,.castle-row{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#card-hand-dock .dock-controls{display:flex;justify-content:center;gap:3px}
+#fixture-label{font-size:.75rem;color:#d2e0cc}
+/* Paint-only isolated comparator: geometry and native legal targets unchanged. */
+.rig-painted{isolation:isolate}
+.rig-painted>.rig-art-canvas,.rig-painted>.rig-svg-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit!important;margin:0!important;padding:0!important;border:0!important;display:block!important}
+.rig-painted>.rig-art-canvas{z-index:-2!important}
+.rig-painted>.rig-svg-overlay{z-index:-1!important}
+</style>
+<script>const params=new URLSearchParams(location.search),candidate=true,preload=params.has('preload'),layered=params.has('layered'),painted=params.has('painted'),styleId=params.get('style')||'ivory';document.write('<link rel="stylesheet" href="'+(candidate?'qa/rig177-dock-strict.css':'qa/rig177-dock-candidate.css')+'">')</script>
+<link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="tile-styles.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="status-content-center.css"><link rel="stylesheet" href="status-turn-hotfix.css">
+<div id="screen-lobby"><div><h2>Chicken Foot QA</h2><label>Seats <select id="seats-choice"><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label><button id="start">Begin isolated rules</button><p id="fixture-label">Actual public renderer, synthetic outer shell, no release.</p></div></div>
+<div hidden><select id="select-game-mode"></select><select id="lobby-mode-select"></select><div class="rules-tabs"><button data-tab="modes">Modes</button><button>end</button></div><div id="help-panel-howto"></div></div>
+<section id="screen-game" class="hidden" data-piece-type="chickenfoot" hidden>
+<header><div><b id="game-mode-badge">Chicken Foot</b><button id="reset">Leave fixture</button><button>Help</button></div><div><button>Peek</button><button>React</button><button>Poke</button></div><div id="turn-status-text">Waiting</div></header>
+<main id="tabletop-area"><div id="castle-table"></div></main><aside id="card-hand-dock"></aside>
+</section>
+<script>
+const $=id=>document.getElementById(id),familyGames={},GAME_MODES={},SHOP_TILES=[{id:'ivory',preview:'#fff0cd'},{id:'gold',preview:'#fff0cd'},{id:'obsidian',preview:'#fff0cd'}],wallet={ownedTiles:['ivory','gold','obsidian'],equippedTiles:styleId};
+const myPlayerId='p0',isHost=true,isHostDisconnected=false,guestConns={},castleSuits=['♣','♦','♥','♠'];
+let gameState={status:'lobby',players:[],mode:'chickenfoot',turnIndex:0,code:'synthetic',roundNumber:0},events=[],snapshots=[],scheduled=0,fixtureFitCalls=0;
+function startKids(){}function fgMoves(){}function fgView(){}function renderFamily(){}function renderTableSeats(){}function applyCosmetics(){}function sanitizeStateForPlayer(){return {players:[]}}function sendPeerMessage(){}function handleGuestMessage(){}function getPlayerById(id){return gameState.players.find(p=>p.id===id)}function broadcastState(){}
+const fgName=c=>c.a+' by '+c.b,fgNames=r=>r.map(fgName).join(' '),fgNext=s=>(s+1)%gameState.players.length,fgZeros=()=>gameState.players.map(()=>0);
+function fgRemove(r,cards){for(const c of cards){const i=r.indexOf(c);if(i>=0)r.splice(i,1)}}
+function fgFinish(g){g.fixtureFinished=true}
+function shuffleDeck(stock){
+ // This fixture chooses a legal deterministic ordering with no center pip in
+ // the initial six local tiles or next draw. It does not change the rule code.
+ const nonmatch=stock.filter(t=>t.a!==9&&t.b!==9);const first=nonmatch.slice(0,10),last=nonmatch.at(-1);
+ const fixed=[...first,...stock.filter(t=>!first.includes(t)&&t!==last),last];stock.splice(0,stock.length,...fixed)
+}
+function cardElement(parent,tag,v,cls=''){const e=document.createElement(tag);e.textContent=v??'';e.className=cls;parent.append(e);return e}
+function cardPanel(parent,label){const p=cardElement(parent,'section','','castle-panel');cardElement(p,'h3',label);return p}
+function fitTabletopCards(){fixtureFitCalls++;events.push({kind:'generic-entry',now:performance.now()})}
+function requestTabletopFit(){
+ // Intentional controlled synthetic later-fit schedule. It is NOT the
+ // inaccessible private game's actual requestTabletopFit timing.
+ clearTimeout(scheduled);scheduled=setTimeout(()=>{fitTabletopCards();snapshots.push({stage:'ordinary-later-fit',...geometry()});},330)
+}
+function showScreen(id){
+ for(const key of ['screen-lobby','screen-game']){const e=$(key),show=key===id;e.hidden=!show;e.classList.toggle('hidden',!show)}
+}
+function renderGameTable(){
+ renderFamily(gameState.players[0]);const root=$('castle-table'),hand=root.lastElementChild;
+ hand.classList.add('stable-card-panel');hand.children[1].classList.add('dock-cards');hand.children[2].classList.add('dock-controls','dock-details');$('card-hand-dock').replaceChildren(hand);
+ // Fixture scaffold dock assembly mimics public class structure. No private game code.
+ 
+ requestTabletopFit()
+}
+function renderCurrentScreen(){if(gameState.status==='playing'){showScreen('screen-game');renderGameTable()}else showScreen('screen-lobby')}
+function sendAction(action){
+ const g=gameState.family;if(action.type!=='familyMove'||action.round!==g.id||action.turn!==g.turn)throw Error('bad synthetic action token');
+ const m=fgMoves(gameState.turnIndex)[action.choice];if(!m)throw Error('illegal synthetic action');m.run();g.turn++;events.push({kind:'legal-action',label:m.label,now:performance.now()});renderCurrentScreen();
+ capture('action:'+m.label)
+}
+const FGDrag={bind(){}};
+function geometry(){
+ const dims=e=>{if(!e)return null;let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,cw:e.clientWidth,ch:e.clientHeight,sw:e.scrollWidth,sh:e.scrollHeight,zoom:e.currentCSSZoom}};
+ const screen=$('screen-game'),dock=$('card-hand-dock'),area=$('tabletop-area'),chain=screen.querySelector('.chicken-branches');
+ const pieces=[...dock.querySelectorAll('.domino-piece')];
+ return {now:performance.now(),screen:dims(screen),dock:dims(dock),area:dims(area),chain:dims(chain),center:dims(screen.querySelector('.chicken-center')),rackTile:dims(pieces[0]),count:dims(screen.querySelector('.domino-count')),rack:pieces.length,players:gameState.players.length,turn:gameState.turnIndex,stock:gameState.family?.stock?.length,fit:screen.style.getPropertyValue('--domino-fit'),fitCalls:fixtureFitCalls,status:$('turn-status-text').textContent,drawn:gameState.family?.drawn,active:screen.querySelectorAll('[data-fg-hotfix-active-name]').length}
+}
+function capture(stage){
+ snapshots.push({stage:stage+'-sync-return',...geometry()});
+ requestAnimationFrame(()=>{snapshots.push({stage:stage+'-rAF-before-paint',...geometry()});requestAnimationFrame(()=>snapshots.push({stage:stage+'-second-rAF',...geometry()}))})
+}
+</script>
+<script src="table-games.js"></script><script>document.write('<script src="'+(candidate?'qa/rig177-dock-strict.js':'tile-styles.js')+'"><\/script>')</script><script src="status-turn-hotfix.js"></script>
+<script>document.write('<script src="'+(painted?'chicken-foot-first-paint.js':'qa/rig180-first-paint-baseline.js')+'"><\/script>')</script>
+<script>
+// Existing static source is byte-identical to SVG embedded primary WebP; keep
+// exact illustrated SVG above it, no authored frame or timing replacement.
+// This is an isolated fixture, not runtime or catalog activation.
+let preloadReady=false,warmed=[];
+const art=SHOP_TILES.find(x=>x.id===styleId);
+const svg=art.preview;
+if(layered) art.preview=svg+",url('tile-art/"+styleId+".webp') center / 100% 100% no-repeat";
+if(preload){
+ $('start').disabled=true;
+ const sources=['svg'];
+ warmed=sources.map(ext=>{const i=new Image();i.src='tile-art/'+styleId+'.'+ext;return i});
+ Promise.all(warmed.map(i=>i.decode())).then(()=>{preloadReady=true;setTimeout(()=>{$('start').disabled=false},250);}).catch(e=>{$('fixture-label').textContent='Fixture art decode failed';console.error(e)});
+}
+const paintEvents=[];
+$('start').onclick=()=>{
+ const n=Number($('seats-choice').value);gameState={status:'playing',players:Array.from({length:n},(_,i)=>({id:'p'+i,name:'Seat '+(i+1),connected:true,isBot:i>0,isHost:i===0,rack:[]})),mode:'chickenfoot',turnIndex:0,code:'synthetic',roundNumber:gameState.roundNumber+1,family:{id:'deal-'+(gameState.roundNumber+1),turn:1,hand:1,phase:'',score:Array(n).fill(0),stock:[],discard:[],note:''}};
+ startKids(gameState.family,'chickenfoot');$('screen-game').style.removeProperty('--domino-fit');events=[];snapshots=[];fixtureFitCalls=0;
+ renderCurrentScreen();capture('entry')
+};
+$('reset').onclick=()=>{clearTimeout(scheduled);gameState.status='lobby';renderCurrentScreen()};
+window.advanceLegalTree=target=>{
+ // Exercise the public legal generator and actual callbacks, never fabricate a board.
+ const g=gameState.family, actions=[];
+ let count=()=>1+g.public.arms.reduce((sum,a)=>sum+a.tiles.length,0);
+ for(let n=0;n<180 && count()<target && !g.fixtureFinished;n++){
+   const seat=gameState.turnIndex;
+   const moves=fgMoves(seat);
+   const placement=moves.find(x=>x.label.startsWith('Place at branch'));
+   const move=placement||moves.find(x=>x.label==='Draw one domino')||moves.find(x=>x.label==='Pass')||moves.find(x=>x.label.startsWith('Play '))||moves.find(x=>x.label.startsWith('Choose branch'));
+   if(!move)break;
+   const before=count(),stock=g.stock.length;
+   move.run();g.turn++;
+   actions.push({seat,label:move.label,card:move.card,target:move.target,before,after:count(),stockBefore:stock,stockAfter:g.stock.length});
+ }
+ renderCurrentScreen();fitTabletopCards();capture('long-tree');
+ return {count:count(),actions,finished:!!g.fixtureFinished,stock:g.stock.length};
+};
+window.longTreeEvidence=()=>{
+ const C=$('castle-table').querySelector('.chicken-branches'), A=$('tabletop-area');
+ const endpoints=[...C?.querySelectorAll('[data-drop-target]')||[]].map(e=>{
+ const r=e.getBoundingClientRect(),a=A.getBoundingClientRect(), x=r.x+r.width/2,y=r.y+r.height/2;
+ const hit=document.elementFromPoint(x,y);
+ return {key:e.dataset.dropTarget,x,y,w:r.width,h:r.height,visible:x>=a.x&&x<=a.right&&y>=a.y&&y<=a.bottom,hit:!!hit&&e.contains(hit)};
+ });
+ return {geometry:geometry(),endpoints,tableTiles:C?.querySelectorAll('.chicken-table-tile').length||0,connectorCount:C?.querySelectorAll('.chicken-link').length||0,layout:!!C};
+};
+window.readEvidence=()=>({candidate,preload,preloadReady,layered,styleId,painted,paintEvents,art:art.preview,artRequests:performance.getEntriesByType("resource").filter(x=>x.name.includes("/tile-art/")).map(x=>({url:x.name,start:x.startTime,end:x.responseEnd,size:x.transferSize})),snapshots,events,current:geometry()});
+</script>
