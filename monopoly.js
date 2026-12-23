@@ -305,6 +305,7 @@
         btn.disabled=owner>=0||t.piece[mine]!==null||!v.choices.length||isHostDisconnected;btn.onclick=()=>submit(i);
       }
     }else if(motion.pending){cardElement(actions,'small','Waiting for the dice and piece movement…');}else for(const [i,m] of v.choices.entries()){const btn=cardElement(actions,'button',m.label,'castle-action');btn.disabled=isHostDisconnected;btn.onclick=()=>submit(i);}
+    window.FGCashActions?.group(actions,controls);
     FGBoardTable.tools(stage,side);
     $('turn-status-text').textContent=v.phase==='Choose your piece'?'Choose an available piece':player(actor).name+' · '+phase;
   }
