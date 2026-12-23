@@ -57,7 +57,7 @@ jobs:
           test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
           test "$(git hash-object status-drag.js)" = d957d4411309b71102960e371f448ee7a8fc921d
           test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
-          test "$(git hash-object status-cash-wide-candidate.css)" = 9ed455771440b62eac9050915ab9ada98893912d
+          test "$(git hash-object status-cash-wide-candidate.css)" = edc87a2445ad430a1c4ab5dff93fe0dddf28df38
           test "$(git hash-object status-cash-wide-v11compact-baseline.css)" = 8d189a9456411591c55c3226224907cf6dbccd2d
           test "$(git hash-object estate-art/miniatures-0.webp)" = 4c6d093b9c015c9825e924c367cccba0f0cf5b3f
           test "$(git hash-object life-photo/milestones.webp)" = dc1bbeca122c4d64143a1e681abe6849082cb6ea
