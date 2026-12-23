@@ -1,0 +1,88 @@
+name: Rig184 UNO wide center isolated native study (no release)
+on:
+  push:
+    branches: [rig184-uno-wide-center-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            active-turn.css
+            board-left-layout.css
+            display-fit.css
+            oak-rack.css
+            play-design.css
+            poke-smiley.webp
+            shared-board.css
+            shop-studio.css
+            shop-studio.js
+            specialty-cards.css
+            stable-controls.css
+            status-content-center.css
+            status-drag.js
+            table-games.css
+            table-social.css
+            table-transparency.css
+            tile-styles.css
+            rig184-uno-order.css
+            rig184-uno-wide-isolated.html
+            qa/rig184-uno-wide-browser.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact public source leases and fixture construction
+        run: |
+          set -eux
+          test "$(git hash-object active-turn.css)" = 90560b77a04c85ad433d697f3038b24cd757dc7b
+          test "$(git hash-object board-left-layout.css)" = b1fca6c6bf005cc2c212215b7134d7b6e1a0a138
+          test "$(git hash-object display-fit.css)" = bf4934d8d0025b7162b6d9050656db4e57bb9f77
+          test "$(git hash-object oak-rack.css)" = 384e5ed4385a90e842e90168c6e91a97bd13176c
+          test "$(git hash-object play-design.css)" = 6a5f42b5ddbe32f611b20482925a4759a176d02a
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
+          test "$(git hash-object shared-board.css)" = 7d722e2a2230dca1c0ae3e66a9fd01766e48cd41
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
+          test "$(git hash-object specialty-cards.css)" = 937ad655a4ecedb51dd0941f0515969f52d2c92d
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object status-drag.js)" = d957d4411309b71102960e371f448ee7a8fc921d
+          test "$(git hash-object table-games.css)" = 8113019f63d0b48487f6ea96523cfce1eca53fa0
+          test "$(git hash-object table-social.css)" = 66cfe7b9e5d4b13e4bc8654b35d96ae2fcb2c775
+          test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
+          test "$(git hash-object tile-styles.css)" = 580c3a5c5c65b115ca48553f626bab33da404279
+          test ! -e index.html
+          test ! -e unlock.js
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf('  function localPortrait(pet)',a);
+          if(a<0||b<=a)throw Error('missing exact slice');
+          fs.writeFileSync('status-uno-mascot-slice.js',s.slice(a,b));
+          const h=fs.readFileSync('rig184-uno-wide-isolated.html','utf8');
+          fs.writeFileSync('rig184-uno-baseline.html',h);
+          fs.writeFileSync('rig184-uno-candidate.html',h.replace('</head>','<link rel="stylesheet" href="rig184-uno-order.css"></head>'));
+          NODE
+      - name: Install actual Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Cold baseline/candidate visual comparisons
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig184-uno-http.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig184-uno-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig184-uno-wide-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig184-UNO-Wide-Native-Visual-Evidence-HOLD
+          path: rig184-uno-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn

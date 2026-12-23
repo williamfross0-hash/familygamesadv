@@ -1,0 +1,16 @@
+/* Only wide/medium horizontal UNO status layout, default single free mascot.
+   The portrait PR85 pilot and paid multi-mascot groups remain untouched. */
+@media(min-width:476px) {
+ #screen-game#screen-game#screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat[data-fg-seat-local] {order:-100!important}
+}
+@media(min-width:476px) and (max-width:950px) and (min-height:551px) {
+ #screen-game#screen-game#screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat:not(:has(>.studio-pet:not([data-local-pet][data-team="poke-smiley"])))>.player-status-header {
+   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+   gap:1px!important;min-width:0;max-width:100%!important;text-align:center;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat:not(:has(>.studio-pet:not([data-local-pet][data-team="poke-smiley"])))>.player-status-header>.table-seat-name {
+   width:100%!important;max-width:100%!important;min-width:0!important;
+   word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;text-align:center;
+   line-height:1.12!important;
+ }
+}
