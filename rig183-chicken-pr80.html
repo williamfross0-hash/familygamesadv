@@ -61,8 +61,8 @@ const FGDrag={bind(){}};
 function geometry(){
  const dims=e=>{if(!e)return null;let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,cw:e.clientWidth,ch:e.clientHeight,sw:e.scrollWidth,sh:e.scrollHeight,zoom:e.currentCSSZoom}};
  const screen=$('screen-game'),dock=$('card-hand-dock'),area=$('tabletop-area'),chain=screen.querySelector('.chicken-branches');
- const pieces=[...dock.querySelectorAll('.domino-piece')];
- return {now:performance.now(),screen:dims(screen),dock:dims(dock),area:dims(area),chain:dims(chain),center:dims(screen.querySelector('.chicken-center')),rackTile:dims(pieces[0]),count:dims(screen.querySelector('.domino-count')),rack:pieces.length,players:gameState.players.length,turn:gameState.turnIndex,stock:gameState.family?.stock?.length,fit:screen.style.getPropertyValue('--domino-fit'),fitCalls:fixtureFitCalls,status:$('turn-status-text').textContent,drawn:gameState.family?.drawn,active:screen.querySelectorAll('[data-fg-hotfix-active-name]').length}
+ const pieces=[...dock.querySelectorAll('.domino-piece')]; const artRects=[...screen.querySelectorAll('.domino-count,.chicken-table-tile,#card-hand-dock .domino-piece')].map(e=>{const r=e.getBoundingClientRect();return {cls:e.className,short:Math.min(r.width,r.height),long:Math.max(r.width,r.height),w:r.width,h:r.height}});
+ return {artRects,now:performance.now(),screen:dims(screen),dock:dims(dock),area:dims(area),chain:dims(chain),center:dims(screen.querySelector('.chicken-center')),rackTile:dims(pieces[0]),count:dims(screen.querySelector('.domino-count')),rack:pieces.length,players:gameState.players.length,turn:gameState.turnIndex,stock:gameState.family?.stock?.length,fit:screen.style.getPropertyValue('--domino-fit'),fitCalls:fixtureFitCalls,status:$('turn-status-text').textContent,drawn:gameState.family?.drawn,active:screen.querySelectorAll('[data-fg-hotfix-active-name]').length}
 }
 function capture(stage){
  snapshots.push({stage:stage+'-sync-return',...geometry()});

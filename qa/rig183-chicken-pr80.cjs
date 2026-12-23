@@ -21,8 +21,8 @@ const noScroll=r=>r&&r.sw<=r.cw&&r.sh<=r.ch;
    if(cdp){record=false;await cdp.send('Page.stopScreencast');fs.writeFileSync(path.join(out,name+'-frames.json'),JSON.stringify(frames,null,2))}
    const s=settled.snapshots.find(x=>x.stage==='entry-sync-return'),raf=settled.snapshots.find(x=>x.stage==='entry-rAF-before-paint'),later=settled.snapshots.find(x=>x.stage==='ordinary-later-fit');
    assert.ok(s&&raf&&later,'capture lifecycle');assert.equal(s.rack,Math.min(10,Math.floor(49/n)));assert.equal(s.players,n);assert.equal(s.active,1);assert.equal(s.turn,0);assert.ok(s.status.startsWith('Your turn'),s.status);
-   const inScope=W<=359&&W<H&&n>=5;
-   assert.equal(s.fitCalls,inScope?1:0,'synchronous exact candidate hook scope');assert.equal(raf.fitCalls,inScope?1:0,'before first isolate paint rAF');assert.ok(later.fitCalls>=1,'fallback scheduler retained');
+   const inScope=true;
+   assert.equal(s.fitCalls,inScope?1:0,'synchronous Chicken Foot V6 exact adapter all-width scope');assert.equal(raf.fitCalls,inScope?1:0,'before first isolate paint rAF');assert.ok(later.fitCalls>=1,'fallback scheduler retained');
    assert.equal(errors.length,0,errors.join('; '));
    let drawPass=null,longTree=null;
    if(W===320&&n===8){
