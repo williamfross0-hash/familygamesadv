@@ -6,6 +6,7 @@ const idx=css.indexOf(marker);assert(idx>=0,'missing dedicated max-seat smallest
 const scoped=css.slice(idx);
 assert.match(scoped,/data-piece-type="chickenfoot"/);
 assert.match(scoped,/--fg-dock-height:clamp\(112px,20dvh,128px\)!important/);
+assert.match(scoped,/\.dock-cards>\.domino-piece:nth-child\(7\)\)\{\s*--fg-dock-height:clamp\(118px,calc\(20dvh \+ 6px\),134px\)/);
 assert.match(scoped,/\.dock-cards>\.domino-piece:nth-child\(9\)\)\{\s*--fg-dock-height:clamp\(136px,24dvh,152px\)/);
 assert.match(scoped,/\.dock-cards>\.domino-piece:nth-child\(13\)\)\{\s*--fg-dock-height:clamp\(164px,29dvh,184px\)/);
 assert.match(scoped,/\.dock-cards>\.domino-piece:nth-child\(17\)\)\{\s*--fg-dock-height:clamp\(196px,35dvh,224px\)/);
@@ -27,15 +28,20 @@ assert.match(css,/--foot-unit:max\(var\(--chicken-safe-unit,20px\)/);
 // Even with unchanged header/roster, the current 42px overflow would fit.
 const clamp=(l,n,h)=>Math.max(l,Math.min(h,n));
 function dock(count,h) {
-  return count>=17?clamp(196,.35*h,224):count>=13?clamp(164,.29*h,184):count>=9?clamp(136,.24*h,152):clamp(112,.2*h,128);
+  return count>=17?clamp(196,.35*h,224):count>=13?clamp(164,.29*h,184):count>=9?clamp(136,.24*h,152):count>=7?clamp(118,.2*h+6,134):clamp(112,.2*h,128);
 }
 const current={h:568,main:244.2,scroll:286,dock:176.08,panel:87,zoom:.52,statusZoom:.78};
 let next=dock(6,current.h);assert(Math.abs(next-113.6)<1e-9);
 assert(next>=current.panel+16,'six-tile reserve retains current panel + controls/gap reserve');
 assert(current.main+current.dock-next>=current.scroll+20,'actual overflow budget recovered without shrinking child pieces');
 for(let c=1;c<=24;c++)assert(dock(c+1,568)>=dock(c,568),'larger hand never gets smaller reserve');
+// Actual PR79 seven-piece human draw: 113 client, 115 scroll.
+assert(Math.abs(dock(7,568)-119.6)<1e-9);assert(dock(7,568)>=115+4);
+assert(dock(8,568)===dock(7,568));
+assert(dock(6,568)===next);
 let floorLocal=20/current.zoom;
 const branchMin=5*floorLocal+12; // modeled taller post-bot tree, not initial 5×2
 assert(Math.abs((branchMin-12)*current.zoom/5-20)<1e-9);
 assert(Math.abs((10/current.zoom/current.statusZoom)*current.zoom*current.statusZoom-10)<1e-9);
 console.log('PASS actual measured short-portrait six-rack budget (assumed unchanged child geometry), 4-column stable roster/score and in-flow single mascot clauses, count-based monotonic rack reserve, physical branch minimum and preserved earlier generic floor. Real rendering/long labels/wide mascots/full-tree still required.',{beforeMain:current.main,observedScroll:current.scroll,nextDock:next,modeledMain:current.main+current.dock-next});
+
