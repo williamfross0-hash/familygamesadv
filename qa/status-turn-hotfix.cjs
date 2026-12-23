@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1"><script src="status-turn-hotfix\.js\?v=1"><\/script><\/body>/);
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1"/);
+assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1"><\/script><\/body>/);
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1"/);
 const source=read('status-turn-hotfix.js'),css=read('status-turn-hotfix.css');
 const {actorFor,localText,opponentText,begins}=require(path.join(root,'status-turn-hotfix.js'));
 assert.match(css,/fg-turn-name-glow 1\.6s ease-in-out infinite!important/);
@@ -24,7 +24,9 @@ assert.match(source,/\.at-seat-status\[data-fg-status-current\]/);
 assert.match(source,/data-fg-status-overlay/);
 assert.match(source,/el\.childElementCount/);
 assert.match(source,/getClientRects\(\)\.length/);
+assert.match(source,/screen\.querySelectorAll\(ACTIVE\)\]\.filter\(visible\)/);
 assert.match(source,/#card-hand-dock \.action-prompt/);
+assert.match(source,/const slot=statusSlot\(heading,true\)/);
 assert.match(read('play-design.css'),/#screen-game\[data-piece-type\]:not\(\[data-piece-type=tile\]\):has\(\.action-prompt\) #meld-status-banner\{display:none\}/);
 assert.match(source,/actorFor\(state,pairs\.map\(x=>x\.p\.id\),disconnected\)/);
 assert.match(read('shared-board.js'),/if\(s===active\)seat\.setAttribute\('aria-current','true'\)/);
@@ -106,11 +108,11 @@ class El{
  querySelector(s){return null;}
 }
 function seat(p,text=p.name){const box=new El('',{backOwner:p.id},'seat');box.label=new El(text,{},'label');return box;}
-const local=seat(me,'Nora · 9 pts'),remote=seat(bot),status=new El(''),tile=new El('It’s your turn!'),prompt=new El(''),screen=new El();
+const local=seat(me,'Nora · 9 pts'),remote=seat(bot),status=new El(''),tile=new El('It’s your turn!'),prompt=new El(''),heading=new El(''),screen=new El();
 screen.dataset={pieceType:'life'};
-screen.querySelectorAll=s=>s.includes('.fg-board-table .fg-table-seat')?activeSeats:s==='#card-hand-dock .action-prompt'?[prompt]:[];
+screen.querySelectorAll=s=>s.includes('.fg-board-table .fg-table-seat')?activeSeats:s==='#card-hand-dock .action-prompt'?[prompt]:s.includes('.stable-card-panel>h3')?[heading]:[];
 screen.querySelector=s=>s==='#turn-status-text'?status:s.includes('.tile-turn-label')&&!tile.hidden?tile:null;
-prompt.hidden=true;
+prompt.hidden=true;heading.hidden=true;
 const hostRender=()=>{status.textContent=basePrompt;prompt.textContent=basePrompt;if(tileMode){tile.hidden=activeSeats[0]!==local;tile.textContent=tile.hidden?'':'It’s your turn!';}};
 const document={body:new El(),querySelector:s=>s==='#screen-game'?screen:null,querySelectorAll:s=>s.includes('data-fg-status-overlay')?overlays:[],createElement:()=>new El(),createTextNode:t=>({nodeType:3,textContent:t,data:t})};
 context=vm.createContext({document,renderGameTable:hostRender,gameState:state('life'),myPlayerId:'me',isHostDisconnected:false,MutationObserver:class {constructor(cb){this.cb=cb;observed.push(cb);}observe(){}},queueMicrotask:fn=>fn(),getComputedStyle:()=>({visibility:'visible',display:'block'}),window:{addEventListener(){}}});
@@ -132,7 +134,34 @@ assert.equal(status.textContent,basePrompt,'hidden global remains unchanged');
 assert.equal(prompt.textContent,'Your turn · '+basePrompt,'visible UNO prompt retains exact action guidance');
 activeSeats=[remote];basePrompt='Waiting for Fin.';context.renderGameTable();
 assert.equal(prompt.textContent,'Waiting for Fin.','visible prompt resets on bot handoff');
-status.hidden=false;prompt.hidden=true;
+// Prior UNO active marker remains in a hidden table-seats container while
+// Checkers renders a visible board-seat. Simulate getClientRects() == []
+// for a hidden ancestor although the stale element itself is not .hidden.
+context.gameState=state('checkers');
+const stale=seat(bot,'Fin');stale.getClientRects=()=>[];
+activeSeats=[stale,local];status.hidden=true;prompt.hidden=false;basePrompt='Nora · Move';context.renderGameTable();
+assert.equal(prompt.textContent,'Your turn · Move','hidden stale prior-mode owner must not make current visible actor ambiguous');
+assert(local.label.children[0].hasAttribute(mark));assert(!stale.label.hasAttribute(mark));
+activeSeats=[stale,remote];basePrompt='Fin · Move';context.renderGameTable();
+assert.equal(prompt.textContent,'Fin · Move','visible opponent handoff survives hidden stale marker');
+assert(remote.label.hasAttribute(mark));assert(!local.label.children[0].hasAttribute(mark));
+// A duplicated active marker with CSS visibility:hidden is excluded too;
+// zero-opacity portal originals are not hidden by this check.
+const previousComputed=context.getComputedStyle;
+context.getComputedStyle=el=>el===stale?{visibility:'hidden',display:'block'}:previousComputed(el);
+stale.getClientRects=()=>[{width:99,height:20}];activeSeats=[stale,local];basePrompt='Nora · Move';context.renderGameTable();
+assert.equal(prompt.textContent,'Your turn · Move');
+context.getComputedStyle=previousComputed;
+// Actual Yahtzee baseline visible H3 direct title already 'Your turn'
+// and a separate action-prompt child 'Roll five dice'; hidden global
+// 'Nora · Roll or score'. No second Your turn prefix may be added.
+context.gameState=state('yahtzee');activeSeats=[local];status.hidden=true;prompt.hidden=false;
+heading.hidden=false;const headText={nodeType:3,data:'Your turn',textContent:'Your turn'};
+const childPrompt=new El('Roll five dice');heading.replaceChildren(headText,childPrompt);
+basePrompt='Roll five dice';context.renderGameTable();
+assert.equal(headText.data,'Your turn');assert.equal(prompt.textContent,'Roll five dice','existing explicit visible heading must not duplicate Your turn inside guidance');
+assert.equal(childPrompt.textContent,'Roll five dice');
+heading.hidden=true;status.hidden=false;prompt.hidden=true;
 tileMode=true;screen.dataset.pieceType='tile';context.gameState=state('classic');activeSeats=[local];basePrompt='Live tile hint';context.renderGameTable();
 assert.equal(tile.textContent,'Your turn');assert.equal(status.textContent,'Live tile hint');
 activeSeats=[remote];basePrompt='Opponent tile hint';context.renderGameTable();
