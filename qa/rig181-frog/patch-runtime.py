@@ -27,7 +27,7 @@ function syncFrogRaster(img,mode=img.dataset.livingTempo){
  // Preserve chosen size while hidden if the mode is unchanged; mode change gets its own default.
  let sz=img.dataset.frogRasterMode===mode?Number(img.dataset.frogRasterSize)||natural:natural;
  if(w>0&&h>0){sz=names.find(n=>Math.abs(w-n)<=.5&&Math.abs(h-n)<=.5)||natural;}
- const base='living-actions/native/'+(sz===natural?'frog-repairs-rig173/':'frog-repairs-rig181/')+img.dataset.frameAsset+'-'+mode+(sz===natural?'':'-'+sz);
+ const base='living-actions/native/'+(img.dataset.frameAsset==='frog-6'?'frog-repairs-rig183-wrist/':sz===natural?'frog-repairs-rig173/':'frog-repairs-rig181/')+img.dataset.frameAsset+'-'+mode+(sz===natural?'':'-'+sz);
  img.dataset.frogRasterMode=mode;img.dataset.frogRasterSize=String(sz);
  img.dataset.nativeUrl=base+'.webp';img.dataset.nativeStill=base+'-still.webp';
 }

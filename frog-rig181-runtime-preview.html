@@ -167,7 +167,7 @@ async function start(){
   if(pending.length!==4)throw Error('Poster-first candidate card count mismatch');
   await Promise.all(pending.map(async im=>{
    const mode=im.dataset.livingTempo,rank=im.closest('[data-qa-card]').dataset.rank;
-   const expected='living-actions/native/frog-repairs-rig173/frog-'+rank+'-'+mode+'-still.webp';
+   const expected='living-actions/native/'+(rank==='6'?'frog-repairs-rig183-wrist/':'frog-repairs-rig173/')+'frog-'+rank+'-'+mode+'-still.webp';
    if(im.getAttribute('src')!==expected||im.dataset.motionVisible!=='false')throw Error('Hidden candidate poster route mismatch');
    await im.decode();
    const size=mode==='thumb'?96:256;
