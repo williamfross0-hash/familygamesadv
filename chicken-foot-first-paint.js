@@ -8,6 +8,9 @@
   let depth=0,entryKey=null,entryDirty=true,fitting=false,renderedKey=null;
   // Scope to independently verified exact-original SVG embedded poster pairs.
   // No change to actual animated source or catalog identity; no asset substitution.
+  // Non-DOM host/entry test contexts have no art subsystems. Preserve original
+  // settlement regardless of optional artwork readiness.
+  const hasArtworkRuntime=typeof Image==='function'&&typeof document==='object'&&typeof wallet==='object'&&typeof applyCosmetics==='function';
   const exactPosters=new Set(['ivory','gold','obsidian']);
   const posters=new Map(),painted=new WeakMap();
   const svgId=bg=>{
@@ -16,7 +19,7 @@
   };
   const ready=()=>visible()&&gameState?.status==='playing'&&gameState.mode==='chickenfoot'&&screen.dataset.pieceType==='chickenfoot';
   function warm(id){
-    if(!exactPosters.has(id)||posters.has(id))return;
+    if(!hasArtworkRuntime||!exactPosters.has(id)||posters.has(id))return;
     const image=new Image(),item={image,decoded:false};
     posters.set(id,item);
     image.src='tile-art/'+id+'.webp';
@@ -26,6 +29,7 @@
     },()=>{posters.delete(id);});
   }
   function warmCurrent(){
+    if(!hasArtworkRuntime)return;
     // Only the local equipped ID and the already public visible seat styles.
     // Never purchase, change ownership, or read a hidden rack/action.
     warm(wallet?.ownedTiles?.includes(wallet?.equippedTiles)?wallet.equippedTiles:'ivory');
@@ -36,7 +40,7 @@
     }
   }
   function paintArtwork(){
-    if(!ready())return;
+    if(!hasArtworkRuntime||!ready())return;
     for(const e of screen.querySelectorAll('.domino-piece:not(.chicken-toe-slot),.domino-count')){
       const prior=painted.get(e),bg=e.style.background;
       if(prior){
@@ -63,10 +67,12 @@
     }
   }
   warmCurrent();
-  const applyBefore=applyCosmetics;
-  applyCosmetics=function(...args){
-    const result=applyBefore.apply(this,args);warmCurrent();if(ready())paintArtwork();return result;
-  };
+  if(hasArtworkRuntime){
+    const applyBefore=applyCosmetics;
+    applyCosmetics=function(...args){
+      const result=applyBefore.apply(this,args);warmCurrent();if(ready())paintArtwork();return result;
+    };
+  }
   const dealKey=()=>[gameState?.code,gameState?.roundNumber,gameState?.family?.id,gameState?.family?.hand].join('/');
   const visible=()=>!screen.hidden&&!screen.classList.contains('hidden')&&screen.clientWidth>0&&screen.clientHeight>0;
   function settle(){
