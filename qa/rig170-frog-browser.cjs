@@ -19,14 +19,19 @@ const info=page=>page.evaluate(()=>{
  const r=im.getBoundingClientRect();return {card:im.closest('[data-qa-card]')?.dataset.qaCard,placement:im.closest('dialog')?'modal':im.closest('#shop-cardfaces-grid')?'compact':'game',rank:im.closest('[data-qa-card]')?.dataset.rank,rect:[r.x,r.y,r.width,r.height],visible:im.dataset.motionVisible,tempo:im.dataset.livingTempo,src:im.getAttribute('src'),decoded:im.complete&&im.currentSrc===new URL(im.src,document.baseURI).href&&im.naturalWidth>0,natural:[im.naturalWidth,im.naturalHeight],frames:im.dataset.frameCount,cycle:im.dataset.cycleMs};
  }),readout:g?.innerText,offreadout:off?.innerText,scroll:[scrollX,scrollY],extent:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};
 });
+async function poll(page,fn,arg,timeout=7500){
+ const until=Date.now()+timeout;
+ do {if(await page.evaluate(fn,arg))return true;await new Promise(r=>setTimeout(r,100));} while(Date.now()<until);
+ throw Error('Timed out reading actual page state: '+JSON.stringify(arg));
+}
 async function waitRoute(page,selector,poster,mode,expectedVisible=!poster){
- await page.waitForFunction(({selector,poster,mode,expectedVisible})=>{
+ await poll(page,({selector,poster,mode,expectedVisible})=>{
  const images=[...document.querySelectorAll(selector+' img.rank-creature')];
  return images.length===2&&images.every(im=>{
  const rank=im.closest('[data-qa-card]').dataset.rank,d=im.dataset;
  const want='living-actions/native/frog-repairs-rig166/frog-'+rank+'-'+mode+(poster?'-still':'')+'.webp';
  return d.livingTempo===mode&&d.motionVisible===String(expectedVisible)&&im.getAttribute('src')===want&&im.complete&&im.currentSrc===new URL(want,document.baseURI).href&&im.naturalWidth===(mode==='thumb'?96:256)&&im.naturalHeight===im.naturalWidth&&d.frameCount==='26'&&d.cycleMs===(mode==='thumb'?'2300':'1430');
- });},{selector,poster,mode,expectedVisible},{timeout:7500,polling:100});
+ });},{selector,poster,mode,expectedVisible});
 }
 (async()=>{
  let browser=await chromium.launch({headless:process.env.HEADED!=='1',args:['--no-sandbox']});
@@ -89,8 +94,8 @@ async function waitRoute(page,selector,poster,mode,expectedVisible=!poster){
  await page.emulateMedia({reducedMotion:'no-preference'});await waitRoute(page,'#game-grid',false,'game');await waitRoute(page,'#shop-cardfaces-grid',false,'thumb');let restored=await info(page);assert.equal(restored.reduced,false);return {reduced,restored};
  });
  await check('actual browser visibility background and restore (no override)',async()=>{
- const other=await context.newPage();try{await other.bringToFront();await page.waitForFunction(()=>document.hidden,{},{polling:100,timeout:6000});
- await waitRoute(page,'#game-grid',true,'game');await waitRoute(page,'#shop-cardfaces-grid',true,'thumb');let background=await info(page);await page.bringToFront();await page.waitForFunction(()=>!document.hidden,{},{polling:100,timeout:6000});await waitRoute(page,'#game-grid',false,'game');await waitRoute(page,'#shop-cardfaces-grid',false,'thumb');return {background,restored:await info(page)};}finally{await other.close();}
+ const other=await context.newPage();try{await other.bringToFront();await poll(page,()=>document.hidden,{},6000);
+ await waitRoute(page,'#game-grid',true,'game');await waitRoute(page,'#shop-cardfaces-grid',true,'thumb');let background=await info(page);await page.bringToFront();await poll(page,()=>!document.hidden,{},6000);await waitRoute(page,'#game-grid',false,'game');await waitRoute(page,'#shop-cardfaces-grid',false,'thumb');return {background,restored:await info(page)};}finally{await other.close();}
  });
  await page.bringToFront();
  await page.locator('#gameSize').selectOption('64');await page.locator('#thumbSize').selectOption('35');
