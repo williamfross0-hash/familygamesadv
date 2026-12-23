@@ -1,4 +1,4 @@
-name: Rig170 Frog isolated renderer browser QA
+name: Rig171 Frog isolated native desktop QA
 on:
   push:
     branches: [rig170-frog-browser-qa]
@@ -19,6 +19,7 @@ jobs:
             living-actions/native/frog-repairs-rig166
             qa/rig170-frog-browser.cjs
             qa/rig170-frog-final.cjs
+            qa/rig171-frog-native-desktop.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -43,18 +44,21 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
           npx playwright install --with-deps chromium
-          sudo apt-get -qq install -y openbox
+          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils
       - name: Run isolated actual Chromium fixture (headed if Xvfb available)
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rig170-frog-http.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/frog-rig169-equipped-preview.html -o /dev/null && break; sleep 1; done
-          xvfb-run -a -s '-screen 0 2048x1200x24' sh -c 'openbox > /tmp/rig170-openbox.log 2>&1 & wm_pid=$!; trap "kill $wm_pid || true" EXIT; sleep 1; node qa/rig170-frog-final.cjs'
+          export XDG_CONFIG_HOME=$(mktemp -d /tmp/rig171-gtk-XXXXXX)
+          export XDG_CURRENT_DESKTOP=GNOME
+          export GDK_BACKEND=x11
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; trap "kill $wm_pid || true" EXIT; sleep 1; node qa/rig171-frog-native-desktop.cjs'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig170-Frog-isolated-browser-evidence
+          name: Rig171-Frog-native-desktop-evidence
           path: frog-qa-evidence/
           retention-days: 14
           if-no-files-found: warn
