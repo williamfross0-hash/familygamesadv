@@ -21,6 +21,7 @@ function isSizedFrog(img){return /^(?:frog-6|frog-7)$/.test(img.dataset.frameAss
 function syncFrogRaster(img,mode=img.dataset.livingTempo){
  if(!isSizedFrog(img)||!['game','thumb'].includes(mode))return;
  const names=mode==='game'?[64,112,128,224]:[35,56,70,112],natural=mode==='game'?256:96;
+ placeSizedFrog(img);
  const r=img.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
  const w=r.width*dpr,h=r.height*dpr;
  // Exact nearest device-pixel bucket only; no geometry changes, no arbitrary stretch.
@@ -32,6 +33,7 @@ function syncFrogRaster(img,mode=img.dataset.livingTempo){
  img.dataset.nativeUrl=base+'.webp';img.dataset.nativeStill=base+'-still.webp';
 }
 '''
+route=Path('qa/rig181-frog/placement-runtime.txt').read_text()+route
 restart=Path('qa/rig181-frog/restart-runtime.txt').read_text()
 s=once(s,'function renderNative(img){',route+restart+'function renderNative(img){\n if(isSizedFrog(img)){syncFrogRaster(img);renderFrogRestart(img);return;}')
 s=once(s,"  if(img.getAttribute('src')===img.dataset.nativeUrl){img.dataset.nativeFailed='true';renderNative(img);}","  const restart=frogPlayback.get(img);\n  if(img.getAttribute('src')===img.dataset.nativeUrl||(restart?.active&&img.getAttribute('src')===restart.active)){img.dataset.nativeFailed='true';renderNative(img);}")
@@ -45,3 +47,4 @@ c.write_text(once(s,old,new))
 # QA-only generated normal loader cache values, not a deployment.
 s=u.read_text();s=once(s,'studio-collections.js?v=rig157-frog-statics','studio-collections.js?v=rig181-frog-physical');s=once(s,'living-set-motion.js?v=rig158-frog-path','living-set-motion.js?v=rig181-frog-physical');u.write_text(s)
 print(json.dumps({'generated_runtime':gitsha(p),'generated_catalogue':gitsha(c),'generated_loader':gitsha(u),'scope':'actual ordinary runtime generated only in isolated QA checkout, not remote main'}))
+
