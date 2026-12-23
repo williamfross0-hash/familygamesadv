@@ -119,6 +119,26 @@
       }
     }
     face.style.cssText+=';position:relative!important;inset:auto!important;margin:0!important;transform:none!important;box-sizing:border-box;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;opacity:1!important';
+    // Chicken prepared poster is a canvas (cloneNode does not copy pixels),
+    // and the flight leaves #screen-game so scoped poster styles do not apply.
+    // Freeze measured descendant boxes in the physical flight coordinate space.
+    if(gameState.mode==='chickenfoot' && el.classList.contains('fg-chicken-painted')){
+      face.style.setProperty('isolation','isolate');
+      face.style.setProperty('overflow','hidden');
+      face.style.setProperty('padding','0');
+      const source=el.querySelector('.fg-chicken-poster'),copy=face.querySelector('.fg-chicken-poster');
+      if(source&&copy)copy.getContext('2d').drawImage(source,0,0);
+      for(const [selector,z] of [['.fg-chicken-poster','-2'],['.fg-chicken-svg','-1']]){
+        const layer=face.querySelector(selector);
+        if(layer)layer.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit;display:block!important;z-index:'+z+'!important';
+      }
+      const a=[...el.querySelectorAll('.pip-half,.domino-pip')],b=[...face.querySelectorAll('.pip-half,.domino-pip')];
+      for(let i=0;i<a.length&&i<b.length;i++){
+        const q=a[i].getBoundingClientRect(),base=a[i].classList.contains('domino-pip')?a[i].parentElement.getBoundingClientRect():rect;
+        const st=getComputedStyle(a[i]);
+        b[i].style.cssText+=';position:absolute!important;inset:auto!important;left:'+(q.left-base.left)+'px!important;top:'+(q.top-base.top)+'px!important;width:'+q.width+'px!important;height:'+q.height+'px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;padding:0!important;box-shadow:'+st.boxShadow+';border-radius:'+st.borderRadius;
+      }
+    }
     flight.append(face);
     document.body.append(flight);
     const dx=innerWidth-w*.55-x, dy=innerHeight-h*.55-y;
@@ -212,3 +232,4 @@
   window.addEventListener('resize',clear);
   reduced.addEventListener('change',clear);
 })();
+
