@@ -154,4 +154,6 @@ require('./strategy-edge-coordinates.cjs');
 require('./cribbage-roster.cjs');
 require('./domino-public-yard.cjs');
 require('./skipbo-fit.cjs');
+require('./skipbo-landscape-fit.cjs');
+require('./skipbo-status-hit.cjs');
 require('./uno-roster-fit.cjs');
