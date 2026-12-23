@@ -68,14 +68,14 @@ jobs:
           const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
           if(a<0||b<=a)throw Error('exact source slice missing');
           const slice=s.slice(a,b).replace("    const seatRect=seated[0]?.getBoundingClientRect()", `    if(table.id==='screen-game'){
-      const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
-      const eligible=matchMedia('(max-width:359px) and (orientation:portrait)').matches&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=5&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
-      if(eligible&&rail&&dock){
-        const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect();
-        if(d.top-r.top>=80&&r.width>=80){table.style.setProperty('--fg-paid-anchor-x',(r.left+4)+'px');table.style.setProperty('--fg-paid-anchor-y',(r.top+1)+'px');}
-      }else{table.style.removeProperty('--fg-paid-anchor-x');table.style.removeProperty('--fg-paid-anchor-y');}
-    }
-    const seatRect=seated[0]?.getBoundingClientRect()`);
+          const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
+          const eligible=matchMedia('(max-width:359px) and (orientation:portrait)').matches&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=5&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
+          if(eligible&&rail&&dock){
+            const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect();
+            if(d.top-r.top>=81&&r.width>=84){table.style.setProperty('--fg-paid-anchor-x',(r.left+4)+'px');table.style.setProperty('--fg-paid-anchor-y',(r.top+1)+'px');table.dataset.fgPaidCashAnchor='';}else{delete table.dataset.fgPaidCashAnchor;table.style.removeProperty('--fg-paid-anchor-x');table.style.removeProperty('--fg-paid-anchor-y');}
+          }else{delete table.dataset.fgPaidCashAnchor;table.style.removeProperty('--fg-paid-anchor-x');table.style.removeProperty('--fg-paid-anchor-y');}
+          }
+          const seatRect=seated[0]?.getBoundingClientRect()`);
           fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
           fs.writeFileSync('rig197-mascot-candidate.js',slice);
           NODE

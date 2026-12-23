@@ -311,12 +311,12 @@
  /* Keep the invisible anchor the same physical size as the genuine floating
     portrait without consuming a 49px status row. The measured rail reservation
     and default anchor are assigned before the original float sync. */
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):not([data-wide-mascots]):has(.fg-board-table:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]):has(.studio-pet[data-local-pet][data-team="penguin"])):not(:has(.fg-board-table .studio-pet:not([data-local-pet]))) .fg-table-seat>.studio-pet[data-local-pet][data-team="penguin"] {
+ #screen-game#screen-game[data-fg-paid-cash-anchor]:is([data-piece-type="monopoly"],[data-piece-type="life"]):not([data-wide-mascots]):has(.fg-board-table:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]):has(.studio-pet[data-local-pet][data-team="penguin"])):not(:has(.fg-board-table .studio-pet:not([data-local-pet]))) .fg-table-seat>.studio-pet[data-local-pet][data-team="penguin"] {
    position:fixed!important;left:var(--fg-paid-anchor-x,0px)!important;top:var(--fg-paid-anchor-y,0px)!important;
    width:80px!important;height:80px!important;min-width:80px!important;min-height:80px!important;max-width:none!important;max-height:none!important;
    transform:none!important;display:block!important;margin:0!important;padding:0!important;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):not([data-wide-mascots]):has(.fg-board-table:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]):has(.studio-pet[data-local-pet][data-team="penguin"])):not(:has(.fg-board-table .studio-pet:not([data-local-pet]))) .fg-table-seat>.studio-pet[data-local-pet][data-team="penguin"]>.seat-portrait {
+ #screen-game#screen-game[data-fg-paid-cash-anchor]:is([data-piece-type="monopoly"],[data-piece-type="life"]):not([data-wide-mascots]):has(.fg-board-table:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]):has(.studio-pet[data-local-pet][data-team="penguin"])):not(:has(.fg-board-table .studio-pet:not([data-local-pet]))) .fg-table-seat>.studio-pet[data-local-pet][data-team="penguin"]>.seat-portrait {
    width:80px!important;height:80px!important;min-width:80px!important;min-height:80px!important;max-width:none!important;max-height:none!important;
    transform:none!important;position:static!important;display:block!important;
  }
