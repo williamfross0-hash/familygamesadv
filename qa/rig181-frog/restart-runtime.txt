@@ -62,7 +62,7 @@ function frogWarmDwell(img,state,epoch,route){
      raf1=0;if(!eligible()||!exact()){done(false);return;}
      raf2=requestAnimationFrame(()=>{
       raf2=0;if(!eligible()||!exact()){done(false);return;}
-      timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},20);
+      timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},8);
      });
     });
    },()=>done(false));
