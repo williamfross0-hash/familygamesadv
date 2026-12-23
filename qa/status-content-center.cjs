@@ -4,8 +4,8 @@ const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=4-compact-cash1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1"/,'cache-bust unlocking script');
+assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=5-uno-portrait1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1"/,'cache-bust unlocking script');
 const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
 assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
 assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);
@@ -159,7 +159,7 @@ console.log('PASS exact compact two-player status source guards; measured PR82 g
 
 // Compact cash source guard and physical geometry model: the only outer
 // change is the equal Life two-seat slot where spare rail height exists.
-const cash=css.slice(css.indexOf('/* Compact two-seat cash grouping.'));
+const cash=css.slice(css.indexOf('/* Compact two-seat cash grouping.'),css.indexOf('/* UNO phone portrait:'));
 assert(cash.startsWith('/* Compact two-seat cash grouping.'));
 assert.match(cash,/grid-template:"name pet" auto "cash pet" auto "detail pet" auto\/minmax\(0,max-content\) var\(--fg-cash-pet-space\)!important/);
 assert.match(cash,/grid-template:"name" auto "cash" auto "detail" auto "pet" var\(--fg-cash-pet-space\)\/minmax\(0,max-content\)!important/);
@@ -200,3 +200,32 @@ for(const side of [84,103,125,161,205,260])for(const pet of [40,42])for(const zo
  cashCompactCases++;
 }
 console.log('PASS compact cash source/geometry model '+cashCompactCases+' size/zoom combinations; Life old 95px/equal modeled '+modeledNewSeat.toFixed(2)+'px. Actual late details, landscape long text, 3–8-seat/paid/wide/first paint remain HOLD.');
+
+// Actual 320x568 UNO8 source geometry: local 310x41; stretched first track
+// 277px +26px; header 92.47x26, score23.75x10, float 40x40 x279..319.
+// The candidate preserves portrait roster zoom:1 and actual physical deck.
+// Model only, not visual acceptance.
+const uno=css.slice(css.indexOf('/* UNO phone portrait:'));
+assert(uno.startsWith('/* UNO phone portrait:'));
+assert.match(uno,/grid-template-columns:minmax\(0,max-content\) 40px!important/);
+assert.match(uno,/grid-template-rows:auto auto!important/);
+assert.match(uno,/grid-column:2;grid-row:1\/3/);
+assert.match(uno,/margin:-\.55px 0!important/);
+assert.match(uno,/width:40px!important;height:40px!important/g);
+assert.match(read('specialty-cards.css'),/@media \(max-width:475px\) and \(orientation:portrait\)[\s\S]*?#table-seats\{\s*zoom:1!important/);
+const unoRules=[...uno.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+assert.equal(unoRules.length,5);
+for(const [,selector,decl] of unoRules){
+ assert(selector.includes('[data-piece-type="uno"]')&&selector.includes(':not([data-wide-mascots])')&&selector.includes('#table-seats>.table-seat'));
+ assert(selector.includes('[data-fg-seat-local]'));
+ assert(selector.includes(':has(>.studio-pet[data-local-pet][data-team="poke-smiley"])'));
+ assert.doesNotMatch(decl,/(?:overflow|display|visibility|font-size|transform|zoom)\s*:/);
+}
+const observedUno={x:5,y:190,w:310,h:41,header:[100.27,192,92.47,26],score:[134.63,219,23.75,10],float:[279,190.5,40,40]};
+const startUno=(observedUno.w-(observedUno.header[2]+40+1))/2;
+assert(startUno>3);
+assert(observedUno.float[0]-(observedUno.header[0]+observedUno.header[2])>80);
+const newPetX=observedUno.x+startUno+observedUno.header[2]+1;
+assert(newPetX+40<observedUno.x+observedUno.w);
+assert(Math.abs(observedUno.x+startUno+(observedUno.header[2]+40+1)/2-(observedUno.x+observedUno.w/2))<1e-7);
+console.log('PASS UNO portrait exact source guard and measured 320x568 eight-seat baseline model: grouped physical horizontal span 133.47px vs old distant spread; actual candidate outer height/first-paint/drag/other resolutions remain HOLD.');
