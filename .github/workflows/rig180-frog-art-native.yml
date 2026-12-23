@@ -1,0 +1,58 @@
+name: Rig180 isolated native source art and scaling A/B (unmerged)
+on:
+  push:
+    branches: [rig180-frog-art-study-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, chrome]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            frog-rig180-art-preview.html
+            qa/rig180-native-art.cjs
+            qa/rig180-build-source-art.py
+            qa/rig180-wrist
+            living-actions/native/frog-repairs-rig173
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify isolated scope and generate exact candidate authored assets
+        run: |
+          set -eux
+          test ! -e index.html
+          test ! -e unlock.js
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y python3-pil openbox xdotool wmctrl ffmpeg
+          /usr/bin/python3 qa/rig180-build-source-art.py
+          mkdir frog-qa-evidence
+          cp frog-rig180-generated-art/source-audit.json frog-qa-evidence/
+          node --check qa/rig180-native-art.cjs
+          npm install --no-save --ignore-scripts playwright@1.51.1
+      - name: Native Firefox dependencies
+        if: matrix.engine == 'firefox'
+        run: npx playwright install --with-deps firefox
+      - name: Actual headed X11 native A/B capture
+        env:
+          RIG180_ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig180-http.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/frog-rig180-art-preview.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox >/tmp/rig180-openbox.log 2>&1 & sleep 1; node qa/rig180-native-art.cjs'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig180-Frog-Art-${{ matrix.engine }}-evidence
+          path: frog-qa-evidence/
+          retention-days: 14
+          if-no-files-found: warn

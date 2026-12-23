@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Rig180 native Frog art A/B</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19372e;color:#fff4d9;font:16px system-ui}main{padding:12px 30px;display:grid;grid-template-columns:1060px 730px;gap:24px}h1{font-size:22px;margin:10px 30px}h2{font-size:18px;margin:6px 0}p{margin:6px 30px}button{font:inherit;margin:5px 30px;padding:7px 15px}#grid{display:grid;grid-template-columns:110px repeat(3,300px);gap:8px;align-items:center}#wrist{display:grid;grid-template-columns:repeat(2,340px);gap:8px;justify-items:center}.cell{display:flex;gap:8px;justify-content:center;align-items:center;padding:5px;background:#24483d;border:1px solid #63786a;border-radius:6px}.slot{position:relative;flex:none;background:rgb(245,232,202);width:var(--size);height:var(--size);overflow:visible}.slot img{position:absolute;display:block;top:50%;left:50%;object-fit:contain;aspect-ratio:1;max-width:none;animation:none}.slot.transform img{width:var(--natural);height:var(--natural);transform:translate(-50%,-50%) scale(var(--scale)) translateZ(0);transform-origin:center;will-change:transform}.slot.direct img,.slot.exact img,.slot.wrist img{width:var(--size);height:var(--size);transform:translate(-50%,-50%)}.cardlabel{font-size:14px}.center{text-align:center}
+</style>
+<h1>Rig180 native Frog art A/B — isolated QA only</h1><p>Original transformed raster, direct CSS sizing, and exact physical source raster. Frog6 separately compares the saved single-pose wrist study.</p><button id="start" disabled>Start all native routes</button><span id="status">Loading exact posters and local animation bytes</span>
+<main><section><h2>Frog6 / Frog7 · physical image sizes</h2><div id="grid"><b>Size / mode</b><b class="center">Original transform</b><b class="center">Direct CSS sizing</b><b class="center">Exact-size raster</b></div></section><section><h2>Frog6 wrist study · source dimensions, unchanged sequence</h2><div id="wrist"><b>Original</b><b>Single pose wrist</b></div></section></main>
+<script>
+const start=document.getElementById('start'),statusEl=document.getElementById('status'),grid=document.getElementById('grid'),wrist=document.getElementById('wrist');
+const root='living-actions/native/frog-repairs-rig173/',study='frog-rig180-generated-art/',rows=[];
+function slot(parent,rank,mode,size,variant,wrist=false){
+ const nat=mode==='game'?256:96, el=document.createElement('div'), im=document.createElement('img');
+ const n=rank+'-'+mode, exact=variant==='exact';
+ el.className='slot '+(wrist?'wrist':variant);el.style.setProperty('--size',size+'px');el.style.setProperty('--natural',nat+'px');el.style.setProperty('--scale',size/nat);
+ const original=root+'frog-'+n, exactpath=study+'frog-'+n+'-'+size;
+ let still=(exact?exactpath:original)+'-still.webp', anim=(exact?exactpath:original)+'.webp';
+ if(wrist&&variant==='patched')anim=study+'frog-'+n+'-wrist.webp';
+ const key=[wrist?'wrist':'sharp',rank,mode,size,variant].join('-');
+ el.dataset.key=key;im.src=still;im.alt='Frog '+rank;el.append(im);parent.append(el);rows.push({key,rank,mode,size,variant,wrist,still,anim,el,im});
+}
+for(const [mode,size] of [['game',64],['thumb',35],['game',112],['thumb',56]]){
+ let label=document.createElement('span');label.textContent=size+'px '+mode;grid.append(label);
+ for(const v of ['transform','direct','exact']){const cell=document.createElement('div');cell.className='cell';grid.append(cell);for(const rank of [6,7])slot(cell,rank,mode,size,v);}
+}
+for(const [mode,size] of [['game',256],['thumb',96]])for(const v of ['original','patched']){const cell=document.createElement('div');cell.className='cell';wrist.append(cell);slot(cell,6,mode,size,v,true);}
+window.rig180={rows,events:[]};const rec=(kind,x)=>rig180.events.push({t:performance.now(),kind,key:x.key,src:x.im.getAttribute('src'),current:x.im.currentSrc,complete:x.im.complete,natural:[x.im.naturalWidth,x.im.naturalHeight]});
+for(const x of rows){x.im.addEventListener('load',()=>rec('load',x));x.im.addEventListener('error',()=>rec('error',x));}
+(async()=>{await Promise.all(rows.map(async x=>{await x.im.decode();const r=await fetch(x.anim);if(!r.ok)throw Error(r.status);x.blob=await r.blob();}));start.disabled=false;statusEl.textContent='Exact stills ready';})();
+start.addEventListener('click',e=>{rig180.events.push({kind:'click',trusted:e.isTrusted,t:performance.now()});for(const x of rows){x.im.src=URL.createObjectURL(x.blob);rec('assigned',x);}statusEl.textContent='Actual native WebPs playing';start.disabled=true;});
+</script>
