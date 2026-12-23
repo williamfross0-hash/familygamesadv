@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<title>Rig180 isolated UNO status geometry, not normal gameplay</title>
+<!-- Only minimal synthetic base screen and count/card backing are provided. The
+     production core is access-protected and not decoded/loaded by this fixture.
+     Actual publicly committed scoped styles follow in production loader order. -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#124334;color:#fff4de;font:14px/1.15 system-ui;overflow:hidden}
+#screen-game{--piece-width:44px;--piece-height:61px;--table-card-scale:1;--layout-zoom:1;position:relative;width:100vw;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#screen-game>header{height:76px;display:flex;align-items:center;justify-content:center;font-size:12px;border-bottom:1px solid #b9ad80;flex:none}
+#tabletop-area{display:flex;flex-direction:column;padding:4px;gap:4px;flex:1;min-height:0;overflow:auto}
+#table-seats{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch}
+.table-seat{display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto;min-width:0;text-align:center;border:1px solid #a8c9b7;padding:3px;gap:1px;flex:1}
+.table-seat-name{font-size:12px;line-height:1.1}
+.table-seat>span{font-size:9px;line-height:1.1}
+.player-status-header{display:flex;gap:3px;align-items:center;min-width:0}
+.status-deck{display:flex;justify-content:center;align-items:center;padding:0}
+.counted-pile{display:flex;flex-direction:column;gap:0;align-items:center}
+.counted-deck{display:block;position:relative;width:30px;height:42px;border:1px solid #ead795;background:repeating-linear-gradient(120deg,#a01820 0 8px,#252135 8px 16px);border-radius:3px}
+.deck-count{display:block;text-align:center;line-height:1;font-size:9px}
+#castle-table{display:flex;align-items:center;justify-content:center;flex:1;min-height:0}
+.castle-panel{display:flex;flex-direction:column;align-items:center;gap:4px}
+#card-hand-dock{min-height:0;flex:none;padding:4px;height:var(--fg-dock-height,140px);overflow:auto}
+.dock-cards{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.uno-card{display:grid;place-items:center;width:48px;height:64px;border-radius:5px;border:1px solid #fff3c7;background:#275faa;font:bold 16px system-ui}
+</style>
+<link rel="stylesheet" href="tile-styles.css"><link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="specialty-cards.css"><link rel="stylesheet" href="table-social.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="oak-rack.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link rel="stylesheet" href="display-fit.css"><link rel="stylesheet" href="table-transparency.css">
+<!-- Workflow creates baseline HTML and candidate HTML from same fixture by replacing this link before any navigation, no runtime toggle -->
+<link rel="stylesheet" href="status-content-center.css">
+</head><body><div id="screen-game" data-piece-type="uno"><header>ISOLATED UNO synthetic roster / not gameplay</header><main id="tabletop-area"><div id="table-seats" class="table-seats"></div><div id="castle-table"><div class="castle-panel"><h3>UNO layout fixture</h3><p>Stock / current colour</p><div class="castle-pile-summary"><div class="castle-pile-pair"><span class="counted-deck"></span><span class="uno-card">7</span></div><p>Synthetic artwork</p></div><div class="castle-row"><p>Actions</p><button class="castle-action">Draw one</button></div><p>These are not actual game controls.</p></div></div></main><div id="card-hand-dock"><div class="stable-card-panel"><h3>Hand / synthetic fixed-size cards</h3><div class="dock-cards"></div></div></div></div>
+<script>
+const $=id=>document.getElementById(id),screen=$('screen-game'),roster=$('table-seats'),defaultPet='poke-smiley',myPlayerId='local',dlg={open:false},wallet={stillMascot:true};
+let gameState={status:'playing',mode:'uno',players:[],turnIndex:0,code:'isolated'};
+let equipped=[defaultPet];
+const myPets=()=>equipped,displayedPets=x=>x;
+const node=(tag,text,cls)=>{let el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
+const paintMascot=(el,pet)=>{if(el.dataset.pet===pet)return;el.dataset.pet=pet;const img=document.createElement('img');img.alt='';img.src='poke-smiley.webp';el.replaceChildren(img)};
+const mascotName=()=> 'Synthetic portrait';
+const visitPose=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+const bindMascotDrag=()=>{}; // exact game-core pointer helper not loaded; keyboard and dblclick use actual slice
+const makeBadge=(local,team,count=1)=>{const b=node('span','','studio-pet');if(local)b.dataset.localPet='';b.dataset.team=team;b.dataset.count=String(count);b.dataset.motion='still';for(let n=0;n<count;n++){const p=node('span','','seat-portrait');paintMascot(p,team===defaultPet?team:team+n);b.append(p)}return b};
+function fixture(count,longName,variant,room){
+  gameState.code=room||'isolated';screen.toggleAttribute('data-wide-mascots',variant==='wide');equipped=variant==='paid'?['synthetic-paid0']:variant==='wide'?['synthetic-wide0','synthetic-wide1']:[defaultPet];
+  gameState.players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:'local',name:i?['','Aunt Clara (Bot)','Uncle Joe (Bot)','Niece Mia (Bot)','Bot Four','Bot Five','Bot Six','Bot Seven'][i]:longName?'Rig180LongNameXY (You)':'Player1 (You)'}));
+  roster.replaceChildren();roster.dataset.fgSeatAnchor='horizontal';roster.style.setProperty('--fg-seat-columns',String(Math.min(count,4)));roster.style.setProperty('--fg-seat-gap','4px');
+  for(let i=0;i<count;i++){
+    const p=gameState.players[i],local=!i,s=node('div','','table-seat'+(local?' studio-seat active':''));
+    s.dataset.fgSeatOrder='ranked';s.dataset.fgSeatOwner=p.id;s.dataset.backOwner=p.id;s.style.setProperty('--fg-seat-rank',String(local?count:i-1));s.style.setProperty('--fg-seat-width','150px');s.style.setProperty('--fg-seat-height','41px');
+    if(local){s.dataset.fgSeatLocal='';s.dataset.seatPets=String(equipped.length);s.style.setProperty('--seat-pet-count',String(equipped.length));}
+    const h=node('div','','player-status-header'),deck=node('span','','status-deck'),pile=node('span','','counted-pile'),back=node('span','','counted-deck'),ct=node('span','7','deck-count');
+    pile.append(back,ct);deck.append(pile);h.append(deck,node('strong',p.name,'table-seat-name'));s.append(h,node('span','Score 0'));
+    if(local)s.append(makeBadge(true,variant==='wide'?'synthetic-wide':variant==='paid'?'synthetic-paid':defaultPet,equipped.length));
+    roster.append(s);
+  }
+  const rack=screen.querySelector('.dock-cards');rack.replaceChildren(...Array.from({length:7},(_,i)=>node('span',String(i+1),'uno-card')));
+  if(typeof syncLocalMascots==='function')syncLocalMascots();
+}
+const rect=e=>{let r=e?.getBoundingClientRect();return r?[r.x,r.y,r.width,r.height]:null};
+function snap(){
+ const seat=[...roster.children].map(e=>{const s=getComputedStyle(e),pet=e.querySelector('.studio-pet'),holder=pet?.firstElementChild;return {owner:e.dataset.fgSeatOwner,outer:rect(e),header:rect(e.querySelector('.player-status-header')),deck:rect(e.querySelector('.status-deck .counted-deck')),deckWrap:rect(e.querySelector('.status-deck')),name:rect(e.querySelector('.table-seat-name')),score:rect(e.querySelector(':scope>span:not(.studio-pet)')),pet:rect(pet),placeholder:rect(holder),scroll:[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight],grid:s.gridTemplateColumns,rows:s.gridTemplateRows,background:s.backgroundColor,border:s.borderColor,shadow:s.boxShadow,center:getComputedStyle(e.querySelector('.player-status-header')).justifyContent}});
+ return {viewport:[innerWidth,innerHeight],doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],screen:rect(screen),roster:rect(roster),table:rect($('castle-table')),dock:rect($('card-hand-dock')),rack:rect(screen.querySelector('.dock-cards>.uno-card')),public:rect(screen.querySelector('#castle-table .uno-card')),floats:[...document.querySelectorAll('.fg-local-mascot')].map(e=>({r:rect(e),decoded:!!e.querySelector('img')?.naturalWidth})),seats:seat,ghosts:[...document.querySelectorAll('[data-fg-status-ghost]')].map(rect)};
+}
+window.fixture=fixture;window.snap=snap;
+const originalSnap=snap;
+window.snap=()=>{const a=originalSnap();a.tableScroll=[$('tabletop-area').clientWidth,$('tabletop-area').scrollWidth,$('tabletop-area').clientHeight,$('tabletop-area').scrollHeight];a.dockScroll=[$('card-hand-dock').clientWidth,$('card-hand-dock').scrollWidth,$('card-hand-dock').clientHeight,$('card-hand-dock').scrollHeight];return a};
+</script><script src="status-uno-mascot-slice.js"></script><script src="status-drag.js"></script><script>
+/* CANDIDATE-HOOK */
+const pars=new URLSearchParams(location.search);fixture(Number(pars.get('count')||2),pars.get('long')==='1',pars.get('variant')||'default');
+window.firstSnap=snap();requestAnimationFrame(()=>{window.firstRaf=snap()});
+</script></body></html>
