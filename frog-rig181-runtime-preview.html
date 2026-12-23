@@ -198,4 +198,24 @@ $('modal').addEventListener('close',()=>{$('modal-grid').replaceChildren();watch
 $('offscreen').addEventListener('click',()=>$('blank-test').scrollIntoView({block:'start'}));
 $('return').addEventListener('click',()=>$('fixture').scrollIntoView({block:'start'}));
 document.addEventListener('visibilitychange',()=>{render();});motions.addEventListener('change',schedule);window.addEventListener('resize',schedule);
+// Detached native OS-tab experiment: no Playwright/CDP, no repeated page.evaluate,
+// no synthetic visibility event or media override. Post real events from the page.
+if(new URLSearchParams(location.search).get('detached')==='1' && gate){
+ const session=crypto.randomUUID();
+ function detachedReport(kind,evt){
+  const cards=[...$('fixture').querySelectorAll('img.rank-creature')].map(im=>({id:im.closest('[data-qa-card]').dataset.qaCard,mode:im.dataset.livingTempo,source:im.getAttribute('src'),current:im.currentSrc,still:im.dataset.nativeStill,route:im.dataset.nativeUrl,visible:im.dataset.motionVisible,failed:im.dataset.nativeFailed,natural:[im.naturalWidth,im.naturalHeight],raster:Number(im.dataset.frogRasterSize),complete:im.complete,restart:im.dataset.nativeRestart}));
+  const data={kind,session,t:performance.now(),time:Date.now(),hidden:document.hidden,visibility:document.visibilityState,focused:document.hasFocus(),trusted:evt?.isTrusted??null,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],cards};
+  navigator.sendBeacon('/rig182-trace',JSON.stringify(data));
+ }
+ for(const k of ['visibilitychange','focus','blur','pageshow','pagehide'])window.addEventListener(k,e=>{detachedReport(k,e);if(k==='visibilitychange'){setTimeout(()=>detachedReport('visibility+150'),150);setTimeout(()=>detachedReport('visibility+1100'),1100);}},true);
+ let timer;
+ const detMut=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>detachedReport('image-state'),30);});
+ detMut.observe($('fixture'),{subtree:true,attributes:true,attributeFilter:['src','data-motion-visible','data-native-failed','data-native-restart']});
+ document.addEventListener('load',e=>{if(e.target.matches?.('img.rank-creature'))detachedReport('image-load',e);},true);
+ detachedReport('initial');
+ // Auto-mount QA-only because the detached physical tab test is not a repeat
+ // of the trusted fixture start/click experiment. Tab actions are real OS keys.
+ window.addEventListener('load',()=>{start().then(()=>detachedReport('start-done'));});
+ setInterval(()=>detachedReport('heartbeat'),750);
+}
 </script></body></html>

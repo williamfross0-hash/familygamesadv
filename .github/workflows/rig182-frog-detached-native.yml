@@ -1,0 +1,62 @@
+name: Rig182 detached native OS tab actual DEV motion runtime (unmerged)
+on:
+  push:
+    branches: [rig182-frog-detached-tab-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, chrome]
+        dpr: [1,2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            index.html
+            unlock.js
+            living-set-motion.js
+            studio-collections.js
+            frog-rig181-runtime-preview.html
+            qa/rig181-frog
+            living-actions/native/frog-repairs-rig173
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact main lease, actual staged runtime and native assets
+        run: |
+          set -eux
+          mkdir frog-qa-evidence
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y python3-pil openbox xdotool wmctrl ffmpeg
+          /usr/bin/python3 qa/rig181-frog/build-source-art.py
+          cp living-actions/native/frog-repairs-rig181/source-audit.json frog-qa-evidence/
+          /usr/bin/python3 qa/rig181-frog/patch-runtime.py | tee frog-qa-evidence/runtime-audit.json
+          node --check living-set-motion.js
+          node --check studio-collections.js
+          node --check qa/rig181-frog/native-lifecycle.cjs
+          npm install --no-save --ignore-scripts playwright@1.51.1
+      - name: Native Firefox dependencies
+        if: matrix.engine == 'firefox'
+        run: npx playwright install --with-deps firefox
+      - name: Detached native browser real OS tab lifecycle
+        env:
+          RIG177_ENGINE: ${{ matrix.engine }}
+          RIG181_DPR: ${{ matrix.dpr }}
+          GDK_BACKEND: x11
+          MOZ_ENABLE_WAYLAND: '0'
+        run: |
+          export RIG181_SCREEN=2048x1200
+          if [ "$RIG181_DPR" = 2 ]; then export RIG181_SCREEN=2560x1800; fi
+          xvfb-run -a -s "-screen 0 ${RIG181_SCREEN}x24" dbus-run-session -- sh -c 'openbox >/tmp/rig182-openbox.log 2>&1 & sleep 1; bash qa/rig181-frog/detached-tab.sh'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig182-Frog-Detached-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
+          path: frog-qa-evidence/
