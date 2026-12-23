@@ -1,0 +1,65 @@
+name: PR81 isolated status hotfix browser fixture (no release)
+on:
+  push:
+    branches: [rig174-pr81-status-visual-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            table-games.css
+            shop-studio.css
+            stable-controls.css
+            shared-board.css
+            board-left-layout.css
+            active-turn.css
+            status-hotfix-isolated-qa.html
+            qa/rig174-pr81-status-browser.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact PR81 presentation and no game/auth pack
+        run: |
+          set -eux
+          test "$(git hash-object status-content-center.css)" = 519eebe808e0830ac984e2b93145e3b292793356
+          test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
+          test "$(git hash-object status-turn-hotfix.js)" = 0458a620f0cf8ae2d09b30ecd9e85551ccb5c476
+          test "$(git hash-object table-games.css)" = 8113019f63d0b48487f6ea96523cfce1eca53fa0
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object shared-board.css)" = 7d722e2a2230dca1c0ae3e66a9fd01766e48cd41
+          test "$(git hash-object board-left-layout.css)" = b1fca6c6bf005cc2c212215b7134d7b6e1a0a138
+          test "$(git hash-object active-turn.css)" = 90560b77a04c85ad433d697f3038b24cd757dc7b
+          test "$(git hash-object status-hotfix-isolated-qa.html)" = 29a2213a8d459cb986e19c813776e144e6a8e73f
+          test "$(git hash-object qa/rig174-pr81-status-browser.cjs)" = 3f7658c2bcd51895d28f35da3e077b8c80480d25
+          test ! -e unlock.js
+          test ! -e index.html
+          test ! -e game-core-78c46ddfdc34.bin
+      - name: Install actual Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Isolated synthetic status fixture native Chromium
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/pr81-status-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/status-hotfix-isolated-qa.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig174-pr81-status-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PR81-isolated-status-browser-fixture-HOLD
+          path: pr81-status-browser-evidence/
+          retention-days: 14
+          if-no-files-found: warn
