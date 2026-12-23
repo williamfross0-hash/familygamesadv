@@ -366,6 +366,19 @@
   document.addEventListener('pointercancel',cancel,true);
   window.addEventListener('blur',cancel);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+  // Reset only the deliberately moved text group; do not move the seat,
+  // mascot or physical artwork, or dispatch a gameplay action.
+  document.addEventListener('dblclick',e=>{
+    if(!e.isTrusted||!desktop()||!refreshScope()||e.target.closest(inactiveSelector))return;
+    const ghost=e.target.closest('[data-fg-status-ghost]');
+    const overlay=ghost?.closest('[data-fg-status-overlay]');
+    const text=e.target.closest('[data-fg-status-handle]');
+    if(!overlay&&!text)return;
+    const node=seats().find(n=>overlay?key(n)===overlay.getAttribute('data-fg-status-overlay'):n.contains(text));
+    if(!node||!positions.has(key(node)))return;
+    positions.delete(key(node));gesture=null;blocked=null;
+    e.preventDefault();e.stopImmediatePropagation();schedule();
+  },true);
   document.addEventListener('click',e=>{
     if(blocked&&e.detail&&performance.now()<blocked.until&&Math.hypot(e.clientX-blocked.x,e.clientY-blocked.y)<20){
       e.preventDefault();e.stopImmediatePropagation();blocked=null;
