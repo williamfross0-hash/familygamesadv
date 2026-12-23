@@ -149,6 +149,8 @@ require('./core-seat-status-drag.cjs');
 require('./status-portal-geometry.cjs');
 require('./sequence-public-piles.cjs');
 require('./public-trick-and-sevens.cjs');
+require('./strategy-edge-coordinates.cjs');
+require('./cribbage-roster.cjs');
 require('./domino-public-yard.cjs');
 require('./skipbo-fit.cjs');
 require('./uno-roster-fit.cjs');
