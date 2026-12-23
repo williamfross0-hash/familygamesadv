@@ -157,3 +157,6 @@ require('./skipbo-fit.cjs');
 require('./skipbo-landscape-fit.cjs');
 require('./skipbo-status-hit.cjs');
 require('./uno-roster-fit.cjs');
+require('./uno-compact-landscape.cjs');
+require('./chicken-foot-fit.cjs');
+require('./estate-picker-compact.cjs');
