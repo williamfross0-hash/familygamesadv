@@ -59,7 +59,11 @@ xdotool key --clearmodifiers Return
 sleep 3
 wmctrl -l >"$out/detached-windows-hidden.txt"
 xdotool getactivewindow >>"$out/detached-windows-hidden.txt"
-xdotool key --clearmodifiers ctrl+1
+if [[ "$RIG177_ENGINE" == firefox ]]; then
+  xdotool mousemove "$((120*dpr))" "$((40*dpr))" click 1
+else
+  xdotool key --clearmodifiers ctrl+1
+fi
 sleep 3
 wmctrl -l >"$out/detached-windows-after.txt"
 xdotool getactivewindow >>"$out/detached-windows-after.txt"
