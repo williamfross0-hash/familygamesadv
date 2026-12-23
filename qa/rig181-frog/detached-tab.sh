@@ -1,0 +1,71 @@
+#!/bin/bash
+# Actual native browser process, no Playwright launch/attach or browser automation protocol.
+set -euo pipefail
+out=frog-qa-evidence
+mkdir -p "$out"
+report="$out/detached-events.jsonl"
+: > "$report"
+python3 qa/rig181-frog/detached-server.py "$report" >"$out/detached-server.log" 2>&1 &
+server=$!
+trap 'kill "$server" "${browser:-}" 2>/dev/null || true' EXIT
+for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/frog-rig181-runtime-preview.html >/dev/null && break; sleep .2; done
+profile=$(mktemp -d)
+if [[ "$RIG177_ENGINE" == chrome ]]; then google-chrome --version; else "$RIG183_STOCK_FIREFOX" --version; fi >"$out/stock-browser-version.txt"
+url="http://127.0.0.1:8765/frog-rig181-runtime-preview.html?qa=rig181-runtime&variant=short&detached=1&pixelSnap=0&restartVariant=${RIG185_RESTART_VARIANT:-two}"
+dpr="${RIG181_DPR:-1}"
+screen="${RIG181_SCREEN:-2048x1200}"
+if [[ "$RIG177_ENGINE" == chrome ]]; then
+ google-chrome --no-first-run --no-default-browser-check --disable-features=Translate --user-data-dir="$profile" --start-maximized --ozone-platform=x11 --force-device-scale-factor="$dpr" "$url" >"$out/detached-browser.log" 2>&1 &
+else
+ exe="${RIG183_STOCK_FIREFOX:?exact verified stock Firefox executable required}"
+ printf 'user_pref("layout.css.devPixelsPerPx", "%s");\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.startup.homepage_override.mstone", "ignore");\nuser_pref("browser.newtabpage.enabled", false);\nuser_pref("browser.tabs.warnOnClose", false);\nuser_pref("toolkit.telemetry.enabled", false);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);\nuser_pref("app.update.enabled", false);\nuser_pref("browser.search.suggest.enabled", false);\n' "$dpr" >"$profile/user.js"
+ "$exe" --no-remote --profile "$profile" "$url" >"$out/detached-browser.log" 2>&1 &
+fi
+browser=$!
+for i in $(seq 1 80); do id=$(wmctrl -l | awk '/Frog 6\/7/{print $1;exit}'); [[ -n "$id" ]] && break; sleep .25; done
+[[ -n "$id" ]]
+wmctrl -ir "$id" -b add,maximized_vert,maximized_horz
+wmctrl -ia "$id"
+for i in $(seq 1 80); do grep -q '"kind": "start-done"' "$report" && break; sleep .25; done
+grep -q '"kind": "start-done"' "$report"
+sleep 2
+# Real physical pointer click on actual warm swap. Native beacon provides CSS rectangle;
+# derive root pixel coordinate from the maximized X11 viewport, no automation attachment.
+read x y < <(python3 - "$report" "$screen" <<'PY2'
+import json,sys
+a=[json.loads(x) for x in open(sys.argv[1])]
+r=next(x for x in reversed(a) if x.get('swapRect') and len(x['cards'])==4)
+x,y,w,h=r['swapRect'];d=r['dpr'];H=int(sys.argv[2].split('x')[1])
+print(round((x+w/2)*d),round(H-r['viewport'][1]*d+(y+h/2)*d))
+PY2
+)
+ffmpeg -hide_banner -loglevel info -f x11grab -draw_mouse 0 -framerate 60 -video_size "$screen" -i "$DISPLAY+0,0" -t 7 -c:v libx264rgb -crf 0 -preset ultrafast -threads 2 -fps_mode passthrough -y "$out/detached-warm-swap.mp4" >"$out/detached-warm-video.log" 2>&1 &
+warm=$!
+sleep .8
+date +%s%N >"$out/detached-warm-os-click-ns.txt"
+xdotool mousemove "$x" "$y" click 1
+wait "$warm"
+
+wmctrl -l >"$out/detached-windows-before.txt"
+xdotool getactivewindow >>"$out/detached-windows-before.txt"
+ffmpeg -hide_banner -loglevel info -f x11grab -draw_mouse 0 -framerate 60 -video_size "$screen" -i "$DISPLAY+0,0" -t 12 -c:v libx264rgb -crf 0 -preset ultrafast -threads 2 -fps_mode passthrough -y "$out/detached-os-tab.mp4" >"$out/detached-video.log" 2>&1 &
+record=$!
+sleep 1
+xdotool key --clearmodifiers ctrl+t
+sleep .5
+xdotool key --clearmodifiers ctrl+l
+xdotool type --clearmodifiers 'about:blank'
+xdotool key --clearmodifiers Return
+sleep 3
+wmctrl -l >"$out/detached-windows-hidden.txt"
+xdotool getactivewindow >>"$out/detached-windows-hidden.txt"
+if [[ "$RIG177_ENGINE" == firefox ]]; then
+  xdotool mousemove "$((120*dpr))" "$((40*dpr))" click 1
+else
+  xdotool key --clearmodifiers ctrl+1
+fi
+sleep 3
+wmctrl -l >"$out/detached-windows-after.txt"
+xdotool getactivewindow >>"$out/detached-windows-after.txt"
+wait "$record"
+python3 qa/rig181-frog/detached-verify.py "$report" | tee "$out/detached-verdict.json"
