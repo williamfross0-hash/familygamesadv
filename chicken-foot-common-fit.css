@@ -278,3 +278,17 @@
   padding-block:0!important;
  }
 }
+
+/* V13: reserve the opening dock's actual content, not its unused bottom space.
+   Keep all actions and the full-size artwork; retain the V11 choice/long reserves. */
+@media(max-width:340px) and (orientation:portrait){
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):not([data-cf-choice]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #card-hand-dock:not([hidden]){
+  flex:0 0 174px!important;height:174px!important;min-height:174px!important;max-height:174px!important;scrollbar-gutter:auto!important;
+ }
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):not([data-cf-choice]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #card-hand-dock>.stable-card-panel{
+  min-height:0!important;gap:2px!important;padding-block:2px!important;
+ }
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):not([data-cf-choice]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #card-hand-dock>.stable-card-panel>.action-prompt{
+  margin-block:0!important;padding-block:0!important;
+ }
+}
