@@ -1,0 +1,244 @@
+<!doctype html><meta charset="utf-8"><title>Rig184 Chicken Foot public renderer isolation • no release</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:16px system-ui,sans-serif;color:#fff4df;background:#163e32}body{overflow:hidden}[hidden],.hidden{display:none!important}
+#screen-lobby{height:100%;display:grid;place-items:center;background:#192f38}#screen-lobby>div{text-align:center}button,select{font:inherit;color:#273a31}
+#screen-game{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;gap:0;--layout-zoom:1;--table-card-scale:1;--compact-status-zoom:1}
+#screen-game>header{height:83px;flex:0 0 83px;display:flex;flex-direction:column;justify-content:center;background:#243c38}#screen-game>header>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px}#turn-status-text{overflow-wrap:anywhere}
+#tabletop-area{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:stretch;overflow:auto}
+#castle-table{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;width:100%}
+#castle-table .castle-panel{min-width:0;margin:0;padding:3px;background:#164b37}.castle-panel h3{font-size:1rem;margin:.1rem 0}
+#card-hand-dock{flex:0 1 auto;width:100%;background:#133c39;padding:3px;overflow:auto}
+#card-hand-dock .stable-card-panel{display:grid;gap:3px;padding:3px;justify-items:center;align-content:start}
+#card-hand-dock .dock-cards,.castle-row{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#card-hand-dock .dock-controls{display:flex;justify-content:center;gap:3px}
+#fixture-label{font-size:.75rem;color:#d2e0cc}
+/* Paint-only isolated comparator: geometry and native legal targets unchanged. */
+.rig-painted{isolation:isolate}
+.rig-painted>.rig-art-canvas,.rig-painted>.rig-svg-overlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit!important;margin:0!important;padding:0!important;border:0!important;display:block!important}
+.rig-painted>.rig-art-canvas{z-index:-2!important}
+.rig-painted>.rig-svg-overlay{z-index:-1!important}
+</style><link rel="stylesheet" href="qa/rig184-chicken-touch-pan.css">
+<script>const params=new URLSearchParams(location.search),candidate=true,refined=true,reserve=true,fullfit=true,preload=params.has('preload'),layered=params.has('layered'),painted=params.has('painted'),styleId=params.get('style')||'ivory',mixed=params.has('mixed'),tileIds=['ivory','obsidian','bamboo','gold','mint-check','dawn-gradient','porcelain-dots','lemon-pinstripe','lavender-rings','coral-gingham','ice-facets','peach-scallop','silver-diagonal','rose-graph'];document.write('<link rel="stylesheet" href="'+(candidate?'qa/rig177-dock-strict.css':'qa/rig177-dock-candidate.css')+'">')</script>
+<link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="qa/rig178-chicken-equal.css"><link rel="stylesheet" href="qa/rig179-chicken-space.css"><link rel="stylesheet" href="qa/rig180-chicken-space.css"><link rel="stylesheet" href="qa/rig181-chicken-space.css"><link rel="stylesheet" href="tile-styles.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="status-content-center.css"><link rel="stylesheet" href="status-turn-hotfix.css"><link rel="stylesheet" href="qa/rig185-chicken-dock-v2.css"><link rel="stylesheet" href="qa/rig187-chicken-footer.css">
+<div id="screen-lobby"><div><h2>Chicken Foot QA</h2><label>Seats <select id="seats-choice"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select></label><button id="start">Begin isolated rules</button><p id="fixture-label">Actual public renderer, synthetic outer shell, no release.</p></div></div>
+<div hidden><select id="select-game-mode"></select><select id="lobby-mode-select"></select><div class="rules-tabs"><button data-tab="modes">Modes</button><button>end</button></div><div id="help-panel-howto"></div></div>
+<section id="screen-game" class="hidden" data-piece-type="chickenfoot" hidden>
+<header><div><b id="game-mode-badge">Chicken Foot</b><button id="reset">Leave fixture</button><button>Help</button></div><div><button>Peek</button><button>React</button><button>Poke</button></div><div id="turn-status-text">Waiting</div></header>
+<main id="tabletop-area"><div id="castle-table"></div></main><aside id="card-hand-dock"></aside>
+</section>
+<script>
+const $=id=>document.getElementById(id),familyGames={},GAME_MODES={},SHOP_TILES=tileIds.map(id=>({id,preview:'#fff0cd'})),wallet={ownedTiles:[...tileIds],equippedTiles:styleId};
+const myPlayerId='p0',isHost=true,isHostDisconnected=false,guestConns={},castleSuits=['♣','♦','♥','♠'];
+let gameState={status:'lobby',players:mixed?Array.from({length:8},(_,i)=>({id:'p'+i,isBot:false,tileStyleId:tileIds[i]})):[],mode:'chickenfoot',turnIndex:0,code:'synthetic',roundNumber:0},events=[],snapshots=[],scheduled=0,fixtureFitCalls=0;
+function startKids(){}function fgMoves(){}function fgView(){}function renderFamily(){}function renderTableSeats(){}function applyCosmetics(){}function sanitizeStateForPlayer(){return {players:[]}}function sendPeerMessage(){}function handleGuestMessage(){}function getPlayerById(id){return gameState.players.find(p=>p.id===id)}function broadcastState(){}
+const fgName=c=>c.a+' by '+c.b,fgNames=r=>r.map(fgName).join(' '),fgNext=s=>(s+1)%gameState.players.length,fgZeros=()=>gameState.players.map(()=>0);
+function fgRemove(r,cards){for(const c of cards){const i=r.indexOf(c);if(i>=0)r.splice(i,1)}}
+function fgFinish(g){g.fixtureFinished=true}
+function shuffleDeck(stock){
+  if(new URLSearchParams(location.search).has("direct")){const legal=stock.find(t=>t.a!==9&&t.b===9);const rest=stock.filter(t=>t!==legal);stock.splice(0,stock.length,legal,...rest);return;}
+ // This fixture chooses a legal deterministic ordering with no center pip in
+ // the initial six local tiles or next draw. It does not change the rule code.
+ const nonmatch=stock.filter(t=>t.a!==9&&t.b!==9);const first=nonmatch.slice(0,10),last=nonmatch.at(-1);
+ const fixed=[...first,...stock.filter(t=>!first.includes(t)&&t!==last),last];stock.splice(0,stock.length,...fixed)
+}
+function cardElement(parent,tag,v,cls=''){const e=document.createElement(tag);e.textContent=v??'';e.className=cls;parent.append(e);return e}
+function cardPanel(parent,label){const p=cardElement(parent,'section','','castle-panel');cardElement(p,'h3',label);return p}
+function fitTabletopCards(){fixtureFitCalls++;events.push({kind:'generic-entry',now:performance.now()})}
+function requestTabletopFit(){
+ // Intentional controlled synthetic later-fit schedule. It is NOT the
+ // inaccessible private game's actual requestTabletopFit timing.
+ clearTimeout(scheduled);scheduled=setTimeout(()=>{fitTabletopCards();snapshots.push({stage:'ordinary-later-fit',...geometry()});},330)
+}
+function showScreen(id){
+ for(const key of ['screen-lobby','screen-game']){const e=$(key),show=key===id;e.hidden=!show;e.classList.toggle('hidden',!show)}
+}
+function renderGameTable(){
+ $('screen-game').removeAttribute('data-rig-equal');$('screen-game').removeAttribute('data-rig-refined');renderFamily(gameState.players[0]);const root=$('castle-table'),hand=root.lastElementChild;
+ hand.classList.add('stable-card-panel');hand.children[1].classList.add('dock-cards');hand.children[2].classList.add('dock-controls','dock-details');$('card-hand-dock').replaceChildren(hand);
+ // Fixture scaffold dock assembly mimics public class structure. No private game code.
+ 
+ requestTabletopFit()
+}
+function renderCurrentScreen(){if(gameState.status==='playing'){showScreen('screen-game');renderGameTable()}else showScreen('screen-lobby')}
+function sendAction(action){
+ const g=gameState.family;if(action.type!=='familyMove'||action.round!==g.id||action.turn!==g.turn)throw Error('bad synthetic action token');
+ const m=fgMoves(gameState.turnIndex)[action.choice];if(!m)throw Error('illegal synthetic action');m.run();g.turn++;events.push({kind:'legal-action',label:m.label,now:performance.now()});renderCurrentScreen();
+ capture('action:'+m.label)
+}
+
+function geometry(){
+ const dims=e=>{if(!e)return null;let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,cw:e.clientWidth,ch:e.clientHeight,sw:e.scrollWidth,sh:e.scrollHeight,zoom:e.currentCSSZoom}};
+ const screen=$('screen-game'),dock=$('card-hand-dock'),area=$('tabletop-area'),chain=screen.querySelector('.chicken-branches');
+ const pieces=[...dock.querySelectorAll('.domino-piece')];
+ const targets=[...dock.querySelectorAll('button:enabled')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {label:e.textContent,rect:dims(e),hit:!!h&&e.contains(h)&&r.x>=0&&r.y>=0&&r.right<=innerWidth+.01&&r.bottom<=innerHeight+.01}});
+ return {targets,now:performance.now(),screen:dims(screen),dock:dims(dock),area:dims(area),chain:dims(chain),center:dims(screen.querySelector('.chicken-center')),rackTile:dims(pieces[0]),count:dims(screen.querySelector('.domino-count')),rack:pieces.length,players:gameState.players.length,turn:gameState.turnIndex,stock:gameState.family?.stock?.length,fit:screen.style.getPropertyValue('--domino-fit'),fitCalls:fixtureFitCalls,status:$('turn-status-text').textContent,drawn:gameState.family?.drawn,active:screen.querySelectorAll('[data-fg-hotfix-active-name]').length}
+}
+function capture(stage){
+ snapshots.push({stage:stage+'-sync-return',...geometry()});
+ requestAnimationFrame(()=>{snapshots.push({stage:stage+'-rAF-before-paint',...geometry()});requestAnimationFrame(()=>snapshots.push({stage:stage+'-second-rAF',...geometry()}))})
+}
+</script>
+<script src="table-games.js"></script><script src="game-drag.js"></script><script src="qa/rig184-chicken-touch-pan.js"></script><script>document.write('<script src="'+(candidate?'qa/rig177-dock-strict.js':'tile-styles.js')+'"><\/script>')</script><script>const centeredLong=new WeakSet();
+function applyEqualGeometry(){
+ const screen=$('screen-game'),chain=screen.querySelector('.chicken-branches');
+ if(!candidate||!chain)return;
+ const sizes=[...screen.querySelectorAll('.domino-count,.chicken-table-tile,#card-hand-dock .domino-piece')];
+ let physicalU=Math.max(20,...sizes.flatMap(e=>{
+  const style=getComputedStyle(e),z=e.currentCSSZoom||1;
+  return [parseFloat(style.width)*z/2,parseFloat(style.height)*z];
+ }));
+ // Isolated playable narrow roster capacity clamp: no category-specific shrink;
+ // common board/count/rack unit limited only by measured existing seat width.
+ const roster=screen.querySelector('.domino-seats');
+ if(new URLSearchParams(location.search).has('limit')&&innerWidth<=359&&innerWidth<innerHeight&&gameState.players.length>=5&&roster&&!roster.querySelector('.studio-pet')){
+  const slots=[...roster.querySelectorAll(':scope>.extra-seat')];
+  const available=slots.map(e=>{const cs=getComputedStyle(e);return(e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))*(e.currentCSSZoom||1);});
+  if(available.length)physicalU=Math.min(physicalU,Math.max(20,(Math.min(...available)-1)/2));
+ }
+ // Independent parent zoom only, not prior fitted child measurements: sample
+ // the exact old isolated baseline afresh in each ordinary fit below.
+ screen.dataset.rigEqual='true';screen.style.setProperty('--rig-physical-u',physicalU+'px');
+ chain.style.setProperty('--rig-chain-u',physicalU/(chain.currentCSSZoom||1)+'px');
+ for(const e of sizes.filter(e=>!e.classList.contains('chicken-table-tile'))){
+  e.style.setProperty('--rig-item-u',physicalU/(e.parentElement.currentCSSZoom||1)+'px');
+ }
+ if(refined){
+  screen.dataset.rigRefined='true';screen.toggleAttribute('data-rig-reserve',reserve);screen.toggleAttribute('data-rig-full-fit',fullfit);
+  const long=chain.querySelectorAll('.chicken-table-tile').length>=12;
+  screen.toggleAttribute('data-rig-long',long);
+  if(long&&!centeredLong.has(chain)){
+   // One initial center pan of the positive canvas, not a later scroll reset.
+   centeredLong.add(chain);
+   const center=chain.querySelector('.chicken-center'),r=center.getBoundingClientRect(),a=chain.getBoundingClientRect();
+   chain.scrollLeft+=r.left+r.width/2-a.left-chain.clientWidth/2;
+   chain.scrollTop+=r.top+r.height/2-a.top-chain.clientHeight/2;
+  }
+ }
+
+}
+const oldFit=fitTabletopCards;
+fitTabletopCards=function(){
+ // Measure the reference arm on every fit; no monotone feedback via previous
+ // candidate unit. This is a synchronous, isolated experimental comparator.
+ const chain=$('screen-game').querySelector('.chicken-branches');
+ const prior=refined&&chain&&centeredLong.has(chain)?[chain.scrollLeft,chain.scrollTop]:null;
+ $('screen-game').removeAttribute('data-rig-equal');$('screen-game').removeAttribute('data-rig-refined');
+ oldFit();applyEqualGeometry();
+ if(prior){chain.scrollLeft=prior[0];chain.scrollTop=prior[1];}
+};
+</script><script src="status-turn-hotfix.js"></script>
+
+<script>document.write('<script src="'+(painted?'chicken-foot-first-paint.js':'qa/rig180-first-paint-baseline.js')+'"><\/script>')</script>
+<script src="qa/rig185-chicken-wide-v2.js"></script>
+<script>
+// Existing static source is byte-identical to SVG embedded primary WebP; keep
+// exact illustrated SVG above it, no authored frame or timing replacement.
+// This is an isolated fixture, not runtime or catalog activation.
+let preloadReady=false,warmed=[];
+const art=SHOP_TILES.find(x=>x.id===styleId);
+const svg=art.preview;
+if(layered) art.preview=svg+",url('tile-art/"+styleId+".webp') center / 100% 100% no-repeat";
+if(preload){
+ $('start').disabled=true;
+ const sources=['svg'];
+ warmed=sources.map(ext=>{const i=new Image();i.src='tile-art/'+styleId+'.'+ext;return i});
+ Promise.all(warmed.map(i=>i.decode())).then(()=>{preloadReady=true;setTimeout(()=>{$('start').disabled=false},250);}).catch(e=>{$('fixture-label').textContent='Fixture art decode failed';console.error(e)});
+}
+const paintEvents=[];
+const chunkCache=new Map(); globalThis.FGChickenExactDecodedPosters={};
+function chunk(id){
+ if(chunkCache.has(id))return chunkCache.get(id);
+ const promise=fetch('qa/rig184-exact-posters/'+id+'.json').then(r=>{if(!r.ok)throw new Error('poster '+r.status);return r.json()}).then(v=>{
+  const expected=v.width*v.height*(v.format==='RGB'?3:4);
+  if(!v.width||!v.height||!['RGB','RGBA'].includes(v.format)||atob(v.payload).length!==expected)throw Error('invalid exact poster');
+  globalThis.FGChickenExactDecodedPosters[id]=v;
+  return {id,kind:'chunk',ready:performance.now()};
+ }).catch(async error=>{
+  // Native source fallback remains exact; no gameplay render until ready.
+  const image=new Image();image.src='tile-art/'+id+'.webp';await image.decode();
+  const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+  const cx=c.getContext('2d');cx.drawImage(image,0,0);const a=cx.getImageData(0,0,c.width,c.height).data;
+  let raw='';for(let i=0;i<a.length;i+=8192)raw+=String.fromCharCode(...a.subarray(i,i+8192));
+  globalThis.FGChickenExactDecodedPosters[id]={width:c.width,height:c.height,format:'RGBA',payload:btoa(raw)};
+  return {id,kind:'native-fallback',ready:performance.now()};
+ }).catch(e=>{chunkCache.delete(id);throw e});
+ chunkCache.set(id,promise);return promise;
+}
+const requiredStyles=()=>mixed?[...new Set([styleId,...tileIds.slice(0,Number($('seats-choice').value))])]:[styleId];
+let launchToken=0;window.rig184Ready={entries:[],click:null,show:null,shell:performance.now()};
+function prewarm(){for(const id of requiredStyles())chunk(id).catch(()=>{})}
+prewarm();$('seats-choice').addEventListener('change',prewarm);
+$('start').onclick=async()=>{
+ const lease=++launchToken;const button=$('start');button.disabled=true;window.rig184Ready.click=performance.now();$('fixture-label').textContent='Preparing exact Chicken Foot artwork…';
+ try{const entries=await Promise.all(requiredStyles().map(chunk));if(lease!==launchToken)return;window.rig184Ready.entries=entries;window.rig184Ready.show=performance.now();begin();}
+ catch(e){$('fixture-label').textContent='Artwork unavailable. Retry when connected.';console.warn(e)}
+ finally{if(lease===launchToken)button.disabled=false}
+};
+function begin(){
+ const n=Number($('seats-choice').value);gameState={status:'playing',players:Array.from({length:n},(_,i)=>({id:'p'+i,name:'Seat '+(i+1),connected:true,isBot:!mixed&&i>0,isHost:i===0,tileStyleId:mixed?tileIds[i]:undefined,rack:[]})),mode:'chickenfoot',turnIndex:0,code:'synthetic',roundNumber:gameState.roundNumber+1,family:{id:'deal-'+(gameState.roundNumber+1),turn:1,hand:1,phase:'',score:Array(n).fill(0),stock:[],discard:[],note:''}};
+ startKids(gameState.family,'chickenfoot');$('screen-game').style.removeProperty('--domino-fit');events=[];snapshots=[];fixtureFitCalls=0;
+ renderCurrentScreen();capture('entry')
+};
+$('reset').onclick=()=>{++launchToken;clearTimeout(scheduled);gameState.status='lobby';renderCurrentScreen()};
+window.advanceLegalTree=target=>{
+ // Exercise the public legal generator and actual callbacks, never fabricate a board.
+ const g=gameState.family, actions=[];
+ let count=()=>1+g.public.arms.reduce((sum,a)=>sum+a.tiles.length,0);
+ for(let n=0;n<180 && count()<target && !g.fixtureFinished;n++){
+   const seat=gameState.turnIndex;
+   const moves=fgMoves(seat);
+   const placement=moves.find(x=>x.label.startsWith('Place at branch'));
+   const move=placement||moves.find(x=>x.label==='Draw one domino')||moves.find(x=>x.label==='Pass')||moves.find(x=>x.label.startsWith('Play '))||moves.find(x=>x.label.startsWith('Choose branch'));
+   if(!move)break;
+   const before=count(),stock=g.stock.length;
+   move.run();g.turn++;
+   actions.push({seat,label:move.label,card:move.card,target:move.target,before,after:count(),stockBefore:stock,stockAfter:g.stock.length});
+ }
+ renderCurrentScreen();fitTabletopCards();capture('long-tree');
+ return {count:count(),actions,finished:!!g.fixtureFinished,stock:g.stock.length};
+};
+window.longTreeEvidence=()=>{
+ const C=$('castle-table').querySelector('.chicken-branches'), A=$('tabletop-area');
+ const endpoints=[...C?.querySelectorAll('[data-drop-target]')||[]].map(e=>{
+ const r=e.getBoundingClientRect(),a=A.getBoundingClientRect(), x=r.x+r.width/2,y=r.y+r.height/2;
+ const hit=document.elementFromPoint(x,y);
+ return {key:e.dataset.dropTarget,x,y,w:r.width,h:r.height,visible:x>=a.x&&x<=a.right&&y>=a.y&&y<=a.bottom,hit:!!hit&&e.contains(hit)};
+ });
+ return {geometry:geometry(),endpoints,tableTiles:C?.querySelectorAll('.chicken-table-tile').length||0,connectorCount:C?.querySelectorAll('.chicken-link').length||0,layout:!!C};
+};
+window.readEvidence=()=>({readiness:window.rig184Ready,candidate,preload,preloadReady,layered,styleId,painted,paintEvents,art:art.preview,artRequests:performance.getEntriesByType("resource").filter(x=>x.name.includes("/tile-art/")).map(x=>({url:x.name,start:x.startTime,end:x.responseEnd,size:x.transferSize})),snapshots,events,current:geometry()});
+</script>
+
+<script>
+window.physicalArt=()=>[...$('screen-game').querySelectorAll('.domino-count,.chicken-table-tile,#card-hand-dock .domino-piece')].map(e=>{const z=e.currentCSSZoom||1,s=getComputedStyle(e),r=e.getBoundingClientRect();return {type:e.classList.contains('chicken-table-tile')?'board':e.classList.contains('domino-count')?'count':'rack',w:parseFloat(s.width)*z,h:parseFloat(s.height)*z,boxW:r.width,boxH:r.height,zoom:z};});
+
+window.advanceToLocalLong=()=>{
+ const g=gameState.family,actions=[];
+ const count=()=>1+g.public.arms.reduce((sum,a)=>sum+a.tiles.length,0);
+ for(let k=0;k<180&&!g.fixtureFinished;k++){
+  const seat=gameState.turnIndex,moves=fgMoves(seat),placement=moves.find(x=>x.label.startsWith('Place at branch'));
+  if(count()>=20&&seat===0&&placement)break;
+  const move=placement||moves.find(x=>x.label==='Draw one domino')||moves.find(x=>x.label==='Pass')||moves.find(x=>x.label.startsWith('Play '))||moves.find(x=>x.label.startsWith('Choose branch'));if(!move)break;
+  const before=count();move.run();g.turn++;actions.push({seat,label:move.label,card:move.card,target:move.target,before,after:count()});
+ }
+ renderCurrentScreen();fitTabletopCards();capture('long-before-drag');
+ return {count:count(),turn:gameState.turnIndex,finished:!!g.fixtureFinished,actions};
+};
+window.footerGeometry=()=>{
+ const table=$('castle-table').querySelector('.fg-domino-table'),area=$('tabletop-area');
+ const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom,w:r.width,h:r.height,sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight}};
+ const chain=table.querySelector('.chicken-branches'),yard=table.querySelector('.extra-board'),score=table.querySelector(':scope>p');
+ const rects=e=>{const range=document.createRange();range.selectNodeContents(e);return [...range.getClientRects()].filter(r=>r.width&&r.height).map(r=>({x:r.x,y:r.y,r:r.right,b:r.bottom,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}))};
+ return {chain:box(chain),yard:box(yard),score:box(score),area:box(area),table:box(table),yardText:yard.textContent,scoreText:score.textContent,yardInk:rects(yard),scoreInk:rects(score)};
+};
+window.dragOptions=()=>{
+ const scope=$('screen-game'),g=gameState.family,table=$('castle-table'),rack=$('card-hand-dock');
+ const options=fgMoves(0).filter(m=>m.target!=null&&m.card!=null).map(m=>{
+  const tile=gameState.players[0].rack.find(c=>c.id===m.card),aria=tile.a+' by '+tile.b;
+  const target=table.querySelector('[data-drop-target="'+m.target+'"]'),source=rack.querySelector('[data-fg-drag][aria-label="'+aria+'"]');
+  if(!target||!source)return null;
+  const box=e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(x,y))}};
+  return{aria,key:String(m.target),source:box(source),target:box(target)};
+ }).filter(Boolean);
+ return {options,geometry:geometry(),footer:footerGeometry(),art:physicalArt(),turn:gameState.turnIndex,rack:gameState.players[0].rack.length,tiles:1+g.public.arms.reduce((sum,a)=>sum+a.tiles.length,0),finished:!!g.fixtureFinished,events:[...events]};
+};
+</script>
