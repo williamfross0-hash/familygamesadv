@@ -29,6 +29,7 @@ try{
     assert.equal(d.ghost.count,1,'actual drag ghost');assert.ok(d.ghost.ready.includes(chosen.key),'actual precise endpoint highlight');
     await touch('touchEnd');await p.waitForTimeout(430);d.touch=await p.evaluate(()=>window.touchEvidence);assert.ok(d.touch.some(x=>x.kind==='down'&&x.pointerType==='touch'&&x.trusted));assert.ok(d.touch.some(x=>x.kind==='up'&&x.pointerType==='touch'&&x.trusted));
     d.after=await p.evaluate(()=>{rig190TakeTrace('after');return dragOptions()});await p.screenshot({path:path.join(out,name+'-placed.png')});
+    if(W===568&&mode==='long'){for(const state of [d.ready,d.after]){assert.ok(Math.abs(state.footer.chain.x-d.before.footer.chain.x)<.6&&Math.abs(state.footer.chain.y-d.before.footer.chain.y)<.6,'chain viewport fixed while internal pan changes');}} 
     const fits=(i,o)=>i.x>=o.x-.6&&i.y>=o.y-.6&&i.r<=o.r+.6&&i.b<=o.b+.6;
     const separate=(a,b)=>Math.min(a.r,b.r)-Math.max(a.x,b.x)<=.5||Math.min(a.b,b.b)-Math.max(a.y,b.y)<=.5;
     for(const state of [d.before,d.ready,d.after]){

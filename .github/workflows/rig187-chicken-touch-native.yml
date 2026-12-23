@@ -1,7 +1,7 @@
-name: Rig190 V4 diagnostic and Chicken exact art and trusted touch HOLD
+name: Rig190 V5 pan conflict corrected and Chicken exact art and trusted touch HOLD
 on:
   push:
-    branches: [rig190-chicken-pan-diagnostics-v4-qa]
+    branches: [rig190-chicken-pan-conflict-v5-qa]
 permissions:
   contents: read
 jobs:
