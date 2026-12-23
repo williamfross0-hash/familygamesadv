@@ -18,7 +18,7 @@ if [[ "$RIG177_ENGINE" == chrome ]]; then
  google-chrome --no-first-run --no-default-browser-check --disable-features=Translate --user-data-dir="$profile" --start-maximized --ozone-platform=x11 --force-device-scale-factor="$dpr" "$url" >"$out/detached-browser.log" 2>&1 &
 else
  exe="${RIG183_STOCK_FIREFOX:?exact verified stock Firefox executable required}"
- printf 'user_pref("layout.css.devPixelsPerPx", "%s");\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.startup.homepage_override.mstone", "ignore");\nuser_pref("browser.newtabpage.enabled", false);\nuser_pref("browser.tabs.warnOnClose", false);\nuser_pref("toolkit.telemetry.enabled", false);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);\nuser_pref("app.update.enabled", false);\nuser_pref("browser.search.suggest.enabled", false);\n' "$dpr" >"$profile/user.js"
+ printf 'user_pref("layout.css.devPixelsPerPx", "%s");\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.preonboarding.enabled", false);\nuser_pref("app.normandy.enabled", false);\nuser_pref("app.shield.optoutstudies.enabled", false);\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.startup.homepage_override.mstone", "ignore");\nuser_pref("browser.newtabpage.enabled", false);\nuser_pref("browser.tabs.warnOnClose", false);\nuser_pref("toolkit.telemetry.enabled", false);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);\nuser_pref("app.update.enabled", false);\nuser_pref("browser.search.suggest.enabled", false);\n' "$dpr" >"$profile/user.js"
  "$exe" --no-remote --profile "$profile" "$url" >"$out/detached-browser.log" 2>&1 &
 fi
 browser=$!
