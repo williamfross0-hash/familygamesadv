@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
 <title>Rig175 isolated cash layout QA — not a game</title>
 <link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="monopoly.css"><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link id="candidate" rel="stylesheet" href="status-content-center.css"><link id="baseline" rel="stylesheet" href="status-cash-baseline.css" disabled>
 <style>
@@ -10,8 +10,6 @@
 #screen-game .estate-board{background:#cec29e;--estate-dark:#664f42;--estate-light:#f5e8bf}
 .estate-token{background:#c97033;color:#fff;display:inline-grid;place-items:center;border-radius:100%}
 .probe-hint{color:#53391c;font:700 14px Georgia;grid-area:2/2/-2/-2;place-self:center}
-.fg-local-mascot{background:#f8d568;border-radius:50%;color:#342800;font:bold 28px/1 system-ui;display:grid;place-items:center}
-.studio-pet>.seat-portrait{background:#f8d568;border-radius:50%;color:#342800;display:grid;place-items:center}
 #card-hand-dock{background:#1b3c30}
 </style></head><body>
 <div id="screen-game"><header>ISOLATED synthetic cash status table — no actual game</header><main id="tabletop-area"><div id="castle-table"></div></main><div id="card-hand-dock" hidden></div></div>
@@ -21,7 +19,7 @@ let gameState={status:'playing',mode:'life',players:[],turnIndex:0,code:'isolate
 const isHost=false,defaultPet='poke-smiley',dlg={open:false},wallet={stillMascot:true};let activePet='poke-smiley';
 const myPets=()=>[activePet],displayedPets=x=>x;
 const node=(tag,text,cls)=>{let el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
-const paintMascot=(el,pet)=>{el.dataset.pet=pet;el.textContent='☺'};
+const paintMascot=(el,pet)=>{if(el.dataset.pet===pet)return;el.dataset.pet=pet;const img=document.createElement('img');img.alt='';img.src='poke-smiley.webp';el.replaceChildren(img)}; // exact free mascot path/IMG element as shop-studio.js; other pets not tested
 const mascotName=()=> 'Synthetic portrait';
 const visitPose=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)';
 const bindMascotDrag=()=>{}; // native game-core drag helper not part of this isolated source; keyboard + reset use exact source slice
