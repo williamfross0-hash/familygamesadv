@@ -1,7 +1,7 @@
-name: Rig189 native split plus original fixture geometry placement V2 one-RAF 8ms native retry (unmerged)
+name: Rig190 native warm stage causal trace (unmerged)
 on:
   push:
-    branches: [rig189-frog-split-placement-v2-qa]
+    branches: [rig190-frog-warm-stage-trace-qa]
 permissions:
   contents: read
 jobs:
@@ -72,6 +72,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig189-Frog-Native-Split-Placement-V2-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
+          name: Rig190-Frog-Warm-Stage-Trace-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
           path: |
             frog-qa-evidence/

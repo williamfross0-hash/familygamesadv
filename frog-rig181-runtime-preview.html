@@ -228,9 +228,20 @@ document.addEventListener('visibilitychange',()=>{render();});motions.addEventLi
 // no synthetic visibility event or media override. Post real events from the page.
 if(new URLSearchParams(location.search).get('detached')==='1' && gate){
  const session=crypto.randomUUID();
+ let lastTimingSignature;
  function detachedReport(kind,evt){
   const cards=[...$('fixture').querySelectorAll('img.rank-creature')].map(im=>({id:im.closest('[data-qa-card]').dataset.qaCard,mode:im.dataset.livingTempo,source:im.getAttribute('src'),current:im.currentSrc,still:im.dataset.nativeStill,route:im.dataset.nativeUrl,visible:im.dataset.motionVisible,failed:im.dataset.nativeFailed,natural:[im.naturalWidth,im.naturalHeight],raster:Number(im.dataset.frogRasterSize),complete:im.complete,restart:im.dataset.nativeRestart,placement:im.dataset.frogPlacement||null,computedTransform:getComputedStyle(im).transform,rect:(()=>{const q=im.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})(),slot:(()=>{const q=im.parentElement.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})()}));
   const data={kind,session,t:performance.now(),time:Date.now(),hidden:document.hidden,visibility:document.visibilityState,focused:document.hasFocus(),trusted:evt?.isTrusted??null,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],sampleVariant,snapEnabled:qaSnap,snapTrace:snapTrace.slice(-4),swapRect:(()=>{const r=$('swap').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})(),cards};
+  // Existing synchronous in-memory diagnostic, emitted only from scheduled heartbeats,
+  // not per runtime stage; avoid trace requests during warm startup.
+  if(kind==='heartbeat' && cards.length===4 && cards.every(c=>c.complete) && window.__frogQaRestartTiming){
+   const trace=window.__frogQaRestartTiming.slice(-160);
+   const signature=trace.at(-1)?.t;
+   if(signature!==lastTimingSignature){
+    lastTimingSignature=signature;
+    data.restartStageTrace=trace;
+   }
+  }
   navigator.sendBeacon('/rig182-trace',JSON.stringify(data));
  }
  for(const k of ['visibilitychange','focus','blur','pageshow','pagehide'])window.addEventListener(k,e=>{detachedReport(k,e);if(k==='visibilitychange'){queueMicrotask(()=>detachedReport('visibility-after-listeners-microtask',e));setTimeout(()=>detachedReport('visibility+150'),150);setTimeout(()=>detachedReport('visibility+1100'),1100);}},true);
