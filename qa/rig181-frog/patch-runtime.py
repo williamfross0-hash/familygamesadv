@@ -13,7 +13,7 @@ def once(s,old,new):
 s=p.read_text()
 # Exact manifest keys change only Frog6/7. 
 start=s.index('const nativeInfo=/*NATIVE_MANIFEST*/')+len('const nativeInfo=/*NATIVE_MANIFEST*/')
-end=s.index(';',start);old=s[start:end];o=json.loads(old);n={k:v for k,v in o.items()};n['frog-6']={'game':[28,1530],'thumb':[28,2460]};n['frog-7']={'game':[29,1580],'thumb':[29,2540]};s=s[:start]+json.dumps(n,separators=(',',':'))+s[end:];assert all(n[k]==o[k] for k in o if k not in ('frog-6','frog-7'))
+end=s.index(';',start);old=s[start:end];o=json.loads(old);n={k:v for k,v in o.items()};n['frog-6']={'game':[29,1530],'thumb':[29,2460]};n['frog-7']={'game':[30,1580],'thumb':[30,2540]};s=s[:start]+json.dumps(n,separators=(',',':'))+s[end:];assert all(n[k]==o[k] for k in o if k not in ('frog-6','frog-7'))
 # Keep every existing non-Frog source route and visibility path.
 s=once(s," img.dataset.nativeUrl=url;\n renderNative(img);"," img.dataset.nativeUrl=url;\n if(isSizedFrog(img))syncFrogRaster(img,mode);\n renderNative(img);")
 route=r'''
@@ -45,3 +45,4 @@ c.write_text(once(s,old,new))
 # QA-only generated normal loader cache values, not a deployment.
 s=u.read_text();s=once(s,'studio-collections.js?v=rig157-frog-statics','studio-collections.js?v=rig181-frog-physical');s=once(s,'living-set-motion.js?v=rig158-frog-path','living-set-motion.js?v=rig181-frog-physical');u.write_text(s)
 print(json.dumps({'generated_runtime':gitsha(p),'generated_catalogue':gitsha(c),'generated_loader':gitsha(u),'scope':'actual ordinary runtime generated only in isolated QA checkout, not remote main'}))
+
