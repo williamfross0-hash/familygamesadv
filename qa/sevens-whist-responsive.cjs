@@ -4,7 +4,7 @@ const marker='/* Rig172: Sevens / Knock-Out Whist public tables.';
 const loader=fs.readFileSync(path.join(__dirname,'../unlock.js'),'utf8');
 const index=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 assert.equal((loader.match(/table-games\.css\?v=spades-compact2-legacy-piles2-sequence-publiccards1-numberv7-responsive2"/g)||[]).length,1);
-assert.match(index,/unlock\.js\?v=[^"]*-public-responsive2-scrabble-coordinates-tiles1-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1"/);
+assert.match(index,/unlock\.js\?v=[^"]*-public-responsive2-scrabble-coordinates-tiles1-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5"/);
 
 const i=css.indexOf(marker);assert.ok(i>=0,'missing mode-specific public table sizing/layout');
 const repair=css.slice(i);
