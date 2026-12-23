@@ -1,0 +1,68 @@
+name: Rig194 rebased exact PR77 public renderer visual QA no-release
+on:
+  push:
+    branches: [rig194-pr77-exact-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig183-pr77-public.html
+            qa/rig183-pr77-public.cjs
+            qa/rig179-public-table-base.css
+            table-games.css
+            table-games.js
+            stable-controls.css
+            status-content-center.css
+            yahtzee-compact-v11.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            shop-studio.css
+            play-design.css
+            scrabble.css
+            scrabble.js
+            scrabble-words.gz
+            shared-board.js
+            game-drag.js
+            shared-board.css
+            board-left-layout.css
+            monopoly.css
+            life-art/basic.webp
+            life-art/basic-road.webp
+            tile-art/ivory.webp
+            index.html
+            unlock.js
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact runtime source leases
+        run: |
+          test "$(git hash-object table-games.css)" = 97e32a6824bb9b9179098c7b6f00618e38c4bc3f
+          test "$(git hash-object table-games.js)" = a79cd83e628dd5b5c5254a201668e8d43178bc3c
+          test "$(git hash-object scrabble.css)" = 71fd5725d53ea12954da60fb6d00618eb4cbcaae
+          test "$(git hash-object scrabble.js)" = b46dc93002d5d56db8de272d05ad28836dc0bfa4
+          test "$(git hash-object game-drag.js)" = 926ea0e704540d41b2221c398b35682016363990
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object yahtzee-compact-v11.css)" = 24c70562a32ca28293b135eabac59ff90d58d18f
+          test "$(git hash-object index.html)" = 387c6716dd3056d67d2232190a276e0086d1bc49
+          test "$(git hash-object unlock.js)" = e9a6cae3ca37c7df46f0b8a46e2aab2fc8657058
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 > /tmp/rig179-pr77-server.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig183-pr77-public.html >/dev/null
+          xvfb-run -a node qa/rig183-pr77-public.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig183-pr77-public-evidence
+          path: rig183-pr77-public-evidence/
+          if-no-files-found: error
+          retention-days: 30
