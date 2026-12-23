@@ -177,7 +177,7 @@ async function start(){
   if(!deck||!window.FGLivingSets||!window.FGFrameMotion)throw Error('Candidate catalogue / runtime missing');
   for(const n of [6,7]){
    const prefix='living-actions/native/frog-repairs-rig173/frog-'+n;
-   if(deck.rankArt[n].picture!==prefix+'-game-still.webp'||FGFrameMotion.nativeInfo['frog-'+n].game.join()!==(n===6?'28,1530':'29,1580')||FGFrameMotion.nativeInfo['frog-'+n].thumb.join()!==(n===6?'28,2460':'29,2540'))throw Error('Unexpected candidate route for rank '+n);
+   if(deck.rankArt[n].picture!==prefix+'-game-still.webp'||FGFrameMotion.nativeInfo['frog-'+n].game.join()!==(n===6?'29,1530':'30,1580')||FGFrameMotion.nativeInfo['frog-'+n].thumb.join()!==(n===6?'29,2460':'30,2540'))throw Error('Unexpected candidate route for rank '+n);
   }
   // QA-only alternative: build while hidden and await exact mode-specific poster pixels.
   // Never expose the initial empty alt-text render while a cold native stream is being decoded.
@@ -241,3 +241,4 @@ if(new URLSearchParams(location.search).get('detached')==='1' && gate){
  setInterval(()=>detachedReport('heartbeat'),750);
 }
 </script></body></html>
+
