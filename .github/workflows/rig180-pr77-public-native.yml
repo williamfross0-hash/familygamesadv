@@ -1,0 +1,54 @@
+name: Rig180 isolated exact PR77 public renderer visual QA no-release
+on:
+  push:
+    branches: [rig180-qa-pr77-public-native]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig180-pr77-public.html
+            qa/rig180-pr77-public.cjs
+            qa/rig179-public-table-base.css
+            table-games.css
+            table-games.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            shop-studio.css
+            play-design.css
+            scrabble.css
+            scrabble.js
+            scrabble-words.gz
+            shared-board.js
+            game-drag.js
+            shared-board.css
+            board-left-layout.css
+            monopoly.css
+            life-art/basic.webp
+            life-art/basic-road.webp
+            tile-art/ivory.webp
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 > /tmp/rig179-pr77-server.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig180-pr77-public.html >/dev/null
+          xvfb-run -a node qa/rig180-pr77-public.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig180-pr77-public-evidence
+          path: rig180-pr77-public-evidence/
+          if-no-files-found: error
+          retention-days: 30
