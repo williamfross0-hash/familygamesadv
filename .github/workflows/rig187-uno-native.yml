@@ -1,7 +1,7 @@
-name: Rig190 paid/wide independent stage01 UNO wide center isolated native study (no release)
+name: Rig190 paid/wide R2 independent stage01 UNO wide center isolated native study (no release)
 on:
   push:
-    branches: [rig190-saved-01-uno-paid-wide-qa]
+    branches: [rig190-saved-01-uno-paid-wide-r2-qa]
 permissions:
   contents: read
 jobs:
