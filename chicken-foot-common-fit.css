@@ -263,3 +263,18 @@
   flex:0 0 192px!important;height:192px!important;min-height:192px!important;max-height:192px!important;
  }
 }
+
+/* V12: V11 strict dock recovered 320 free-eight opening but its native
+   41px chain cropped the unchanged 51px vertical center. Recover empty
+   inter-panel spacing only; preserve title, names, text and physical art. */
+@media(max-width:340px) and (orientation:portrait){
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #tabletop-area #castle-table>.fg-domino-table:has(>.chicken-branches){
+  gap:1px!important;
+ }
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #tabletop-area #castle-table>.fg-domino-table>:is(h3,.extra-board,p){
+  margin-block:0!important;
+ }
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #tabletop-area #castle-table>.fg-domino-table .chicken-boneyard{
+  padding-block:0!important;
+ }
+}
