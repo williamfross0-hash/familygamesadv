@@ -63,6 +63,18 @@ function frogWarmDwell(img,state,epoch,route){
     frogQaTrace(img,'poster-decode-resolved',route);
     if(finished)return;
     if(!eligible()||!exact()){done(false);return;}
+    // Warm only: the former independent RAF and 8ms timer were sequential,
+    // making the first visible pose longer than authored. Run both gates
+    // concurrently AFTER the exact target poster has decoded. Cold and two-RAF
+    // controls remain unchanged. Eligibility and exact poster still checked.
+    if(state.everActivated&&new URLSearchParams(location.search).get('restartVariant')==='one'){
+     let painted=false,elapsed=false;
+     const finish=()=>{if(painted&&elapsed)done(eligible()&&exact());};
+     frogQaTrace(img,'warm-overlap-timer-start',route);
+     timer=setTimeout(()=>{timer=0;elapsed=true;frogQaTrace(img,'warm-overlap-timer-ready',route);finish();},8);
+     raf1=requestAnimationFrame(()=>{raf1=0;if(!eligible()||!exact()){done(false);return;}painted=true;frogQaTrace(img,'warm-overlap-raf-ready',route);finish();});
+     return;
+    }
     raf1=requestAnimationFrame(()=>{
      raf1=0;if(!eligible()||!exact()){done(false);return;}
      frogQaTrace(img,'raf-one',route);
