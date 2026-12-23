@@ -1,0 +1,99 @@
+name: Rig197 Cash one-paid-pet deed native diagnostic HOLD
+on:
+  push:
+    branches: [rig197-cash-paid-native-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [shell]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            status-turn-hotfix.css
+            yahtzee-compact-v12.css
+            rig197-cash-paid-shell.html
+            rig197-cash-v12-paid.css
+            rig197-monopoly-v12-paid.js
+            qa/rig197-cash-paid-shell.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          test "$(git hash-object cash-status-compact.css)" = 7c8e9fb220a5285c5818c7bedd6046f963727311
+          test "$(git hash-object cash-action-sheet.js)" = 04fa9e450222bbcbaeeb01092c5daf2953319bae
+          test "$(git hash-object life.js)" = 47a66d5c027385cfebedb77a829e9860f8e14574
+          test "$(git hash-object monopoly.js)" = ad2edd12da41953619a72ce2afc83abd29e5abad
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object mascot-art/animals/penguin.webp)" = d0bbabfb8274374782cf6cd21dbb661406d67fc0
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          const slice=s.slice(a,b).replace("    const seatRect=seated[0]?.getBoundingClientRect()", `    if(table.id==='screen-game'){
+      const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
+      const eligible=matchMedia('(max-width:359px) and (orientation:portrait)').matches&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=5&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
+      if(eligible&&rail&&dock){
+        const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect();
+        if(d.top-r.top>=80&&r.width>=80){table.style.setProperty('--fg-paid-anchor-x',(r.left+4)+'px');table.style.setProperty('--fg-paid-anchor-y',(r.top+1)+'px');}
+      }else{table.style.removeProperty('--fg-paid-anchor-x');table.style.removeProperty('--fg-paid-anchor-y');}
+    }
+    const seatRect=seated[0]?.getBoundingClientRect()`);
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          fs.writeFileSync('rig197-mascot-candidate.js',slice);
+          NODE
+          cp rig197-cash-paid-shell.html rig197-cash-paid-shell-baseline.html
+          sed -e 's@href="cash-status-compact.css?v=9"@href="rig197-cash-v12-paid.css"@' -e 's@src="monopoly.js"@src="rig197-monopoly-v12-paid.js"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig197-mascot-candidate.js"@' rig197-cash-paid-shell.html > rig197-cash-paid-shell-candidate.html
+      - name: Native chromium diagnostic
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig197-cash-paid-shell-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig197-cash-paid-shell.cjs ${{ matrix.study }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig197-Cash-Paid-Shell-${{ matrix.study }}-Native-HOLD
+          path: rig197-cash-paid-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn
