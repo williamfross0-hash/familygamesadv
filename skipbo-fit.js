@@ -10,8 +10,18 @@
         width:var(--fg-seat-fit)!important;flex-basis:var(--fg-seat-fit)!important;
       }
     }
-    #screen-game#screen-game.skipbo-game .skipbo-card{
+    #screen-game#screen-game.skipbo-game :is(.skipbo-card,.counted-deck){
       zoom:calc(var(--table-card-scale,1) * var(--fg-skipbo-fit,1))!important;
+    }
+    /* The draw pile, concealed hands and stock/discard/build/hand faces all
+       use the same physical factor. The central last-played slot must also
+       grow with its zoomed card (the core fixed 5.4rem basis can overlap draw). */
+    #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last{
+      flex:0 0 auto!important;
+      min-width:calc(var(--piece-width,48px) * var(--table-card-scale,1) * var(--fg-skipbo-fit,1))!important;
+    }
+    #screen-game#screen-game.skipbo-game .skipbo-discards > .skipbo-pile > span{
+      max-width:100%;white-space:normal!important;overflow-wrap:anywhere;text-align:center;
     }
   `;document.head.append(style);
   let factor=1,frame=0,observed=[];
