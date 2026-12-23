@@ -5,7 +5,7 @@ const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
 assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=5-uno-portrait1"><script src="status-drag\.js\?v=9-native-zoom"><\/script>/,'load internal centering before drag/fit scripts');
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1"/,'cache-bust unlocking script');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact1"/,'cache-bust unlocking script');
 const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
 assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
 assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);
@@ -229,3 +229,10 @@ const newPetX=observedUno.x+startUno+observedUno.header[2]+1;
 assert(newPetX+40<observedUno.x+observedUno.w);
 assert(Math.abs(observedUno.x+startUno+(observedUno.header[2]+40+1)/2-(observedUno.x+observedUno.w/2))<1e-7);
 console.log('PASS UNO portrait exact source guard and measured 320x568 eight-seat baseline model: grouped physical horizontal span 133.47px vs old distant spread; actual candidate outer height/first-paint/drag/other resolutions remain HOLD.');
+
+// Explicit separate compact cash runtime loader: existing broad centering contracts stay unchanged.
+assert.match(loader, /<script src="status-drag\.js\?v=9-native-zoom"><\/script><link rel="stylesheet" href="cash-status-compact\.css\?v=1">/);
+const cashCompactPort=read("cash-status-compact.css");
+assert.match(cashCompactPort, /grid-template:"name pet" auto "cash pet" auto "detail pet" auto\/minmax\(0,max-content\) var\(--fg-cash-roomy-pet\)!important/);
+assert(!/\b(?:font-size|transform|zoom|opacity|visibility|pointer-events)\s*:/.test(cashCompactPort));
+assert(!/display\s*:\s*none/.test(cashCompactPort));
