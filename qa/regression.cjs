@@ -148,6 +148,7 @@ require('./core-seat-status-drag.cjs');
 // Scoped portal and public tabletop inventory regressions; browser geometry still required.
 require('./status-portal-geometry.cjs');
 require('./sequence-public-piles.cjs');
+require('./board-responsive-rails.cjs');
 require('./public-trick-and-sevens.cjs');
 require('./strategy-edge-coordinates.cjs');
 require('./cribbage-roster.cjs');
