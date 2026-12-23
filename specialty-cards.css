@@ -191,6 +191,12 @@
     width:max-content!important;max-width:none!important;flex:0 0 auto!important;
     min-width:calc(var(--fg-uno-compact-roster-w) * var(--fg-uno-compact-roster-scale))!important;
   }
+  /* Outrank the later generic compact-mobile zoom:1!important rule in
+     oak-rack.css (#screen-game #tabletop-area #table-seats
+     .status-deck:not(.tile-deck) .counted-deck). Both are scoped to the
+     real tabletop; the UNO data attribute gives this selector one more
+     class of specificity. Do not scale the roster name/mascot. */
+  #screen-game[data-piece-type="uno"] #tabletop-area #table-seats .status-deck:not(.tile-deck) .counted-deck,
   #screen-game[data-piece-type="uno"] #table-seats .status-deck .counted-deck{
     box-sizing:border-box;width:var(--fg-uno-compact-roster-w)!important;height:var(--fg-uno-compact-roster-h)!important;
     min-width:var(--fg-uno-compact-roster-w)!important;min-height:var(--fg-uno-compact-roster-h)!important;
