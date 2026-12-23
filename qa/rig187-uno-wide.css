@@ -1,0 +1,114 @@
+/* Independent layout-only Stage01 R2 hypothesis. Guard default local mascot.
+   Do not change any physical card sizes, paid or multi-mascot behavior. */
+@media(min-width:476px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-local-pet][data-team="poke-smiley"])>.table-seat[data-fg-seat-local]{
+  order:999!important;
+ }
+}
+@media(min-width:476px) and (min-height:551px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(>:not(.player-status-header,.studio-pet,span:is(:not([class]),[class=""]),small))){
+  --seat-pet-size:49.411765px; padding-block-start:calc(var(--seat-pet-size) + 3px)!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]{
+  left:50%!important;right:auto!important;top:1px!important;transform:translateX(-50%)!important;
+  width:var(--seat-pet-size)!important;height:var(--seat-pet-size)!important;min-width:var(--seat-pet-size)!important;min-height:var(--seat-pet-size)!important;max-width:var(--seat-pet-size)!important;max-height:var(--seat-pet-size)!important;margin:0!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]>.seat-portrait{
+  width:var(--seat-pet-size)!important;height:var(--seat-pet-size)!important;min-width:var(--seat-pet-size)!important;min-height:var(--seat-pet-size)!important;max-width:var(--seat-pet-size)!important;max-height:var(--seat-pet-size)!important;
+ }
+}
+@media(min-width:1200px) and (min-height:551px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(>:not(.player-status-header,.studio-pet,span:is(:not([class]),[class=""]),small))){--seat-pet-size:42px}
+}
+
+/* R3: default local mascot only. Eliminate overlap and unnecessary vertical stack,
+   with equal public rows and a compact horizontal board. Keep all art scales. */
+@media(min-width:476px) and (max-width:1199px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]):has(>.table-seat:nth-child(5)){
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:1fr!important;align-items:stretch!important;flex:none!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]):has(>.table-seat:nth-child(5))>.table-seat{
+  width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;max-height:none!important;grid-column:auto!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table{
+  align-items:start!important;flex:1 1 auto!important;min-height:max-content!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel{
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px!important;max-width:100%!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel>:is(h3,p,.castle-row,.castle-pile-summary){margin:0!important;min-width:0!important;max-width:100%!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table .castle-pile-summary,#screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table .castle-pile-pair{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:3px!important;
+ }
+}
+@media(min-width:900px) and (max-width:1199px), (min-width:476px) and (max-width:1199px) and (max-height:450px) and (orientation:landscape){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]):has(>.table-seat:nth-child(5)){
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;
+ }
+}
+
+/* R4 default-only short-landscape: move the physical default 40px mascot
+   beside existing artwork instead of allocating an empty top strip to all seats.
+   Keep header as measurable drag target, all names/counts/scores, card art size. */
+@media(min-width:476px) and (max-width:1199px) and (max-height:450px) and (orientation:landscape){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat {padding-block-start:2px!important;padding-block-end:2px!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]){padding-block-start:2px!important;position:relative!important;--seat-pet-size:49.411765px; }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.player-status-header{
+   display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:auto minmax(var(--seat-pet-size),auto)!important;
+   width:100%!important;max-width:100%!important;justify-items:center!important;align-items:center!important;gap:1px!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.player-status-header>.table-seat-name{grid-column:1/-1!important;grid-row:1!important;justify-self:center!important;max-width:100%!important;text-align:center!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.player-status-header>.status-deck{grid-column:1!important;grid-row:2!important;justify-self:center!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]{
+   left:75%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-40%)!important;
+   width:var(--seat-pet-size)!important;height:var(--seat-pet-size)!important;min-width:var(--seat-pet-size)!important;min-height:var(--seat-pet-size)!important;max-width:var(--seat-pet-size)!important;max-height:var(--seat-pet-size)!important;margin:0!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]>.seat-portrait{
+   width:var(--seat-pet-size)!important;height:var(--seat-pet-size)!important;min-width:var(--seat-pet-size)!important;min-height:var(--seat-pet-size)!important;max-width:var(--seat-pet-size)!important;max-height:var(--seat-pet-size)!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel{padding:1px!important;gap:2px!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table .castle-row{display:flex!important;align-items:center!important;gap:2px!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table .castle-row>p{margin:0!important}
+}
+@media(max-width:475px) and (orientation:portrait){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table{align-items:start!important;min-height:max-content!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:3px!important;padding:2px!important;max-width:100%!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel>:is(h3,p,.castle-row,.castle-pile-summary){margin:0!important;min-width:0!important;max-width:100%!important;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table .castle-pile-summary,#screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table .castle-pile-pair{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:3px!important;}
+}
+
+/* R5: fit the 320px roster with equal two-column seats, preserve artwork.
+   Compact landscape exact physical 40px free mascot and a dedicated grid cell. */
+@media(max-width:359px) and (orientation:portrait){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr!important;gap:2px!important;align-items:stretch!important;flex:none!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat{
+  width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;grid-column:auto!important;max-height:none!important;min-height:0!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat[data-fg-seat-local]{grid-column:auto!important;order:999!important;}
+}
+@media(min-width:476px) and (max-width:1199px) and (max-height:450px) and (orientation:landscape){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]){--seat-pet-size:51.282051282px;}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.player-status-header{
+  grid-template-columns:minmax(0,1fr) calc(var(--seat-pet-size) + 2px)!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"])>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]{
+  left:auto!important;right:4px!important;top:auto!important;bottom:13.2px!important;transform:none!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel{padding:1px!important;gap:0!important;}
+}
+
+/* R6: crowded narrow portrait. Preserve the R5 equal rows and 40px anchor,
+   share the public artwork row with the complete action group. */
+@media(max-width:359px) and (orientation:portrait){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row){
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-items:center!important;justify-items:center!important;gap:2px!important;padding:1px!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row)>h3{grid-row:1!important;grid-column:1!important;margin:0!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row)>p:first-of-type{grid-row:1!important;grid-column:2!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row)>.castle-pile-summary{grid-row:2!important;grid-column:1!important;padding:0!important;max-width:100%!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row)>.castle-row{grid-row:2!important;grid-column:2!important;width:auto!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row)>.castle-row>.castle-action{min-height:44px!important}
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #tabletop-area:has(#table-seats:has(>.table-seat:nth-child(5))>.table-seat[data-fg-seat-local]>.studio-pet[data-team="poke-smiley"]) #castle-table>.castle-panel:has(>.castle-pile-summary):has(>.castle-row)>p:last-of-type:not(:first-of-type){grid-row:3!important;grid-column:1/-1!important}
+}
