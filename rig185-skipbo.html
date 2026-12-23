@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rig185 Skip-Bo modeled renderer DOM - not gameplay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:14px system-ui;background:#124334;color:#fff4de;overflow:hidden}
+#screen-game{height:100dvh;width:100vw;display:flex;flex-direction:column;overflow:hidden;--piece-width:48px;--piece-height:65px;--table-card-scale:1;--layout-zoom:1}
+#screen-game>header{height:66px;display:flex;flex-wrap:wrap;gap:4px;align-content:center}
+#tabletop-area{min-height:0;flex:1 1 0;overflow:auto}#castle-table{min-height:0}
+#card-hand-dock{flex:none;height:var(--fg-dock-height,140px);min-height:0;overflow:auto}
+.castle-panel{display:flex;flex-direction:column;min-height:0;min-width:0;align-items:center;gap:4px}
+.castle-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+.counted-deck{display:grid;place-items:center;width:48px;height:65px;background:repeating-linear-gradient(45deg,#1a4838 0 6px,#eab75a 6px 12px);border:1px solid white}
+.counted-pile{display:grid;gap:2px;justify-items:center}
+.skipbo-card{display:grid;place-items:center;border:1px solid #fff6c0;background:#1741b8;color:white;font:bold 13px system-ui;width:48px;height:65px}
+h3,p{margin:0}
+</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="specialty-cards.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="status-content-center.css">
+<div id="screen-game" class="skipbo-game" data-piece-type="skipbo"><header><div>MODEL ONLY • Not real Skip-Bo gameplay</div><button>Help</button><button>Leave</button></header><div id="meld-status-banner">Select card; build or discard.</div><main id="tabletop-area"><div id="castle-table"><section class="castle-panel"><div class="skipbo-players" data-fg-seat-anchor="horizontal"></div><p class="skipbo-instructions">Select a card in your hand, then a build or discard pile.</p><div class="skipbo-table-head"><div class="counted-pile"><span>Draw</span><div class="counted-deck">109</div></div><div class="skipbo-last"><strong>Last played</strong><button class="skipbo-card">3</button><span></span></div><div class="skipbo-builds"></div></div></section></div></main><aside id="card-hand-dock"><section class="castle-panel"><h3>Your hand <span role="status">Play a card or choose a discard.</span></h3><div class="fg-hand-sorts"><button>Sort by value</button></div><div class="castle-row fitted-hand"></div></section></aside></div>
+<script>
+const screen=document.getElementById('screen-game'),roster=document.querySelector('.skipbo-players'),n=+new URLSearchParams(location.search).get('n')||6;
+const names=['Player One','Aunt Clara','Uncle Joseph','Grandpa Sam','Cousin Mia','Nephew Max'];
+function el(parent,tag,cls,txt){const e=document.createElement(tag);e.className=cls||'';e.textContent=txt||'';parent.append(e);return e}
+function card(parent,label){const b=el(parent,'button','skipbo-card',label);b.setAttribute('aria-label','Modeled card '+label);return b;}
+function pile(parent,label,kind,value){const e=el(parent,'div',kind);el(e,'span','',label);card(e,value);return e;}
+for(let i=0;i<n;i++){let s=el(roster,'div','skipbo-seat');s.dataset.fgSeatOrder='ranked';s.style.setProperty('--fg-seat-rank',i);let h=el(s,'div','skipbo-seat-head'),d=el(h,'div','skipbo-seat-decks');for(const label of ['Hand','Stock']){const x=el(d,'div','counted-pile');el(x,'span','',label);el(x,'div','counted-deck',label==='Hand'?'5':'16')};let discards=el(s,'div','skipbo-discards');for(let j=1;j<=4;j++)pile(discards,'Discard '+j,'skipbo-pile',String(j));el(s,'strong','',names[i])}
+for(let j=1;j<=4;j++)pile(document.querySelector('.skipbo-builds'),'Build '+j,'skipbo-pile',String(j));
+for(let j=1;j<=5;j++)card(document.querySelector('.fitted-hand'),String(j));
+const rect=e=>{let r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];},extent=e=>[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight],hit=e=>{let r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return h&&e.contains(h)&&r.x>=0&&r.y>=0&&r.right<=innerWidth+.2&&r.bottom<=innerHeight+.2};
+window.snap=()=>({n,viewport:[innerWidth,innerHeight],screen:extent(screen),area:extent(document.getElementById('tabletop-area')),dock:extent(document.getElementById('card-hand-dock')),dockRect:rect(document.getElementById('card-hand-dock')),tableRect:rect(document.getElementById('tabletop-area')),cards:[...document.querySelectorAll('.skipbo-card,.counted-deck')].map(e=>({r:rect(e),hit:!!hit(e)})),build:[...document.querySelectorAll('.skipbo-builds .skipbo-card')].map(rect),labels:[...document.querySelectorAll('.skipbo-discards .skipbo-pile>span')].map(e=>({text:e.textContent,mark:e.dataset.fgSkipboDiscardIndex||null,r:rect(e)})),caption:document.querySelector('.skipbo-last>span').textContent,style:screen.getAttribute('style')});
+window.longCaption=()=>{document.querySelector('.skipbo-last>span').textContent='Uncle Joseph · Discard 4';document.querySelector('h3 [role="status"]').textContent='Selected card cannot currently build. Choose a discard pile now.'};
+</script><script src="skipbo-fit.js"></script>
