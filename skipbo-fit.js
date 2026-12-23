@@ -7,7 +7,20 @@
   style.textContent=`
     @media(min-width:951px) and (min-height:750px){
       #screen-game#screen-game.skipbo-game .skipbo-players[data-fg-seat-anchor="horizontal"] > .skipbo-seat[data-fg-seat-order]{
+        /* Do not retain an opponent offsetWidth captured before the opening
+           table-fit zoom settles. The current physical roster and its actual
+           column count/gap determine equal tracks from the first render. */
+        --fg-seat-fit:calc((100% - 8px - (var(--fg-seat-columns,1) - 1) * var(--fg-seat-gap,0px)) / var(--fg-seat-columns,1));
         width:var(--fg-seat-fit)!important;flex-basis:var(--fg-seat-fit)!important;
+      }
+      /* A player/action caption changes on every move. Keep its face slot
+         fixed horizontally so the actual Build pile tracks do not wander. */
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last{
+        --fg-skipbo-last-width:calc(var(--piece-width,48px) * var(--table-card-scale,1) * var(--fg-skipbo-fit,1));
+        width:var(--fg-skipbo-last-width)!important;max-width:var(--fg-skipbo-last-width)!important;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > :is(strong,span){
+        max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;
       }
     }
     #screen-game#screen-game.skipbo-game :is(.skipbo-card,.counted-deck){
@@ -19,6 +32,16 @@
     #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last{
       flex:0 0 auto!important;
       min-width:calc(var(--piece-width,48px) * var(--table-card-scale,1) * var(--fg-skipbo-fit,1))!important;
+    }
+    /* Core 360–600px uses fixed 3rem/3.5rem grid columns. At compact
+       landscape the independently zoomed draw face can exceed its grid track,
+       even though the last slot has a min-width. Keep both actual face slots
+       within their tracks, reserving 2 logical px against rounding. */
+    @media(min-width:360px) and (max-width:600px){
+      #screen-game#screen-game.skipbo-game .skipbo-table-head:has(> .skipbo-last){
+        --fg-skipbo-head-card:calc(var(--piece-width,48px) * var(--table-card-scale,1) * var(--fg-skipbo-fit,1) + 2px);
+        grid-template-columns:max(3rem,var(--fg-skipbo-head-card)) max(3.5rem,var(--fg-skipbo-head-card)) minmax(0,1fr)!important;
+      }
     }
     #screen-game#screen-game.skipbo-game .skipbo-discards > .skipbo-pile > span{
       max-width:100%;white-space:normal!important;overflow-wrap:anywhere;text-align:center;
