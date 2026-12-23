@@ -1,0 +1,76 @@
+/* Rig184 separately scoped compact controls/seat layout study.
+   No face, die, word-cell, or board artwork dimensions are changed explicitly. */
+@media(max-width:740px) {
+ #screen-game#screen-game:is([data-piece-type="codenames"],[data-piece-type="yahtzee"])>header {
+   padding:3px 5px!important;gap:3px!important;align-content:center!important
+ }
+ #screen-game#screen-game:is([data-piece-type="codenames"],[data-piece-type="yahtzee"])>header>div {gap:3px!important;flex-wrap:wrap!important}
+ #screen-game#screen-game:is([data-piece-type="codenames"],[data-piece-type="yahtzee"])>header :is(button,select) {
+   min-height:24px!important;padding:3px 4px!important;font-size:11px!important;line-height:1.08!important;max-width:100%;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .fg-table-seat:has(>.at-code-seat) {
+   padding:1px!important;gap:1px!important;align-content:center!important;justify-content:center!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-code-seat {
+   min-width:0!important;width:100%!important;max-width:100%!important;gap:1px!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-code-seat :is(strong,small) {
+   line-height:1.05!important;overflow-wrap:anywhere!important;white-space:normal!important;
+   font-size:clamp(9px,1.65vmin,11px)!important;text-align:center;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side.fg-rail-tools {
+   padding:2px!important;gap:2px!important;line-height:1.08!important;font-size:clamp(10px,1.7vmin,12px)!important;
+   display:grid;align-content:center;justify-items:stretch;min-height:0!important;min-width:0!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side .at-head {
+   min-block-size:0!important;min-height:0!important;padding:0!important;margin:0!important;
+   display:block!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side .at-head h3,
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side .action-prompt {
+   font-size:clamp(10px,1.8vmin,13px)!important;line-height:1.05!important;
+   margin:0!important;overflow-wrap:anywhere!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side :is(p,small) {margin:1px 0!important;line-height:1.08!important;overflow-wrap:anywhere!important;}
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side :is(form,label,.at-controls) {min-width:0!important;max-width:100%!important;gap:2px!important;margin:0!important}
+ #screen-game#screen-game[data-piece-type="codenames"] .at-side :is(input,select,button) {
+   box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;
+   padding:2px!important;margin:0!important;min-height:22px!important;font-size:inherit!important;
+   line-height:1.05!important;overflow-wrap:anywhere!important;white-space:normal!important;
+ }
+ #screen-game#screen-game[data-piece-type="codenames"] .at-agent-counts {gap:2px!important;margin:1px 0!important}
+ #screen-game#screen-game[data-piece-type="codenames"] .at-agent-count {padding:1px!important}
+ #screen-game#screen-game[data-piece-type="codenames"] .at-agent-count strong {font-size:12px!important;line-height:1!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] {
+   --fg-action-dock:clamp(3rem,10dvh,5rem);
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"] #card-hand-dock .stable-card-panel {padding:2px!important;margin:0!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] #card-hand-dock .stable-card-panel>h3 {min-block-size:1.6rem!important;margin:0!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] #card-hand-dock .stable-card-panel p {margin:1px 0!important;line-height:1.12}
+ #screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats {
+   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:1px!important
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats:not(:has(>.y-seat:nth-child(3))) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seat {
+   float:none!important;width:100%!important;height:100%;margin:0!important;padding:1px!important;
+   display:flex!important;min-width:0!important;flex-direction:column;justify-content:center;align-items:center;
+   gap:1px!important;text-align:center;line-height:1.08!important;
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-seat :is(strong,small) {margin:0!important;line-height:1.08!important;overflow-wrap:anywhere}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-paper {padding:2px!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-paper :is(td,th) {padding:1px 2px!important;line-height:1.07!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-paper td button {padding:1px 2px!important;line-height:1.07!important;min-height:14px!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-tray {gap:2px!important;padding:3px!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-tray>.castle-action {margin:0!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-title {padding:2px 3px!important}
+}
+@media(max-width:740px) and (min-width:600px),(max-height:550px) and (orientation:landscape) {
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-layout {
+   grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;grid-template-rows:auto!important;
+   gap:3px!important;align-items:center!important
+ }
+}
+@media(max-height:550px) and (orientation:landscape) {
+ #screen-game#screen-game[data-piece-type="codenames"] .at-code-seat :is(strong,small) {font-size:9px!important;line-height:1.0!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"] .y-seats {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
