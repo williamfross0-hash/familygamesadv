@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<title>Rig200 V21 score paginator trial — synthetic state, not ordinary game</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#124334;color:#fff4de;font:14px/1.15 system-ui;overflow:hidden}#screen-game{display:flex;flex-direction:column;position:relative;width:100vw;height:100dvh;overflow:hidden}#screen-game>header{height:76px;display:flex;align-items:center;justify-content:center;font-size:12px;border-bottom:1px solid #b9ad80;flex:none}#tabletop-area{flex:1;min-height:0;overflow:auto;padding:4px}#castle-table{height:100%;min-height:0}.at-table,.at-layout,.at-stage{height:100%;min-height:0}button:disabled{opacity:1}button{font:inherit}.y-layout{min-height:0}h3,p{margin:2px}#turn-status-text{font-weight:bold}#card-hand-dock{padding:4px}</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="yahtzee.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link rel="stylesheet" href="display-fit.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+<link rel="stylesheet" href="yahtzee-compact-v11.css"><!-- candidate link --><link rel="stylesheet" href="status-turn-hotfix.css">
+</head><body><div id="screen-game"><header>ISOLATED exact public render callbacks / synthetic state</header><main id="tabletop-area"><div id="castle-table"></div></main><div id="card-hand-dock"><div id="turn-status-text"></div></div></div>
+<script>
+const $=id=>document.getElementById(id),screen=$('screen-game'),defaultPet='poke-smiley',myPlayerId='local',dlg={open:false},wallet={stillMascot:true},isHost=false,isHostDisconnected=false;
+let gameState={status:'playing',mode:'codenames',players:[],turnIndex:0,code:'rig184'},registrations={};const familyTurnGuides={},familyStrategySets=[['basic','','','brown','#f3e3c3','#34271c']];
+window.familyStrategySets=familyStrategySets;function registerBoardShop(c){return ()=>c.themes[0]}function registerTable(m,c){registrations[m]=c}function paintCartoonBoard(){return false}function fgZeros(){return gameState.players.map(()=>0)}function fgFinish(){}const actions=[];function sendAction(a){actions.push(a)}function applyFamilyAction(){}function broadcastState(){}function scheduleBotIfNeeded(){}
+const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el};
+function cardElement(p,tag,value,cls){const e=node(tag,value,cls);p.append(e);return e}function cardPanel(p,title){const el=cardElement(p,'section','','castle-panel');cardElement(el,'h3',title);return el}
+const FGBoardRoll={view:()=>({pending:false,arm(){}})},FGDice={duration:500,overlay(){}};
+const equipped=new URLSearchParams(location.search).get('pet')==='paid'?'penguin':defaultPet;const myPets=()=>[equipped],displayedPets=x=>x,mascotName=()=> 'Smiley',visitPose=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)',bindMascotDrag=()=>{};
+function paintMascot(el,pet){if(el.dataset.pet===pet)return;el.dataset.pet=pet;const img=node('img');img.alt='';img.src=pet==='penguin'?'mascot-art/motion/penguin.webp':'poke-smiley.webp';el.replaceChildren(img)}
+</script><script src="game-drag.js"></script><script src="shared-board.js"></script><script src="atelier.js"></script><script src="atelier-codenames.js"></script><script src="yahtzee.js"></script><script src="rig185-mascot-slice.js"></script>
+<script>
+const p=new URLSearchParams(location.search),mode=p.get('mode'),count=+p.get('count'),scale=+p.get('scale')||1;
+screen.dataset.pieceType=mode;gameState.mode=mode;
+if(scale!==1){screen.dataset.fgDisplayFit='';screen.style.setProperty('--fg-display-scale',String(scale))}
+const names=['Rig196 Number','Aunt Clara (Bot)','Uncle Joe (Bot)','Cousin Leo (Bot)','Grandma Mae (Bot)','Grandpa Sam (Bot)','Niece Mia (Bot)','Nephew Max (Bot)'];
+gameState.players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:'local',name:names[i],connected:true,isBot:!!i}));
+let seed=181;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const root=mode==='codenames'?$('card-hand-dock'):$('castle-table'),g={public:null};registrations[mode].start(g);
+if(mode==='codenames')gameState.turnIndex=0;const scorePhase=mode==='yahtzee'&&p.get('phase')==='score';if(scorePhase){Object.assign(g.public,{dice:[2,2,3,5,6],rolls:1,throwId:1,rollActor:0,rollPhase:'Roll or score',held:[true,false,false,false,false]});}
+const view={id:1,turn:1,phase:mode==='codenames'?'Give a clue':'Roll or score',table:g.public,choices:mode==='codenames'?[{label:'Use suggested clue · garden 2'}]:[{label:'Roll five dice',target:'roll'}],intel:g.key};
+if(scorePhase){view.choices=[];registrations[mode].moves(g,0,null,(label,fn,priority,payload,target)=>view.choices.push({label,target}));}
+registrations[mode].render(root,gameState.players[0],view);
+// Recreate the real-menu shared sorter wrapper observed after first roll.
+// It is unrelated to indexed dice moves; fixture intentionally includes the extra
+// element in BOTH arms to falsify earlier isolated false positives.
+if(scorePhase){
+ const sort=node('div');sort.setAttribute('role','group');sort.setAttribute('aria-label','Sort your hand');
+ for(const label of ['Group sort','Run sort']){const q=node('button',label,'castle-action');q.style.cssText='display:block;margin-bottom:4px;min-height:36px';sort.append(q)}
+ const tray=root.querySelector('.y-tray');tray.insertBefore(sort,tray.querySelector('.y-rack'));
+}
+const local=screen.querySelector(mode==='codenames'?'.fg-table-seat[data-local-seat]':'.y-seat[data-y-local]');
+local.classList.add('studio-seat');local.dataset.seatPets='1';local.style.setProperty('--seat-pet-count','1');
+const b=cardElement(local,'span','','studio-pet');b.dataset.localPet='';b.dataset.team=equipped;b.dataset.count='1';b.dataset.motion='still';paintMascot(cardElement(b,'span','','seat-portrait'),equipped);
+
+if(p.get('shell')==='live-model'){
+ const z=innerWidth===320||innerWidth===568?.4:innerWidth===390?.6859375:innerWidth===651?.6484375:innerWidth===700?.690625:1;
+ screen.style.setProperty('--layout-zoom',String(z));
+ const style=document.createElement('style');style.textContent='#screen-game[data-piece-type="yahtzee"] #castle-table{zoom:var(--layout-zoom);height:auto;flex:0 0 auto} #screen-game[data-piece-type="yahtzee"] #card-hand-dock .castle-panel{zoom:var(--layout-zoom)}';
+ document.head.prepend(style);
+ screen.querySelector('header').style.height=(innerHeight<=400?88:innerWidth<=412?115:92)+'px';
+ // Measured live application moves the secondary panel to the separate action dock.
+ const dock=$('card-hand-dock'); const extra=$('castle-table').querySelector(':scope>.castle-panel:not(.y-game)');
+ if(extra){const h=extra.querySelector('h3'),prompt=cardElement(h,'span',scorePhase?'Roll or score · Choose an available move.':'Roll five dice','action-prompt');prompt.setAttribute('role','status');prompt.setAttribute('aria-live','polite');prompt.setAttribute('aria-atomic','true');extra.querySelector('p').textContent='Tap Roll five dice. Select dice, then use Hold selected or Release selected. Roll the others again or score immediately. You may roll up to three times per turn.';dock.replaceChildren(extra);}
+ const dh=innerWidth===320||innerWidth===568?24:innerWidth===390?80:innerWidth===651?70:74;
+ const dhStyle=document.createElement('style');dhStyle.textContent='#screen-game[data-piece-type=yahtzee] #card-hand-dock{max-height:'+dh+'px;flex:0 0 auto;overflow:auto}';document.head.prepend(dhStyle);dock.setAttribute('style','');
+
+}
+syncLocalMascots();
+window.snap=()=>{const r=e=>e?Object.values(e.getBoundingClientRect().toJSON()).slice(0,4):null, rect=e=>e?[e.getBoundingClientRect().x,e.getBoundingClientRect().y,e.getBoundingClientRect().width,e.getBoundingClientRect().height]:null;
+const list=[...screen.querySelectorAll(mode==='codenames'?'.fg-table-seat':'.y-seat')];return {seats:list.map(e=>({rect:rect(e),local:e===local,text:[...e.querySelectorAll('strong,small')].map(n=>({text:n.textContent,rect:rect(n),ink:[...(()=>{const x=document.createRange();x.selectNodeContents(n);return x.getClientRects()})()].map(n=>[n.x,n.y,n.width,n.height])})),scroll:[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight],background:getComputedStyle(e).backgroundColor})),float:rect(document.querySelector('.fg-local-mascot')),placeholder:rect(local.querySelector('.seat-portrait')),placeholderBadge:rect(local.querySelector('.studio-pet')),header:rect(screen.querySelector('header')),dockRect:rect($('card-hand-dock')),dockHTML:$('card-hand-dock').innerHTML,scoreRows:[...screen.querySelectorAll(".y-paper tbody tr")].map((e,i)=>({index:i,label:e.cells[0].textContent,hidden:e.hidden,rect:rect(e)})),pieces:[...screen.querySelectorAll(mode==='codenames'?'.at-word':'.y-die')].map(rect),table:rect(screen.querySelector(mode==='codenames'?'.at-words':'.y-paper')),controls:[...screen.querySelectorAll(mode==='codenames'?'.at-side button,.at-side input,.at-side select':'.y-tray button,.y-paper button,.y-paper select')].filter(e=>e.getClientRects().length&&!e.disabled).map(e=>({text:e.textContent||e.getAttribute('aria-label'),r:rect(e),hit:(()=>{const q=e.getBoundingClientRect(),n=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return (n===e||e.contains(n))&&q.x>=0&&q.y>=0&&q.right<=innerWidth+.5&&q.bottom<=innerHeight+.5})()})),layout:[...screen.querySelectorAll('.fg-board-table,.fg-board-field,.fg-table-seats,.at-side,.y-game,.y-layout,.y-tray,.y-paper,#castle-table>.castle-panel')].map(e=>({cls:e.className,r:rect(e),scroll:[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]})),scrolls:[...root.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return /auto|scroll/.test(c.overflowX+c.overflowY)&&(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)&&e.getBoundingClientRect().width>0}).map(e=>({class:e.className,client:[e.clientWidth,e.clientHeight],scroll:[e.scrollWidth,e.scrollHeight]})),area:[$('tabletop-area').clientWidth,$('tabletop-area').scrollWidth,$('tabletop-area').clientHeight,$('tabletop-area').scrollHeight],dock:[$('card-hand-dock').clientWidth,$('card-hand-dock').scrollWidth,$('card-hand-dock').clientHeight,$('card-hand-dock').scrollHeight],top:[root.clientWidth,root.scrollWidth,root.clientHeight,root.scrollHeight],screen:[screen.clientWidth,screen.scrollWidth,screen.clientHeight,screen.scrollHeight]}}
+</script><!-- pager link --></body></html>
+
