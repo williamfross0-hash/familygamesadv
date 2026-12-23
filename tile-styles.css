@@ -129,6 +129,13 @@ body:is([data-tile-motion="illustrated"],[data-tile-motion="static-gradient"]) .
  /* The six-tile observed viewport used only 87 physical px of its
     176px dock. Size by rack count, not by the result of the fit itself:
     reserve extra complete rows before rendering a larger hand. */
+ /* Seven/eight pieces can add a Draw/Pass action row. Actual human
+    seven-piece 320px hand exceeded the otherwise useful dock by 2px.
+    Reserve six independent physical px without changing the six-piece
+    initial/bot hand allocation; larger existing bands still win. */
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(7)){
+   --fg-dock-height:clamp(118px,calc(20dvh + 6px),134px)!important;
+ }
  #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9)){
    --fg-dock-height:clamp(136px,24dvh,152px)!important;
  }
