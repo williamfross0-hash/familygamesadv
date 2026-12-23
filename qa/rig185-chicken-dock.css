@@ -1,0 +1,16 @@
+/* Preserve the already verified common native tile unit. Reserve real dock
+   space instead of allowing nested overflow at the targeted narrow widths.
+   No change to larger rack-count bands or other game families. */
+@media(max-width:340px) and (orientation:portrait){
+ #screen-game[data-rig-reserve][data-rig-refined][data-rig-equal][data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #card-hand-dock:not([hidden]){
+  flex:0 0 136px!important;height:136px!important;min-height:136px!important;max-height:136px!important;
+ }
+ #screen-game[data-rig-reserve][data-rig-refined][data-rig-equal][data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(13))) #card-hand-dock:not([hidden]){
+  flex:0 0 164px!important;height:164px!important;min-height:164px!important;max-height:164px!important;
+ }
+}
+@media(min-width:341px) and (max-width:359px) and (orientation:portrait){
+ #screen-game[data-rig-reserve][data-rig-refined][data-rig-equal][data-piece-type="chickenfoot"]:has(.domino-seats[data-seat-count="5"]):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(13))) #card-hand-dock:not([hidden]){
+  flex:0 0 172px!important;height:172px!important;min-height:172px!important;max-height:172px!important;
+ }
+}
