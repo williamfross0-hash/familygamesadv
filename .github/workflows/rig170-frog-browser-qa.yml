@@ -1,4 +1,4 @@
-name: Rig172 Frog native Firefox and X11 capture QA
+name: Rig172 Frog poster-first repair candidate QA (unmerged)
 on:
   push:
     branches: [rig170-frog-browser-qa]
@@ -14,6 +14,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             frog-rig169-equipped-preview.html
+            frog-rig172-poster-first-preview.html
             frog-rig169-preview-living.js
             frog-rig169-preview-studio.js
             living-actions/native/frog-repairs-rig166
@@ -21,6 +22,8 @@ jobs:
             qa/rig170-frog-final.cjs
             qa/rig171-frog-native-desktop.cjs
             qa/rig172-frog-firefox-native.cjs
+            qa/rig172-frog-poster-first-firefox.cjs
+            qa/rig172-frog-poster-first-chromium.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -29,6 +32,9 @@ jobs:
         run: |
           set -eux
           test "$(git hash-object frog-rig169-equipped-preview.html)" = ebbd7bafd1237ede283886e3a41eca668c07c904
+          test "$(git hash-object frog-rig172-poster-first-preview.html)" = 804b54a421c8ea10b6fe7d1460d036744ccc2a28
+          test "$(git hash-object qa/rig172-frog-poster-first-firefox.cjs)" = 8c6446c274814e102a8994550d437ac5d892f1c6
+          test "$(git hash-object qa/rig172-frog-poster-first-chromium.cjs)" = 97cf34f2d2aae8f856fefa107dc5b204832b6690
           test "$(git hash-object frog-rig169-preview-living.js)" = 9e9cdaeea57b266ccbd80b266ada12b1bc3e7919
           test "$(git hash-object frog-rig169-preview-studio.js)" = fa9059b5b583e17d4be104f41d7d8dc3502f0143
           test "$(git hash-object living-actions/native/frog-repairs-rig166/frog-6-game-still.webp)" = dcdc9a617bee3ce4c7173820439d7eb4214517e6
@@ -44,7 +50,7 @@ jobs:
       - name: Install Firefox and native lossless X11 capture in disposable runner
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install --with-deps firefox
+          npx playwright install --with-deps firefox chromium
           sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd ffmpeg
       - name: Run isolated actual Firefox fixture and native X11 capture
         run: |
@@ -58,11 +64,11 @@ jobs:
           mkdir -p frog-qa-evidence
           export RIG171_XSETTINGS_FILE="$XDG_CONFIG_HOME/xsettingsd.conf"
           printf 'Gtk/EnableAnimations 1\n' > "$RIG171_XSETTINGS_FILE"
-          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; node qa/rig172-frog-firefox-native.cjs'
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; status=0; node qa/rig172-frog-poster-first-firefox.cjs || status=1; node qa/rig172-frog-poster-first-chromium.cjs || status=1; exit $status'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig172-Frog-Firefox-X11-evidence
+          name: Rig172-Frog-poster-first-candidate-evidence
           path: frog-qa-evidence/
           retention-days: 14
           if-no-files-found: warn
