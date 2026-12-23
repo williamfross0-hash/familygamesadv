@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<title>Rig175 isolated cash layout QA — not a game</title>
+<link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="monopoly.css"><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link id="candidate" rel="stylesheet" href="status-content-center.css"><link id="baseline" rel="stylesheet" href="status-cash-baseline.css" disabled>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#124334;color:#fff4de;font:14px/1.15 system-ui;overflow:hidden}
+#screen-game{position:relative;width:100vw;height:100dvh;overflow:hidden}
+#screen-game>header{height:76px;display:flex;align-items:center;justify-content:center;font-size:12px;border-bottom:1px solid #b9ad80}
+#screen-game .estate-stage{height:100%;min-height:0;container-type:size}
+#screen-game .estate-board{background:#cec29e;--estate-dark:#664f42;--estate-light:#f5e8bf}
+.estate-token{background:#c97033;color:#fff;display:inline-grid;place-items:center;border-radius:100%}
+.probe-hint{color:#53391c;font:700 14px Georgia;grid-area:2/2/-2/-2;place-self:center}
+.fg-local-mascot{background:#f8d568;border-radius:50%;color:#342800;font:bold 28px/1 system-ui;display:grid;place-items:center}
+.studio-pet>.seat-portrait{background:#f8d568;border-radius:50%;color:#342800;display:grid;place-items:center}
+#card-hand-dock{background:#1b3c30}
+</style></head><body>
+<div id="screen-game"><header>ISOLATED synthetic cash status table — no actual game</header><main id="tabletop-area"><div id="castle-table"></div></main><div id="card-hand-dock" hidden></div></div>
+<script src="shared-board.js"></script><script>
+const $=id=>document.getElementById(id),screen=$('screen-game');
+let gameState={status:'playing',mode:'life',players:[],turnIndex:0,code:'isolated-a'},myPlayerId='local';
+const isHost=false,defaultPet='poke-smiley',dlg={open:false},wallet={stillMascot:true};let activePet='poke-smiley';
+const myPets=()=>[activePet],displayedPets=x=>x;
+const node=(tag,text,cls)=>{let el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
+const paintMascot=(el,pet)=>{el.dataset.pet=pet;el.textContent='☺'};
+const mascotName=()=> 'Synthetic portrait';
+const visitPose=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+const bindMascotDrag=()=>{}; // native game-core drag helper not part of this isolated source; keyboard + reset use exact source slice
+function fixture(mode,count,late,baseline,room){
+ $('candidate').disabled=baseline;$('baseline').disabled=!baseline;
+ gameState.mode=mode;gameState.code=room||'isolated-a';screen.dataset.pieceType=mode;
+ gameState.players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:'local',name:i?(i===1?'Aunt Clara (Bot)':'Bot '+i):'Player1'}));
+ const root=$('castle-table');root.replaceChildren();
+ const main=node('div','','estate-game '+(mode==='life'?'life-game':'')),layout=node('div','','estate-layout'),stage=node('div','','estate-stage'),board=node('div','','estate-board '+(mode==='life'?'life-board':''));root.append(main);main.append(layout);layout.append(stage);stage.append(board);
+ board.append(node('span',mode+' fixture board','probe-hint'));
+ const bal=Array.from({length:count},(_,i)=>mode==='life'?(late?242000+i*7000:100000+i*25000):1380+i*100);
+ const detail=i=>mode==='life'?(late?'32 · Work $25k · Home · Partner · Child · Retired':'4 · Work $25k'):(i?'Park Place':'Cedar St');
+ FGBoardTable.surround(stage,board,gameState.players,0,0,el=>el.append(node('i','◆','estate-token')),bal,mode==='life'?[100000,50000,20000,10000,5000,1000,500,100,50,20,10,5,1]:[500,100,50,20,10,5,1],{detail});
+ const local=screen.querySelector('.fg-table-seat[data-local-seat]');local.classList.add('studio-seat');local.dataset.seatPets='1';local.style.setProperty('--seat-pet-count','1');const b=node('span','','studio-pet');b.dataset.localPet='';b.dataset.team=activePet;b.dataset.count='1';b.dataset.motion='still';const p=node('span','','seat-portrait');paintMascot(p,activePet);b.append(p);local.append(b);
+ if(typeof syncLocalMascots==='function')syncLocalMascots();
+}
+window.fixture=fixture;
+</script><script src="status-cash-mascot-slice.js"></script><script src="status-drag.js"></script><script>fixture('life',2,true,false);</script></body></html>
