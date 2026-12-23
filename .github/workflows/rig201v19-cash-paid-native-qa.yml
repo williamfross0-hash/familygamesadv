@@ -1,0 +1,123 @@
+name: Rig201 Cash V19 one-paid-pet corrected native diagnostic HOLD
+on:
+  push:
+    branches: [rig201v19-cash-paid-native-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [shell]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            status-turn-hotfix.css
+            yahtzee-compact-v14.css
+            rig201v19-cash-paid-shell.html
+            rig201v19-cash-v19-paid.css
+            rig201v19-monopoly-v19-paid.js
+            rig201v19-cash-action-sheet-v19-paid.js
+            qa/rig201v19-cash-paid-shell.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
+          test "$(git hash-object cash-status-compact.css)" = 7c8e9fb220a5285c5818c7bedd6046f963727311
+          test "$(git hash-object cash-action-sheet.js)" = 04fa9e450222bbcbaeeb01092c5daf2953319bae
+          test "$(git hash-object life.js)" = 47a66d5c027385cfebedb77a829e9860f8e14574
+          test "$(git hash-object monopoly.js)" = ad2edd12da41953619a72ce2afc83abd29e5abad
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object mascot-art/animals/penguin.webp)" = d0bbabfb8274374782cf6cd21dbb661406d67fc0
+          test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          const slice=s.slice(a,b).replace("    const badge=table.id==='screen-game'?localBadge():null;", "    let badge=table.id==='screen-game'?localBadge():null;").replace("    const seated=badge?[...badge.children]:[],pets=", "    let seated=badge?[...badge.children]:[],pets=").replace("    const seatRect=seated[0]?.getBoundingClientRect()", `    if(table.id==='screen-game'){
+          const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
+          const portrait=matchMedia('(max-width:359px) and (orientation:portrait)').matches;
+          const landscape=matchMedia('(max-width:700px) and (max-height:350px) and (orientation:landscape)').matches;
+          const medium=matchMedia('(min-width:651px) and (max-width:1100px) and (min-height:551px)').matches;
+          const eligible=(portrait||landscape||medium)&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=(portrait?5:7)&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
+          let anchor;
+          if(eligible&&rail&&dock){
+            const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect(),b=table.querySelector('.estate-board')?.getBoundingClientRect(),h=table.querySelector('header')?.getBoundingClientRect();
+            const blockers=[d,b,h,...[...table.querySelectorAll('.estate-die,.fg-rail-tools,.fg-table-seat')].map(e=>e.getBoundingClientRect())].filter(x=>x?.width&&x.height);
+            const intersects=(x,y,o)=>x<o.right&&x+size>o.left&&y<o.bottom&&y+size>o.top;
+            const local=table.querySelector('.fg-table-seat[data-local-seat]')?.getBoundingClientRect();
+            const positions=portrait?[[r.left+4,r.top+1],[r.left+4,d.top-size-4],[r.right-size-4,d.top-size-4]]:[[r.left-2,r.top-2],[r.left+4,r.top+4],[r.right-size-4,r.top+4],[r.left+4,r.top+size+8],[r.left+4,d.top-size-4],[r.right-size-4,d.top-size-4],[r.left+4,r.bottom-size-4]];
+            if(local){const distance=([x,y])=>Math.hypot(x+size/2-local.left-local.width/2,y+size/2-local.top-local.height/2);positions.sort((a,b)=>distance(a)-distance(b));}
+            for(const [x,y] of positions){if(x>=0&&y>=0&&x+size<=innerWidth&&y+size<=innerHeight&&r.width>=size&&!blockers.some(o=>intersects(x,y,o))){anchor=[x,y];break}}
+          }
+          if(anchor&&medium&&table.dataset.pieceType==='monopoly'){
+            // Measure the original bill track without the candidate reflow marker,
+            // retaining its exact baseline width and padding rather than rescaling art.
+            delete table.dataset.fgPaidCashAnchor;
+            const tray=table.querySelector('.fg-table-seat[data-local-seat]>.fg-bill-tray');
+            if(tray){const c=getComputedStyle(tray),z=tray.getBoundingClientRect();table.style.setProperty('--fg-paid-cash-bill-width',z.width+'px');table.style.setProperty('--fg-paid-cash-bill-padding',c.padding);
+            for(const stack of tray.querySelectorAll('.fg-bill-stack')){const b=stack.getBoundingClientRect();stack.style.setProperty('--fg-paid-cash-stack-w',b.width+'px');stack.style.setProperty('--fg-paid-cash-stack-h',b.height+'px');}
+            }
+          }
+          if(anchor){table.style.setProperty('--fg-paid-anchor-x',anchor[0]+'px');table.style.setProperty('--fg-paid-anchor-y',anchor[1]+'px');table.style.setProperty('--fg-paid-anchor-size',size+'px');table.dataset.fgPaidCashAnchor='';}
+          else{delete table.dataset.fgPaidCashAnchor;for(const k of ['x','y','size'])table.style.removeProperty('--fg-paid-anchor-'+k);}
+          }
+          if(table.id==='screen-game'){badge=localBadge();seated=badge?[...badge.children]:[];}
+          const seatRect=seated[0]?.getBoundingClientRect()`);
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          fs.writeFileSync('rig201v19-mascot-candidate.js',slice);
+          NODE
+          cp rig201v19-cash-paid-shell.html rig201v19-cash-paid-shell-baseline.html
+          sed -e 's@href="cash-status-compact.css?v=9"@href="rig201v19-cash-v19-paid.css"@' -e 's@src="monopoly.js"@src="rig201v19-monopoly-v19-paid.js"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig201v19-mascot-candidate.js"@' -e 's@src="cash-action-sheet.js"@src="rig201v19-cash-action-sheet-v19-paid.js"@' rig201v19-cash-paid-shell.html > rig201v19-cash-paid-shell-candidate.html
+      - name: Native chromium diagnostic
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig201v19-cash-paid-shell-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig201v19-cash-paid-shell.cjs ${{ matrix.study }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig201-Cash-V19-Paid-Shell-${{ matrix.study }}-Native-HOLD
+          path: rig201v19-cash-paid-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn
