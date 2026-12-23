@@ -168,5 +168,6 @@ require('./chicken-foot-safe-floor.cjs');
 require('./chicken-foot-portrait.cjs');
 require('./estate-picker-compact.cjs');
 require('./estate-action-rail.cjs');
+require('./chutes-compact.cjs');
 require('./sevens-whist-responsive.cjs');
 require('./scrabble-physical-tiles.cjs');
