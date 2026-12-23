@@ -162,6 +162,7 @@ require('./chicken-foot-fit.cjs');
 require('./chicken-foot-safe-floor.cjs');
 require('./chicken-foot-portrait.cjs');
 require('./chicken-foot-first-paint.cjs');
+require('./chicken-foot-flight.cjs');
 require('./estate-picker-compact.cjs');
 
 require('./status-content-center.cjs');
