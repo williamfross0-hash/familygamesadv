@@ -242,45 +242,53 @@
    Keep board and seat tracks intact; constrain only the dock's own layout.
    No new art, zoom of board, token, mascot or status-box dimensions. */
 @media (max-width:359px) and (orientation:portrait), (max-width:700px) and (max-height:350px) and (orientation:landscape) {
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock:not([hidden]) {
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock:not([hidden]) {
    display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;justify-content:center!important;
    padding:1px!important;gap:0!important;scrollbar-gutter:auto!important;min-width:0!important;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel {
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel {
    box-sizing:border-box;zoom:1!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(44px,1fr)!important;
    grid-template-rows:minmax(0,auto)!important;align-items:center!important;align-content:center!important;
    justify-content:stretch!important;column-gap:3px!important;row-gap:0!important;
    min-width:0!important;max-width:100%!important;width:100%!important;min-height:0!important;max-height:none!important;height:auto!important;
    padding:0!important;margin:0!important;overflow:visible!important;border:0!important;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel>h3 {
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel>h3 {
    grid-column:1!important;grid-row:1!important;
    box-sizing:border-box;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;height:auto!important;
    font-size:clamp(11px,1.9vmin,13px)!important;line-height:1.05!important;
    overflow:visible!important;overflow-wrap:anywhere;white-space:normal!important;margin:0!important;padding:0!important;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel>h3>.action-prompt {
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel>h3>.action-prompt {
    min-height:0!important;height:auto!important;line-height:1.05!important;margin:0!important;padding:0!important;white-space:normal!important;
    font-size:clamp(11px,1.9vmin,13px)!important;overflow-wrap:anywhere;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel>.estate-actions {
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel>.estate-actions {
    grid-column:2!important;grid-row:1!important;display:flex!important;flex-wrap:wrap!important;
    align-items:center!important;align-content:center!important;justify-content:center!important;
    box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
    min-height:0!important;max-height:none!important;height:auto!important;overflow:visible!important;gap:1px!important;margin:0!important;padding:0!important;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel>.estate-actions>button:only-child {
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel>.estate-actions>button:only-child {
    box-sizing:border-box;min-height:calc(44px / var(--fg-display-scale,1))!important;min-width:min(44px,100%)!important;
    width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;line-height:1.1!important;padding:2px 3px!important;
    white-space:normal!important;overflow-wrap:anywhere;
  }
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel>.dock-details:empty {display:none!important}
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-side){display:grid!important}
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-side)>.fg-cash-sheet-side{grid-column:1!important;grid-row:1!important;align-self:center!important;}
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-trigger-row):not(:has(.fg-cash-sheet-side,h3))>.estate-actions{grid-column:1/-1!important}
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #card-hand-dock>.stable-card-panel>.fg-cash-sheet-trigger-row{grid-column:2!important;grid-row:1!important;align-self:center!important}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel>.dock-details:empty {display:none!important}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-side){display:grid!important}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-side)>.fg-cash-sheet-side{grid-column:1!important;grid-row:1!important;align-self:center!important;}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-trigger-row):not(:has(.fg-cash-sheet-side,h3))>.estate-actions{grid-column:1/-1!important}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel>.fg-cash-sheet-trigger-row{grid-column:2!important;grid-row:1!important;align-self:center!important}
  /* The original grouped heading lives as an accessible dialog title.
     The actual standalone banner is not a grid child of the dock. */
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #meld-status-banner:has(>#turn-status-text){min-height:0!important;height:auto!important;padding-block:0!important;}
- #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table) #meld-status-banner #turn-status-text{font-size:12px!important;line-height:1.05!important;white-space:normal!important;overflow-wrap:anywhere;}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #meld-status-banner:has(>#turn-status-text){min-height:0!important;height:auto!important;padding-block:0!important;}
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(#card-hand-dock>.stable-card-panel):has(.fg-board-table):not(:has(.estate-picker)) #meld-status-banner #turn-status-text{font-size:12px!important;line-height:1.05!important;white-space:normal!important;overflow-wrap:anywhere;}
+}
+
+/* Rig196 V10b: preserve original piece-picker dock hiding, reserve the
+   physical transaction opener's two-line width in short landscape. */
+@media(max-width:700px) and (max-height:350px) and (orientation:landscape){
+ #screen-game#screen-game:is([data-piece-type="monopoly"],[data-piece-type="life"]):has(.fg-board-table):not(:has(.estate-picker)) #card-hand-dock>.stable-card-panel:has(.fg-cash-sheet-side){
+   grid-template-columns:minmax(0,1fr) minmax(80px,1fr)!important;
+ }
 }
