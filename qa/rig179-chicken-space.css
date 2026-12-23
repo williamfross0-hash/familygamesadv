@@ -1,0 +1,35 @@
+/* Isolated refinement of common physical art: allocate real independent
+   empty space rather than reduce the common unit or hide active actions. */
+@media(max-width:340px) and (orientation:portrait){
+ #screen-game[data-rig-refined][data-rig-equal][data-piece-type="chickenfoot"]:has(.domino-seats[data-seat-count="5"]){
+  --fg-dock-height:clamp(174px,calc(24dvh + 40px),190px)!important;
+ }
+}
+@media(min-width:360px) and (max-width:475px) and (orientation:portrait){
+ #screen-game[data-rig-refined][data-rig-equal][data-piece-type="chickenfoot"]:has(.domino-seats[data-seat-count="2"]){
+  --fg-dock-height:calc(31dvh + 4px)!important;
+ }
+}
+@media(min-height:600px){
+ #screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"]:not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(3))){
+  --fg-dock-height:clamp(108px,14dvh,162px)!important;
+ }
+}
+#screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"] #castle-table{
+ min-height:0!important;flex:1 1 0!important;height:100%!important;
+}
+#screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"] #castle-table>.fg-domino-table{
+ flex:1 1 0!important;min-height:0!important;height:100%!important;max-height:100%!important;
+}
+#screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"] #castle-table>.fg-domino-table>.chicken-branches{
+ flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:100%!important;
+}
+#screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"] #castle-table>.fg-domino-table>:is(h3,.domino-seats,.extra-board,p){
+ flex:none!important;
+}
+@media(max-width:950px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"] #castle-table>.fg-domino-table:has(>.chicken-branches){
+  grid-template-rows:auto auto minmax(0,1fr) auto!important;
+ }
+ #screen-game[data-rig-refined][data-rig-equal][data-rig-long][data-piece-type="chickenfoot"] #castle-table>.fg-domino-table>.chicken-branches{height:100%!important}
+}

@@ -1,0 +1,43 @@
+/* Only long trees in compact landscape. Separate the panning viewport from
+   the unchanged public boneyard and score. Never resize or hide domino art. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table:has(>.chicken-branches){
+  display:grid!important;
+  grid-template-areas:"title title" "roster roster" "chain chain" "yard score"!important;
+  grid-template-columns:max-content minmax(0,1fr)!important;
+  grid-template-rows:auto auto minmax(0,1fr) auto!important;
+  grid-auto-rows:0!important;align-items:center!important;align-content:stretch!important;
+  gap:2px!important;padding:3px!important;position:relative;
+ }
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>h3{grid-area:title!important;min-width:0!important;margin:0!important}
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.domino-seats{grid-area:roster!important;min-width:0!important;margin:0!important}
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.chicken-branches{
+  grid-area:chain!important;align-self:stretch!important;justify-self:stretch!important;
+  width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;min-width:0!important;
+  margin:0!important;overflow:auto!important;contain:layout paint!important;isolation:isolate!important;
+ }
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.extra-board{grid-area:yard!important;position:static!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;gap:0!important;align-self:center!important;justify-self:start!important}
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.extra-board .chicken-boneyard{margin:0!important;padding:0!important;min-width:0!important;min-height:0!important;gap:3px!important;white-space:nowrap!important;font-size:11px!important}
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>p{
+  grid-area:score!important;position:static!important;align-self:center!important;justify-self:stretch!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:0!important;font-size:11px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important;
+ }
+}
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.chicken-branches{
+  grid-row:3/4!important;grid-column:1/-1!important;position:relative!important;inset:auto!important;transform:none!important;
+  box-sizing:border-box!important;padding:0!important;margin:0!important;min-height:0!important;max-width:100%!important;align-self:stretch!important;justify-self:stretch!important;
+ }
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>:is(.extra-board,p){
+  grid-row:4/5!important;inset:auto!important;transform:none!important;z-index:2!important;
+ }
+}
+
+/* V3: anchor the scroller to its dedicated grid area; keep panning inside. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.chicken-branches{
+  position:absolute!important;inset:0!important;grid-area:3 / 1 / 4 / -1!important;
+  width:100%!important;height:100%!important;overflow-anchor:none!important;
+ }
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table{overflow-anchor:none!important;overflow:clip!important}
+}
