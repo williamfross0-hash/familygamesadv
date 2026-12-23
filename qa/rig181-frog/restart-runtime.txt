@@ -1,0 +1,174 @@
+// QA-only isolated Frog candidate: a fresh resource identity per activation
+// eliminates reuse of the browser's prior cached animated image timeline.
+// Cache immutable bytes, not decoded animated images. No runtime frame JS.
+const frogClipBytes=new Map(), frogPlayback=new WeakMap(), frogPosterCache=new Map();
+// QA-only in-memory causal stage timing; no fetch/report per stage.
+const frogQaTrace=(img,stage,route)=>{const a=window.__frogQaRestartTiming||(window.__frogQaRestartTiming=[]);a.push({id:img.closest('[data-qa-card]')?.dataset.qaCard,mode:img.dataset.livingTempo,stage,route,t:performance.now(),wall:Date.now(),variant:new URLSearchParams(location.search).get('restartVariant')||'two'});if(a.length>500)a.splice(0,a.length-500);
+ if(new URLSearchParams(location.search).get('qa')==='rig181-runtime'){
+  const card=img.closest('[data-qa-card]');
+  if(card&&['dwell-start','assign-fresh','native-image-load','dwell-cancelled'].includes(stage)){
+   if(stage==='dwell-start')card.dataset.qaNativeGeneration=String(1-(Number(card.dataset.qaNativeGeneration)||0));
+   card.dataset.qaNativeStage=stage;
+  }
+ }
+};
+function frogNativeEnabled(img){
+ return img.isConnected&&img.dataset.motionVisible==='true'&&!document.hidden&&!reduced.matches&&img.dataset.nativeFailed!=='true';
+}
+function frogBytes(src){
+ let work=frogClipBytes.get(src);
+ if(!work){
+  work=fetch(src,{credentials:'omit',cache:'force-cache',redirect:'error'})
+   .then(r=>{if(!r.ok||!/^image\/webp(?:;|$)/i.test(r.headers.get('content-type')||''))throw Error('Invalid Frog native response');return r.blob()})
+   .catch(e=>{frogClipBytes.delete(src);throw e});
+  frogClipBytes.set(src,work);
+ }
+ return work;
+}
+// Prewarm the alternate exact size when this native card is already visible.
+ // This is bytes + static poster only; no animated image is created or decoded,
+ // no decoder timeline can advance offscreen. Cache keys are bounded canonical
+ // Frog 6/7 routes and stale/hidden cards bail out.
+function frogPrewarmAlternate(img,state,epoch){
+ if(state.epoch!==epoch||!frogNativeEnabled(img)||!state.active)return;
+ const mode=img.dataset.frogRasterMode,size=Number(img.dataset.frogRasterSize);
+ const pairs={game:{64:35,112:56,128:70,224:112,256:96},thumb:{35:64,56:112,70:128,112:224,96:256}};
+ const other=mode==='game'?'thumb':'game',target=pairs[mode]?.[size];
+ if(!target)return;
+ const natural=other==='game'?256:96;
+ const route='living-actions/native/'+(target===natural?'frog-repairs-rig173/':'frog-repairs-rig181/')+img.dataset.frameAsset+'-'+other+(target===natural?'':'-'+target);
+ const selected=img.dataset.frameAsset==='frog-6'&&other==='game'?route.replace(/frog-repairs-rig(?:173|181)\//,'frog-repairs-rig195-p12/'):route;
+ const clip=selected+'.webp',still=selected+'-still.webp';
+ frogQaTrace(img,'alternate-prewarm-start',clip);
+ frogBytes(clip).then(()=>frogQaTrace(img,'alternate-bytes-ready',clip),()=>{});
+ if(frogPosterCache.has(still))return;
+ const poster=new Image();poster.src=still;
+ frogPosterCache.set(still,poster);
+ poster.decode().then(()=>frogQaTrace(img,'alternate-static-ready',clip),()=>frogPosterCache.delete(still));
+}
+function frogStill(img,state){
+ state.epoch++;
+ state.nativeLoadCleanup?.();state.nativeLoadCleanup=null;
+ state.cancelDwell?.();state.cancelDwell=null;
+ state.pending=null;
+ if(state.prepared){URL.revokeObjectURL(state.prepared);state.prepared=null;}
+ const still=img.dataset.nativeStill;
+ if(still&&img.getAttribute('src')!==still)img.src=still;
+ if(state.active){URL.revokeObjectURL(state.active);state.active=null;}
+ state.route=null;delete img.dataset.nativeRestart;
+ img.dataset.livingFrame=img.dataset.nativeFailed==='true'?'native-load-failed':reduced.matches?'still':'paused-offscreen';
+}
+// QA-only warm restoration: keep the exact visible mode poster long enough to
+// avoid the observed one-frame sharp-first-pose return. Never schedule frames;
+// the browser still owns every native WebP animation frame. Only delay assignment.
+function frogWarmDwell(img,state,epoch,route){
+ return new Promise(resolve=>{
+  let raf1=0,raf2=0,timer=0,deadline=0,finished=false,decoding=false;
+  frogQaTrace(img,'dwell-start',route);
+  const expected=new URL(img.dataset.nativeStill,document.baseURI).href;
+  const eligible=()=>state.epoch===epoch&&frogNativeEnabled(img)&&img.dataset.nativeUrl===route;
+  const exact=()=>img.getAttribute('src')===img.dataset.nativeStill&&img.currentSrc===expected&&img.complete&&img.naturalWidth===Number(img.dataset.frogRasterSize)&&img.naturalHeight===Number(img.dataset.frogRasterSize);
+  const done=value=>{
+   if(finished)return;finished=true;
+   if(raf1)cancelAnimationFrame(raf1);
+   if(raf2)cancelAnimationFrame(raf2);
+   if(timer)clearTimeout(timer);
+   if(deadline)clearTimeout(deadline);
+   img.removeEventListener('load',probe);
+   img.removeEventListener('error',probe);
+   if(state.cancelDwell===cancel)state.cancelDwell=null;
+   frogQaTrace(img,value?'dwell-resolved':'dwell-cancelled',route);resolve(value);
+  };
+  const cancel=()=>done(false);state.cancelDwell=cancel;
+  function probe(){
+   if(finished||decoding)return;
+   if(!eligible()){done(false);return;}
+   if(!exact()){
+    if(!raf1)raf1=requestAnimationFrame(()=>{raf1=0;probe();});
+    return;
+   }
+   if(raf1){cancelAnimationFrame(raf1);raf1=0;}
+   decoding=true;
+   frogQaTrace(img,'poster-decode-call',route);
+   img.decode().then(()=>{
+    frogQaTrace(img,'poster-decode-resolved',route);
+    if(finished)return;
+    if(!eligible()||!exact()){done(false);return;}
+    // Warm gate intentionally uses only the bounded 8ms timer after exact
+    // decoded poster. No second paint callback or native pose scheduling.
+    if(state.everActivated&&['one','zero'].includes(new URLSearchParams(location.search).get('restartVariant'))){
+     frogQaTrace(img,'warm-prewarm-timer-start',route);
+     timer=setTimeout(()=>{timer=0;frogQaTrace(img,'warm-prewarm-timer-ready',route);done(eligible()&&exact());},new URLSearchParams(location.search).get('restartVariant')==='zero'?0:8);
+     return;
+    }
+    raf1=requestAnimationFrame(()=>{
+     raf1=0;if(!eligible()||!exact()){done(false);return;}
+     frogQaTrace(img,'raf-one',route);
+     const afterRaf=()=>{frogQaTrace(img,'timer-start',route);timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},8);};
+     if(['one','zero'].includes(new URLSearchParams(location.search).get('restartVariant'))){afterRaf();return;}
+     raf2=requestAnimationFrame(()=>{
+      raf2=0;if(!eligible()||!exact()){done(false);return;}
+      frogQaTrace(img,'raf-two',route);afterRaf();
+     });
+    });
+   },()=>done(false));
+  }
+  // A mode change can select the new poster asynchronously after src assignment.
+  // Wait only while the exact epoch and route are eligible, never decode the old request.
+  // The bounded watchdog also covers a genuinely missing/corrupt poster; fail closed.
+  img.addEventListener('load',probe);img.addEventListener('error',probe);
+  deadline=setTimeout(()=>done(false),2000);
+  probe();
+ });
+}
+function renderFrogRestart(img){
+ let state=frogPlayback.get(img);
+ if(!state){state={epoch:0,pending:null,active:null,prepared:null,route:null,everActivated:false,cancelDwell:null,nativeLoadCleanup:null};frogPlayback.set(img,state);}
+ const route=img.dataset.nativeUrl;
+ if(!frogNativeEnabled(img)||!route){frogStill(img,state);return;}
+ if(state.route===route&&(state.active||state.pending))return;
+ frogStill(img,state);
+ const epoch=state.epoch;
+ state.route=route;state.pending=true;
+ img.dataset.livingFrame='native-poster-pending';
+ const dwell=frogWarmDwell(img,state,epoch,route);
+ // Prepare only a resource identity while the exact still gate runs. There
+ // is no element, predecode or animation start until assignment below.
+ // Keeping URL allocation off the critical post-dwell path may reduce warm
+ // swap scheduler jitter; cancellation revokes it and epoch guards stale work.
+ const prepareWarm=state.everActivated&&['one','zero'].includes(new URLSearchParams(location.search).get('restartVariant'));
+ const prepared=frogBytes(route).then(blob=>{
+  frogQaTrace(img,'bytes-ready',route);
+  if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return null;
+  if(!prepareWarm)return blob;
+  const fresh=URL.createObjectURL(blob);state.prepared=fresh;
+  frogQaTrace(img,'fresh-identity-prepared',route);return fresh;
+ });
+ Promise.all([prepared,dwell]).then(([resource,ready])=>{
+  if(state.epoch!==epoch)return;
+  if(!frogNativeEnabled(img)||img.dataset.nativeUrl!==route){frogStill(img,state);return;}
+  if(!ready||!resource||(prepareWarm&&state.prepared!==resource)){img.dataset.nativeFailed='true';frogStill(img,state);return;}
+  // Assign synchronously only after both guards. The first pose is exactly
+  // the static poster, with native authored 180ms/300ms first-frame durations.
+  // Merely allocating a blob URL did not attach it to an image or decode it.
+  const fresh=prepareWarm?resource:URL.createObjectURL(resource);
+  state.prepared=null;state.pending=null;state.active=fresh;state.everActivated=true;
+  img.dataset.nativeRestart=String(epoch);img.dataset.livingFrame='authored-native';
+  // Install before source assignment. The exact poster can deliver a late
+  // load event after the native activation request; do not let a stale event
+  // consume the native listener. Cancellation explicitly removes this observer.
+  function cleanup(){img.removeEventListener('load',onNativeLoad);if(state.nativeLoadCleanup===cleanup)state.nativeLoadCleanup=null;}
+  function onNativeLoad(){
+   if(state.epoch!==epoch){cleanup();return;}
+   if(img.currentSrc!==fresh||img.getAttribute('src')!==fresh||!img.complete||img.naturalWidth!==Number(img.dataset.frogRasterSize)||img.naturalHeight!==Number(img.dataset.frogRasterSize))return;
+   cleanup();frogQaTrace(img,'native-image-load',route);
+   const warm=()=>frogPrewarmAlternate(img,state,epoch);
+   if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:500});else setTimeout(warm,200);
+  }
+  state.nativeLoadCleanup=cleanup;img.addEventListener('load',onNativeLoad);
+  frogQaTrace(img,'assign-fresh',route);img.src=fresh;
+ },()=>{
+  if(state.epoch!==epoch)return;
+  img.dataset.nativeFailed='true';frogStill(img,state);
+ });
+}

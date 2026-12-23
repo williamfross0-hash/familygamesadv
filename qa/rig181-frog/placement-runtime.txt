@@ -1,0 +1,35 @@
+// HOLD candidate: replace a pure CSS midpoint-translation with equal-size layout
+// positioning for Frog6/7 only. Never change a wrapper, width/height or rank ink.
+// Exact transform guard and measured rollback exclude rotated/non-centred art.
+const frogPlacement=new WeakMap();
+function placeSizedFrog(img){
+ if(!img.matches('img.rank-creature')||!img.isConnected)return;
+ // A/B gate is QA-only; normal runtime has no requirement for a URL flag.
+ if(new URLSearchParams(location.search).get('runtimePlacement')==='0')return;
+ const prior=frogPlacement.get(img), parent=img.offsetParent, screen=img.getBoundingClientRect();
+ if(!parent||!(screen.width>0&&screen.height>0))return;
+ const p=parent.getBoundingClientRect(), dpr=devicePixelRatio||1;
+ const key=[p.left,p.top,p.width,p.height,screen.width,screen.height,dpr,img.dataset.livingTempo,innerWidth,innerHeight].join('/');
+ if(prior?.key===key&&prior.owns())return;
+ if(prior&&!prior.owns())return; // unexpected external inline style change; no clobber.
+ if(prior){prior.reset();frogPlacement.delete(img);delete img.dataset.frogPlacement;}
+ const st=img.style, props=['left','top','transform'];
+ const saved=props.map(k=>[k,st.getPropertyValue(k),st.getPropertyPriority(k)]);
+ const reset=()=>{for(const [k,v,pri] of saved)v?st.setProperty(k,v,pri):st.removeProperty(k);};
+ const base=img.getBoundingClientRect(), c=getComputedStyle(img);
+ if(c.position!=='absolute'||c.transform==='none'||!/^[-.\d]+px$/.test(c.left)||!/^[-.\d]+px$/.test(c.top))return;
+ let m;try{m=new DOMMatrixReadOnly(c.transform);}catch{return;}
+ const w=parseFloat(c.width),h=parseFloat(c.height);
+ if(!m.is2D||m.a!==1||m.b!==0||m.c!==0||m.d!==1||Math.abs(m.e+w/2)>.05||Math.abs(m.f+h/2)>.05)return;
+ if(Math.abs(base.width-w)>.05||Math.abs(base.height-h)>.05)return; // no ancestor scaling guess
+ const x=parseFloat(c.left)+m.e,y=parseFloat(c.top)+m.f;
+ // First preserve the original midpoint, then snap the physical paint origin.
+ st.setProperty('left',x+'px');st.setProperty('top',y+'px');st.setProperty('transform','none');
+ const q=img.getBoundingClientRect(), dx=(Math.round(base.left*dpr)-q.left*dpr)/dpr,dy=(Math.round(base.top*dpr)-q.top*dpr)/dpr;
+ st.setProperty('left',(x+dx)+'px');st.setProperty('top',(y+dy)+'px');
+ const fin=img.getBoundingClientRect(), ok=Math.abs(fin.width-base.width)<.05&&Math.abs(fin.height-base.height)<.05&&Math.abs(fin.left-base.left)*dpr<=.55&&Math.abs(fin.top-base.top)*dpr<=.55&&Math.abs(fin.left*dpr-Math.round(fin.left*dpr))<=.05&&Math.abs(fin.top*dpr-Math.round(fin.top*dpr))<=.05;
+ if(!ok){reset();return;}
+ const assigned=props.map(k=>[k,st.getPropertyValue(k),st.getPropertyPriority(k)]);
+ const owns=()=>assigned.every(([k,v,pri])=>st.getPropertyValue(k)===v&&st.getPropertyPriority(k)===pri);
+ frogPlacement.set(img,{key,reset,owns});img.dataset.frogPlacement='transform-free-exact';
+}
