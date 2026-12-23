@@ -27,6 +27,7 @@ jobs:
             board-left-layout.css
             active-turn.css
             status-cash-isolated-qa.html
+            poke-smiley.webp
             qa/rig175-cash-browser.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
@@ -47,6 +48,7 @@ jobs:
           test "$(git hash-object shared-board.css)" = 7d722e2a2230dca1c0ae3e66a9fd01766e48cd41
           test "$(git hash-object board-left-layout.css)" = b1fca6c6bf005cc2c212215b7134d7b6e1a0a138
           test "$(git hash-object active-turn.css)" = 90560b77a04c85ad433d697f3038b24cd757dc7b
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
           test ! -e unlock.js
           test ! -e index.html
           git show aaf44e65e4790ed0b6c31a1466d7eb7b22c8c2a6:status-content-center.css > status-cash-baseline.css

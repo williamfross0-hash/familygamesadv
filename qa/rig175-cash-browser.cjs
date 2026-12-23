@@ -40,7 +40,7 @@ function diagnostics(state){
     await page.evaluate(([m,n,v])=>fixture(m,n,true,v,'qa-'+m+'-'+n+'-'+v),[mode,seats,variant]);
     await page.waitForTimeout(120);const first=await snap(page);
     await page.evaluate(()=>syncLocalMascots());await page.waitForTimeout(120);
-    const actual=await snap(page),problems=diagnostics(actual);
+    const actual=await snap(page),problems=diagnostics(actual); const image=await page.locator('.fg-local-mascot img').evaluate(i=>[i.complete,i.naturalWidth]); if(!image[0]||image[1]<1)problems.push('mascot image failed load');
     report.records.push({id,first,actual,problems});console.log(id,problems.join(';')||'clean fixture');
     await page.screenshot({path:path.join(out,id+'.png')});fs.writeFileSync(path.join(out,id+'.json'),JSON.stringify({first,actual,problems},null,2));
    }
