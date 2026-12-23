@@ -1,0 +1,115 @@
+name: Rig193 Cash V8 native after Yahtzee V11 (no release)
+on:
+  push:
+    branches: [rig193-cash-v8-yahtzee-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [single, multi, touch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            yahtzee-compact-v11.css
+            status-turn-hotfix.css
+            poke-smiley.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            rig184-compact-cash-parity.html
+            rig184-cash-runtime.html
+            qa/rig184-cash-parity.cjs
+            qa/rig184-cash-single.cjs
+            qa/rig184-cash-multi.cjs
+            qa/rig184-cash-touch.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact public source leases and construct isolated fixture
+        run: |
+          set -eux
+          test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object monopoly.css)" = 7646f6f4314f5c5fff72ebb37e8629aa2adcf527
+          test "$(git hash-object life.css)" = 8c133adc453e4fb47430ef6d78857657dc4e4ddc
+          test "$(git hash-object shared-board.css)" = 7d722e2a2230dca1c0ae3e66a9fd01766e48cd41
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object board-left-layout.css)" = b1fca6c6bf005cc2c212215b7134d7b6e1a0a138
+          test "$(git hash-object active-turn.css)" = 90560b77a04c85ad433d697f3038b24cd757dc7b
+          test "$(git hash-object display-fit.css)" = bf4934d8d0025b7162b6d9050656db4e57bb9f77
+          test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object shared-board.js)" = 2b9409bd2356fbc5681868fff38259b6af5464ab
+          test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object yahtzee-compact-v11.css)" = 24c70562a32ca28293b135eabac59ff90d58d18f
+          test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
+          test "$(git hash-object estate-art/miniatures-0.webp)" = 4c6d093b9c015c9825e924c367cccba0f0cf5b3f
+          test "$(git hash-object life-photo/milestones.webp)" = dc1bbeca122c4d64143a1e681abe6849082cb6ea
+          test "$(git hash-object play-design.css)" = 6a5f42b5ddbe32f611b20482925a4759a176d02a
+          test "$(git hash-object table-pieces.js)" = cef75b3e23a8916ea4e4a428486ad53ab4789ad7
+          test "$(git rev-parse HEAD^:life.js)" = 4109ea59ce4bc7522f1caca5dcf08d0b5cd1f1b8
+          test "$(git rev-parse HEAD^:monopoly.js)" = 12718ee66cbf1a14f03ee4df32990d60b7a8ed21
+          test ! -e index.html
+          cp rig184-compact-cash-parity.html rig184-compact-cash-baseline.html
+          sed 's@href="status-content-center.css">@href="status-content-center.css"><link rel="stylesheet" href="cash-status-compact.css?v=9">@' rig184-compact-cash-parity.html > rig184-compact-cash-candidate.html
+          git show HEAD^:life.js > rig185-parent-life.js
+          git show HEAD^:monopoly.js > rig185-parent-monopoly.js
+          sed -e 's@src="life.js"@src="rig185-parent-life.js"@' -e 's@src="monopoly.js"@src="rig185-parent-monopoly.js"@' rig184-cash-runtime.html > rig184-cash-runtime-baseline.html
+          sed -e 's@<!-- cash candidate link -->@<link rel="stylesheet" href="cash-status-compact.css?v=9">@' -e 's@<!-- cash candidate action script -->@<script src="cash-action-sheet.js"></script>@' rig184-cash-runtime.html > rig184-cash-runtime-candidate.html
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+      - name: Install actual Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native separate baseline and candidate fixture study
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig183-cash-wide-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig184-compact-cash-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig184-cash-${{ matrix.study }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig193-Cash-Action-Sheet-V8-${{ matrix.study }}-Native-HOLD
+          path: rig184-cash-${{ matrix.study }}-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn
