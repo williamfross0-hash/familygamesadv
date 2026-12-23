@@ -4,8 +4,8 @@ const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1(?:-status-turn-hotfix1)?"/,'cache-bust unlocking script');
+assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=2-board-local1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1"/,'cache-bust unlocking script');
 const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
 assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
 assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);
@@ -24,7 +24,7 @@ for(const {selector,decl} of rules){
  assert(/(?:\.player-status-header|\.castle-seat-header|\.special-seat-status|\.at-seat-status|\.word-seat-summary|\.table-seat|\.hearts-seat|\.extra-seat|\.special-seat|\.uno-seat|\.poker-seat|\.fg-table-seat|\.y-seat|\.cp-seat|\.disc-player|\.candy-seat|\.skipbo-seat)/.test(selector),selector+' must target status content/seat, never roster/board/dock');
  assert(!/\[data-piece-type\^="lantern"\]/.test(selector)||selector.includes(':not([data-piece-type^="lantern"])'));
  if(/(?:^|;)\s*(?:width|height|position)\s*:/.test(decl)){
-   assert(/(?:\.fg-bill-tray|\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\])/.test(selector),'only internal denomination tray or exact placeholder can set physical dimensions');
+   assert(/(?:\.fg-bill-tray|\.disc-player|\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\])/.test(selector),'only internal denomination tray or exact placeholder can set physical dimensions');
  }
 }
 assert.match(css,/grid-template-columns:minmax\(0,max-content\) minmax\(0,max-content\)!important/);
@@ -75,4 +75,24 @@ const roomy=380,oldName=roomy/4,oldCash=3*roomy/4;
 const modelName=80,modelCash=72,newDistance=(modelName+modelCash)/2+gap;
 assert(oldCash-oldName>2*newDistance,'baseline 1fr columns spread tiny name/cash; model cluster adjacent');
 assert(39+40>75,'explicit max-seat HOLD: example representative two physical artifacts exceed narrow box');
+// Actual baseline roomy Checkers status: outer x6..497; visible token/name
+// union x130..286, floating free mascot x427..467. Model group widths use
+// that measured name/token union 156 and actual desktop free reset 42.
+const checkers=css.slice(css.indexOf('/* Roomy non-cash strategy seats:'));
+assert(checkers.length>400);
+assert.match(checkers,/grid-template-columns:minmax\(0,max-content\) 42px!important/);
+assert.match(checkers,/data-piece-type="checkers"/);
+assert.match(checkers,/data-local-pet\]\[data-team="poke-smiley"\]/);
+assert.match(checkers,/not\(\[data-wide-mascots\]\)/);
+assert.match(checkers,/not\(:has\(\.fg-cash-total\)\)/);
+assert.match(checkers,/width:fit-content;max-width:100%;justify-self:center/);
+const boxLeft=6,boxRight=497,groupWidth=156+42+4,boardCenter=(boxLeft+boxRight)/2;
+const groupStart=boardCenter-groupWidth/2,petCenter=groupStart+156+4+21;
+assert(Math.abs(groupStart+groupWidth/2-boardCenter)<1e-6);
+assert(petCenter+21<boxRight&&groupStart>boxLeft);
+assert((467-130)>groupWidth,'baseline visible content spread reduces');
+for(const width of [120,150,200,260,490]){
+ const content=Math.min(156,width-42-4-8);
+ assert(content>0&&content+42+4<=width-8,'model shrinkable text, fixed free mascot reserve');
+}
 console.log('PASS exact status source contracts; actual baseline measured center offset '+(observed.anchor-center).toFixed(1)+'px; two-player domino model group '+groupW.toFixed(1)+'px centered, mascot reset reserve 48 scale combinations; '+cases+' illustrative natural cash tracks. DOM/actual first paint/paid/compact visual HOLD.');

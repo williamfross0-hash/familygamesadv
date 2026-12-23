@@ -139,3 +139,22 @@
     justify-content:safe center!important;
   }
 }
+
+/* Roomy non-cash strategy seats: same outer box and existing first grid
+   row, with content-sized name/token row and physical free-mascot reset
+   anchor together. The seated placeholder does not control floating
+   portrait drag, animation or persisted position. Do not apply to paid,
+   multiple or compact mascots or to later cash/status variants. */
+@media(min-width:951px) and (min-height:551px) and (hover:hover) and (pointer:fine) {
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total)) {
+    grid-template-columns:minmax(0,max-content) 42px!important;
+    justify-content:safe center!important;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total))>.disc-player {
+    width:fit-content;max-width:100%;justify-self:center;
+    justify-content:safe center;
+  }
+  #screen-game:is([data-piece-type="checkers"],[data-piece-type="chess"],[data-piece-type="reversi"],[data-piece-type="connect4"],[data-piece-type="battleship"],[data-piece-type="go"]):not([data-wide-mascots]) .fg-board-table .fg-table-seat.studio-seat:has(>.disc-player):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(.fg-cash-total))>.studio-pet[data-local-pet][data-team="poke-smiley"] {
+    width:100%!important;justify-self:center;justify-content:center;
+  }
+}

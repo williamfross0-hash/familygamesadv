@@ -95,6 +95,13 @@
   }
   function findStatus(actor,isTile){
     if(isTile)return statusSlot(screen.querySelector('.tile-turn-label:not([hidden])'));
+    // Some renderers already put the explicit turn cue in the visible dock
+    // heading (Yahtzee). Keep that cue as the sole target rather than
+    // repeating it inside the distinct action-prompt child.
+    for(const heading of screen.querySelectorAll('#card-hand-dock .stable-card-panel>h3,#card-hand-dock>.castle-panel>h3')){
+      const slot=statusSlot(heading,true);
+      if(slot&&/^(?:Your turn(?:$|[! .·:—])|It[’']s your turn!?$)/i.test(String(valueOf(slot)||'').trim()))return slot;
+    }
     // The shared banner is deliberately hidden when a visible action-prompt
     // exists. Choose exactly ONE existing visible slot. No new banners.
     const main=statusSlot(screen.querySelector('#turn-status-text'));
@@ -129,7 +136,7 @@
     const local=typeof myPlayerId==='undefined'?null:myPlayerId;
     const disconnected=typeof isHostDisconnected!=='undefined'&&isHostDisconnected;
     const live=state?.status==='playing'&&!screen.hidden&&!screen.classList.contains('hidden')&&!excluded(state.mode);
-    const players=state?.players||[],seats=live?[...screen.querySelectorAll(ACTIVE)]:[];
+    const players=state?.players||[],seats=live?[...screen.querySelectorAll(ACTIVE)].filter(visible):[];
     const pairs=seats.map(node=>({node,p:participant(node,players)})).filter(x=>x.p);
     const actor=live?actorFor(state,pairs.map(x=>x.p.id),disconnected):null;
     const next=new Set();
