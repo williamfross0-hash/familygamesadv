@@ -1,0 +1,40 @@
+name: Rig195 Number round-end actual markup isolated HOLD
+on:
+  push:
+    branches: [rig195-number-modal-v3-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            rig195-number-modal.html
+            thirtyone-round-end-compact-v3.css
+            qa/rig195-number-modal.cjs
+            poke-smiley.webp
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
+          cp rig195-number-modal.html baseline.html
+          sed 's|<!--candidate-->|<link rel="stylesheet" href="thirtyone-round-end-compact-v3.css">|' baseline.html > candidate.html
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8766 --bind 127.0.0.1 >/tmp/rig195-number.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig195-number-modal.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig195-Number-Modal-V3-Native-HOLD
+          path: rig195-number-modal-evidence/
+          retention-days: 14
