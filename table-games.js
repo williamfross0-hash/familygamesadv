@@ -28,7 +28,7 @@ function registerTable(id, config) {
 }
 // Public tabletop inventory: draw count and already-public discard top only.
 function paintExtraCardPile(node,mode,label,g) {
-  if(!['thirtyone','ninetynine','kingscorners'].includes(mode))return false;
+  if(!['thirtyone','ninetynine','kingscorners','sequence'].includes(mode))return false;
   if(mode==='ninetynine'&&/^Total · \d+$/.test(label)){node.classList.add('fg-extra-public-info');return true;}
   if(/^Stock · \d+$/.test(label)&&Number.isInteger(g.stockCount)&&g.stockCount>=0){
     node.textContent='';node.classList.add('fg-extra-public-pile');
@@ -159,7 +159,7 @@ function paintDomino(el, tile, player) {
         const stack=cardElement(seat,'span',String(count),'domino-count');
         stack.style.background=dominoStyle(p);
         if(rules.seatScore)cardElement(seat,'small',rules.seatScore(g,i)+' pts','domino-score');
-      } else renderCountedDeck(seat,'Hand',count);
+      } else if(gameState.mode!=='sequence' || p!==me) renderCountedDeck(seat,'Hand',count);
       if (!p.connected && isHost && !p.isBot) appendBotTakeover(seat,p);
     }
     const active=!isHostDisconnected && g.choices.length>0;
@@ -238,6 +238,16 @@ function paintDomino(el, tile, player) {
       const heading=table.querySelector(':scope > h3');if(heading)side.append(heading);
       if(rules.summary)cardElement(side,'p',rules.summary(g));
       if(g.note)cardElement(side,'p',g.note);
+      const inventory=cardElement(side,'div','','fg-sequence-inventory');
+      if(Number.isInteger(g.stockCount)&&g.stockCount>=0){
+        const stock=cardElement(inventory,'div','','fg-extra-public-pile');
+        paintExtraCardPile(stock,'sequence','Stock · '+g.stockCount,g);
+      }
+      if(Array.isArray(g.discard)){
+        const top=g.discard.at(-1),label='Discard · '+(top?fgName(top):'Empty');
+        const discard=cardElement(inventory,'div',label,'fg-extra-public-pile');
+        paintExtraCardPile(discard,'sequence',label,g);
+      }
       FGBoardTable.tools(stage,side);
     }else{
       if(rules.summary) cardElement(table,'p',rules.summary(g));

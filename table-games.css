@@ -971,3 +971,14 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   #screen-game .fg-extra-public-pile .fg-extra-discard-visual {display:none}
   #screen-game .fg-extra-public-pile .fg-phone-pile-text {display:inline}
 }
+
+/* Sequence: public automatic-draw stock and actual last discard in the
+   existing side rail; never take a square from the 100-space board. */
+#screen-game .fg-sequence-info > .fg-sequence-inventory {
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;
+  width:100%;gap:.25rem .5rem;min-width:0;
+}
+#screen-game .fg-sequence-inventory > .fg-extra-public-pile {
+  display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%;
+  background:transparent;border:0;box-shadow:none;
+}
