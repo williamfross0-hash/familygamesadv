@@ -1,0 +1,87 @@
+name: Rig195 Cash stable-panel native diagnostic HOLD
+on:
+  push:
+    branches: [rig195-cash-stable-native-qa2]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [shell, legacy]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            status-turn-hotfix.css
+            yahtzee-compact-v11.css
+            rig195-cash-shell.html
+            rig195-cash-v9.css
+            rig195-monopoly-v9.js
+            qa/rig195-cash-shell.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          test "$(git hash-object cash-status-compact.css)" = 7c8e9fb220a5285c5818c7bedd6046f963727311
+          test "$(git hash-object cash-action-sheet.js)" = 04fa9e450222bbcbaeeb01092c5daf2953319bae
+          test "$(git hash-object life.js)" = 47a66d5c027385cfebedb77a829e9860f8e14574
+          test "$(git hash-object monopoly.js)" = ad2edd12da41953619a72ce2afc83abd29e5abad
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+          cp rig195-cash-shell.html rig195-cash-shell-baseline.html
+          sed -e 's@href="cash-status-compact.css?v=9"@href="rig195-cash-v9.css"@' -e 's@src="monopoly.js"@src="rig195-monopoly-v9.js"@' rig195-cash-shell.html > rig195-cash-shell-candidate.html
+      - name: Native chromium diagnostic
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig195-cash-shell-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig195-cash-shell.cjs ${{ matrix.study }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig195-Cash-Stable-Shell-${{ matrix.study }}-Native-HOLD
+          path: rig195-cash-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn
