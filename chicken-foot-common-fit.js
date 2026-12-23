@@ -5,7 +5,7 @@
   const previous=fitTabletopCards, centeredLong=new WeakSet();
   const active=()=>gameState?.status==='playing'&&gameState.mode==='chickenfoot'&&screen.dataset.pieceType==='chickenfoot'&&screen.clientWidth&&screen.clientHeight;
   function clear(){
-    for(const a of ['equal','refined','reserve','full-fit','long'])screen.removeAttribute('data-cf-'+a);
+    for(const a of ['equal','refined','reserve','full-fit','long','choice'])screen.removeAttribute('data-cf-'+a);
   }
   function apply(){
     if(!active())return;
@@ -44,6 +44,7 @@
     for(const a of ['equal','refined','reserve','full-fit'])screen.setAttribute('data-cf-'+a,'');
     const long=chain.querySelectorAll('.chicken-table-tile').length>=12;
     screen.toggleAttribute('data-cf-long',long);
+    screen.toggleAttribute('data-cf-choice',gameState.family?.selected!=null);
     if(long&&!centeredLong.has(chain)){
       centeredLong.add(chain);
       const r=chain.querySelector('.chicken-center')?.getBoundingClientRect(),a=chain.getBoundingClientRect();

@@ -248,3 +248,18 @@
    height:auto!important;min-height:0!important;max-height:none!important;
  }
 }
+
+/* V11: measured 320 portrait three intermediate overflows, independently of
+   tile scale. Keep the previous settled reserve whenever no extra row or
+   branch-choice controls are present; never reduce the physical common unit. */
+@media(max-width:340px) and (orientation:portrait){
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-piece-type="chickenfoot"]:not([data-cf-long]):has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(6)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9))) #card-hand-dock:not([hidden]){
+  flex:0 0 192px!important;height:192px!important;min-height:192px!important;max-height:192px!important;
+ }
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-cf-choice][data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(5))) #card-hand-dock:not([hidden]){
+  flex:0 0 164px!important;height:164px!important;min-height:164px!important;max-height:164px!important;
+ }
+ #screen-game[data-cf-reserve][data-cf-full-fit][data-cf-refined][data-cf-equal][data-cf-choice][data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(5)):not(:has(#card-hand-dock .dock-cards>.domino-piece:nth-child(13))) #card-hand-dock:not([hidden]){
+  flex:0 0 192px!important;height:192px!important;min-height:192px!important;max-height:192px!important;
+ }
+}
