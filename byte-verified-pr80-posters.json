@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ivory",
+    "svgBlob": "aea353293a74ac20af43649f203132586f2aa9fe",
+    "webpBlob": "5301b54d31666aaf6f1160fefb593d398c963ef9",
+    "primaryLength": 34920,
+    "webpLength": 34920,
+    "match": true
+  },
+  {
+    "id": "obsidian",
+    "svgBlob": "7fecba54714b31db1a99ab7e7617236b1ba50b94",
+    "webpBlob": "d6c92f0a0f2d1345461d91f004066b63e2f0c6e1",
+    "primaryLength": 31496,
+    "webpLength": 31496,
+    "match": true
+  },
+  {
+    "id": "bamboo",
+    "svgBlob": "b97bf687639e5e76034d8a8d6122123a4488b4b7",
+    "webpBlob": "aafc676696c4092708b10ea93600dd12c8f2d1fc",
+    "primaryLength": 33256,
+    "webpLength": 33256,
+    "match": true
+  },
+  {
+    "id": "gold",
+    "svgBlob": "57053d34a8f98078ddb4d711cca4d09a53794d23",
+    "webpBlob": "0de09a15781c7001563b7202409c3ed428e9b2be",
+    "primaryLength": 39352,
+    "webpLength": 39352,
+    "match": true
+  },
+  {
+    "id": "mint-check",
+    "svgBlob": "1a313db0b6036bc4ff1d268197e9a6bfb4e03a66",
+    "webpBlob": "48bc9f502cc3e1bfbdf482cabca248d3f3095db1",
+    "primaryLength": 34312,
+    "webpLength": 34312,
+    "match": true
+  },
+  {
+    "id": "dawn-gradient",
+    "svgBlob": "2d8f50673f6bb70c9fb35e0b50be945a5a2d3e11",
+    "webpBlob": "9de66073680568fbc80322d08861d1c67d87df41",
+    "primaryLength": 28168,
+    "webpLength": 28168,
+    "match": true
+  },
+  {
+    "id": "porcelain-dots",
+    "svgBlob": "4d4de76d7b49a6b568b861f8fc2fc7a9db4dc77f",
+    "webpBlob": "12195328da2dc48f72ce3bc194d34526ae3c813d",
+    "primaryLength": 37468,
+    "webpLength": 37468,
+    "match": true
+  },
+  {
+    "id": "lemon-pinstripe",
+    "svgBlob": "8f8a0e0014f1e171a2166c5b38d978cd7984d945",
+    "webpBlob": "8b2c8e9aa69f741ea666685dcba2ad96a4c49fc8",
+    "primaryLength": 33712,
+    "webpLength": 33712,
+    "match": true
+  },
+  {
+    "id": "lavender-rings",
+    "svgBlob": "02a34777c7f82cd0de0d328919ebc613479d31f7",
+    "webpBlob": "abb0a25e099995347f7e12b2a5bc1e65f291b234",
+    "primaryLength": 34696,
+    "webpLength": 34696,
+    "match": true
+  },
+  {
+    "id": "coral-gingham",
+    "svgBlob": "ecf12acd9a2e184fdf2e4832b82b2aa7326fdcaa",
+    "webpBlob": "5d124e4f6d5c2964afdc39feaa4707768d54caf1",
+    "primaryLength": 37612,
+    "webpLength": 37612,
+    "match": true
+  },
+  {
+    "id": "ice-facets",
+    "svgBlob": "00e331a882604a033ad5aef021b195b8c432cd69",
+    "webpBlob": "1f9ba43c9941a0cca94c953bc1d77112cfce1e38",
+    "primaryLength": 34616,
+    "webpLength": 34616,
+    "match": true
+  },
+  {
+    "id": "peach-scallop",
+    "svgBlob": "4de78c02260a59d59c7bf0ffb3bfee822ca14d4f",
+    "webpBlob": "355158f1ccf22ce42152ea3c098cb79a8ec9a877",
+    "primaryLength": 30632,
+    "webpLength": 30632,
+    "match": true
+  },
+  {
+    "id": "silver-diagonal",
+    "svgBlob": "0adbeb6515184e96dee04d9372de7ec0cfad65c4",
+    "webpBlob": "2121805f444b9bb28c8cf71725cf59f8aaed52fc",
+    "primaryLength": 34168,
+    "webpLength": 34168,
+    "match": true
+  },
+  {
+    "id": "rose-graph",
+    "svgBlob": "61bfbfbc25ac2b7d145f59dec92c7f409c8756c9",
+    "webpBlob": "0b51b6cd58c805c4851642049001544ccb966619",
+    "primaryLength": 38116,
+    "webpLength": 38116,
+    "match": true
+  }
+]

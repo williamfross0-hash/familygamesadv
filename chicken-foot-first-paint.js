@@ -11,7 +11,7 @@
   // Non-DOM host/entry test contexts have no art subsystems. Preserve original
   // settlement regardless of optional artwork readiness.
   const hasArtworkRuntime=typeof Image==='function'&&typeof document==='object'&&typeof wallet==='object'&&typeof applyCosmetics==='function';
-  const exactPosters=new Set(['ivory','gold','obsidian']);
+  const exactPosters=new Set(['ivory','obsidian','bamboo','gold','mint-check','dawn-gradient','porcelain-dots','lemon-pinstripe','lavender-rings','coral-gingham','ice-facets','peach-scallop','silver-diagonal','rose-graph']);
   const posters=new Map(),painted=new WeakMap();
   const svgId=bg=>{
     const m=String(bg).match(/tile-art\/([a-z0-9-]+)\.svg(?:['"]|\))/);
