@@ -1,0 +1,59 @@
+name: Rig197 Chicken Foot V6 post Codenames first-paint and zoom-corrected long touch no release
+on:
+  push:
+    branches: [rig197-chicken-v6-postcodenames-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig195-chicken-art-ready.html
+            qa/rig195-chicken-art-ready.cjs
+            qa/rig195-chicken-long-v2.cjs
+            chicken-foot-common-fit.css
+            chicken-foot-common-fit.js
+            chicken-foot-art-ready.css
+            chicken-foot-art-ready.js
+            table-games.css
+            table-games.js
+            tile-styles.css
+            tile-styles.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            shop-studio.css
+            play-design.css
+            tile-art
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact V6 assets lease
+        run: |
+          test "$(git hash-object chicken-foot-common-fit.css)" = 484929784bea1edc1ffd82b367fe307c5aa7ef31
+          test "$(git hash-object chicken-foot-common-fit.js)" = 07ea97f539b11686e0c45f06f9cab38b83580aa4
+          test "$(git hash-object chicken-foot-art-ready.css)" = 0b7816650a91594b42d466ab8d5943232fbbb78b
+          test "$(git hash-object chicken-foot-art-ready.js)" = 0ade29fa72f49cc308a8a14abb48ae4eb1ce61f6
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 >/tmp/rig194-cf.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig195-chicken-art-ready.html >/dev/null
+          xvfb-run -a node qa/rig195-chicken-art-ready.cjs
+          xvfb-run -a node qa/rig195-chicken-long-v2.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig197-chicken-v6-postcodenames-native-HOLD
+          path: |
+            rig195-chicken-art-ready-evidence/
+            rig195-chicken-long-v2-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
