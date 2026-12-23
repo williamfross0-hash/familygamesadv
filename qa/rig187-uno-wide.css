@@ -1,0 +1,22 @@
+/* Independent layout-only Stage01 R2 hypothesis. Guard default local mascot.
+   Do not change any physical card sizes, paid or multi-mascot behavior. */
+@media(min-width:476px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats:has(>.table-seat[data-fg-seat-local]>.studio-pet[data-local-pet][data-team="poke-smiley"])>.table-seat[data-fg-seat-local]{
+  order:999!important;
+ }
+}
+@media(min-width:476px) and (min-height:551px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(>:not(.player-status-header,.studio-pet,span:is(:not([class]),[class=""]),small))){
+  --seat-pet-size:49.411765px; padding-block-start:calc(var(--seat-pet-size) + 3px)!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]{
+  left:50%!important;right:auto!important;top:1px!important;transform:translateX(-50%)!important;
+  width:var(--seat-pet-size)!important;height:var(--seat-pet-size)!important;min-width:var(--seat-pet-size)!important;min-height:var(--seat-pet-size)!important;max-width:var(--seat-pet-size)!important;max-height:var(--seat-pet-size)!important;margin:0!important;
+ }
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>.studio-pet[data-local-pet][data-team="poke-smiley"]>.seat-portrait{
+  width:var(--seat-pet-size)!important;height:var(--seat-pet-size)!important;min-width:var(--seat-pet-size)!important;min-height:var(--seat-pet-size)!important;max-width:var(--seat-pet-size)!important;max-height:var(--seat-pet-size)!important;
+ }
+}
+@media(min-width:1200px) and (min-height:551px){
+ #screen-game[data-piece-type="uno"]:not([data-wide-mascots]) #table-seats>.table-seat.studio-seat[data-fg-seat-local]:has(>.player-status-header):has(>.studio-pet[data-local-pet][data-team="poke-smiley"]):not(:has(>:not(.player-status-header,.studio-pet,span:is(:not([class]),[class=""]),small))){--seat-pet-size:42px}
+}
