@@ -1,6 +1,7 @@
 // Numeric model of the actual measured compact landscape zoom chain.
 // Tests declared source clauses and physical composition, not CSS rendering.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const oak=fs.readFileSync(process.argv[3]||path.resolve(__dirname,'../oak-rack.css'),'utf8');
 const css=fs.readFileSync(process.argv[2]||path.resolve(__dirname,'../specialty-cards.css'),'utf8');
 const broad=css.indexOf('@media(orientation:landscape) and (min-width:480px) and (max-width:950px) and (max-height:400px)');
 assert(broad>=0,'compact landscape scope must exist');
@@ -13,6 +14,19 @@ assert.match(block,/#table-seats \.status-deck\{\s*width:max-content!important;m
 assert.match(block,/#table-seats \.status-deck \.counted-deck\{\s*box-sizing:border-box;width:var\(--fg-uno-compact-roster-w\)!important;height:var\(--fg-uno-compact-roster-h\)!important/);
 assert.match(block,/zoom:var\(--fg-uno-compact-roster-scale\)!important;/);
 assert.match(block,/@media\(orientation:landscape\) and \(min-width:480px\) and \(max-width:599px\) and \(max-height:400px\)\{\s*#screen-game\[data-piece-type="uno"\]\{\s*--fg-uno-compact-roster-factor:calc\(\.55 \/ var\(--layout-zoom,1\)\);\s*--fg-uno-compact-roster-scale:min\(\.85,var\(--table-card-scale,1\)\);/);
+// Actual rig172 failure: oak-rack.css is loaded LATER and its 3-ID generic
+// selector defeats the old specialty rule (2 IDs) even though both use
+// !important. Verify exact selectors and source specificity rather than
+// assuming the candidate's declared zoom is the winning rendered zoom.
+const generic='#screen-game #tabletop-area #table-seats .status-deck:not(.tile-deck) .counted-deck';
+const oldSelector='#screen-game[data-piece-type="uno"] #table-seats .status-deck .counted-deck';
+const revised='#screen-game[data-piece-type="uno"] #tabletop-area #table-seats .status-deck:not(.tile-deck) .counted-deck';
+assert(oak.includes(generic+' {'));
+assert(/zoom:1\s*!important/.test(oak.slice(oak.indexOf(generic+' {'),oak.indexOf('}',oak.indexOf(generic+' {')))));
+assert(block.includes(revised+','),'missing high-specificity UNO selector');
+const specificity=s=>[...s.matchAll(/#[\w-]+/g)].length*100+[...s.matchAll(/\.[\w-]+|\[[^\]]+\]/g)].length*10;
+assert(specificity(revised)>specificity(generic));
+assert(specificity(generic)>specificity(oldSelector));
 const piece=[52,77.6],scale=.845;
 for(const sample of [
  {vw:844,seat:.625,deck:[25,33],publicZoom:.625,publicActual:[27.45,40.97],oldActual:[15.63,20.63]},
@@ -22,10 +36,13 @@ for(const sample of [
  const center=piece.map(n=>n*sample.publicZoom*scale);
  const inner=sample.vw<600?Math.min(.85,scale):scale;
  const factor=sample.vw<600?.55/sample.seat:1;
+ const observedOvershoot=piece.map(n=>n*factor*sample.seat);
  const corrected=piece.map(n=>n*factor*sample.seat*inner);
  const close=(a,b)=>a.every((n,i)=>Math.abs(n-b[i])<.08);
  assert(close(old,sample.oldActual));assert(close(center,sample.publicActual));
  assert(!close(old,center),'observed baseline mismatch');
+ assert(!close(observedOvershoot,center),'rig172 observed zoom:1 overshoot');
+ assert(close(observedOvershoot,sample.vw===844?[32.50,48.50]:[28.60,42.68]));
  assert(close(corrected,center),'corrected concealed face must match actual center/hand dimensions');
  console.log(sample.vw, 'modeled old',old.map(n=>n.toFixed(2)),'candidate',corrected.map(n=>n.toFixed(2)));
 }
