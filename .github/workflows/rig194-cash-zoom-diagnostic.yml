@@ -1,0 +1,79 @@
+name: Rig194 Cash actual-fitter simulation diagnostic HOLD
+on:
+  push:
+    branches: [rig194-cash-zoom-diagnostic]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            status-turn-hotfix.css
+            yahtzee-compact-v11.css
+            rig194-cash-v8.html
+            qa/rig194-cash-zoom.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          test "$(git hash-object cash-status-compact.css)" = 7c8e9fb220a5285c5818c7bedd6046f963727311
+          test "$(git hash-object cash-action-sheet.js)" = 04fa9e450222bbcbaeeb01092c5daf2953319bae
+          test "$(git hash-object life.js)" = 47a66d5c027385cfebedb77a829e9860f8e14574
+          test "$(git hash-object monopoly.js)" = ad2edd12da41953619a72ce2afc83abd29e5abad
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8');
+          const a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+      - name: Native chromium diagnostic
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig194-cash-v8.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig194-cash-zoom.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig194-cash-fitter-scale-diagnostic-HOLD
+          path: rig194-cash/
+          retention-days: 14
+          if-no-files-found: warn
