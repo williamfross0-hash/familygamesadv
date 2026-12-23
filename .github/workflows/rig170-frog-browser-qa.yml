@@ -1,4 +1,4 @@
-name: Rig174 authored contact-seam and fresh-restart candidate QA (unmerged)
+name: Rig174 raw Firefox and warm exact-poster dwell QA (unmerged)
 on:
   push:
     branches: [rig170-frog-browser-qa]
@@ -36,6 +36,11 @@ jobs:
             qa/rig174-frog-authored-restart-model.cjs
             qa/rig174-frog-authored-restart-firefox.cjs
             qa/rig174-frog-authored-restart-chromium.cjs
+            frog-rig174-warm-dwell-living.js
+            frog-rig174-warm-dwell-preview.html
+            qa/rig174-frog-warm-dwell-model.cjs
+            qa/rig174-frog-warm-dwell-firefox.cjs
+            qa/rig174-frog-raw-firefox.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -78,6 +83,12 @@ jobs:
           test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-7-game-still.webp)" = 6a2bc694bb540608ca444106d0174dba9563aa7c
           test "$(git hash-object living-actions/native/frog-repairs-rig173/frog-7-thumb-still.webp)" = e8067cfdde655c8ee487129e50a1b7388f62dbbb
           node qa/rig174-frog-authored-restart-model.cjs
+          test "$(git hash-object frog-rig174-warm-dwell-living.js)" = 88c98c78eb0f5c685d4bf384a29c679b8731a285
+          test "$(git hash-object frog-rig174-warm-dwell-preview.html)" = a1ef242732ce9b0324d9e42b270f765d69983d6d
+          test "$(git hash-object qa/rig174-frog-warm-dwell-model.cjs)" = 27a0c0477c5518d0d606a079c36a09c0a5472773
+          test "$(git hash-object qa/rig174-frog-warm-dwell-firefox.cjs)" = 0fe6ac219908465ae46208c73d2b9f46fbecc8d8
+          test "$(git hash-object qa/rig174-frog-raw-firefox.cjs)" = 187efb50e4d1c5450086799ec87029c535a382e8
+          node qa/rig174-frog-warm-dwell-model.cjs
           test ! -e unlock.js
           test ! -e index.html
       - name: Install Firefox and native lossless X11 capture in disposable runner
@@ -97,11 +108,11 @@ jobs:
           mkdir -p frog-qa-evidence
           export RIG171_XSETTINGS_FILE="$XDG_CONFIG_HOME/xsettingsd.conf"
           printf 'Gtk/EnableAnimations 1\n' > "$RIG171_XSETTINGS_FILE"
-          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; status=0; node qa/rig174-frog-authored-restart-firefox.cjs || status=1; node qa/rig174-frog-authored-restart-chromium.cjs || status=1; exit $status'
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; status=0; node qa/rig174-frog-raw-firefox.cjs || status=1; node qa/rig174-frog-warm-dwell-firefox.cjs || status=1; exit $status'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig174-Frog-authored-restart-candidate-evidence
+          name: Rig174-Frog-raw-and-warm-dwell-candidate-evidence
           path: frog-qa-evidence/
           retention-days: 14
           if-no-files-found: warn
