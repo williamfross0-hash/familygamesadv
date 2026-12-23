@@ -8,6 +8,7 @@ try{const p=await b.newPage();await p.goto('http://127.0.0.1:8877/tile-art/ivory
  return o;
 },ids);
 fs.writeFileSync('qa/rig183-exact-decoded-posters.js','globalThis.FGChickenExactDecodedPosters='+JSON.stringify(rows)+';');
+fs.mkdirSync('qa/rig184-exact-posters',{recursive:true});for(const id of ids)fs.writeFileSync('qa/rig184-exact-posters/'+id+'.json',JSON.stringify(rows[id]));
 fs.mkdirSync('rig183-chicken-bundled-evidence',{recursive:true});fs.writeFileSync('rig183-chicken-bundled-evidence/bundled-source.json',JSON.stringify(ids.map(id=>({id,width:rows[id].width,height:rows[id].height,sourceSHA256:crypto.createHash('sha256').update(fs.readFileSync('tile-art/'+id+'.webp')).digest('hex'),format:rows[id].format,packedSHA256:crypto.createHash('sha256').update(Buffer.from(rows[id].payload,'base64')).digest('hex')})),null,2));
 const bundle=fs.readFileSync('qa/rig183-exact-decoded-posters.js');fs.writeFileSync('rig183-chicken-bundled-evidence/bundle-size.json',JSON.stringify({plain:bundle.length,gzip:zlib.gzipSync(bundle).length,brotli:zlib.brotliCompressSync(bundle).length,originalPosters:ids.reduce((n,id)=>n+fs.statSync('tile-art/'+id+'.webp').size,0)},null,2));console.log('exact packed decoded bundle bytes',bundle.length);
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1})
