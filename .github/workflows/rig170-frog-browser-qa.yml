@@ -116,8 +116,10 @@ jobs:
           set -eux
           browser=$(command -v google-chrome-stable || command -v google-chrome)
           test -x "$browser"
-          "$browser" --version
+          mkdir -p frog-qa-evidence
+          "$browser" --version | tee frog-qa-evidence/stock-browser-version.txt
           echo "RIG175_STOCK_CHROME=$browser" >> "$GITHUB_ENV"
+          sudo apt-get -qq update
           sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd ffmpeg
       - name: Run isolated actual stock Chrome fixture and native X11 capture
         env:
