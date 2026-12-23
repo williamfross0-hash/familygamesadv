@@ -1016,3 +1016,31 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
  grid-column:1/-1;grid-row:auto;display:flex;flex-direction:column;align-items:center;min-width:0;
 }
 #screen-game[data-piece-type="knockoutwhist"] .fg-whist-taken .fg-pile-count-compact{white-space:nowrap}
+
+/* Rig184 isolated thirty-one / ninety-nine action accessibility.
+   Preserve the original fixed outer dock and physical card/pile dimensions.
+   Header and sort share one row; on short landscape controls share the hand row. */
+#screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto;align-content:start;align-items:center;
+  gap:.12rem .5rem;min-height:0!important;
+}
+#screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel>h3 {
+  grid-column:1;grid-row:1;min-width:0;margin:0!important;
+}
+#screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel>.fg-hand-sorts {
+  grid-column:2;grid-row:1;justify-self:end;align-self:center;margin:0!important;
+}
+#screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel>.dock-cards {
+  grid-column:1/-1;grid-row:2;margin-block:0!important;
+}
+#screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel>.dock-details {
+  grid-column:1/-1;grid-row:3;min-width:0;margin:0!important;
+}
+@media (max-height:550px) and (orientation:landscape) {
+ #screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;
+ }
+ #screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel>.dock-cards {grid-column:1;grid-row:2}
+ #screen-game#screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) #card-hand-dock .stable-card-panel>.dock-details {grid-column:2;grid-row:2}
+}

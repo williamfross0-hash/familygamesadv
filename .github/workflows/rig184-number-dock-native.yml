@@ -1,0 +1,55 @@
+name: Rig184 native normal-menu number-game actions (no release)
+on:
+  push:
+    branches: [rig184-number-dock-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            /*.js
+            /*.css
+            /*.html
+            /*.txt
+            /*.bin
+            /*.json
+            /*.webp
+            /*.svg
+            /*.png
+            /qa/rig184-number-dock-native.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact parent and app loader source
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD^)" = 7a3c4427f735ddd32c402a63897cbc2f1964ef54
+          test "$(git hash-object index.html)" = d7b7bd032b0a05355a3bcd73b68288b3699d2ef5
+          test "$(git hash-object unlock.js)" = c9718c3d5575d2882015d84d45d0bcbafbc40393
+          test "$(git hash-object status-drag.js)" = d957d4411309b71102960e371f448ee7a8fc921d
+          git show HEAD^:table-games.css > rig184-parent-table-games.css
+          test "$(git hash-object rig184-parent-table-games.css)" = 8113019f63d0b48487f6ea96523cfce1eca53fa0
+      - name: Install native browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Normal-menu actual practice gameplay
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig184-action-http.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig184-number-dock-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig184-Number-Dock-Normal-Menu-Native-HOLD
+          path: rig184-action-evidence/
+          retention-days: 14
+          if-no-files-found: warn
