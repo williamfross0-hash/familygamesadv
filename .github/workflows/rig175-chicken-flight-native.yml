@@ -1,0 +1,51 @@
+name: Isolated Rig175 Chicken Foot pip flight native fixture (no release)
+on:
+  push:
+    branches: [rig175-qa-chicken-foot-flight-native]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            table-motion.js
+            table-games.css
+            tile-styles.css
+            rig175-chicken-flight-fixture.html
+            qa/rig175-chicken-flight-native.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact isolated presentation
+        run: |
+          set -eux
+          test "$(git hash-object table-motion.js)" = 78cf93d48a67f40584523652da2ab99d807e2a7f
+          test "$(git hash-object table-games.css)" = 8113019f63d0b48487f6ea96523cfce1eca53fa0
+          test "$(git hash-object tile-styles.css)" = de6e16549cc86f8e8b2745896efc4adbe0aa7ab4
+          test ! -e unlock.js
+          test ! -e index.html
+          test ! -e game-core-78c46ddfdc34.bin
+      - name: Install browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Actual synthetic flight screenshots
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig175-flight.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig175-chicken-flight-fixture.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 1280x900x24' node qa/rig175-chicken-flight-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig175-Chicken-Foot-flight-native-HOLD
+          path: rig175-flight-evidence/
+          retention-days: 14
+          if-no-files-found: warn

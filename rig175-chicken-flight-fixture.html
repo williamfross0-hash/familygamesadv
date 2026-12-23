@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isolated Chicken Foot flight geometry fixture • no game/auth pack</title>
+<link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="tile-styles.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#173d32;color:#faedd7;font:14px system-ui}
+#probe-controls{display:flex;gap:5px;align-items:center;height:38px;padding:4px}
+#screen-game{position:absolute;top:45px;left:8px;right:8px;bottom:8px}
+#castle-table{padding:0;margin:0;height:100%}
+.fg-domino-table{position:relative;height:100%;width:100%;display:block !important;padding:0}
+.chicken-branches{height:260px;max-height:100%;width:100%;--foot-width:5;--foot-height:5}
+#screen-game[data-piece-type="chickenfoot"] #castle-table > .fg-domino-table > .chicken-branches{--foot-unit:var(--probe-tile-unit)!important}
+</style>
+<div id="probe-controls"><button id="produce">Animate new test domino</button><label>Angle <select id="angle"><option>0</option><option>45</option><option>90</option><option>135</option></select></label><label>Zoom <select id="zoom"><option>0.56</option><option>0.8</option><option>1</option></select></label></div>
+<div id="screen-game" data-piece-type="chickenfoot"><div id="castle-table"><div class="fg-domino-table"><div class="chicken-branches" aria-label="Synthetic Chicken Foot tile flight sample"></div></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const gameState={code:'isolated-probe',mode:'chickenfoot',roundNumber:0};
+const chain=document.querySelector('.chicken-branches');let current=0;
+function showScreen() {}
+function renderGameTable(){
+ chain.innerHTML='';
+ const z=Number($('zoom').value),a=Number($('angle').value);
+ chain.parentElement.style.zoom=z;
+ chain.style.setProperty('--probe-tile-unit',(20/z)+'px');
+ const tile=document.createElement('span');tile.className='domino-piece chicken-table-tile pip-face';tile.dataset.piece='fixture'+(++current);
+ tile.setAttribute('role','img');tile.setAttribute('aria-label','Synthetic double nine');
+ tile.style.setProperty('--foot-x','0');tile.style.setProperty('--foot-y','0');tile.style.setProperty('--foot-angle',a+'deg');
+ for(let half=0;half<2;half++){const h=document.createElement('span');h.className='pip-half';for(let i=0;i<9;i++){const dot=document.createElement('span');dot.className='domino-pip';h.append(dot)}tile.append(h)}
+ chain.append(tile);
+}
+$('produce').onclick=()=>{gameState.roundNumber++;showScreen('screen-game');renderGameTable()};
+</script>
+<script src="table-motion.js"></script>
