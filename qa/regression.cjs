@@ -150,3 +150,4 @@ require('./status-portal-geometry.cjs');
 require('./sequence-public-piles.cjs');
 require('./domino-public-yard.cjs');
 require('./skipbo-fit.cjs');
+require('./uno-roster-fit.cjs');
