@@ -1,0 +1,63 @@
+name: Rig191 rebased V5 pan conflict corrected and Chicken exact art and trusted touch HOLD
+on:
+  push:
+    branches: [rig191-chicken-v5-rebased-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig187-chicken-touch.html
+            qa/rig187-chicken-touch.cjs
+            qa/rig185-chicken-wide-v2.js
+            qa/rig185-chicken-dock-v2.css
+            qa/rig178-chicken-equal.css
+            qa/rig179-chicken-space.css
+            qa/rig180-chicken-space.css
+            qa/rig181-chicken-space.css
+            qa/rig183-generate-exact-posters.cjs
+            qa/rig180-first-paint-baseline.js
+            qa/rig177-dock-strict.css
+            qa/rig177-dock-strict.js
+            game-drag.js
+            qa/rig184-chicken-touch-pan.css
+            qa/rig187-chicken-footer.css
+            qa/rig184-chicken-touch-pan.js
+            table-games.css
+            table-games.js
+            tile-styles.css
+            tile-styles.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            chicken-foot-first-paint.js
+            shop-studio.css
+            play-design.css
+            tile-art
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 > /tmp/rig176-first-paint-server.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig187-chicken-touch.html >/dev/null
+          xvfb-run -a node qa/rig183-generate-exact-posters.cjs
+          xvfb-run -a node qa/rig187-chicken-touch.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig187-chicken-touch-evidence
+          path: |
+            rig187-chicken-touch-evidence/
+            rig183-chicken-bundled-evidence/
+          if-no-files-found: error
+          retention-days: 30

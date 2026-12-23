@@ -1,0 +1,7 @@
+/* Explicit scoped coarse touch panning owns ONLY the long-chain viewport.
+   Do not change dimensions, native artwork, dock sizing or drag source. */
+@media(pointer:coarse){
+ #screen-game[data-rig-long][data-piece-type="chickenfoot"] .chicken-branches{
+  touch-action:none!important;overscroll-behavior:contain;
+ }
+}

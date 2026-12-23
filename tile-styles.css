@@ -129,6 +129,13 @@ body:is([data-tile-motion="illustrated"],[data-tile-motion="static-gradient"]) .
  /* The six-tile observed viewport used only 87 physical px of its
     176px dock. Size by rack count, not by the result of the fit itself:
     reserve extra complete rows before rendering a larger hand. */
+ /* Seven/eight pieces can add a Draw/Pass action row. Actual human
+    seven-piece 320px hand exceeded the otherwise useful dock by 2px.
+    Reserve six independent physical px without changing the six-piece
+    initial/bot hand allocation; larger existing bands still win. */
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(7)){
+   --fg-dock-height:clamp(118px,calc(20dvh + 6px),134px)!important;
+ }
  #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9)){
    --fg-dock-height:clamp(136px,24dvh,152px)!important;
  }
@@ -195,3 +202,13 @@ body:is([data-tile-motion="illustrated"],[data-tile-motion="static-gradient"]) .
    min-height:0!important;gap:2px!important;margin:0!important;
  }
 }
+
+/* Rig180 scoped exact SVG poster canvas under animated source. Only public
+   Chicken Foot artwork; aria-hidden surfaces do not affect pip hit targets. */
+#screen-game[data-piece-type="chickenfoot"] .fg-chicken-painted{isolation:isolate}
+#screen-game[data-piece-type="chickenfoot"] .fg-chicken-poster-position{position:relative}
+#screen-game[data-piece-type="chickenfoot"] .fg-chicken-painted>:is(.fg-chicken-poster,.fg-chicken-svg){
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit!important;margin:0!important;padding:0!important;border:0!important;display:block!important;
+}
+#screen-game[data-piece-type="chickenfoot"] .fg-chicken-painted>.fg-chicken-poster{z-index:-2!important}
+#screen-game[data-piece-type="chickenfoot"] .fg-chicken-painted>.fg-chicken-svg{z-index:-1!important}
