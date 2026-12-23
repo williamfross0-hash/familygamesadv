@@ -116,3 +116,82 @@ body:is([data-tile-motion="illustrated"],[data-tile-motion="static-gradient"]) .
  #screen-game[data-piece-type="chickenfoot"] #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1!important;grid-row:3!important;flex-wrap:wrap!important;justify-content:center!important;gap:2px!important;min-height:0!important}
  #screen-game[data-piece-type="chickenfoot"] #card-hand-dock .stable-card-panel>.dock-details{grid-column:1!important;grid-row:4!important}
 }
+
+/* Chicken Foot emergency follow-up: the maximum-seat 320x568 portrait
+   has fixed chrome overflow even at the earlier safety floor. Preserve
+   the actual branch, scores and full rack while allocating chrome before
+   first paint. Do not restore the separate shared fitter. */
+@media(max-width:359px) and (orientation:portrait){
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])){
+   --fg-dock-height:clamp(112px,20dvh,128px)!important;
+   --fg-status-height:1.8rem!important;
+ }
+ /* The six-tile observed viewport used only 87 physical px of its
+    176px dock. Size by rack count, not by the result of the fit itself:
+    reserve extra complete rows before rendering a larger hand. */
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(9)){
+   --fg-dock-height:clamp(136px,24dvh,152px)!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(13)){
+   --fg-dock-height:clamp(164px,29dvh,184px)!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])):has(#card-hand-dock .dock-cards>.domino-piece:nth-child(17)){
+   --fg-dock-height:clamp(196px,35dvh,224px)!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>header{
+   padding:2px 4px!important;gap:2px!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>header>div,
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>header .poke-tools{gap:2px!important}
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>header :is(button,select){font-size:11px!important;min-height:24px!important;padding:2px 4px!important;line-height:1.1!important}
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>header .poke-tools select:disabled{display:none}
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])) #tabletop-area{padding:2px!important;gap:2px!important}
+ #screen-game[data-piece-type="chickenfoot"] #castle-table:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])){
+   display:flex!important;flex:1 1 auto;align-self:stretch;min-height:0;min-width:0;
+ }
+ #screen-game[data-piece-type="chickenfoot"] #castle-table>.fg-domino-table:has(>.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])){
+   flex:1 1 auto;padding:2px!important;gap:2px!important;min-width:0;min-height:0;
+ }
+ #screen-game[data-piece-type="chickenfoot"] #castle-table>.fg-domino-table:has(>.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>h3{
+   font-size:1rem!important;line-height:1.15;margin:0!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]){
+   display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-template-rows:none!important;grid-auto-rows:auto!important;align-items:stretch;gap:2px!important;min-width:0;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat{
+   width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;min-width:0!important;
+   grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto!important;gap:1px!important;padding:2px!important;margin:0!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat>strong{
+   grid-column:1/-1;grid-row:1;max-width:100%!important;min-width:0;line-height:1.1;overflow-wrap:anywhere;
+   font-size:calc(10px / var(--layout-zoom,1) / var(--compact-status-zoom,1))!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat>.domino-count{grid-column:1/-1;grid-row:2}
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat:has(>.studio-pet)>.domino-count{grid-column:1}
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat>.studio-pet{
+   position:static!important;grid-column:2;grid-row:2;align-self:center;justify-self:center;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:not([data-wide-mascots]) #castle-table .fg-domino-table .domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])>.extra-seat>.domino-score{
+   grid-column:1/-1;grid-row:3;line-height:1.1;
+   font-size:calc(9px / var(--layout-zoom,1) / var(--compact-status-zoom,1))!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"] #castle-table>.fg-domino-table:has(>.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>.chicken-branches{
+   min-height:calc(var(--foot-height) * var(--chicken-safe-unit,20px) + 12px)!important;
+   flex:1 1 0!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"] #castle-table>.fg-domino-table:has(>.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>.extra-board{
+   margin:0!important;padding:0!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"] #castle-table>.fg-domino-table:has(>.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"]))>p{
+   margin:0!important;font-size:calc(10px / var(--layout-zoom,1))!important;line-height:1.1;overflow-wrap:anywhere;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])) #card-hand-dock .stable-card-panel{
+   min-height:0!important;gap:2px!important;padding:2px!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])) #card-hand-dock .stable-card-panel>h3{
+   min-block-size:0!important;margin:0!important;line-height:1.15;
+ }
+ #screen-game[data-piece-type="chickenfoot"]:has(.domino-seats:is([data-seat-count="5"],[data-seat-count="6"],[data-seat-count="7"],[data-seat-count="8"])) #card-hand-dock .stable-card-panel>.dock-cards{
+   min-height:0!important;gap:2px!important;margin:0!important;
+ }
+}
