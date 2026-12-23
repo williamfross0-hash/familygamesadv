@@ -22,6 +22,45 @@
       #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > :is(strong,span){
         max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;
       }
+      /* The action label is absent before the first move. Allocate the
+         same three rows in both states; budget the longest actual player's
+         action caption without showing a duplicate or cropping real text. */
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last{
+        display:grid!important;grid-template-columns:minmax(0,1fr);
+        grid-template-rows:minmax(2.3em,auto) auto minmax(2.3em,auto);
+        grid-template-rows:minmax(2lh,auto) auto minmax(2lh,auto);
+        align-content:start;align-items:start;justify-items:center;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > strong{grid-column:1;grid-row:1}
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > .skipbo-card{grid-column:1;grid-row:2}
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > span,
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last::after{
+        grid-column:1;grid-row:3;max-width:100%;white-space:normal;
+        overflow-wrap:anywhere;text-align:center;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last::after{
+        content:var(--fg-skipbo-caption-reserve,"");visibility:hidden;pointer-events:none;user-select:none;font:inherit;
+      }
+    }
+    /* Five or six players use three stable columns on portrait tablets.
+       Do not derive a fresh wrapping flex row from a selected card or a
+       changing caption. Cards still use the same measured shared fit. */
+    @media(orientation:portrait) and (min-width:600px) and (max-width:950px) and (min-height:700px){
+      #screen-game#screen-game.skipbo-game .skipbo-players:has(> .skipbo-seat:nth-child(5)){
+        display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+        align-items:stretch!important;align-content:start;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-players:has(> .skipbo-seat:nth-child(5)) > .skipbo-seat{
+        width:100%!important;flex-basis:auto!important;min-width:0!important;max-width:100%!important;
+        min-height:0!important;height:auto!important;margin:0!important;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last{
+        --fg-skipbo-last-width:calc(var(--piece-width,48px) * var(--table-card-scale,1) * var(--fg-skipbo-fit,1));
+        width:var(--fg-skipbo-last-width)!important;max-width:var(--fg-skipbo-last-width)!important;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > :is(strong,span){
+        max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;
+      }
     }
     #screen-game#screen-game.skipbo-game :is(.skipbo-card,.counted-deck){
       zoom:calc(var(--table-card-scale,1) * var(--fg-skipbo-fit,1))!important;
@@ -139,13 +178,21 @@
       }
       #screen-game#screen-game.skipbo-game .skipbo-table-head:has(> .skipbo-last){
         display:grid!important;grid-template-columns:repeat(2,minmax(42px,var(--pile-width))) minmax(0,1fr)!important;
-        align-items:start;gap:3px;min-width:0;width:100%;
+        align-items:start;gap:3px;min-width:0;width:100%;position:relative;
+        /* Reserve a full-width action-caption band, even with an empty Last
+           slot. Actual wrapped text remains visible and can grow its reserve. */
+        padding-block-end:calc(var(--fg-skipbo-landscape-caption-h,11px) + 3px)!important;
       }
       #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last{
-        min-width:0!important;max-width:100%!important;width:100%!important;gap:1px;
+        min-width:0!important;max-width:100%!important;width:100%!important;gap:1px;position:static!important;
       }
       #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > :is(strong,span){
         font-size:10px;line-height:10px;white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:center;
+      }
+      #screen-game#screen-game.skipbo-game .skipbo-table-head > .skipbo-last > span{
+        position:absolute!important;inset:auto 0 0!important;width:100%;max-width:100%;
+        box-sizing:border-box;margin:0!important;padding:0!important;
+        font-size:10px;line-height:11px;white-space:normal;overflow-wrap:anywhere;text-align:center;
       }
       #screen-game#screen-game.skipbo-game .skipbo-builds{
         display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px;min-width:0;width:100%;align-items:start;
@@ -178,15 +225,44 @@
       }
     }
   `;document.head.append(style);
-  let factor=1,frame=0,observed=[],compactSignature='',compactBudgetKey='',instructionReserve=0,nameReserve=11;
+  let factor=1,frame=0,observed=[],compactSignature='',compactBudgetKey='',instructionReserve=0,nameReserve=11,captionReserve=11,captionSignature='',captionInputKey='';
   const landscape=()=>typeof matchMedia==='function'&&matchMedia('(orientation:landscape) and (min-width:480px) and (max-width:950px) and (max-height:500px)').matches;
+  const captionDesktop=()=>typeof matchMedia==='function'&&matchMedia('(min-width:951px) and (min-height:750px)').matches;
+  function clearCaption(){
+    captionInputKey='';
+    if(!captionSignature)return;
+    captionSignature='';screen.style.removeProperty('--fg-skipbo-caption-reserve');
+  }
+  function reserveCaption(roster){
+    if(!captionDesktop()||!roster){clearCaption();return;}
+    const last=screen.querySelector('.skipbo-last');
+    const names=[...roster.querySelectorAll(':scope > .skipbo-seat > strong')].map(el=>(el.textContent||'').trim().replace(/\s+Playing$/,'').replace(/[\r\n\f]/g,' ')).filter(Boolean);
+    if(!last||!names.length){clearCaption();return;}
+    const candidates=names.flatMap(name=>[name+' · Build 4',name+' · Discard 4']);
+    // Measure glyph widths rather than assuming character count represents
+    // line length (a 16-character player name is permitted). The inherited
+    // reserve survives a freshly rendered Last Played slot. Every real
+    // caption remains in the same auto-growing row if wrapping needs more.
+    const style=getComputedStyle(last),font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+    const inputKey=JSON.stringify([names,font]);
+    if(inputKey===captionInputKey)return;
+    captionInputKey=inputKey;
+    const context=document.createElement('canvas').getContext?.('2d');
+    if(context)context.font=font;
+    const width=text=>context?context.measureText(text).width:[...text].length;
+    const longest=candidates.reduce((a,b)=>width(a)>=width(b)?a:b,'');
+    const key=JSON.stringify(longest);
+    if(key!==captionSignature){
+      captionSignature=key;screen.style.setProperty('--fg-skipbo-caption-reserve',key);
+    }
+  }
   // Model six physical cards per seat (2 deck/stock, 4 discards), compact
   // name/mascot row and the central draw/last/four builds. Solve the number
   // of roster columns and shared card width against actual available area.
   // Keep a five-card dock capacity across a turn, not a changing hand count.
-  function compactLayout(width,height,dockW,dockH,seats,instructionsHeight,nameHeight){
+  function compactLayout(width,height,dockW,dockH,seats,instructionsHeight,nameHeight,captionHeight){
     const w=Math.max(0,width-10),h=Math.max(0,height-10-instructionsHeight-4),dw=Math.max(0,dockW-8),dh=Math.max(0,dockH-70);
-    const ratio=1.35,seatGap=3,seatPadding=4,trackGap=2,seatLabels=27+Math.max(11,nameHeight),buildLabels=34;
+    const ratio=1.35,seatGap=3,seatPadding=4,trackGap=2,seatLabels=27+Math.max(11,nameHeight),buildLabels=34+Math.max(0,captionHeight-11);
     let dockBest=0,dockCols=1;
     for(let c=1;c<=5;c++){
       const rows=Math.ceil(5/c);
@@ -206,10 +282,10 @@
     return {columns,dockCols,width:cardWidth,height:Math.round(cardWidth*ratio)};
   }
   function clearCompact(){
-    compactBudgetKey='';instructionReserve=0;nameReserve=11;
+    compactBudgetKey='';instructionReserve=0;nameReserve=11;captionReserve=11;
     if(!compactSignature)return;
     compactSignature='';
-    for(const key of ['--fg-skipbo-landscape-cols','--fg-skipbo-landscape-dock-cols','--fg-skipbo-landscape-width','--fg-skipbo-landscape-height'])screen.style.removeProperty(key);
+    for(const key of ['--fg-skipbo-landscape-cols','--fg-skipbo-landscape-dock-cols','--fg-skipbo-landscape-width','--fg-skipbo-landscape-height','--fg-skipbo-landscape-caption-h'])screen.style.removeProperty(key);
   }
   const resize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(schedule);
   function observe(nodes){
@@ -220,32 +296,36 @@
   function apply(){
     frame=0;
     if(!screen.classList.contains('skipbo-game')||screen.hidden||!screen.getBoundingClientRect().width){
-      clearCompact();factor=1;screen.style.removeProperty('--fg-skipbo-fit');observe([screen]);return;
+      clearCompact();clearCaption();factor=1;screen.style.removeProperty('--fg-skipbo-fit');observe([screen]);return;
     }
     const roster=screen.querySelector('.skipbo-players');
+    reserveCaption(roster);
     if(landscape()&&roster){
       const area=screen.querySelector('#tabletop-area'),dock=screen.querySelector('#card-hand-dock');
       const seats=roster.querySelectorAll(':scope > .skipbo-seat').length;
       if(area?.clientWidth&&area.clientHeight&&dock?.clientWidth&&dock.clientHeight&&seats>=2&&seats<=6){
         const instructions=screen.querySelector('.skipbo-instructions');
         const names=[...roster.querySelectorAll(':scope > .skipbo-seat > strong')];
-        observe([screen,roster,area,dock,...(instructions?[instructions]:[]),...names]);
+        const caption=screen.querySelector('.skipbo-table-head > .skipbo-last > span');
+        observe([screen,roster,area,dock,...(instructions?[instructions]:[]),...names,...(caption?[caption]:[])]);
         const budgetKey=[area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats].join('/');
         if(budgetKey!==compactBudgetKey){
-          compactBudgetKey=budgetKey;instructionReserve=0;nameReserve=11;
+          compactBudgetKey=budgetKey;instructionReserve=0;nameReserve=11;captionReserve=11;
         }
         // A wrap may require more height, but short subsequent prompts must
         // not make cards jump larger again, or oscillate between seat columns.
         instructionReserve=Math.max(instructionReserve,instructions?.offsetHeight||22);
         nameReserve=Math.max(nameReserve,...names.map(el=>el.offsetHeight||11));
-        const m=compactLayout(area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats,instructionReserve,nameReserve);
-        const key=[m.columns,m.dockCols,m.width,m.height].join('/');
+        captionReserve=Math.max(captionReserve,caption?.offsetHeight||11);
+        const m=compactLayout(area.clientWidth,area.clientHeight,dock.clientWidth,dock.clientHeight,seats,instructionReserve,nameReserve,captionReserve);
+        const key=[m.columns,m.dockCols,m.width,m.height,captionReserve].join('/');
         if(key!==compactSignature){
           compactSignature=key;
           screen.style.setProperty('--fg-skipbo-landscape-cols',String(m.columns));
           screen.style.setProperty('--fg-skipbo-landscape-dock-cols',String(m.dockCols));
           screen.style.setProperty('--fg-skipbo-landscape-width',m.width+'px');
           screen.style.setProperty('--fg-skipbo-landscape-height',m.height+'px');
+          screen.style.setProperty('--fg-skipbo-landscape-caption-h',captionReserve+'px');
         }
         if(factor!==1){factor=1;screen.style.removeProperty('--fg-skipbo-fit');}
         return;
