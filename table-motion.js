@@ -123,20 +123,41 @@
     // and the flight leaves #screen-game so scoped poster styles do not apply.
     // Freeze measured descendant boxes in the physical flight coordinate space.
     if(gameState.mode==='chickenfoot' && el.classList.contains('fg-chicken-painted')){
-      face.style.setProperty('isolation','isolate');
-      face.style.setProperty('overflow','hidden');
-      face.style.setProperty('padding','0');
+      // Reconstruct the source in its own (unrotated) physical coordinate
+      // space. A vertical board tile's bounding rectangle alone is not its
+      // artwork orientation. Flattening the physical boxes in screen space
+      // distorts the poster and leaves the half-divider on the wrong axis.
+      const matrix=new DOMMatrixReadOnly(css.transform==='none'?'matrix(1,0,0,1,0,0)':css.transform);
+      const axes=new DOMMatrixReadOnly([matrix.a,matrix.b,matrix.c,matrix.d,0,0]);
+      const inverse=axes.inverse(),mid={x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+      const local=box=>{
+        const corners=[[box.left,box.top],[box.right,box.top],[box.left,box.bottom],[box.right,box.bottom]].map(([x,y])=>inverse.transformPoint(new DOMPoint(x-mid.x,y-mid.y)));
+        const xs=corners.map(v=>v.x),ys=corners.map(v=>v.y);
+        const left=Math.min(...xs),top=Math.min(...ys);
+        return {left,top,width:Math.max(...xs)-left,height:Math.max(...ys)-top};
+      };
+      const physical=local(rect);
+      face.style.cssText+=';position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:'+physical.width+'px!important;height:'+physical.height+'px!important;transform:translate(-50%,-50%) matrix('+[axes.a,axes.b,axes.c,axes.d,0,0].join(',')+')!important;transform-origin:center!important;isolation:isolate;overflow:hidden;padding:0!important';
+      // Copy pixel-length details in the source's actual CSS-zoom space.
+      const z=el.currentCSSZoom||1, physicalStyle=(target,source,props,zoom=z)=>{
+        const st=getComputedStyle(source);
+        for(const prop of props){
+          const val=st.getPropertyValue(prop);
+          if(val)target.style.setProperty(prop,val.replace(/(-?[0-9.]+)px/g,(_,n)=>Number(n)*zoom+'px'),'important');
+        }
+      };
+      physicalStyle(face,el,['border-width','border-radius','box-shadow']);
       const source=el.querySelector('.fg-chicken-poster'),copy=face.querySelector('.fg-chicken-poster');
       if(source&&copy)copy.getContext('2d').drawImage(source,0,0);
-      for(const [selector,z] of [['.fg-chicken-poster','-2'],['.fg-chicken-svg','-1']]){
+      for(const [selector,zIndex] of [['.fg-chicken-poster','-2'],['.fg-chicken-svg','-1']]){
         const layer=face.querySelector(selector);
-        if(layer)layer.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit;display:block!important;z-index:'+z+'!important';
+        if(layer)layer.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit;display:block!important;z-index:'+zIndex+'!important';
       }
       const a=[...el.querySelectorAll('.pip-half,.domino-pip')],b=[...face.querySelectorAll('.pip-half,.domino-pip')];
       for(let i=0;i<a.length&&i<b.length;i++){
-        const q=a[i].getBoundingClientRect(),base=a[i].classList.contains('domino-pip')?a[i].parentElement.getBoundingClientRect():rect;
-        const st=getComputedStyle(a[i]);
-        b[i].style.cssText+=';position:absolute!important;inset:auto!important;left:'+(q.left-base.left)+'px!important;top:'+(q.top-base.top)+'px!important;width:'+q.width+'px!important;height:'+q.height+'px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;padding:0!important;box-shadow:'+st.boxShadow+';border-radius:'+st.borderRadius;
+        const q=local(a[i].getBoundingClientRect()),base=a[i].classList.contains('domino-pip')?local(a[i].parentElement.getBoundingClientRect()):physical;
+        b[i].style.cssText+=';position:absolute!important;inset:auto!important;left:'+(q.left-base.left)+'px!important;top:'+(q.top-base.top)+'px!important;width:'+q.width+'px!important;height:'+q.height+'px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;padding:0!important';
+        physicalStyle(b[i],a[i],['box-shadow','border-radius','border-width','border-style','border-color','background'],a[i].currentCSSZoom||z);
       }
     }
     flight.append(face);
