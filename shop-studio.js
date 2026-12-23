@@ -470,6 +470,54 @@
     if(visibleScreen($('screen-solitaire')))return $('screen-solitaire');
     return ['playing','round_end'].includes(gameState?.status)&&visibleScreen($('screen-game'))?$('screen-game'):null;
   }
+  // Number seats have a small scaled placeholder but the floating mascot is
+  // always physical 40/42 (free) or 80/84 (paid). Avoid covering actual ink,
+  // card artwork and interactive hit targets when returning to the seat.
+  // User-dragged normalized positions remain independent and are never moved.
+  function numberMascotAnchor(table,startX,startY,size,step,columns,rows){
+    if(table.id!=='screen-game'||gameState?.status!=='playing'||!['thirtyone','ninetynine'].includes(table.dataset.pieceType))return [startX,startY];
+    const half=size/2,w=size+(columns-1)*step,h=size+(rows-1)*step;
+    const minX=half,maxX=innerWidth-w+half,minY=half,maxY=innerHeight-h+half;
+    if(maxX<minX||maxY<minY)return [startX,startY];
+    const pad=4,rects=[];
+    function reserve(r){
+      if(r.width<=0||r.height<=0||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return;
+      rects.push([Math.max(0,r.left-pad),Math.max(0,r.top-pad),Math.min(innerWidth,r.right+pad),Math.min(innerHeight,r.bottom+pad)]);
+    }
+    function visible(e){
+      if(!e||e.closest('[hidden],.hidden,.fg-local-placeholder,script,style'))return false;
+      const s=getComputedStyle(e);
+      return s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse';
+    }
+    for(const e of table.querySelectorAll('header,button,input,select,textarea,[role="button"],.counted-deck,.castle-card,.studio-pet:not([data-local-pet]),img,canvas,svg,[data-fg-status-ghost]'))
+      if(visible(e)&&!e.closest('.studio-pet[data-local-pet]'))reserve(e.getBoundingClientRect());
+    // Text range rectangles, not the full-width transparent status boxes:
+    // compact eight-seat layouts need the genuine whitespace between ink.
+    const walker=document.createTreeWalker(table,NodeFilter.SHOW_TEXT),range=document.createRange();
+    let text;
+    while((text=walker.nextNode())){
+      if(!text.textContent.trim()||!visible(text.parentElement))continue;
+      range.selectNodeContents(text);
+      for(const r of range.getClientRects())reserve(r);
+    }
+    for(const e of document.querySelectorAll('[data-fg-status-ghost]'))if(visible(e))reserve(e.getBoundingClientRect());
+    const fits=(x,y)=>rects.every(([l,t,r,b])=>x-half+w<=l||x-half>=r||y-half+h<=t||y-half>=b);
+    if(fits(startX,startY))return [startX,startY];
+    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    const xs=new Set([minX,maxX,startX]),ys=new Set([minY,maxY,startY]);
+    for(const [l,t,r,b] of rects){
+      xs.add(clamp(l-w+half,minX,maxX));xs.add(clamp(r+half,minX,maxX));
+      ys.add(clamp(t-h+half,minY,maxY));ys.add(clamp(b+half,minY,maxY));
+    }
+    let best=null,distance=Infinity;
+    for(const x of xs)for(const y of ys){
+      const d=(x-startX)**2+(y-startY)**2;
+      if(d<distance&&fits(x,y)){best=[x,y];distance=d;}
+    }
+    // No physical free rectangle is possible in some extreme layouts. Keep
+    // the original anchor rather than shrinking art or changing hit targets.
+    return best||[startX,startY];
+  }
   function syncLocalMascots(){
     const table=mascotTable();
     if(!table){
@@ -489,8 +537,9 @@
     const gap=6,step=size+gap,columns=Math.max(1,Math.min(pets.length,Math.floor((innerWidth+gap)/step))),rows=Math.ceil(pets.length/columns);
     const seatRect=seated[0]?.getBoundingClientRect(),anchorX=seatRect?.width?seatRect.left+seatRect.width/2:size/2+12;
     const anchorY=seatRect?.height?seatRect.top+seatRect.height/2:(table.querySelector('header')?.getBoundingClientRect().bottom||0)+size/2+12;
-    const startX=Math.max(size/2,Math.min(innerWidth-size/2-(columns-1)*step,anchorX));
-    const startY=Math.max(size/2,Math.min(innerHeight-size/2-(rows-1)*step,anchorY));
+    let startX=Math.max(size/2,Math.min(innerWidth-size/2-(columns-1)*step,anchorX));
+    let startY=Math.max(size/2,Math.min(innerHeight-size/2-(rows-1)*step,anchorY));
+    [startX,startY]=numberMascotAnchor(table,startX,startY,size,step,columns,rows);
     for(const [pet,p] of localPortraits)if(!pets.includes(pet)){p.remove();localPortraits.delete(pet);}
     for(const [index,pet] of pets.entries()){
       const original=seated.find(e=>e.dataset.pet===pet);
