@@ -1,4 +1,4 @@
-name: Rig175 isolated Frog dwell+raw native sessions QA (unmerged)
+name: Rig175 raw stock Chrome isolated native sessions QA (unmerged)
 on:
   push:
     branches: [rig170-frog-browser-qa]
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [warm, bundled-normal, bundled-reduced, stock-normal, stock-reduced]
+        test: [stock-chrome-normal, stock-chrome-reduced]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +50,7 @@ jobs:
             qa/rig175-frog-tuned-dwell-model.cjs
             qa/rig175-frog-tuned-dwell-firefox.cjs
             qa/rig175-frog-raw-firefox.cjs
+            qa/rig175-frog-raw-stock-chrome.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -106,29 +107,19 @@ jobs:
           node qa/rig175-frog-tuned-dwell-model.cjs
           node --check qa/rig175-frog-tuned-dwell-firefox.cjs
           node --check qa/rig175-frog-raw-firefox.cjs
+          test "$(git hash-object qa/rig175-frog-raw-stock-chrome.cjs)" = 87d9868935390cde7e65e94af8c04323526421c7
+          node --check qa/rig175-frog-raw-stock-chrome.cjs
           test ! -e unlock.js
           test ! -e index.html
-      - name: Install Firefox and native lossless X11 capture in disposable runner
-        run: |
-          npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install --with-deps firefox
-          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd ffmpeg
-      - name: Obtain exact stock Mozilla Firefox 135.0 and verify official release SHA512
-        if: startsWith(matrix.test, 'stock-')
+      - name: Locate stock Google Chrome preinstalled in disposable runner and native tools
         run: |
           set -eux
-          mkdir -p /tmp/rig175-mozilla/linux-x86_64/en-US
-          cd /tmp/rig175-mozilla
-          base=https://archive.mozilla.org/pub/firefox/releases/135.0
-          curl --fail --location --retry 2 --max-time 120 "$base/SHA512SUMS" -o SHA512SUMS
-          curl --fail --location --retry 2 --max-time 120 "$base/linux-x86_64/en-US/firefox-135.0.tar.xz" -o linux-x86_64/en-US/firefox-135.0.tar.xz
-          grep -E ' linux-x86_64/en-US/firefox-135[.]0[.]tar[.]xz$' SHA512SUMS > verify-sha512.txt
-          test "$(wc -l < verify-sha512.txt)" -eq 1
-          sha512sum -c verify-sha512.txt
-          tar -xJf linux-x86_64/en-US/firefox-135.0.tar.xz
-          test -x /tmp/rig175-mozilla/firefox/firefox
-          echo "RIG175_STOCK_FIREFOX=/tmp/rig175-mozilla/firefox/firefox" >> "$GITHUB_ENV"
-      - name: Run isolated actual Firefox fixture and native X11 capture
+          browser=$(command -v google-chrome-stable || command -v google-chrome)
+          test -x "$browser"
+          "$browser" --version
+          echo "RIG175_STOCK_CHROME=$browser" >> "$GITHUB_ENV"
+          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd ffmpeg
+      - name: Run isolated actual stock Chrome fixture and native X11 capture
         env:
           RIG175_TEST: ${{ matrix.test }}
         run: |
@@ -140,10 +131,9 @@ jobs:
           export XDG_CURRENT_DESKTOP=GNOME
           export GDK_BACKEND=x11
           mkdir -p frog-qa-evidence
-          if [ -f /tmp/rig175-mozilla/verify-sha512.txt ]; then cp /tmp/rig175-mozilla/verify-sha512.txt frog-qa-evidence/; fi
           export RIG171_XSETTINGS_FILE="$XDG_CONFIG_HOME/xsettingsd.conf"
           printf 'Gtk/EnableAnimations 1\n' > "$RIG171_XSETTINGS_FILE"
-          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; if [ "$RIG175_TEST" = warm ]; then node qa/rig175-frog-tuned-dwell-firefox.cjs; else node qa/rig175-frog-raw-firefox.cjs "${RIG175_TEST##*-}"; fi'
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; node qa/rig175-frog-raw-stock-chrome.cjs "${RIG175_TEST##*-}"'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
