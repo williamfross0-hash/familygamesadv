@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8"><title>Rig179 PR77 isolated public game renderers • no release</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font:16px system-ui,sans-serif;color:#fff4df;background:#163e32}body{overflow:hidden}[hidden],.hidden{display:none!important}
+#screen-lobby{height:100%;display:grid;place-items:center;background:#192f38}#screen-lobby>div{text-align:center}button,select{font:inherit;color:#273a31}
+#screen-game{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;gap:0;--layout-zoom:1;--table-card-scale:1;--compact-status-zoom:1;--piece-width:52px;--piece-height:72px}
+#screen-game>header{height:83px;flex:0 0 83px;display:flex;flex-direction:column;justify-content:center;background:#243c38}#screen-game>header>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px}#turn-status-text{overflow-wrap:anywhere}
+#tabletop-area{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:stretch;overflow:auto}
+#castle-table{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;width:100%}
+#castle-table .castle-panel{min-width:0;margin:0;padding:3px;background:#164b37}.castle-panel h3{font-size:1rem;margin:.1rem 0}
+#card-hand-dock{flex:0 1 auto;width:100%;background:#133c39;padding:3px;overflow:auto}
+#card-hand-dock .stable-card-panel{display:grid;gap:3px;padding:3px;justify-items:center;align-content:start}
+#card-hand-dock .dock-cards,.castle-row{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#card-hand-dock .dock-controls{display:flex;justify-content:center;gap:3px}
+.castle-card{box-sizing:border-box;display:inline-grid;place-items:center;background:#fff8dc;color:#28221c;border:1px solid #665c43;border-radius:5px;font:bold 12px/1 Georgia,serif;width:var(--piece-width);height:var(--piece-height);padding:3px}.castle-card.red{color:#b1222a}
+.counted-deck{display:inline-grid;place-items:center;background:repeating-linear-gradient(45deg,#647998,#647998 4px,#15284f 4px,#15284f 8px);color:white;border:1px solid white;border-radius:4px;width:var(--piece-width);height:var(--piece-height)}
+.counted-deck.empty{visibility:hidden}.counted-pile{display:grid;justify-items:center}.deck-count{font-weight:bold;text-shadow:0 1px 2px black}
+</style>
+<script>const args=new URLSearchParams(location.search),mode=args.get('mode')||'sevens',baseline=args.has('baseline');document.write('<link rel="stylesheet" href="'+(baseline?'qa/rig179-public-table-base.css':'table-games.css')+'">')</script>
+<link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="monopoly.css"><link rel="stylesheet" href="scrabble.css"><link rel="stylesheet" href="status-content-center.css"><link rel="stylesheet" href="status-turn-hotfix.css">
+<div id="screen-lobby"><div><h2>PR77 public renderer</h2><button id="start">Begin fixture</button><p>Actual public rules + renderer; synthetic outer shell and face/back helper; no release.</p></div></div>
+<div hidden><select id="select-game-mode"></select><select id="lobby-mode-select"></select><div class="rules-tabs"><button data-tab="modes">Modes</button><button>end</button></div><div id="help-panel-howto"></div></div>
+<section id="screen-game" class="hidden" hidden>
+<header><div><b id="game-mode-badge">PR77 QA</b><button id="reset">Leave fixture</button><button>Help</button></div><div><button>Peek</button><button>React</button><button>Poke</button></div><div id="turn-status-text">Waiting</div></header>
+<main id="tabletop-area"><div id="castle-table"></div></main><aside id="card-hand-dock"></aside>
+</section>
+<script>
+const $=id=>document.getElementById(id),familyGames={},GAME_MODES={},SHOP_TILES=[],wallet={};
+const myPlayerId='p0',isHost=true,isHostDisconnected=false,guestConns={},castleSuits=['♣','♦','♥','♠'];
+let gameState={status:'lobby',players:[],mode,turnIndex:0,code:'synthetic',roundNumber:0},events=[],seed=2026;
+function startKids(){}function fgMoves(){}function fgView(){}function renderFamily(){}function fgBot(){}function applyFamilyAction(){}function scheduleBotIfNeeded(){}
+function sendToastToPlayer(pid,msg){events.push({toast:msg})}function showToast(msg){events.push({toast:msg})}
+const fgName=c=>String(({14:'A',13:'K',12:'Q',11:'J'})[c.rank]||c.rank)+castleSuits[c.suit],fgNames=r=>r.map(fgName).join(' '),fgNext=s=>(s+1)%gameState.players.length,fgZeros=()=>gameState.players.map(()=>0);
+function fgRemove(r,cards){for(const c of cards){const i=r.indexOf(c);if(i>=0)r.splice(i,1)}}
+function fgFinish(g,scores,won,note){g.note=note;g.score=scores;gameState.status='finished';events.push({finish:note,scores})}
+function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
+Math.random=random;
+function standardCardDeck(){return Array.from({length:52},(_,i)=>({rank:2+i%13,suit:Math.floor(i/13),id:'c'+i}))}
+function shuffleDeck(stock){for(let i=stock.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[stock[i],stock[j]]=[stock[j],stock[i]];}}
+function cardElement(parent,tag,v,cls=''){const e=document.createElement(tag);e.textContent=v??'';e.className=cls;parent.append(e);return e}
+function cardPanel(parent,label){const p=cardElement(parent,'section','','castle-panel');cardElement(p,'h3',label);return p}
+function FGPublicCardFace(label,cl){const e=document.createElement('span');e.className='castle-card '+cl+(label.includes('♦')||label.includes('♥')?' red':'');e.textContent=label;e.dataset.card=label;e.setAttribute('aria-label',label);return e}
+function renderCountedDeck(parent,label,count){const pile=cardElement(parent,'div','','counted-pile');cardElement(pile,'span',label);const back=cardElement(pile,'span','','counted-deck'+(!count?' empty':''));back.setAttribute('aria-label',label+': '+count+' face-down cards');cardElement(back,'span',count,'deck-count');return pile}
+function showScreen(id){for(const key of ['screen-lobby','screen-game']){const e=$(key),show=key===id;e.hidden=!show;e.classList.toggle('hidden',!show)}}
+function renderGameTable(){
+ renderFamily(gameState.players[0]);const root=$('castle-table'),hand=root.lastElementChild;
+ hand.classList.add('stable-card-panel');
+ if(mode!=='scrabble'){hand.children[1].classList.add('dock-cards');hand.children[2].classList.add('dock-controls','dock-details');}
+ $('card-hand-dock').replaceChildren(hand);
+}
+function renderCurrentScreen(){showScreen('screen-game');renderGameTable()}
+function broadcastState(){renderCurrentScreen()}
+function sendAction(action){
+ const g=gameState.family;if(action.round!==g.id||action.turn!==g.turn)throw Error('action token mismatch');
+ if(action.type==='tableStage'){renderCurrentScreen();return;}
+ if(action.type==='wordPlay'){applyFamilyAction(myPlayerId,action);return;}
+ const m=fgMoves(gameState.turnIndex)[action.choice];if(!m||gameState.turnIndex!==0)throw Error('illegal fixture action');
+ m.run();g.turn++;events.push({seat:0,label:m.label});renderCurrentScreen()
+}
+function paintCartoonBoard(){return false}
+function registerBoardShop(x){return ()=>x.themes[0]}
+window.familyStrategySets=[['basic','Walnut Arcade','Green Felt Club','#81563a','#ffdb83','#7d202a','✦']];
+</script>
+<script src="table-games.js"></script><script src="shared-board.js"></script><script src="game-drag.js"></script><script src="scrabble.js"></script><script src="status-turn-hotfix.js"></script>
+<script>
+$('start').onclick=()=>{
+ const n=Number(args.get('n')|| (mode==='scrabble'?4:mode==='sevens'?8:7));seed=2026;
+ gameState={status:'playing',players:Array.from({length:n},(_,i)=>({id:'p'+i,name:['Player One','Aunt Clara','Uncle Joe','Grandpa Sam','Cousin Maya','Aunt Anne','Nephew Max','Cousin Lee'][i],connected:true,isBot:i>0,isHost:i===0,rack:[]})),mode,turnIndex:0,code:'synthetic',roundNumber:1,family:{id:'deal-1',turn:1,hand:1,phase:'',score:Array(n).fill(0),stock:standardCardDeck(),discard:[],note:'',dealer:n-1}};
+ shuffleDeck(gameState.family.stock);startKids(gameState.family,mode);
+ $('screen-game').dataset.pieceType=mode;$('game-mode-badge').textContent=tableGames.get(mode).name;events=[];renderCurrentScreen()
+};
+$('reset').onclick=()=>{showScreen('screen-lobby')};
+window.state=()=>{const g=gameState.family;return {status:gameState.status,turn:gameState.turnIndex,id:g.id,token:g.turn,racks:gameState.players.map(p=>p.rack.length),table:g.public,score:g.score,note:g.note,letters:g.racks?.[0],events}};
+window.legalStep=()=>{
+ if(gameState.status!=='playing')return false;
+ const g=gameState.family,seat=gameState.turnIndex,m=fgMoves(seat)[0];if(!m)return false;
+ m.run();g.turn++;events.push({seat,label:m.label});renderCurrentScreen();return true;
+}
+window.runUntil=function(kind){
+ const g=gameState.family;
+ for(let i=0;i<3000&&gameState.status==='playing';i++){
+  if(kind==='local'&&gameState.turnIndex===0)return true;
+  if(kind==='sevens-full'&&g.public.rows?.some(r=>r&&r[1]-r[0]+1===13))return true;
+  if(kind==='whist-partial'&&g.public.trick?.length===g.public.alive.filter(Boolean).length-1)return true;
+  if(kind==='whist-next-deal'&&g.public.size<7)return true;
+  if(!legalStep())return false;
+ }
+ return gameState.status==='finished';
+};
+window.visualState=()=>{
+ const rect=e=>{if(!e)return null;let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,cw:e.clientWidth,ch:e.clientHeight,sw:e.scrollWidth,sh:e.scrollHeight,display:getComputedStyle(e).display}};
+ const screen=$('screen-game'),q=s=>[...screen.querySelectorAll(s)].map(rect);
+ return {screen:rect(screen),area:rect($('tabletop-area')),dock:rect($('card-hand-dock')),seats:q('.extra-seat,.fg-table-seat'),public:q('.fg-sevens-face,.fg-knockout-face'),rack:q('#card-hand-dock .castle-card,#card-hand-dock .word-rack>button'),concealed:q('.counted-deck,.word-tile-back'),coords:q('.word-coordinate'),cells:q('.word-cell'),letters:q('.word-cell>.word-tile'),state:state()}
+};
+</script>
