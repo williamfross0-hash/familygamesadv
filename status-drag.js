@@ -51,6 +51,11 @@
       #screen-game#screen-game [data-fg-status-free][data-fg-status-handle]{
         pointer-events:auto!important;
       }
+      /* A Skip-Bo seat name is ordinarily a full-width block. Restrict
+         its actual drag surface to the text, not the transparent row. */
+      #screen-game.skipbo-game .skipbo-seat > strong[data-fg-status-handle]{
+        width:max-content;max-width:100%;
+      }
       /* Do not clip a moved status at its old roster/table/dock bounds. */
       #screen-game#screen-game [data-fg-status-path],
       #screen-game#screen-game:has([data-fg-status-free]) :is(#tabletop-area,#card-hand-dock,#rack-area) {
@@ -359,7 +364,20 @@
   document.addEventListener('click',e=>{
     if(blocked&&e.detail&&performance.now()<blocked.until&&Math.hypot(e.clientX-blocked.x,e.clientY-blocked.y)<20){
       e.preventDefault();e.stopImmediatePropagation();blocked=null;
+      return;
     }
+    // In Skip-Bo a deliberately moved text label may sit directly above a
+    // playable stock/hand/build/discard face. A short, genuine pointer click
+    // on that moved label must reach the original enabled button below it;
+    // actual drags remain consumed by the guard above. Do not tunnel through
+    // any other layered control, modal, disabled card or another game.
+    if(!e.isTrusted||!e.detail||!desktop()||!alive()||gameState.mode!=='skipbo')return;
+    const label=e.target.closest('.skipbo-seat > strong[data-fg-status-free][data-fg-status-handle]');
+    if(!label||typeof document.elementsFromPoint!=='function')return;
+    const underneath=document.elementsFromPoint(e.clientX,e.clientY).find(el=>!label.contains(el));
+    const card=underneath?.closest('button.skipbo-card');
+    if(!card||!screen.contains(card)||card.disabled||card.getAttribute('aria-disabled')==='true')return;
+    e.preventDefault();e.stopImmediatePropagation();card.click();
   },true);
   schedule();
 })();
