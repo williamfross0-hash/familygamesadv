@@ -44,7 +44,7 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
           npx playwright install --with-deps chromium
-          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils
+          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd
       - name: Run isolated actual Chromium fixture (headed if Xvfb available)
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rig170-frog-http.log 2>&1 &
@@ -54,7 +54,10 @@ jobs:
           export XDG_CONFIG_HOME=$(mktemp -d /tmp/rig171-gtk-XXXXXX)
           export XDG_CURRENT_DESKTOP=GNOME
           export GDK_BACKEND=x11
-          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; trap "kill $wm_pid || true" EXIT; sleep 1; node qa/rig171-frog-native-desktop.cjs'
+          mkdir -p frog-qa-evidence
+          export RIG171_XSETTINGS_FILE="$XDG_CONFIG_HOME/xsettingsd.conf"
+          printf 'Gtk/EnableAnimations 1\n' > "$RIG171_XSETTINGS_FILE"
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; node qa/rig171-frog-native-desktop.cjs'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

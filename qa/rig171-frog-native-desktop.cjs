@@ -17,7 +17,7 @@ async function evalVal(client,js){const r=await client.send('Runtime.evaluate',{
 const state=c=>evalVal(c,expression);
 function route(s,poster){return s.cards.length===4&&s.cards.every(c=>{let rank=c.id.endsWith('6')?'6':'7',mode=c.id.startsWith('compact')?'thumb':'game',size=mode==='thumb'?96:256;return c.src==='living-actions/native/frog-repairs-rig166/frog-'+rank+'-'+mode+(poster?'-still':'')+'.webp'&&c.visible===String(!s.hidden)&&c.mode===mode&&c.decoded&&c.natural[0]===size&&c.natural[1]===size;})}
 async function expected(c,desc,predicate){let last;try{return await until(desc,async()=>{last=await state(c);return predicate(last)&&last})}catch(e){rec('actual last state '+desc,last);throw e}}
-function wm(){return {active:cmd('xprop',['-root','_NET_ACTIVE_WINDOW']),windows:cmd('wmctrl',['-l']),gtk:cmd('gtk-query-settings',['gtk-enable-animations']),gsettings:cmd('gsettings',['get','org.gnome.desktop.interface','enable-animations'])}}
+function wm(){return {xsettingsDaemon:process.env.RIG171_XSETTINGS_PID?'native XSETTINGS session manager active':null,active:cmd('xprop',['-root','_NET_ACTIVE_WINDOW']),windows:cmd('wmctrl',['-l']),gtk:cmd('gtk-query-settings',['gtk-enable-animations']),gsettings:cmd('gsettings',['get','org.gnome.desktop.interface','enable-animations'])}}
 function winSnapshot(id){return {wm:wm(),xprops:cmd('xprop',['-id',id,'_NET_WM_STATE','WM_STATE','_NET_WM_DESKTOP']),xwininfo:cmd('xwininfo',['-id',id]).split('\n').filter(x=>/Map State:|Width:|Height:/.test(x)).map(x=>x.trim())}}
 function key(id,...keys){cmd('xdotool',['windowactivate','--sync',id]);if(keys.length)cmd('xdotool',['key','--clearmodifiers',...keys])}
 async function launch(label){
@@ -45,7 +45,7 @@ async function launch(label){
  }catch(e){if(client)client.close();process.kill('SIGTERM');throw e}
 }
 async function close(browser){if(!browser)return;browser.client.close();browser.process.kill('SIGTERM');await until('browser process exited',()=>browser.process.exitCode!==null||browser.process.signalCode!==null,8000).catch(()=>{browser.process.kill('SIGKILL')});await delay(500)}
-function setNative(value){cmd('gsettings',['set','org.gnome.desktop.interface','enable-animations',String(value)]);let conf=process.env.XDG_CONFIG_HOME;fs.mkdirSync(path.join(conf,'gtk-3.0'),{recursive:true});fs.writeFileSync(path.join(conf,'gtk-3.0','settings.ini'),'[Settings]\ngtk-enable-animations='+String(value)+'\n');return wm()}
+function setNative(value){cmd('gsettings',['set','org.gnome.desktop.interface','enable-animations',String(value)]);let conf=process.env.XDG_CONFIG_HOME;fs.mkdirSync(path.join(conf,'gtk-3.0'),{recursive:true});fs.writeFileSync(path.join(conf,'gtk-3.0','settings.ini'),'[Settings]\ngtk-enable-animations='+String(value)+'\n');if(process.env.RIG171_XSETTINGS_FILE){fs.writeFileSync(process.env.RIG171_XSETTINGS_FILE,'Gtk/EnableAnimations '+(value?1:0)+'\n');process.kill(Number(process.env.RIG171_XSETTINGS_PID),'SIGHUP');cp.execFileSync('sleep',['0.3']);}return wm()}
 async function screenshot(c,name){let r=await c.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'))}
 (async()=>{
  let browser,second;
@@ -86,6 +86,6 @@ async function screenshot(c,name){let r=await c.send('Page.captureScreenshot',{f
    let native=setNative(true);rec('native restored before fresh browser',native);second=await launch('animations-restored');let restored=await expected(second.client,'native fresh restored visible live',s=>!s.reduced&&!s.hidden&&route(s,false));await screenshot(second.client,'native-restored');return{native,restored}
   });
  }finally{
-  await close(browser);await close(second);cmd('gsettings',['set','org.gnome.desktop.interface','enable-animations',nativeOriginal]);let gtk=path.join(process.env.XDG_CONFIG_HOME,'gtk-3.0','settings.ini');if(fs.existsSync(gtk))fs.unlinkSync(gtk);rec('restored disposable native setting',wm());
+  await close(browser);await close(second);setNative(nativeOriginal==='true');let gtk=path.join(process.env.XDG_CONFIG_HOME,'gtk-3.0','settings.ini');if(fs.existsSync(gtk))fs.unlinkSync(gtk);rec('restored disposable native setting',wm());
  }
 })().catch(e=>{report.checks.push({name:'top-level',ok:false,evidence:String(e.stack||e)});console.log(e);process.exitCode=1}).finally(()=>{report.finished=new Date().toISOString();fs.writeFileSync(path.join(out,'native-desktop-report.json'),JSON.stringify(report,null,2));console.log('RIG171 TOTAL',report.checks.length,'FAILED',report.checks.filter(c=>!c.ok).length)});
