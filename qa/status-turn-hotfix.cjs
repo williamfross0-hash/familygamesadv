@@ -4,7 +4,7 @@ const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
 assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1"><\/script><\/body>/);
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1(?:-public-responsive2-scrabble-coordinates-tiles1)?"/);
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1(?:-public-responsive2-scrabble-coordinates-tiles1(?:-uno-cascade2)?(?:-skipbo-caption-tablet2-cribbage-phone-roster2-board-rail-residual2)?(?:-skipbo-tight-landscape1)?(?:-estate-action-rail1)?(?:-chutes-compact-pick1)?(?:-fleet-coordinates-rail1)?(?:-local-count-only1)?)?"/);
 const source=read('status-turn-hotfix.js'),css=read('status-turn-hotfix.css');
 const {actorFor,localText,opponentText,begins}=require(path.join(root,'status-turn-hotfix.js'));
 assert.match(css,/fg-turn-name-glow 1\.6s ease-in-out infinite!important/);
