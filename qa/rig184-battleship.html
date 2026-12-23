@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<title>Rig184 Battleship public renderer QA — not normal gameplay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#124334;color:#fff4de;font:14px/1.15 system-ui;overflow:hidden}
+#screen-game{position:relative;width:100vw;height:100dvh;overflow:hidden;--piece-width:44px;--piece-height:61px;--table-card-scale:1;--layout-zoom:1}
+#screen-game>header{height:76px;display:flex;align-items:center;justify-content:center;font-size:12px;border-bottom:1px solid #b9ad80}
+#screen-game .estate-stage{height:100%;min-height:0;container-type:size}
+#card-hand-dock{background:#1b3c30}
+.castle-panel{display:flex;min-width:0;min-height:0;flex-direction:column;gap:4px;align-items:center}
+.castle-row{display:flex;min-width:0;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.castle-card{display:inline-grid;place-items:center;min-width:44px;min-height:61px;color:#221;padding:2px;background:#fff9e2;border:1px solid #555;border-radius:4px}
+.counted-pile{display:flex;flex-direction:column;align-items:center}
+.counted-deck{position:relative;display:block;width:44px;height:61px;border:2px solid #eee;border-radius:4px;background:repeating-linear-gradient(45deg,#972227 0 8px,#2b2446 8px 16px)}
+.deck-count{font-size:11px;font-weight:bold}
+</style>
+<link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="monopoly.css"><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="disc-games.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link rel="stylesheet" href="display-fit.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+</head><body>
+<div id="screen-game"><header>ISOLATED PUBLIC CALLBACK / NOT FULL GAMEPLAY</header><main id="tabletop-area"><div id="castle-table"></div></main><div id="card-hand-dock"></div><span id="turn-status-text" hidden></span></div>
+<script src="shared-board.js"></script><script>
+const $=id=>document.getElementById(id),screen=$('screen-game'),isHost=false,isHostDisconnected=false,myPlayerId='local';
+let panelCount=0,actions=[],tables=new Map();
+const players=[{id:'local',name:'Player One',connected:true},{id:'bot',name:'Aunt Clara (Bot)',connected:true,isBot:true}];
+let gameState={mode:'battleship',status:'playing',players,turnIndex:0,code:'rig184-fleet'};
+function cardElement(parent,tag,text,cls){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=text;if(cls)e.className=cls;parent?.append(e);return e}
+function cardPanel(root,title){const host=panelCount++===0?root:$('card-hand-dock'),e=cardElement(host,'section','','castle-panel stable-card-panel');cardElement(e,'h3',title);return e;}
+function registerBoardShop({themes}){return ()=>themes[0]}function registerTable(k,v){tables.set(k,v)}
+const paintCartoonBoard=()=>false,cartoonById=new Map(),FGDrag={bind(){}},sendAction=arg=>actions.push(arg);
+window.familyStrategySets=[['basic','Training Fleet','Training Fleet','#81563a','#ffdb83','#7d202a','✦']];
+const fleet=Array(100).fill(0);
+for(const [id,start,len] of [[1,0,5],[2,10,4],[3,20,3],[4,30,3],[5,40,2]]) for(let i=0;i<len;i++)fleet[start+i]=id;
+const view={id:'rig184',turn:1,phase:'Fire',fleet,table:{shots:[Array(100).fill(0),Array(100).fill(0)]},choices:[{target:[0,0],label:'Fire A1'},{target:[99,99],label:'Fire J10'}]};
+view.table.shots[0][44]=2;view.table.shots[0][55]=1;
+function renderCurrentScreen(){panelCount=0;$('castle-table').replaceChildren();$('card-hand-dock').replaceChildren();screen.dataset.pieceType='battleship';tables.get('battleship').render($('castle-table'),players[0],view)}
+window.snap=()=>{const board=screen.querySelector('.strategy-board'),r=e=>{const q=e.getBoundingClientRect();return [q.x,q.y,q.width,q.height]},hits=e=>{let [x,y,w,h]=r(e);const q=document.elementFromPoint(x+w/2,y+h/2);return !!q&&e.contains(q)};
+ return {board:r(board),cells:[...board.querySelectorAll('.strategy-cell')].map(e=>({rect:r(e),disabled:e.disabled,aria:e.getAttribute('aria-label'),hit:hits(e)})),labels:[...board.querySelectorAll('.strategy-coordinate')].map(e=>({rect:r(e),text:e.textContent,cell:r(e.parentElement),kind:e.className})),hulls:[...board.querySelectorAll('.fleet-hull')].map(r),actions:actions.slice(),toggle:r([...screen.querySelectorAll('button')].find(e=>e.textContent.startsWith('Show '))),scroll:[screen.scrollHeight,screen.clientHeight,screen.scrollWidth,screen.clientWidth]};
+};
+</script><script src="strategy-games.js"></script><script>renderCurrentScreen();</script></body></html>

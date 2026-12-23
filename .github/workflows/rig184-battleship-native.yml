@@ -1,0 +1,74 @@
+name: Rig184 independent Battleship native no release
+on:
+  push:
+    branches: [rig184-saved-06-native]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+          sparse-checkout: |
+            table-games.css
+            table-games.js
+            strategy-games.js
+            strategy-art/basic.webp
+            fleet-art/basic.webp
+            monopoly.css
+            life.css
+            disc-games.css
+            disc-games.js
+            shop-studio.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            status-drag.js
+            estate-art/civic.webp
+            reversi-art/felt.webp
+            qa/rig184-battleship.html
+            qa/rig184-battleship.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lease exact current public source, isolate registration only
+        run: |
+          set -eux
+          test "$(git hash-object strategy-games.js)" = "$(git rev-parse HEAD^:strategy-games.js)"
+          git show 7a3c4427f735ddd32c402a63897cbc2f1964ef54:strategy-games.js > strategy-games-parent.js
+          cp qa/rig184-battleship.html fleet-candidate.html
+          sed 's/src="strategy-games.js"/src="strategy-games-parent.js"/' fleet-candidate.html > fleet-parent.html
+      - name: Install native browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Actual native public renderer and trusted pointer/click
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig183-portal-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/fleet-parent.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig184-battleship.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig184-Battleship-Native-HOLD
+          path: rig184-battleship-native/
+          retention-days: 14
+          if-no-files-found: warn
