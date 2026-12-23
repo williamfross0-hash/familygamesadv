@@ -93,6 +93,42 @@
     queue=[];
   }
   function reset(){clear();previous.clear();hand='';}
+  // Chicken Foot uses a rotated physical 2:1 tile with proportional pip
+  // tracks inside the branch container. A fixed flight clone lives outside
+  // that CSS/zoom context; never copy its unzoomed pixel track sizes into a
+  // physical-sized clone. Reconstruct the face in the flight coordinate
+  // system, preserving the actual branch orientation at both ends.
+  function chickenFlightFace(el,face,rect) {
+    if(!el.matches('.chicken-table-tile.pip-face') ||
+       !el.closest('#screen-game[data-piece-type="chickenfoot"] .chicken-branches'))return false;
+    const angle=parseFloat(el.style.getPropertyValue('--foot-angle'));
+    if(!Number.isFinite(angle)||!(rect.width>0&&rect.height>0))return false;
+    const rad=angle*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad));
+    // Recover the unrotated physical short edge from the rotated AABB.
+    // Both dimensions constrain it, including diagonal and vertical tiles.
+    const unit=Math.min(rect.width/(2*c+s),rect.height/(2*s+c));
+    if(!Number.isFinite(unit)||unit<=0)return false;
+    const set=(node,props)=>{for(const [name,value] of Object.entries(props))node.style.setProperty(name,String(value),'important');};
+    set(face,{
+      position:'absolute',left:'50%',top:'50%',right:'auto',bottom:'auto',
+      width:2*unit+'px',height:unit+'px',zoom:1,transform:'translate(-50%,-50%) rotate('+angle+'deg)',
+      'transform-origin':'center','box-sizing':'border-box',display:'grid',
+      'grid-template-columns':'repeat(2,minmax(0,1fr))','grid-template-rows':'minmax(0,1fr)',
+      'align-items':'stretch','justify-items':'stretch','align-content':'stretch','justify-content':'stretch',
+      gap:0,padding:0,'border-width':Math.min(1,unit*.05)+'px','border-radius':unit*.1+'px'
+    });
+    for(const half of face.querySelectorAll(':scope > .pip-half')){
+      set(half,{display:'grid','box-sizing':'border-box','min-width':0,'min-height':0,
+        width:'auto',height:'auto','grid-template-columns':'repeat(3,minmax(0,1fr))',
+        'grid-template-rows':'repeat(3,minmax(0,1fr))','place-items':'center',gap:0,
+        padding:unit*.075+'px'});
+      for(const dot of half.querySelectorAll(':scope > .domino-pip')){
+        set(dot,{width:unit*.16+'px',height:unit*.16+'px','min-width':0,'min-height':0,margin:0,
+          'box-sizing':'border-box','box-shadow':'0 0 0 '+unit*.026+'px #fff,0 0 '+unit*.038+'px '+unit*.032+'px #241c1570'});
+      }
+    }
+    return true;
+  }
   // A fixed copy clears overflow-clipped racks without moving the real hit box.
   function flightFor(el,rect,tile) {
     const flight=document.createElement('div'), face=el.cloneNode(true);
@@ -119,6 +155,7 @@
       }
     }
     face.style.cssText+=';position:relative!important;inset:auto!important;margin:0!important;transform:none!important;box-sizing:border-box;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;opacity:1!important';
+    chickenFlightFace(el,face,rect);
     flight.append(face);
     document.body.append(flight);
     const dx=innerWidth-w*.55-x, dy=innerHeight-h*.55-y;
