@@ -1,7 +1,7 @@
-name: Rig187 combined Chicken exact art and trusted touch HOLD
+name: Rig190 V4 diagnostic and Chicken exact art and trusted touch HOLD
 on:
   push:
-    branches: [rig189-qa-chicken-touch-native-v3]
+    branches: [rig190-chicken-pan-diagnostics-v4-qa]
 permissions:
   contents: read
 jobs:
