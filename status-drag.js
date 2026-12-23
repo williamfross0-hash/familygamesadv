@@ -168,9 +168,14 @@
         // CSS zoom belongs to the original game screen; the body portal uses
         // viewport pixels. Apply it once so text and spacing retain visual size.
         const zoom=source.currentCSSZoom||box.width/Math.max(1,source.offsetWidth)||1;
+        // Source CSS zoom is supplied natively once, not a transform after layout. Computed logical width and
+        // height are copied by cloneText as well as physical size; reset both
+        // sets explicitly so they cannot override the portal's content width.
+        const rawWidth=box.width/zoom+'px',rawHeight=box.height/zoom+'px';
         Object.assign(visual.style,{position:'absolute',inset:'0 auto auto 0',margin:'0',padding:getComputedStyle(source).padding,
-          width:box.width/zoom+'px',height:box.height/zoom+'px',boxSizing:'border-box',minWidth:'0',minHeight:'0',maxWidth:'none',maxHeight:'none',
-          transform:'scale('+zoom+')',transformOrigin:'top left',translate:'none',rotate:'none',scale:'none',transition:'none',animation:'none',opacity:'1',visibility:'visible',pointerEvents:'none'});
+          width:rawWidth,inlineSize:rawWidth,height:rawHeight,blockSize:rawHeight,boxSizing:'border-box',
+          minWidth:'0',minInlineSize:'0',minHeight:'0',minBlockSize:'0',maxWidth:'none',maxInlineSize:'none',maxHeight:'none',maxBlockSize:'none',
+          zoom:String(zoom),transform:'none',transformOrigin:'top left',translate:'none',rotate:'none',scale:'none',transition:'none',animation:'none',opacity:'1',visibility:'visible',pointerEvents:'none'});
         ghost.append(visual);layer.append(ghost);source.setAttribute('data-fg-status-source','');
       }
       document.body.append(layer);entry={layer,parts};floating.set(id,entry);
