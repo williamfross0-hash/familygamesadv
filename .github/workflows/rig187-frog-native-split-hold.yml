@@ -1,7 +1,7 @@
-name: Rig189 native split plus exact transform-free placement one-RAF 8ms native retry (unmerged)
+name: Rig189 Chrome2 hide phase capture and microtask trace one-RAF 8ms native retry (unmerged)
 on:
   push:
-    branches: [rig189-frog-split-placement-qa]
+    branches: [rig189-frog-hide-phase-trace-qa]
 permissions:
   contents: read
 jobs:
@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [firefox, chrome]
-        dpr: [1, 2]
+        engine: [chrome]
+        dpr: [2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,6 +72,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig189-Frog-Native-Split-Placement-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
+          name: Rig189-Frog-Hide-Phase-Trace-${{ matrix.engine }}-DPR${{ matrix.dpr }}-evidence
           path: |
             frog-qa-evidence/

@@ -233,7 +233,7 @@ if(new URLSearchParams(location.search).get('detached')==='1' && gate){
   const data={kind,session,t:performance.now(),time:Date.now(),hidden:document.hidden,visibility:document.visibilityState,focused:document.hasFocus(),trusted:evt?.isTrusted??null,dpr:devicePixelRatio,viewport:[innerWidth,innerHeight],sampleVariant,snapEnabled:qaSnap,snapTrace:snapTrace.slice(-4),swapRect:(()=>{const r=$('swap').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})(),cards};
   navigator.sendBeacon('/rig182-trace',JSON.stringify(data));
  }
- for(const k of ['visibilitychange','focus','blur','pageshow','pagehide'])window.addEventListener(k,e=>{detachedReport(k,e);if(k==='visibilitychange'){setTimeout(()=>detachedReport('visibility+150'),150);setTimeout(()=>detachedReport('visibility+1100'),1100);}},true);
+ for(const k of ['visibilitychange','focus','blur','pageshow','pagehide'])window.addEventListener(k,e=>{detachedReport(k,e);if(k==='visibilitychange'){queueMicrotask(()=>detachedReport('visibility-after-listeners-microtask',e));setTimeout(()=>detachedReport('visibility+150'),150);setTimeout(()=>detachedReport('visibility+1100'),1100);}},true);
  let timer;
  const detMut=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>detachedReport('image-state'),30);});
  detMut.observe($('fixture'),{subtree:true,attributes:true,attributeFilter:['src','data-motion-visible','data-native-failed','data-native-restart']});
