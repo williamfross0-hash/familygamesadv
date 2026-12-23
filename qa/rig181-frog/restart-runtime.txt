@@ -1,0 +1,104 @@
+// QA-only isolated Frog candidate: a fresh resource identity per activation
+// eliminates reuse of the browser's prior cached animated image timeline.
+// Cache immutable bytes, not decoded animated images. No runtime frame JS.
+const frogClipBytes=new Map(), frogPlayback=new WeakMap();
+function frogNativeEnabled(img){
+ return img.isConnected&&img.dataset.motionVisible==='true'&&!document.hidden&&!reduced.matches&&img.dataset.nativeFailed!=='true';
+}
+function frogBytes(src){
+ let work=frogClipBytes.get(src);
+ if(!work){
+  work=fetch(src,{credentials:'omit',cache:'force-cache',redirect:'error'})
+   .then(r=>{if(!r.ok||!/^image\/webp(?:;|$)/i.test(r.headers.get('content-type')||''))throw Error('Invalid Frog native response');return r.blob()})
+   .catch(e=>{frogClipBytes.delete(src);throw e});
+  frogClipBytes.set(src,work);
+ }
+ return work;
+}
+function frogStill(img,state){
+ state.epoch++;
+ state.cancelDwell?.();state.cancelDwell=null;
+ state.pending=null;
+ const still=img.dataset.nativeStill;
+ if(still&&img.getAttribute('src')!==still)img.src=still;
+ if(state.active){URL.revokeObjectURL(state.active);state.active=null;}
+ state.route=null;delete img.dataset.nativeRestart;
+ img.dataset.livingFrame=img.dataset.nativeFailed==='true'?'native-load-failed':reduced.matches?'still':'paused-offscreen';
+}
+// QA-only warm restoration: keep the exact visible mode poster long enough to
+// avoid the observed one-frame sharp-first-pose return. Never schedule frames;
+// the browser still owns every native WebP animation frame. Only delay assignment.
+function frogWarmDwell(img,state,epoch,route){
+ return new Promise(resolve=>{
+  let raf1=0,raf2=0,timer=0,deadline=0,finished=false,decoding=false;
+  const expected=new URL(img.dataset.nativeStill,document.baseURI).href;
+  const eligible=()=>state.epoch===epoch&&frogNativeEnabled(img)&&img.dataset.nativeUrl===route;
+  const exact=()=>img.getAttribute('src')===img.dataset.nativeStill&&img.currentSrc===expected&&img.complete&&img.naturalWidth===Number(img.dataset.frogRasterSize)&&img.naturalHeight===Number(img.dataset.frogRasterSize);
+  const done=value=>{
+   if(finished)return;finished=true;
+   if(raf1)cancelAnimationFrame(raf1);
+   if(raf2)cancelAnimationFrame(raf2);
+   if(timer)clearTimeout(timer);
+   if(deadline)clearTimeout(deadline);
+   img.removeEventListener('load',probe);
+   img.removeEventListener('error',probe);
+   if(state.cancelDwell===cancel)state.cancelDwell=null;
+   resolve(value);
+  };
+  const cancel=()=>done(false);state.cancelDwell=cancel;
+  function probe(){
+   if(finished||decoding)return;
+   if(!eligible()){done(false);return;}
+   if(!exact()){
+    if(!raf1)raf1=requestAnimationFrame(()=>{raf1=0;probe();});
+    return;
+   }
+   if(raf1){cancelAnimationFrame(raf1);raf1=0;}
+   decoding=true;
+   img.decode().then(()=>{
+    if(finished)return;
+    if(!eligible()||!exact()){done(false);return;}
+    raf1=requestAnimationFrame(()=>{
+     raf1=0;if(!eligible()||!exact()){done(false);return;}
+     raf2=requestAnimationFrame(()=>{
+      raf2=0;if(!eligible()||!exact()){done(false);return;}
+      timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},20);
+     });
+    });
+   },()=>done(false));
+  }
+  // A mode change can select the new poster asynchronously after src assignment.
+  // Wait only while the exact epoch and route are eligible, never decode the old request.
+  // The bounded watchdog also covers a genuinely missing/corrupt poster; fail closed.
+  img.addEventListener('load',probe);img.addEventListener('error',probe);
+  deadline=setTimeout(()=>done(false),2000);
+  probe();
+ });
+}
+function renderFrogRestart(img){
+ let state=frogPlayback.get(img);
+ if(!state){state={epoch:0,pending:null,active:null,route:null,everActivated:false,cancelDwell:null};frogPlayback.set(img,state);}
+ const route=img.dataset.nativeUrl;
+ if(!frogNativeEnabled(img)||!route){frogStill(img,state);return;}
+ if(state.route===route&&(state.active||state.pending))return;
+ frogStill(img,state);
+ const epoch=state.epoch;
+ state.route=route;state.pending=true;
+ img.dataset.livingFrame='native-poster-pending';
+ const dwell=frogWarmDwell(img,state,epoch,route);
+ Promise.all([frogBytes(route),dwell]).then(([blob,ready])=>{
+  if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return;
+  if(!ready){img.dataset.nativeFailed='true';frogStill(img,state);return;}
+  // Create only after eligibility is checked, assign synchronously. The first
+  // pose is exactly the static poster and is held for 180ms (game)/300ms
+  // (compact). Unlike decode() of a separate animated element, this never
+  // advances the new timeline before assignment to the visible element.
+  const fresh=URL.createObjectURL(blob);
+  state.pending=null;state.active=fresh;state.everActivated=true;
+  img.dataset.nativeRestart=String(epoch);img.dataset.livingFrame='authored-native';
+  img.src=fresh;
+ },()=>{
+  if(state.epoch!==epoch)return;
+  img.dataset.nativeFailed='true';frogStill(img,state);
+ });
+}
