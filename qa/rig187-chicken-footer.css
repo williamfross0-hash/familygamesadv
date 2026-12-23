@@ -32,3 +32,12 @@
   grid-row:4/5!important;inset:auto!important;transform:none!important;z-index:2!important;
  }
 }
+
+/* V3: anchor the scroller to its dedicated grid area; keep panning inside. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table>.chicken-branches{
+  position:absolute!important;inset:0!important;grid-area:3 / 1 / 4 / -1!important;
+  width:100%!important;height:100%!important;overflow-anchor:none!important;
+ }
+ #screen-game[data-rig-full-fit][data-rig-equal][data-rig-refined][data-rig-long][data-piece-type="chickenfoot"] #tabletop-area #castle-table>.fg-domino-table{overflow-anchor:none!important;overflow:clip!important}
+}
