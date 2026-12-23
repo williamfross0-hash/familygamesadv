@@ -2,6 +2,8 @@
 // eliminates reuse of the browser's prior cached animated image timeline.
 // Cache immutable bytes, not decoded animated images. No runtime frame JS.
 const frogClipBytes=new Map(), frogPlayback=new WeakMap();
+// QA-only in-memory causal stage timing; no fetch/report per stage.
+const frogQaTrace=(img,stage,route)=>{const a=window.__frogQaRestartTiming||(window.__frogQaRestartTiming=[]);a.push({id:img.closest('[data-qa-card]')?.dataset.qaCard,mode:img.dataset.livingTempo,stage,route,t:performance.now(),wall:Date.now(),variant:new URLSearchParams(location.search).get('restartVariant')||'two'});if(a.length>500)a.splice(0,a.length-500);};
 function frogNativeEnabled(img){
  return img.isConnected&&img.dataset.motionVisible==='true'&&!document.hidden&&!reduced.matches&&img.dataset.nativeFailed!=='true';
 }
@@ -31,6 +33,7 @@ function frogStill(img,state){
 function frogWarmDwell(img,state,epoch,route){
  return new Promise(resolve=>{
   let raf1=0,raf2=0,timer=0,deadline=0,finished=false,decoding=false;
+  frogQaTrace(img,'dwell-start',route);
   const expected=new URL(img.dataset.nativeStill,document.baseURI).href;
   const eligible=()=>state.epoch===epoch&&frogNativeEnabled(img)&&img.dataset.nativeUrl===route;
   const exact=()=>img.getAttribute('src')===img.dataset.nativeStill&&img.currentSrc===expected&&img.complete&&img.naturalWidth===Number(img.dataset.frogRasterSize)&&img.naturalHeight===Number(img.dataset.frogRasterSize);
@@ -43,7 +46,7 @@ function frogWarmDwell(img,state,epoch,route){
    img.removeEventListener('load',probe);
    img.removeEventListener('error',probe);
    if(state.cancelDwell===cancel)state.cancelDwell=null;
-   resolve(value);
+   frogQaTrace(img,value?'dwell-resolved':'dwell-cancelled',route);resolve(value);
   };
   const cancel=()=>done(false);state.cancelDwell=cancel;
   function probe(){
@@ -55,14 +58,19 @@ function frogWarmDwell(img,state,epoch,route){
    }
    if(raf1){cancelAnimationFrame(raf1);raf1=0;}
    decoding=true;
+   frogQaTrace(img,'poster-decode-call',route);
    img.decode().then(()=>{
+    frogQaTrace(img,'poster-decode-resolved',route);
     if(finished)return;
     if(!eligible()||!exact()){done(false);return;}
     raf1=requestAnimationFrame(()=>{
      raf1=0;if(!eligible()||!exact()){done(false);return;}
+     frogQaTrace(img,'raf-one',route);
+     const afterRaf=()=>{frogQaTrace(img,'timer-start',route);timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},8);};
+     if(new URLSearchParams(location.search).get('restartVariant')==='one'){afterRaf();return;}
      raf2=requestAnimationFrame(()=>{
       raf2=0;if(!eligible()||!exact()){done(false);return;}
-      timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},8);
+      frogQaTrace(img,'raf-two',route);afterRaf();
      });
     });
    },()=>done(false));
@@ -86,7 +94,7 @@ function renderFrogRestart(img){
  state.route=route;state.pending=true;
  img.dataset.livingFrame='native-poster-pending';
  const dwell=frogWarmDwell(img,state,epoch,route);
- Promise.all([frogBytes(route),dwell]).then(([blob,ready])=>{
+ Promise.all([frogBytes(route).then(blob=>{frogQaTrace(img,'bytes-ready',route);return blob;}),dwell]).then(([blob,ready])=>{
   if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return;
   if(!ready){img.dataset.nativeFailed='true';frogStill(img,state);return;}
   // Create only after eligibility is checked, assign synchronously. The first
@@ -96,7 +104,7 @@ function renderFrogRestart(img){
   const fresh=URL.createObjectURL(blob);
   state.pending=null;state.active=fresh;state.everActivated=true;
   img.dataset.nativeRestart=String(epoch);img.dataset.livingFrame='authored-native';
-  img.src=fresh;
+  frogQaTrace(img,'assign-fresh',route);img.src=fresh;
  },()=>{
   if(state.epoch!==epoch)return;
   img.dataset.nativeFailed='true';frogStill(img,state);

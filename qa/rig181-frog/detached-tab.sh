@@ -11,7 +11,7 @@ trap 'kill "$server" "${browser:-}" 2>/dev/null || true' EXIT
 for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/frog-rig181-runtime-preview.html >/dev/null && break; sleep .2; done
 profile=$(mktemp -d)
 if [[ "$RIG177_ENGINE" == chrome ]]; then google-chrome --version; else "$RIG183_STOCK_FIREFOX" --version; fi >"$out/stock-browser-version.txt"
-url='http://127.0.0.1:8765/frog-rig181-runtime-preview.html?qa=rig181-runtime&variant=short&detached=1'
+url="http://127.0.0.1:8765/frog-rig181-runtime-preview.html?qa=rig181-runtime&variant=short&detached=1&pixelSnap=0&restartVariant=${RIG185_RESTART_VARIANT:-two}"
 dpr="${RIG181_DPR:-1}"
 screen="${RIG181_SCREEN:-2048x1200}"
 if [[ "$RIG177_ENGINE" == chrome ]]; then
