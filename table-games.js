@@ -146,7 +146,7 @@ function paintDomino(el, tile, player) {
         if(memory)cardElement(stats,'span','Pairs: '+g.table.points[i],'nn-card-count');
         else cardElement(stats,'span',rules.seatStats?rules.seatStats(g,i,count):'Cards: '+count,'nn-card-count');
         if(ninetyNine)cardElement(stats,'span','Lives: '+g.table.lives[i],'ninetynine-lives');
-        if(!memory && (!['sevens','knockoutwhist'].includes(gameState.mode) || p!==me)) {
+        if(!memory && (!['sevens','knockoutwhist','thirtyone','ninetynine'].includes(gameState.mode) || p!==me)) {
           const hand=cardElement(seat,'div','','nn-hand');
           renderCountedDeck(hand,'Hand',count);
         }
