@@ -4,8 +4,8 @@ const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=3-compact-board1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1"/,'cache-bust unlocking script');
+assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=4-compact-cash1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1"/,'cache-bust unlocking script');
 const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
 assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
 assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);
@@ -21,10 +21,11 @@ assert(rules.length>=25);
 for(const {selector,decl} of rules){
  assert(selector.startsWith('#screen-game'),selector+' must be screen/seat scoped');
  assert(!/\b(?:display\s*:\s*none|visibility\s*:|opacity\s*:|order\s*:|translate\s*:|transform\s*:|pointer-events\s*:|z-index\s*:|overflow\s*:|zoom\s*:|font-size\s*:|outline\s*:|box-shadow\s*:|border(?:-color)?\s*:|color\s*:)/.test(decl),selector+' cannot hide, reduce scale, move, or remove active/drag styling');
+ if(selector.includes('.fg-seat-list')){assert(selector.includes('[data-piece-type="life"]')&&selector.includes('[data-seat-count="2"]'));assert.match(decl,/grid-template-rows:repeat\(2,min\(48%,clamp\(138px,26dvh,168px\)\)\)!important/);continue;}
  assert(/(?:\.player-status-header|\.castle-seat-header|\.special-seat-status|\.at-seat-status|\.word-seat-summary|\.table-seat|\.hearts-seat|\.extra-seat|\.special-seat|\.uno-seat|\.poker-seat|\.fg-table-seat|\.y-seat|\.cp-seat|\.disc-player|\.candy-seat|\.skipbo-seat)/.test(selector),selector+' must target status content/seat, never roster/board/dock');
  assert(!/\[data-piece-type\^="lantern"\]/.test(selector)||selector.includes(':not([data-piece-type^="lantern"])'));
  if(/(?:^|;)\s*(?:width|height|position)\s*:/.test(decl)){
-   assert(/(?:\.fg-bill-tray|\.disc-player|\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\])/.test(selector),'only internal denomination tray or exact placeholder can set physical dimensions');
+   assert(/(?:\.fg-bill-tray|\.fg-seat-name|\.disc-player|\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\])/.test(selector),'only internal denomination tray or exact placeholder can set physical dimensions');
  }
 }
 assert.match(css,/grid-template-columns:minmax\(0,max-content\) minmax\(0,max-content\)!important/);
@@ -102,7 +103,7 @@ console.log('PASS exact status source contracts; actual baseline measured center
 // floating 40px x138..178 crosses seat right by 11px.
 // 390x844: local seat x6..109, row x9..93, placeholder x94..106;
 // floating free mascot overlaps row and reaches board edge.
-const compact=css.slice(css.indexOf('/* Compact two-player non-cash strategy seat:'));
+const compact=css.slice(css.indexOf('/* Compact two-player non-cash strategy seat:'),css.indexOf('/* Compact two-seat cash grouping.'));
 assert(compact.startsWith('/* Compact two-player non-cash strategy seat:'),'missing compact physical group');
 assert.match(compact,/@media\(max-width:600px\),\(max-height:500px\) and \(max-width:1023px\)/);
 assert.match(compact,/@media\(max-width:600px\) and \(orientation:portrait\)/);
@@ -155,3 +156,47 @@ for(const width of [58,75,83,103,130])for(const height of [135,202,272,300])for(
  compactCases++;
 }
 console.log('PASS exact compact two-player status source guards; measured PR82 geometry crosses seat by 11px/overlaps status by 13px; '+compactCases+' illustrative landscape/portrait reservation cases. Actual 320/390 portrait, 568 landscape, first paint, drag/reset, all modes HOLD.');
+
+// Compact cash source guard and physical geometry model: the only outer
+// change is the equal Life two-seat slot where spare rail height exists.
+const cash=css.slice(css.indexOf('/* Compact two-seat cash grouping.'));
+assert(cash.startsWith('/* Compact two-seat cash grouping.'));
+assert.match(cash,/grid-template:"name pet" auto "cash pet" auto "detail pet" auto\/minmax\(0,max-content\) var\(--fg-cash-pet-space\)!important/);
+assert.match(cash,/grid-template:"name" auto "cash" auto "detail" auto "pet" var\(--fg-cash-pet-space\)\/minmax\(0,max-content\)!important/);
+assert.match(cash,/--fg-cash-pet-physical:42px/);
+assert.match(cash,/--fg-cash-pet-physical:40px/);
+assert.match(cash,/--fg-cash-pet-space:calc\(var\(--fg-cash-pet-physical\) \/ var\(--fg-display-scale,1\)\)/);
+assert.match(cash,/\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\]>\.seat-portrait/);
+assert.match(cash,/width:var\(--fg-cash-pet-space\)!important;height:var\(--fg-cash-pet-space\)!important/g);
+const cashRules=[...cash.replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+assert.equal(cashRules.length,13);
+for(const [,selector,decl] of cashRules){
+ assert(selector.includes('[data-seat-count="2"]')&&selector.includes(':not([data-wide-mascots])'));
+ if(selector.includes('.fg-seat-list')){
+  assert(selector.includes('[data-piece-type="life"]'));
+  assert.match(decl,/grid-template-rows:repeat\(2,min\(48%,clamp\(138px,26dvh,168px\)\)\)!important/);
+ }else{
+  assert(selector.includes('[data-piece-type="monopoly"]')&&selector.includes('[data-piece-type="life"]'));
+  assert(selector.includes(':has(>.fg-cash-total)'));
+  assert(selector.includes('[data-local-pet][data-team="poke-smiley"]'));
+ }
+}
+const oldLifeSeat={h:95,client:93,scroll:101,rail:471};
+assert(oldLifeSeat.scroll>oldLifeSeat.client);
+const modeledNewSeat=Math.min(.48*oldLifeSeat.rail,Math.max(138,Math.min(168,568*.26)));
+const modeledLateDetails=132; // from prior Rig174 candidate model, not live measurement
+assert(modeledNewSeat>modeledLateDetails&&2*modeledNewSeat<oldLifeSeat.rail);
+let cashCompactCases=0;
+for(const side of [84,103,125,161,205,260])for(const pet of [40,42])for(const zoom of [.667,.8,1]){
+ // The model assumes CSS layout width side/zoom; actual geometry still gated.
+ const cssPet=pet/zoom;
+ assert(Math.abs(cssPet*zoom-pet)<1e-7);
+ // On a narrow portrait stack, cash/name/detail use the whole width of the box.
+ assert(side-pet>=2*3);
+ // Landscape computes an intrinsic text track adjacent to the existing mascot.
+ const content=Math.min(160,side-pet-4-6),span=content+4+pet;
+ assert(content>0&&span<=side-6);
+ assert(Math.abs((side-span)/2+span/2-side/2)<1e-7);
+ cashCompactCases++;
+}
+console.log('PASS compact cash source/geometry model '+cashCompactCases+' size/zoom combinations; Life old 95px/equal modeled '+modeledNewSeat.toFixed(2)+'px. Actual late details, landscape long text, 3–8-seat/paid/wide/first paint remain HOLD.');
