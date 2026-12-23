@@ -55,7 +55,7 @@ jobs:
           test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
           test "$(git hash-object shop-studio.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
           test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
-          test "$(git hash-object table-games.css)" = 8113019f63d0b48487f6ea96523cfce1eca53fa0
+          test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
           test "$(git hash-object shared-board.css)" = 7d722e2a2230dca1c0ae3e66a9fd01766e48cd41
           test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
           test "$(git hash-object board-left-layout.css)" = b1fca6c6bf005cc2c212215b7134d7b6e1a0a138
