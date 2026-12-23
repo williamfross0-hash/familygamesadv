@@ -1,0 +1,55 @@
+name: Rig200 Chicken V10 measured long touch native HOLD
+on:
+  push:
+    branches: [rig200-chicken-v10-long-touch-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig199-chicken-shell.html
+            qa/rig200-chicken-long-v10.cjs
+            chicken-foot-common-fit.css
+            chicken-foot-common-fit.js
+            chicken-foot-art-ready.css
+            chicken-foot-art-ready.js
+            table-games.css
+            table-games.js
+            tile-styles.css
+            tile-styles.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            shop-studio.css
+            play-design.css
+            tile-art
+            mascot-art
+            table-motion.js
+            board-left-layout.css
+            display-fit.css
+            table-transparency.css
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 >/tmp/rig194-cf.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig199-chicken-shell.html >/dev/null
+          xvfb-run -a node qa/rig200-chicken-long-v10.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig200-chicken-v10-measured-long-touch-native
+          path: |
+            rig200-chicken-long-v10-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
