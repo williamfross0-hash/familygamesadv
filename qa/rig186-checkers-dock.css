@@ -1,0 +1,10 @@
+/* Two physical pixels of excess in the prior stage02 candidate: remove
+ * only one padding pixel per vertical edge, not board or font dimensions. */
+@media(max-width:359px) and (orientation:portrait){
+ #screen-game[data-piece-type="checkers"] #card-hand-dock:not([hidden]){
+  padding-block:2px!important;
+ }
+ #screen-game[data-piece-type="checkers"] #card-hand-dock>.castle-panel{
+  padding-block:2px!important;
+ }
+}
