@@ -1,4 +1,4 @@
-name: Rig171 Frog isolated native desktop QA
+name: Rig172 Frog native Firefox and X11 capture QA
 on:
   push:
     branches: [rig170-frog-browser-qa]
@@ -20,6 +20,7 @@ jobs:
             qa/rig170-frog-browser.cjs
             qa/rig170-frog-final.cjs
             qa/rig171-frog-native-desktop.cjs
+            qa/rig172-frog-firefox-native.cjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -40,12 +41,12 @@ jobs:
           test "$(git hash-object living-actions/native/frog-repairs-rig166/frog-7-thumb.webp)" = 029287208f162cfb4c70466a0d5555b51738928f
           test ! -e unlock.js
           test ! -e index.html
-      - name: Install Playwright Chromium in disposable runner
+      - name: Install Firefox and native lossless X11 capture in disposable runner
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install --with-deps chromium
-          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd
-      - name: Run isolated actual Chromium fixture (headed if Xvfb available)
+          npx playwright install --with-deps firefox
+          sudo apt-get -qq install -y openbox xdotool wmctrl dbus-x11 libgtk-3-bin gsettings-desktop-schemas x11-utils xsettingsd ffmpeg
+      - name: Run isolated actual Firefox fixture and native X11 capture
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rig170-frog-http.log 2>&1 &
           server_pid=$!
@@ -57,11 +58,11 @@ jobs:
           mkdir -p frog-qa-evidence
           export RIG171_XSETTINGS_FILE="$XDG_CONFIG_HOME/xsettingsd.conf"
           printf 'Gtk/EnableAnimations 1\n' > "$RIG171_XSETTINGS_FILE"
-          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; node qa/rig171-frog-native-desktop.cjs'
+          xvfb-run -a -s '-screen 0 2048x1200x24' dbus-run-session -- sh -c 'openbox > /tmp/rig171-openbox.log 2>&1 & wm_pid=$!; xsettingsd -c "$RIG171_XSETTINGS_FILE" > frog-qa-evidence/xsettingsd.log 2>&1 & export RIG171_XSETTINGS_PID=$!; trap "kill $wm_pid $RIG171_XSETTINGS_PID || true" EXIT; sleep 1; kill -0 "$RIG171_XSETTINGS_PID"; node qa/rig172-frog-firefox-native.cjs'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig171-Frog-native-desktop-evidence
+          name: Rig172-Frog-Firefox-X11-evidence
           path: frog-qa-evidence/
           retention-days: 14
           if-no-files-found: warn
