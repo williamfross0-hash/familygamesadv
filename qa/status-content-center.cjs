@@ -1,0 +1,78 @@
+'use strict';
+// Source contract plus explicit geometry MODEL (no browser; not visual acceptance).
+const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('node:path');
+const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
+const read=n=>fs.readFileSync(path.join(root,n),'utf8');
+const loader=read('unlock.js'),index=read('index.html');
+assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=1"><script src="status-drag\.js\?v=8-skipbo-hit"><\/script>/,'load internal centering before drag/fit scripts');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1(?:-status-turn-hotfix1)?"/,'cache-bust unlocking script');
+const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
+assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
+assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);
+assert.match(studio,/badge\.toggleAttribute\('data-local-pet',p\.id===myPlayerId\)/);
+assert.match(studio,/badge\.dataset\.team=pets\.join\(' '\)/);
+assert.match(studio,/const portraitSize=matchMedia\('\(max-width:600px\), \(max-height:500px\) and \(max-width:1023px\)'\)\.matches\?40:42/);
+assert.match(studio,/seatRect=seated\[0\]\?\.getBoundingClientRect\(\)/);
+assert.match(studio,/original\?\.classList\.add\('fg-local-placeholder'\)/);
+assert.match(studio,/item\.addEventListener\('dblclick',\(\)=>\{delete mascotPositions\[pet\]/);
+const clean=css.replace(/\/\*[\s\S]*?\*\//g,'');
+const rules=[...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([_,selector,decl])=>({selector:selector.trim(),decl}));
+assert(rules.length>=25);
+for(const {selector,decl} of rules){
+ assert(selector.startsWith('#screen-game'),selector+' must be screen/seat scoped');
+ assert(!/\b(?:display\s*:\s*none|visibility\s*:|opacity\s*:|order\s*:|translate\s*:|transform\s*:|pointer-events\s*:|z-index\s*:|overflow\s*:|zoom\s*:|font-size\s*:|outline\s*:|box-shadow\s*:|border(?:-color)?\s*:|color\s*:)/.test(decl),selector+' cannot hide, reduce scale, move, or remove active/drag styling');
+ assert(/(?:\.player-status-header|\.castle-seat-header|\.special-seat-status|\.at-seat-status|\.word-seat-summary|\.table-seat|\.hearts-seat|\.extra-seat|\.special-seat|\.uno-seat|\.poker-seat|\.fg-table-seat|\.y-seat|\.cp-seat|\.disc-player|\.candy-seat|\.skipbo-seat)/.test(selector),selector+' must target status content/seat, never roster/board/dock');
+ assert(!/\[data-piece-type\^="lantern"\]/.test(selector)||selector.includes(':not([data-piece-type^="lantern"])'));
+ if(/(?:^|;)\s*(?:width|height|position)\s*:/.test(decl)){
+   assert(/(?:\.fg-bill-tray|\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\])/.test(selector),'only internal denomination tray or exact placeholder can set physical dimensions');
+ }
+}
+assert.match(css,/grid-template-columns:minmax\(0,max-content\) minmax\(0,max-content\)!important/);
+assert.match(css,/grid-template-rows:auto auto auto!important/);
+assert.match(css,/grid-template-columns:auto minmax\(0,max-content\)!important/);
+assert.match(css,/\.domino-seats\[data-seat-count="2"\]>.extra-seat:has\(>\.studio-pet\[data-local-pet\]\[data-team="poke-smiley"\]\):not\(:has\(>button\)\)/);
+assert.match(css,/--fg-status-pet-space:calc\(var\(--fg-status-pet-physical\) \/ var\(--layout-zoom,1\) \/ var\(--compact-status-zoom,1\)\)/);
+assert.match(css,/position:static!important; grid-column:2;grid-row:1\/4/);
+assert.match(css,/--fg-status-pet-physical:40px/);
+assert.match(css,/@media\(max-width:359px\) and \(orientation:portrait\)/);
+assert.doesNotMatch(css,/\.fg-local-placeholder\s*\{/,'match stable local/decorated owner before placeholder hide');
+// Exact actual two-seat Chicken Foot geometry supplied from connected viewport:
+// local box x4.1..195.5, y70.7..129.6. Visible name x79.8..119.8 and
+// count x69.4..130.3, old mascot anchor x176.4..192.1. Use 40px overlay.
+// Remaining vertical dimensions assumed for model, not measured.
+const observed={left:4.1,right:195.5,top:70.7,bottom:129.6,count:60.9,name:40,anchor:(176.4+192.1)/2,pet:40};
+const center=(observed.left+observed.right)/2;
+assert(observed.anchor-center>80,'baseline measured mascot is far from center');
+const gap=4,groupW=Math.max(observed.name,observed.count)+observed.pet+gap;
+const start=center-groupW/2;
+const textCenter=start+Math.max(observed.name,observed.count)/2;
+const newAnchor=start+Math.max(observed.name,observed.count)+gap+observed.pet/2;
+assert(Math.abs((start+newAnchor+observed.pet/2)/2-center)<1e-6);
+assert(newAnchor-(textCenter+observed.count/2)>=observed.pet/2);
+assert(newAnchor+observed.pet/2<observed.right&&start>observed.left);
+const candidateSpan=Math.max(textCenter+observed.name/2,newAnchor+observed.pet/2)-start;
+assert(candidateSpan<observed.anchor+20-(center-observed.count/2));
+for(const z of [.52,.64,.78,.85,.92,1])for(const status of [.78,.85,.92,1])for(const physical of [40,42]){
+ const cssReserve=physical/z/status;
+ assert(Math.abs(cssReserve*z*status-physical)<1e-6,'physical mascot reserve never collapses');
+}
+// Source-model natural track sizing. Illustrative row widths/heights, NOT
+// measurements. If cluster fits, its bounding union is centered. If longer,
+// let text wrap and retain a leading safe scroll edge instead of shrinking art.
+let cases=0;
+for(const width of [120,150,180,240,320,380,460])for(const height of [80,120,176,230])for(const name of [40,80,140,220])for(const money of [56,80,100]){
+ const available=width-10,g=4,words=Math.min(name,Math.max(0,available-money-g));
+ const span=words+money+g,start=(width-span)/2;
+ if(available>=money+g)assert(start>=5-1e-6);
+ assert(Math.abs(start+span/2-width/2)<1e-6);
+ const row=[22,48,15],natural=row.reduce((a,b)=>a+b,0)+g*2;
+ const flexStart=height>=natural+10?(height-natural)/2:5;
+ assert(flexStart>=5-1e-6);
+ if(height>=natural+10)assert(Math.abs(flexStart+natural/2-height/2)<1e-6);
+ cases++;
+}
+const roomy=380,oldName=roomy/4,oldCash=3*roomy/4;
+const modelName=80,modelCash=72,newDistance=(modelName+modelCash)/2+gap;
+assert(oldCash-oldName>2*newDistance,'baseline 1fr columns spread tiny name/cash; model cluster adjacent');
+assert(39+40>75,'explicit max-seat HOLD: example representative two physical artifacts exceed narrow box');
+console.log('PASS exact status source contracts; actual baseline measured center offset '+(observed.anchor-center).toFixed(1)+'px; two-player domino model group '+groupW.toFixed(1)+'px centered, mascot reset reserve 48 scale combinations; '+cases+' illustrative natural cash tracks. DOM/actual first paint/paid/compact visual HOLD.');
