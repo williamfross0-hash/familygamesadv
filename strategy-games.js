@@ -92,11 +92,10 @@
     // Coordinates describe the existing move numbering, without adding grid
     // cells or changing the indices used by legal-click and drag handlers.
     function edgeCoordinates(cell,i){
-      if(sea)return;
       const x=i%w,y=Math.floor(i/w);
       const marks=[];
       if(x===0) marks.push(['rank',mode==='chess'?w-y:y+1]);
-      if(y===w-1) marks.push(['file',String.fromCharCode((mode==='chess'?97:65)+x)]);
+      if(y===(sea?0:w-1)) marks.push(['file',String.fromCharCode((mode==='chess'?97:65)+x)]);
       for(const [kind,label] of marks){
         cell.classList.add('strategy-labelled');
         const mark=cardElement(cell,'span',String(label),'strategy-coordinate strategy-coordinate-'+kind);
@@ -104,7 +103,7 @@
       }
     }
     function preview(stage){
-      const board=cardElement(stage,'div','','estate-board disc-board strategy-board');board.style.setProperty('--cols',w);board.style.setProperty('--rows',w);
+      const board=cardElement(stage,'div','','estate-board disc-board strategy-board');board.style.setProperty('--cols',w);board.style.setProperty('--rows',w);if(sea)board.dataset.fleetCoordinates='true';
       const chessRow=[1,2,3,4,5,3,2,1];
       for(let i=0;i<w*w;i++){const x=i%w,y=Math.floor(i/w),cell=cardElement(board,'div','','disc-cell strategy-cell');cell.style.gridArea=(y+1)+' / '+(x+1);if((x+y)%2)cell.classList.add('shade');
         if(mode==='chess'&&(y<2||y>5))artwork(cell,(y<2?6:0)+(y===0||y===7?chessRow[x]:0));
@@ -122,7 +121,7 @@
       render(root,me,v){const stamp=v.id+'/'+v.turn;if(stamp!==last){selected=-1;home=false;last=stamp;}
         const t=current(),seat=gameState.players.indexOf(me),main=cardPanel(root,name);main.classList.add('estate-game','disc-game');skin(main,t);
         const layout=cardElement(main,'div','','estate-layout'),stage=cardElement(layout,'div','','estate-stage'),board=cardElement(stage,'div','','estate-board disc-board strategy-board');
-        board.style.setProperty('--cols',w);board.style.setProperty('--rows',w);
+        board.style.setProperty('--cols',w);board.style.setProperty('--rows',w);if(sea)board.dataset.fleetCoordinates='true';
         if(!sea)board.dataset.alignedArt=mode==='chess'&&!main.dataset.cartoonSet?'atlas':'scene';
         const redraw=()=>renderCurrentScreen(),send=i=>sendAction({type:'familyMove',round:v.id,turn:v.turn,choice:i});
         const side=cardElement(layout,'div','','estate-side disc-info');cardElement(side,'h3',name);cardElement(side,'small',t[1]);
@@ -207,6 +206,75 @@
  }
  .strategy-board .strategy-coordinate-rank{inset:1px auto auto 1px}
  .strategy-board .strategy-coordinate-file{inset:auto 1px 1px auto}
+ /* Rig173 Battleship: labels use the frame gutter, not a playable grid
+    square. Top/left padding equal and bottom/right equal preserve aspect.
+    Labels stay attached to their matching first-row/first-column button,
+    but are drawn outside its bounds and never intercept a legal shot. */
+ .strategy-board[data-fleet-coordinates="true"]{
+  --fleet-coordinate-gutter:clamp(13px,1.8vmin,20px);
+  padding:var(--fleet-coordinate-gutter) 2px 2px var(--fleet-coordinate-gutter)!important;
+  gap:1px!important;
+ }
+ .strategy-board[data-fleet-coordinates="true"] .strategy-cell.strategy-labelled{overflow:visible!important}
+ .strategy-board[data-fleet-coordinates="true"] .strategy-coordinate{
+  z-index:3;pointer-events:none;user-select:none;box-sizing:border-box;
+  font:700 clamp(9px,1.35vmin,13px)/1 system-ui,sans-serif;padding:0;
+  background:#142019;color:#fff8df;text-align:center;white-space:nowrap;
+ }
+ .strategy-board[data-fleet-coordinates="true"] .strategy-coordinate-rank{
+  inset:50% calc(100% + 1px) auto auto;transform:translateY(-50%);
+  width:calc(var(--fleet-coordinate-gutter) - 2px);
+ }
+ .strategy-board[data-fleet-coordinates="true"] .strategy-coordinate-file{
+  inset:auto auto calc(100% + 1px) 50%;transform:translateX(-50%);
+ }
+ #screen-game[data-piece-type="battleship"] .fg-seats-right .disc-info.fg-rail-tools{
+  box-sizing:border-box;min-width:0;max-width:100%;display:flex;flex-direction:column;
+  align-items:stretch;gap:2px;padding:3px!important;line-height:1.1;overflow-wrap:anywhere;
+ }
+ #screen-game[data-piece-type="battleship"] .fg-seats-right .disc-info.fg-rail-tools :is(h3,small){
+  min-height:0!important;margin:0!important;padding:0!important;font-size:clamp(10px,1.35vmin,14px)!important;line-height:1.1;
+ }
+ #screen-game[data-piece-type="battleship"] .fg-seats-right .disc-info.fg-rail-tools>button{
+  box-sizing:border-box;min-width:0;max-width:100%;width:100%;min-height:26px!important;
+  margin:0;padding:3px 4px!important;font-size:clamp(11px,1.4vmin,14px)!important;
+  line-height:1.1;white-space:normal;overflow-wrap:anywhere;
+ }
+ @media(max-width:1024px),(max-height:700px){
+  #screen-game[data-piece-type="battleship"]:not(.hidden):has(.disc-game .fg-board-table){
+   --fg-board-dock-height:clamp(70px,20dvh,140px)!important;
+   --fg-board-action-size:min(var(--fg-board-dock-height),max(0px,calc(var(--fg-rail-height,45dvh) - 84px)));
+  }
+  #screen-game[data-piece-type="battleship"] #card-hand-dock:not([hidden]){
+   padding:3px!important;scrollbar-gutter:auto;
+  }
+  #screen-game[data-piece-type="battleship"] #card-hand-dock>.castle-panel{
+   box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-start!important;
+   align-items:stretch;gap:2px;padding:3px!important;min-width:0;min-height:0!important;
+   width:100%;max-width:100%;margin:0!important;zoom:1!important;line-height:1.12;
+  }
+  #screen-game[data-piece-type="battleship"] #card-hand-dock>.castle-panel :is(h3,small,p){
+   font-size:clamp(10px,1.3vmin,13px)!important;line-height:1.12;min-height:0!important;
+   margin:0!important;padding:0!important;max-height:none;overflow-wrap:anywhere;
+  }
+ }
+ @media(max-width:1024px) and (orientation:portrait){
+  #screen-game[data-piece-type="battleship"]:not(.hidden):has(.disc-game .fg-board-table){
+   --fg-board-dock-height:clamp(65px,12dvh,110px)!important;
+  }
+  #screen-game[data-piece-type="battleship"] .fg-board-table{
+   grid-template:"left board" minmax(0,1fr) "right right" minmax(0,clamp(154px,25cqh,240px)) /
+    minmax(82px,28%) minmax(0,1fr)!important;
+  }
+ }
+ @media(max-height:550px) and (orientation:landscape){
+  #screen-game[data-piece-type="battleship"][data-piece-type="battleship"]>header{padding:3px 5px!important;gap:3px!important}
+  #screen-game[data-piece-type="battleship"][data-piece-type="battleship"]>header>div,
+  #screen-game[data-piece-type="battleship"][data-piece-type="battleship"]>header .poke-tools{gap:3px!important;min-width:0}
+  #screen-game[data-piece-type="battleship"][data-piece-type="battleship"]>header :is(button,select){font-size:11px!important;min-height:25px!important;padding:3px 5px!important;line-height:1.1!important}
+  #screen-game[data-piece-type="battleship"]>header .poke-tools select:disabled{display:none!important}
+ }
+
  [data-fleet-style][data-fleet-style] .strategy-board .strategy-cell{background:linear-gradient(140deg,#11627acd,#062538da);border:1px solid #a4e2f856}
  [data-fleet-style] .strategy-board .strategy-cell.shade{background:linear-gradient(140deg,#155a71cc,#022b42e0)}
  [data-fleet-style] .strategy-board button.strategy-cell:enabled:is(:hover,:focus-visible){background:#31839bcc;outline:2px solid #fff3c6;outline-offset:-2px}

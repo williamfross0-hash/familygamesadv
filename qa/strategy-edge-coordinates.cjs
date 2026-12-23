@@ -45,5 +45,38 @@ function check(mode,expectedRanks,expectedFiles,width,move){
 }
 check('chess',['8','7','6','5','4','3','2','1'],[...'abcdefgh'],8,[52,36]);
 check('checkers',['1','2','3','4','5','6','7','8'],[...'ABCDEFGH'],8,[40,33]);
-check('battleship',[],[],10,[50,50]);
-console.log('PASS chess/checkers edge labels exact orientation in real renderer and shop preview; preserved 64 cell indices, legal click/drag action; battleship unchanged label scope.');
+check('battleship',['1','2','3','4','5','6','7','8','9','10'],[...'ABCDEFGHIJ'],10,[50,50]);
+console.log('PASS chess/checkers edge labels exact orientation in real renderer and shop preview; preserved 64 cell indices, legal click/drag action; Battleship 100 targets with actual click, edge labels and preview.');
+
+// Actual fleet mode can inspect five ships without changing any legal target
+// index. Labels are nested decorative spans (not grid items or hit targets).
+const mode='battleship', fleet=Array(100).fill(0), shots=[Array(100).fill(0),Array(100).fill(0)];
+for(const [id,start,len] of [[1,0,5],[2,10,4],[3,20,3],[4,30,3],[5,40,2]]) {
+ for(let i=0;i<len;i++)fleet[start+i]=id;
+}
+const v={id:2,turn:1,phase:'Fire',fleet,table:{shots},choices:[{target:[0,0],label:'Fire A1'},{target:[99,99],label:'Fire J10'}]};
+const first=new Element('div');tables[mode].render(first,players[0],v);
+const target=first.querySelector('.strategy-board');
+assert.equal(target.dataset.fleetCoordinates,'true');
+assert.equal(target.children.length,100);
+assert.equal(target.querySelectorAll('.strategy-coordinate').length,20);
+assert.equal(target.children[0].attributes['aria-label'],'A1 empty');
+assert.equal(target.children[99].attributes['aria-label'],'J10 empty');
+assert.equal(target.children[1].disabled,true);
+target.children[99].onclick();assert.equal(actions.at(-1).choice,1);
+const toggle=first.querySelector('.castle-action');assert.equal(toggle.textContent,'Show my fleet');toggle.onclick();
+const own=new Element('div');tables[mode].render(own,players[0],v);
+const home=own.querySelector('.strategy-board');
+assert.equal(home.children.length,105);
+assert.equal(home.children.filter(e=>e.tagName==='BUTTON').length,100);
+assert.equal(home.querySelectorAll('.fleet-hull').length,5);
+assert(home.children.slice(0,100).every(e=>e.disabled));
+assert.equal(home.querySelectorAll('.strategy-coordinate').length,20);
+assert.equal(home.children[0].attributes['aria-label'],'A1 ▰');
+assert.equal(own.querySelector('.castle-action').textContent,'Show target sea');
+assert.match(renderer,/padding:var\(--fleet-coordinate-gutter\) 2px 2px var\(--fleet-coordinate-gutter\)!important/);
+assert.match(renderer,/inset:50% calc\(100% \+ 1px\) auto auto/);
+assert.match(renderer,/inset:auto auto calc\(100% \+ 1px\) 50%/);
+assert.match(renderer,/calc\(var\(--fg-rail-height,45dvh\) - 84px\)/);
+assert.match(renderer,/grid-template:"left board" minmax\(0,1fr\) "right right"/);
+console.log('PASS actual Battleship target/fleet toggles, 100 indexed targets + 5 hulls, all home buttons disabled, 20 decorative outer labels; rail source guards. Actual layout and font bounds pending.');
