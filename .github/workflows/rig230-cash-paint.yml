@@ -1,0 +1,101 @@
+name: Rig230 Cash V31 individual oval paint isolation HOLD
+on:
+  push:
+    branches: [rig230-cash-v31-paint-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            status-turn-hotfix.css
+            yahtzee-compact-v14.css
+            rig201v20-cash-paid-shell.html
+            qa/rig230-cash-paint/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          # Every original runtime/fixture input must match exact original V31,
+          # and its V30 parent except the one scoped declaration.
+          for p in table-games.css shop-studio.css monopoly.css life.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js shop-studio.js status-drag.js poke-smiley.webp mascot-art/animals/penguin.webp estate-art/miniatures-0.webp life-photo/milestones.webp play-design.css table-pieces.js life.js monopoly.js life-photo/home.webp estate-art/civic.webp estate-art/basic-squares.webp cash-status-compact.css cash-action-sheet.js status-turn-hotfix.css rig201v20-cash-paid-shell.html; do
+            test "$(git hash-object "$p")" = "$(git rev-parse 3809b46d6308e9228facf21c24cde28b33435e6d:"$p")"
+            if [ "$p" != cash-status-compact.css ]; then
+              test "$(git rev-parse f266e5b6d9d7b89b9e248960b3c557d83a20ccc4:"$p")" = "$(git hash-object "$p")"
+            fi
+          done
+          # The original sparse list contains one absent resource; lease its absence.
+          test ! -e yahtzee-compact-v14.css
+          if git cat-file -e 3809b46d6308e9228facf21c24cde28b33435e6d:yahtzee-compact-v14.css; then exit 1; fi
+          if git cat-file -e f266e5b6d9d7b89b9e248960b3c557d83a20ccc4:yahtzee-compact-v14.css; then exit 1; fi
+          test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
+          test "$(git hash-object cash-status-compact.css)" = a408a4cd2e874cc054c4f8f8d645504ed6a0a08f
+          test "$(git hash-object cash-action-sheet.js)" = 0f3966d85ace2629bca76b4bd0bde974d728c2b0
+          test "$(git hash-object life.js)" = 47a66d5c027385cfebedb77a829e9860f8e14574
+          test "$(git hash-object monopoly.js)" = 05c884635323d63b7860ad7ff0e15e9c435b4b43
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object mascot-art/animals/penguin.webp)" = d0bbabfb8274374782cf6cd21dbb661406d67fc0
+          test "$(git hash-object shop-studio.js)" = 44f88aac2f42e4f2caef9d3fb1a6a6bb3af8df99
+          # V30 direct parent runtime; same assets, fixture, JS, actions and mascot slice.
+          git show f266e5b6d9d7b89b9e248960b3c557d83a20ccc4:cash-status-compact.css > cash-v30-baseline.css
+          test "$(git hash-object cash-v30-baseline.css)" = 8134d18b28678512753e8358a78e9671a1afe797
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const s=fs.readFileSync('shop-studio.js','utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+          sed 's@href="cash-status-compact.css?v=9"@href="cash-v30-baseline.css"@' rig201v20-cash-paid-shell.html > rig201v20-cash-paid-shell-baseline.html
+          sed 's@href="cash-status-compact.css?v=9"@href="cash-status-compact.css?v=31"@' rig201v20-cash-paid-shell.html > rig201v20-cash-paid-shell-candidate.html
+      - name: Native Chromium individual oval component isolation
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig201v20-cash-paid-shell-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig230-cash-paint/capture.cjs rig230-cash-paint-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig230-Cash-V31-Paint-Native-HOLD
+          path: rig230-cash-paint-evidence/
+          retention-days: 14
+          if-no-files-found: warn
