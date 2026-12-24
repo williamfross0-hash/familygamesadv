@@ -12,7 +12,13 @@ for(const [file,old,newv] of [['unlock.js',before,after],['index.html',oldIndex,
  assert.equal(now.split(newv).length,2,file+' one new versioned anchor');
 }
 const changed=git('diff','--name-only',parent,'HEAD').trim().split('\n').sort();
-assert.deepEqual(changed,['.github/workflows/rig234-queens-adapter.yml','index.html','qa/rig236-queens-loader.cjs','unlock.js'].sort());
+assert.deepEqual(changed,['.github/workflows/rig234-queens-adapter.yml','index.html','qa/rig236-queens-loader.cjs','qa/status-content-center.cjs','qa/status-turn-hotfix.cjs','unlock.js'].sort());
+for(const f of ['qa/status-content-center.cjs','qa/status-turn-hotfix.cjs']){
+ const prior=git('show',parent+':'+f),now=fs.readFileSync(f,'utf8');
+ const old='-cash-status-compact9-sheet5"',newv='-cash-status-compact9-sheet5-queens-adapter-reflow1"';
+ assert.equal(prior.split(old).length,2,f+' exact cache anchor');
+ assert.equal(now,prior.replace(old,newv),f+' only exact suffix updated');
+}
 const fixture=fs.readFileSync('rig234-queens-adapter.html','utf8');
 for (const f of ['specialty-cards.js','hand-sort.js','status-drag.js','status-turn-hotfix.js','sleeping-queens-compact.js']){
  assert(fixture.includes('src="'+f+'"'),f+' native fixture dependency');
