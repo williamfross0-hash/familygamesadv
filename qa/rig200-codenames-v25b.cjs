@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const out='rig208-codenames-v31-evidence';fs.mkdirSync(out,{recursive:true});
-const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V30 comparator, prior-turn note compact label containment and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],errors:[]};
+const out='rig209-codenames-v32-evidence';fs.mkdirSync(out,{recursive:true});
+const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V31 comparator, compact and desktop label containment and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],errors:[]};
 (async()=>{const browser=await chromium.launch({headless:false,args:['--no-sandbox','--disable-background-networking']});try{
  const ctx=await browser.newContext({reducedMotion:'reduce',hasTouch:true});await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
  const sizes=[[320,568],[568,320],[390,844],[651,700],[700,740],[650,844],[651,844],[768,1024],[1024,768],[1920,975]];
@@ -90,9 +90,10 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
   report.resizes.push(entry);console.log(id,entry.pass,entry.arms.candidate.map(x=>x.pass).join('/'));
  }
  const modeled=[5,6,8].map(n=>report.pairs.find(p=>p.id==='568x320-'+n+'-paid-clue-note'));
- const normal=report.pairs.find(p=>p.id==='568x320-5-paid-clue');
- report.reproduced=!!normal&&railContained(normal.baseline)&&modeled.every(p=>p&&!railContained(p.baseline)&&p.baseline.railInfo.scroll[3]>p.baseline.railInfo.scroll[2]&&railContained(p.candidate)&&labelContained(p.candidate));
- report.modeledActualClip=modeled.map(p=>({id:p.id,baseline:p.baseline.railInfo.r,baselineScroll:p.baseline.railInfo.scroll,candidate:p.candidate.railInfo.r,candidateScroll:p.candidate.railInfo.scroll}));
+ const desktop=report.pairs.filter(p=>p.id.startsWith('1920x975-')&&p.id.endsWith('-clue'));
+ const separation=b=>{const label=b.railInfo.nodes.find(n=>n.tag==='LABEL');const input=b.controls.find(c=>c.tag==='INPUT');return input&&label?input.r[1]-Math.max(...label.ink.map(i=>i[1]+i[3])):null};
+ report.reproduced=desktop.length===10&&desktop.every(p=>!labelContained(p.baseline)&&labelContained(p.candidate)&&separation(p.baseline)<-.5&&separation(p.candidate)>.5)&&modeled.every(p=>p&&railContained(p.baseline)&&labelContained(p.baseline)&&railContained(p.candidate)&&labelContained(p.candidate));
+ report.modeledDesktopLabel=desktop.map(p=>({id:p.id,baseline:separation(p.baseline),candidate:separation(p.candidate)}));
  await ctx.close();if(report.pairs.some(p=>!p.pass)||report.resizes.some(p=>!p.pass)||!report.reproduced)process.exitCode=1;
  
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
