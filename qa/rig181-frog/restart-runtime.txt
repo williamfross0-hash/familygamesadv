@@ -96,7 +96,7 @@ function frogWarmDwell(img,state,epoch,route){
     if(!eligible()||!exact()){done(false);return;}
     // Warm gate intentionally uses only the bounded 8ms timer after exact
     // decoded poster. No second paint callback or native pose scheduling.
-    if(state.everActivated&&['one','zero','direct'].includes(new URLSearchParams(location.search).get('restartVariant'))){
+    if(state.everActivated&&['one','zero','direct','marker'].includes(new URLSearchParams(location.search).get('restartVariant'))){
      // Direct arm removes only the warm bounded timer; an exact decoded poster,
      // eligible epoch and prepared fresh URL are still prerequisites. Native
      // frame durations and browser ownership of the timeline are unchanged.
@@ -104,14 +104,14 @@ function frogWarmDwell(img,state,epoch,route){
       frogQaTrace(img,'warm-prewarm-direct-ready',route);done(eligible()&&exact());return;
      }
      frogQaTrace(img,'warm-prewarm-timer-start',route);
-     timer=setTimeout(()=>{timer=0;frogQaTrace(img,'warm-prewarm-timer-ready',route);done(eligible()&&exact());},new URLSearchParams(location.search).get('restartVariant')==='zero'?0:8);
+     timer=setTimeout(()=>{timer=0;frogQaTrace(img,'warm-prewarm-timer-ready',route);done(eligible()&&exact());},new URLSearchParams(location.search).get('restartVariant')==='marker'?100:new URLSearchParams(location.search).get('restartVariant')==='zero'?0:8);
      return;
     }
     raf1=requestAnimationFrame(()=>{
      raf1=0;if(!eligible()||!exact()){done(false);return;}
      frogQaTrace(img,'raf-one',route);
      const afterRaf=()=>{frogQaTrace(img,'timer-start',route);timer=setTimeout(()=>{timer=0;done(eligible()&&exact());},8);};
-     if(['one','zero','direct'].includes(new URLSearchParams(location.search).get('restartVariant'))){afterRaf();return;}
+     if(['one','zero','direct','marker'].includes(new URLSearchParams(location.search).get('restartVariant'))){afterRaf();return;}
      raf2=requestAnimationFrame(()=>{
       raf2=0;if(!eligible()||!exact()){done(false);return;}
       frogQaTrace(img,'raf-two',route);afterRaf();
@@ -142,7 +142,7 @@ function renderFrogRestart(img){
  // is no element, predecode or animation start until assignment below.
  // Keeping URL allocation off the critical post-dwell path may reduce warm
  // swap scheduler jitter; cancellation revokes it and epoch guards stale work.
- const prepareWarm=state.everActivated&&['one','zero','direct'].includes(new URLSearchParams(location.search).get('restartVariant'));
+ const prepareWarm=state.everActivated&&['one','zero','direct','marker'].includes(new URLSearchParams(location.search).get('restartVariant'));
  const prepared=frogBytes(route).then(blob=>{
   frogQaTrace(img,'bytes-ready',route);
   if(state.epoch!==epoch||!frogNativeEnabled(img)||img.dataset.nativeUrl!==route)return null;
