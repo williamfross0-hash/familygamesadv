@@ -6,6 +6,8 @@ const oldIndex='-cash-status-compact9-sheet5-queens-adapter-fit3"></script></bod
 const newIndex='-cash-status-compact9-sheet5-queens-adapter-fit4"></script></body>';
 const git=(...args)=>cp.execFileSync('git',args,{encoding:'utf8'});
 const testedRuntime='cd929fabf58591f6ccd55f69ad0a13b1e970d578';
+const qa2=git('diff','--name-only','8b5ff91410138b0687eb52e62080a4b1c990fa6f','HEAD').trim().split('\n').sort();
+assert.deepEqual(qa2,['.github/workflows/rig234-queens-adapter.yml','qa/rig236-queens-loader.cjs','qa/rig238-queens-fit.cjs','rig238-queens-actual-model.html'].sort());
 const qaOnly=git('diff','--name-only',testedRuntime,'HEAD').trim().split('\n').sort();
 assert.deepEqual(qaOnly,['.github/workflows/rig234-queens-adapter.yml','qa/rig236-queens-loader.cjs','qa/rig238-queens-fit.cjs','rig238-queens-actual-model.html'].sort());
 

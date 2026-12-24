@@ -38,6 +38,7 @@ async function run(browser,w,h,arm){
  const sameNodes=await page.evaluate(()=>fitNodes.every((n,i)=>n.isConnected&&n.onclick===fitCallbacks[i]));
  // Exercise one real public renderer number selection+trade callback.
  if(await click('Trade cards')){await step('tradeAgain',false);const card=(await snap(page)).targets.find(t=>/^[0-9]+ · Number$/.test(t.label));if(card&&await click(card.label)&&await click('Trade selected cards'))await step('committed');}
+ if(arm==='candidate'){await page.evaluate(()=>qa.threeTrade());await step('threeReady',false);if(await click('Trade cards')){await step('threeTrade');if(await click('Trade 4 + 6 = 10'))await step('threeCommit');}}
  return {arm,key,w,h,steps,sameNodes,errors,blocked};
  }catch(e){return {arm,key,w,h,steps,errors,blocked,exception:String(e.stack||e)}}
  finally{await context.close();}
@@ -60,6 +61,7 @@ async function run(browser,w,h,arm){
    checks.headerTableStatusTextUnchanged=compact.every(n=>eq([c.steps[n].table.rect,c.steps[n].header,c.steps[n].headingText,c.steps[n].promptText,c.steps[n].seats.map(t=>t.text)],[b.steps[n].table.rect,b.steps[n].header,b.steps[n].headingText,b.steps[n].promptText,b.steps[n].seats.map(t=>t.text)]));
    checks.allTargetsCenterAndDimensions=states(c).every(s=>s.targets.every(t=>t.center&&t.rect[2]>=44&&t.rect[3]>=44&&inside(t.rect,[0,0,w,h])));
    checks.tradeCancelAndCommitState=c.steps.trade.state.trade&&!c.steps.cancel.state.trade&&eq(c.steps.human.state.rack,c.steps.cancel.state.rack)&&!c.steps.committed.state.trade&&c.steps.committed.state.turn!==0&&!eq(c.steps.committed.state.rack,c.steps.cancel.state.rack)&&eq(c.steps.committed.state,b.steps.committed.state);
+   checks.actualThreeActionVariant=!!c.steps.threeTrade&&!!c.steps.threeCommit&&(()=>{const s=c.steps.threeTrade,t=s.targets.filter(t=>['Trade selected cards','Trade 4 + 6 = 10','Cancel trade'].includes(t.label));return t.length===3&&t.every(x=>x.rect[2]===64&&x.rect[3]===44&&inside(x.rect,s.dock.rect)&&inside(x.rect,[0,0,w,h])&&x.all&&Math.abs(x.rect[1]-t[0].rect[1])<.15)&&t.every((x,i)=>t.every((y,j)=>i===j||!overlap(x.rect,y.rect)))&&[s.doc,s.app,s.table,s.dock].every(fits)&&!c.steps.threeCommit.state.trade&&c.steps.threeCommit.state.turn!==0&&c.steps.threeCommit.state.rack.length===5&&[s,c.steps.threeCommit].every(a=>a.card.every(x=>eq(x.rect.slice(2),[46,48])));})();
    checks.negativeExact=outs.every(n=>!b.steps[n].active&&!c.steps[n].active&&eq(b.steps[n],c.steps[n])&&eq(c.steps[n].markers,[0,0]));
    checks.resizeIdentity=b.sameNodes&&c.sameNodes&&eq(c.steps.cancel.state,c.steps.return.state)&&eq(c.steps.cancel.card,c.steps.return.card)&&eq(c.steps.cancel.mascots,c.steps.return.mascots);
   }
