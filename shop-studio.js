@@ -457,7 +457,7 @@
     });
   }
   const localPortraits=new Map();
-  let floatingLayer;
+  let floatingLayer,compactMascotEpoch=0;
   let mascotPositions={};
   try{mascotPositions=JSON.parse(localStorage.getItem('fg-local-mascot-positions')||'{}')||{};}catch{}
   function visibleScreen(el){
@@ -471,6 +471,7 @@
     return ['playing','round_end'].includes(gameState?.status)&&visibleScreen($('screen-game'))?$('screen-game'):null;
   }
   function syncLocalMascots(){
+    const epoch=++compactMascotEpoch;
     const table=mascotTable();
     if(!table){
       floatingLayer?.remove();floatingLayer=null;localPortraits.clear();
@@ -543,6 +544,48 @@
     const anchorY=seatRect?.height?seatRect.top+seatRect.height/2:(table.querySelector('header')?.getBoundingClientRect().bottom||0)+size/2+12;
     const startX=Math.max(size/2,Math.min(innerWidth-size/2-(columns-1)*step,anchorX));
     const startY=Math.max(size/2,Math.min(innerHeight-size/2-(rows-1)*step,anchorY));
+    // Rig239 Cash V39b: remeasure only after the compact dock fitter has settled.
+    // Until that point keep the exact V38b default pose; never preempt an action.
+    // No empty slot: preserve the original portrait/size and open collision HOLD.
+    const compactSlotEligible=()=>table.id==='screen-game'&&table.dataset.pieceType==='monopoly'&&
+       matchMedia('(min-width:360px) and (max-width:400px) and (min-height:560px) and (max-height:568px) and (orientation:portrait)').matches&&
+       [7,8].includes(Number(table.querySelector('.fg-board-table')?.dataset.seatCount))&&
+       pets.length===1&&(pets[0]===defaultPet||pets[0]==='penguin')&&!table.hasAttribute('data-wide-mascots')&&
+       !table.querySelector('.fg-board-table .studio-pet:not([data-local-pet]), #card-hand-dock .fg-cash-action-open')&&!mascotPositions[pets[0]];
+    const compactSlot=()=>{
+      const blockers=[];
+      const visible=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none';
+      const inside=(a,b)=>a.left>=b.left&&a.right<=b.right&&a.top>=b.top&&a.bottom<=b.bottom;
+      const add=r=>{if(r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight&&!blockers.some(b=>inside(r,b))){
+        for(let i=blockers.length-1;i>=0;i--)if(inside(blockers[i],r))blockers.splice(i,1);
+        blockers.push(r);
+      }};
+      const block=e=>{if(visible(e))add(e.getBoundingClientRect())};
+      const roots=[table.querySelector('header'),table.querySelector('#card-hand-dock'),...table.querySelectorAll('.fg-rail-tools')].filter(Boolean);
+      for(const e of table.querySelectorAll('.fg-table-seat,.estate-board,.estate-die,.estate-picker,button,input,select,textarea,a,[role="button"],[tabindex],img,canvas,video,svg,dialog[open],.fg-cash-action-sheet[open]'))block(e);
+      for(const root of roots){
+        const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+        while((n=walk.nextNode()))if(n.textContent.trim()&&visible(n.parentElement)){
+          const range=document.createRange();range.selectNodeContents(n);
+          for(const rect of range.getClientRects())add(rect);
+          // Inline decorated labels require their complete visual bounds, not just ink.
+          const style=getComputedStyle(n.parentElement);
+          if(['inline','inline-block','inline-flex','inline-grid'].includes(style.display)||parseFloat(style.borderTopWidth)>0)block(n.parentElement);
+        }
+      }
+      const m=6,clamp=(x,limit)=>Math.max(m,Math.min(limit-size-m,x));
+      const xs=[m,innerWidth-size-m,startX-size/2],ys=[m,innerHeight-size-m,startY-size/2];
+      for(const r of blockers){xs.push(r.right+m,r.left-size-m);ys.push(r.bottom+m,r.top-size-m);}
+      const overlap=(x,y,r)=>x<r.right+m&&x+size>r.left-m&&y<r.bottom+m&&y+size>r.top-m;
+      const xx=[...new Set(xs.map(x=>clamp(x,innerWidth)))],yy=[...new Set(ys.map(y=>clamp(y,innerHeight)))];
+      let best=null,score=Infinity;
+      for(const x of xx)for(const y of yy){
+        if(blockers.some(r=>overlap(x,y,r)))continue;
+        const dist=Math.hypot(x+size/2-startX,y+size/2-startY);
+        if(dist<score){score=dist;best=[x+size/2,y+size/2];}
+      }
+      return best;
+    };
     for(const [pet,p] of localPortraits)if(!pets.includes(pet)){p.remove();localPortraits.delete(pet);}
     for(const [index,pet] of pets.entries()){
       const original=seated.find(e=>e.dataset.pet===pet);
@@ -565,6 +608,18 @@
       item.dataset.motion=badge?.dataset.motion||(wallet.stillMascot?'still':gameState?.status==='round_end'?'cheer':'wait');
       const pos=mascotPositions[pet],x=pos&&Number.isFinite(pos[0])?pos[0]*innerWidth:startX+(index%columns)*step,y=pos&&Number.isFinite(pos[1])?pos[1]*innerHeight:startY+Math.floor(index/columns)*step;
       item.style.transform=visitPose(Math.max(size/2,Math.min(innerWidth-size/2,x)),Math.max(size/2,Math.min(innerHeight-size/2,y)));
+      if(compactSlotEligible()){
+        // Debounce per exact render epoch. The fourth animation frame occurs after
+        // queued dock fitters; an explicit drag/reset or a new screen invalidates
+        // this work. Do not change any grouped sheet state or fallback pose.
+        const settle=remaining=>requestAnimationFrame(()=>{
+          if(epoch!==compactMascotEpoch||!item.isConnected||mascotTable()!==table||!compactSlotEligible())return;
+          if(remaining){settle(remaining-1);return;}
+          const best=compactSlot();
+          if(best)item.style.transform=visitPose(best[0],best[1]);
+        });
+        settle(3);
+      }
     }
   }
   window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots));

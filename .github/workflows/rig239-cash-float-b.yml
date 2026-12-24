@@ -1,0 +1,96 @@
+name: Rig239 Cash V39b floating mascot empty-slot native HOLD
+on:
+  push:
+    branches: [rig239-cash-v39b-float-hold]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            index.html
+            unlock.js
+            status-turn-hotfix.css
+            yahtzee-compact-v14.css
+            rig201v20-cash-paid-shell.html
+            qa/rig239-cash-float-b/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          for p in table-games.css shop-studio.css monopoly.css life.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js status-drag.js poke-smiley.webp mascot-art/animals/penguin.webp estate-art/miniatures-0.webp life-photo/milestones.webp play-design.css table-pieces.js life.js monopoly.js life-photo/home.webp estate-art/civic.webp estate-art/basic-squares.webp status-turn-hotfix.css rig201v20-cash-paid-shell.html; do
+            test "$(git hash-object "$p")" = "$(git rev-parse b791808cf1698627e8846675f41c5a1e9ab220f4:"$p")"
+          done
+          test ! -e yahtzee-compact-v14.css
+          test "$(git hash-object cash-status-compact.css)" = 9ccbbafc09a590f1ee460295528bf4acb739aca5
+          test "$(git hash-object cash-action-sheet.js)" = c6d9ecde69515a575381d9de22e4e99f1b26dcab
+          test "$(git hash-object unlock.js)" = 44cfd15cc6b002dbffed46bc18e8b3e4a75b6168
+          test "$(git hash-object index.html)" = cf7a8a537116e9a423de1ffa098077007ac95900
+          test "$(git hash-object shop-studio.js)" = 501715f70f327d3a276e0c9e186bf7cea65db24e
+          git show b791808cf1698627e8846675f41c5a1e9ab220f4:shop-studio.js > rig239b-original-studio.js
+          test "$(git hash-object rig239b-original-studio.js)" = 44f88aac2f42e4f2caef9d3fb1a6a6bb3af8df99
+          node --check shop-studio.js
+          node --check cash-action-sheet.js
+          node --check unlock.js
+          node - <<'NODE'
+          const fs=require('node:fs');
+          for (const [variant,file] of [['baseline','rig239b-original-studio.js'],['candidate','shop-studio.js']]){
+            const s=fs.readFileSync(file,'utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+            if(a<0||b<=a)throw Error('exact source slice missing');
+            fs.writeFileSync('rig239b-'+variant+'-mascot-slice.js',s.slice(a,b));
+            let html=fs.readFileSync('rig201v20-cash-paid-shell.html','utf8').replace('cash-status-compact.css?v=9','cash-status-compact.css?v=38b').replace('status-cash-wide-mascot-slice.js','rig239b-'+variant+'-mascot-slice.js');
+            fs.writeFileSync('rig239b-'+variant+'.html',html);
+          }
+          NODE
+      - name: Native V39b default physical mascot empty-slot, V38b status and action invariants
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig239b-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig239-cash-float-b/capture.cjs rig239-cash-float-b-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig239-Cash-V39b-Float-Native-HOLD
+          path: rig239-cash-float-b-evidence/
+          retention-days: 14
+          if-no-files-found: warn
