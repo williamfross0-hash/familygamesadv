@@ -487,59 +487,59 @@
     const sizeFactor=pets.length===1&&pets[0]===defaultPet?1:2;
     const size=Math.min(innerWidth,innerHeight,sizeFactor*portraitSize);
     const gap=6,step=size+gap,columns=Math.max(1,Math.min(pets.length,Math.floor((innerWidth+gap)/step))),rows=Math.ceil(pets.length/columns);
-    if(table.id==='screen-game'){
-const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
-const portrait=matchMedia('(max-width:359px) and (orientation:portrait)').matches;
-const landscape=matchMedia('(max-width:700px) and (max-height:350px) and (orientation:landscape)').matches;
-const medium=matchMedia('(min-width:651px) and (max-width:1100px) and (min-height:551px)').matches;
-const eligible=(portrait||landscape||medium)&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=(portrait?5:7)&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
-if(eligible&&portrait&&table.dataset.pieceType==='life'&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)===8){
-  if(!table.hasAttribute('data-fg-paid-cash-rail')){
-    const width=table.querySelector('.estate-board')?.getBoundingClientRect().width;
-    if(width>0){table.style.setProperty('--fg-paid-board-w',width+'px');table.dataset.fgPaidCashRail='';}
-  }
-}else{delete table.dataset.fgPaidCashRail;table.style.removeProperty('--fg-paid-board-w');}
-delete table.dataset.fgCashV23;
-let anchor;
-if(eligible&&rail&&dock){
-  const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect(),b=table.querySelector('.estate-board')?.getBoundingClientRect(),h=table.querySelector('header')?.getBoundingClientRect();
-  const blockers=[d,b,h,...[...table.querySelectorAll('.estate-die,.fg-rail-tools,.fg-table-seat')].map(e=>e.getBoundingClientRect())].filter(x=>x?.width&&x.height);
-  const intersects=(x,y,o)=>x<o.right&&x+size>o.left&&y<o.bottom&&y+size>o.top;
-  const local=table.querySelector('.fg-table-seat[data-local-seat]')?.getBoundingClientRect();
-  const positions=portrait?[[r.left+4,r.top+1],[r.left+4,d.top-size-4],[r.right-size-4,d.top-size-4]]:[[r.left-2,r.top-2],[r.left+4,r.top+4],[r.right-size-4,r.top+4],[r.left+4,r.top+size+8],[r.left+4,d.top-size-4],[r.right-size-4,d.top-size-4],[r.left+4,r.bottom-size-4]];
-  if(local){const distance=([x,y])=>Math.hypot(x+size/2-local.left-local.width/2,y+size/2-local.top-local.height/2);positions.sort((a,b)=>distance(a)-distance(b));}
-  for(const [x,y] of positions){if(x>=0&&y>=0&&x+size<=innerWidth&&y+size<=innerHeight&&r.width>=size&&!blockers.some(o=>intersects(x,y,o))){anchor=[x,y];break}}
-}
-if(anchor&&medium&&table.dataset.pieceType==='monopoly'){
-  // Measure the original bill track without the candidate reflow marker,
-  // retaining its exact baseline width and padding rather than rescaling art.
-  delete table.dataset.fgPaidCashAnchor;
-  const tray=table.querySelector('.fg-table-seat[data-local-seat]>.fg-bill-tray');
-  if(tray){const c=getComputedStyle(tray),z=tray.getBoundingClientRect();table.style.setProperty('--fg-paid-cash-bill-width',z.width+'px');table.style.setProperty('--fg-paid-cash-bill-padding',c.padding);
-  for(const stack of tray.querySelectorAll('.fg-bill-stack')){const b=stack.getBoundingClientRect();stack.style.setProperty('--fg-paid-cash-stack-w',b.width+'px');stack.style.setProperty('--fg-paid-cash-stack-h',b.height+'px');}
-  }
-}
-if(anchor){table.style.setProperty('--fg-paid-anchor-x',anchor[0]+'px');table.style.setProperty('--fg-paid-anchor-y',anchor[1]+'px');table.style.setProperty('--fg-paid-anchor-size',size+'px');table.dataset.fgPaidCashAnchor='';}
-else{delete table.dataset.fgPaidCashAnchor;for(const k of ['x','y','size'])table.style.removeProperty('--fg-paid-anchor-'+k);}
-// Lease the exact V22 measure before the V23 medium-only reflow.
-// No global scale, shadow, transform or artwork mutation.
-if(anchor&&medium){
-  const selector=table.dataset.pieceType==='life'?'.fg-table-seat[data-local-seat]':'.fg-table-seat:not([data-local-seat])';
-  for(const seat of table.querySelectorAll(selector)){
-    const tray=seat.querySelector(':scope>.fg-bill-tray'),token=seat.querySelector(':scope>.fg-seat-name>.estate-token');
-    if(!tray||!token)continue;
-    const rect=tray.getBoundingClientRect();
-    if(!rect.width||!rect.height)continue;
-    const set=(e,key,r)=>{const z=e.currentCSSZoom||1;e.style.setProperty('--fg-v23-'+key+'-w',(r.width/z)+'px');e.style.setProperty('--fg-v23-'+key+'-h',(r.height/z)+'px');};
-    set(seat,'tray',rect);set(seat,'token',token.getBoundingClientRect());
-    for(const stack of tray.querySelectorAll('.fg-bill-stack'))set(stack,'stack',stack.getBoundingClientRect());
-    seat.dataset.fgV23Lease='';
-  }
-  table.dataset.fgCashV23='';
-}
-}
-if(table.id==='screen-game'){badge=localBadge();seated=badge?[...badge.children]:[];}
-const seatRect=seated[0]?.getBoundingClientRect(),anchorX=seatRect?.width?seatRect.left+seatRect.width/2:size/2+12;
+    if(table.id==='screen-game'&&['life','monopoly'].includes(table.dataset.pieceType)){
+      const rail=table.querySelector('.fg-seats-right'),dock=table.querySelector('#card-hand-dock');
+      const portrait=matchMedia('(max-width:359px) and (orientation:portrait)').matches;
+      const landscape=matchMedia('(max-width:700px) and (max-height:350px) and (orientation:landscape)').matches;
+      const medium=matchMedia('(min-width:651px) and (max-width:1100px) and (min-height:551px)').matches;
+      const eligible=(portrait||landscape||medium)&&['life','monopoly'].includes(table.dataset.pieceType)&&pets.length===1&&pets[0]==='penguin'&&!table.hasAttribute('data-wide-mascots')&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)>=(portrait?5:7)&&!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])');
+      if(eligible&&portrait&&table.dataset.pieceType==='life'&&Number(table.querySelector('.fg-board-table')?.dataset.seatCount)===8){
+        if(!table.hasAttribute('data-fg-paid-cash-rail')){
+          const width=table.querySelector('.estate-board')?.getBoundingClientRect().width;
+          if(width>0){table.style.setProperty('--fg-paid-board-w',width+'px');table.dataset.fgPaidCashRail='';}
+        }
+      }else{delete table.dataset.fgPaidCashRail;table.style.removeProperty('--fg-paid-board-w');}
+      delete table.dataset.fgCashV23;
+      let anchor;
+      if(eligible&&rail&&dock){
+        const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect(),b=table.querySelector('.estate-board')?.getBoundingClientRect(),h=table.querySelector('header')?.getBoundingClientRect();
+        const blockers=[d,b,h,...[...table.querySelectorAll('.estate-die,.fg-rail-tools,.fg-table-seat')].map(e=>e.getBoundingClientRect())].filter(x=>x?.width&&x.height);
+        const intersects=(x,y,o)=>x<o.right&&x+size>o.left&&y<o.bottom&&y+size>o.top;
+        const local=table.querySelector('.fg-table-seat[data-local-seat]')?.getBoundingClientRect();
+        const positions=portrait?[[r.left+4,r.top+1],[r.left+4,d.top-size-4],[r.right-size-4,d.top-size-4]]:[[r.left-2,r.top-2],[r.left+4,r.top+4],[r.right-size-4,r.top+4],[r.left+4,r.top+size+8],[r.left+4,d.top-size-4],[r.right-size-4,d.top-size-4],[r.left+4,r.bottom-size-4]];
+        if(local){const distance=([x,y])=>Math.hypot(x+size/2-local.left-local.width/2,y+size/2-local.top-local.height/2);positions.sort((a,b)=>distance(a)-distance(b));}
+        for(const [x,y] of positions){if(x>=0&&y>=0&&x+size<=innerWidth&&y+size<=innerHeight&&r.width>=size&&!blockers.some(o=>intersects(x,y,o))){anchor=[x,y];break}}
+      }
+      if(anchor&&medium&&table.dataset.pieceType==='monopoly'){
+        // Measure the original bill track without the candidate reflow marker,
+        // retaining its exact baseline width and padding rather than rescaling art.
+        delete table.dataset.fgPaidCashAnchor;
+        const tray=table.querySelector('.fg-table-seat[data-local-seat]>.fg-bill-tray');
+        if(tray){const c=getComputedStyle(tray),z=tray.getBoundingClientRect();table.style.setProperty('--fg-paid-cash-bill-width',z.width+'px');table.style.setProperty('--fg-paid-cash-bill-padding',c.padding);
+        for(const stack of tray.querySelectorAll('.fg-bill-stack')){const b=stack.getBoundingClientRect();stack.style.setProperty('--fg-paid-cash-stack-w',b.width+'px');stack.style.setProperty('--fg-paid-cash-stack-h',b.height+'px');}
+        }
+      }
+      if(anchor){table.style.setProperty('--fg-paid-anchor-x',anchor[0]+'px');table.style.setProperty('--fg-paid-anchor-y',anchor[1]+'px');table.style.setProperty('--fg-paid-anchor-size',size+'px');table.dataset.fgPaidCashAnchor='';}
+      else{delete table.dataset.fgPaidCashAnchor;for(const k of ['x','y','size'])table.style.removeProperty('--fg-paid-anchor-'+k);}
+      // Lease the exact V22 measure before the V23 medium-only reflow.
+      // No global scale, shadow, transform or artwork mutation.
+      if(anchor&&medium){
+        const selector=table.dataset.pieceType==='life'?'.fg-table-seat[data-local-seat]':'.fg-table-seat:not([data-local-seat])';
+        for(const seat of table.querySelectorAll(selector)){
+          const tray=seat.querySelector(':scope>.fg-bill-tray'),token=seat.querySelector(':scope>.fg-seat-name>.estate-token');
+          if(!tray||!token)continue;
+          const rect=tray.getBoundingClientRect();
+          if(!rect.width||!rect.height)continue;
+          const set=(e,key,r)=>{const z=e.currentCSSZoom||1;e.style.setProperty('--fg-v23-'+key+'-w',(r.width/z)+'px');e.style.setProperty('--fg-v23-'+key+'-h',(r.height/z)+'px');};
+          set(seat,'tray',rect);set(seat,'token',token.getBoundingClientRect());
+          for(const stack of tray.querySelectorAll('.fg-bill-stack'))set(stack,'stack',stack.getBoundingClientRect());
+          seat.dataset.fgV23Lease='';
+        }
+        table.dataset.fgCashV23='';
+      }
+      badge=localBadge();seated=badge?[...badge.children]:[];
+    }
+    const seatRect=seated[0]?.getBoundingClientRect(),anchorX=seatRect?.width?seatRect.left+seatRect.width/2:size/2+12;
     const anchorY=seatRect?.height?seatRect.top+seatRect.height/2:(table.querySelector('header')?.getBoundingClientRect().bottom||0)+size/2+12;
     const startX=Math.max(size/2,Math.min(innerWidth-size/2-(columns-1)*step,anchorX));
     const startY=Math.max(size/2,Math.min(innerHeight-size/2-(rows-1)*step,anchorY));
