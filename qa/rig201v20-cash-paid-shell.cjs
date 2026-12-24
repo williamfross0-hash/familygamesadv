@@ -1,7 +1,11 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const out='rig201v20-cash-paid-native-evidence',origin='http://127.0.0.1:8765';fs.mkdirSync(out,{recursive:true});
 const cases=[];const study=process.argv[2]||'shell';
-if(study==='deeds'||study==='deeds-target'){
+if(study==='hit-layer-deeds'){
+ cases.push({w:568,h:320,header:94,count:8,mode:'monopoly',scenario:'crowded-deed-31-hotel',realShell:true,inspectLot:31,ownership:'hotel'},{w:320,h:568,header:148,count:8,mode:'monopoly',scenario:'crowded-deed-31-hotel',realShell:true,inspectLot:31,ownership:'hotel'});
+}else if(study==='hit-layer-shell'){
+ cases.push({w:320,h:568,header:148,count:8,mode:'monopoly',scenario:'early',realShell:true});
+}else if(study==='deeds'||study==='deeds-target'){
  for(const [w,h,header,count] of [[320,568,148,8],[568,320,94,7],[568,320,94,8],[1024,768,76,8]])
  for(const [inspectLot,ownership] of [[39,'vacant'],[31,'hotel'],[34,'mortgaged'],[35,'owned'],[12,'owned'],[10,'vacant']])
  cases.push({w,h,header,count,mode:'monopoly',scenario:'crowded-deed-'+inspectLot+'-'+ownership,realShell:true,inspectLot,ownership});
@@ -53,7 +57,7 @@ const snap=()=>{const r=el=>{const b=el.getBoundingClientRect(),s=getComputedSty
  return {...full,fonts,deedSplit:!!deed?.hasAttribute('data-fg-cash-deed-split'),deedOcclusion:occlusion,splitField:deed?.hasAttribute('data-fg-cash-deed-split')?r(deed.querySelector(':scope>span:first-of-type')):null,shell:r(q('.fg-board-table')),screenInfo:r(q('#screen-game')),header:r(q('#screen-game>header')),right:r(q('.fg-seats-right')),status:r(q('#turn-status-text')),banner:r(q('#meld-status-banner')),statusInk:(()=>{const n=q('#turn-status-text'),z=document.createRange();z.selectNodeContents(n);return [...z.getClientRects()].map(b=>[b.x,b.y,b.width,b.height])})(),anchor:document.querySelector('#screen-game').hasAttribute('data-fg-paid-cash-anchor'),actualMascots:[...document.querySelectorAll('.studio-pet[data-local-pet]>.seat-portrait,.fg-local-mascot')].map(e=>({portrait:r(e),style:getComputedStyle(e).visibility,opacity:getComputedStyle(e).opacity,placeholder:e.classList.contains('fg-local-placeholder')})),panel:r(panel),heading:panel.querySelector('h3')?r(panel.querySelector('h3')):null,seatScroll:full.seats.map(s=>s.scroll),tokenPaint:[...document.querySelectorAll('.fg-table-seat .estate-token')].map(e=>{const st=getComputedStyle(e),ps=getComputedStyle(e,'::before'),z=e.currentCSSZoom||1,rr=r(e).rect;return {rect:rr,position:st.position,cutout:e.classList.contains('fg-cutout'),pseudo:[ps.position,ps.content,Number.parseFloat(ps.width)*z,Number.parseFloat(ps.height)*z,ps.backgroundImage!=='none'],parent:e.closest('.fg-table-seat')?.getBoundingClientRect().height}}),seatDom:[...document.querySelectorAll('.fg-table-seat')].map(e=>({seat:r(e),grid:getComputedStyle(e).gridTemplateAreas,children:[...e.children].map(c=>({class:c.className,display:getComputedStyle(c).display,rect:r(c).rect,font:getComputedStyle(c).fontSize,lineHeight:getComputedStyle(c).lineHeight}))})),dockScroll:r(q('#card-hand-dock')).scroll};};
 (async()=>{
 const browser=await chromium.launch({headless:false,args:['--no-sandbox','--disable-background-networking']});
-try{const ctx=await browser.newContext({viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:study.startsWith('shell')});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
+try{const ctx=await browser.newContext({viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:study.startsWith('shell')||study==='hit-layer-shell'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
 for(const c of cases){
  let {w,h,header,count,mode,scenario,realShell}=c,id=[w+'x'+h,mode,count,scenario].join('-'),pair={id,c};
  await page.setViewportSize({width:w,height:h});
@@ -75,6 +79,35 @@ for(const c of cases){
   }
   let o={snap:s};
   if(realShell)await page.screenshot({path:path.join(out,id+'-'+arm+'.png')});
+  if(study.startsWith('hit-layer')&&arm==='candidate'){
+   o.hitLayer=await page.evaluate(()=>{
+    const target=document.querySelector('.estate-deed[data-fg-cash-deed-split]>span:first-of-type');if(!target)return {missing:true};
+    const rect=b=>[b.x,b.y,b.width,b.height];
+    const desc=e=>{if(!e)return null;const st=getComputedStyle(e);return {tag:e.tagName,id:e.id,className:String(e.className),rect:rect(e.getBoundingClientRect()),pointerEvents:st.pointerEvents,background:st.backgroundColor,opacity:st.opacity,zIndex:st.zIndex,position:st.position,containsTarget:e.contains(target),isTarget:e===target}};
+    const lines=[],words=[],walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
+    for(let n=walker.nextNode();n;n=walker.nextNode()){
+     const range=document.createRange();range.selectNodeContents(n);
+     for(const b of range.getClientRects())for(const f of [.2,.5,.8]){
+      const x=b.left+b.width*f,y=b.top+b.height/2;
+      lines.push({text:n.textContent,rect:rect(b),x,y,stack:document.elementsFromPoint(x,y).slice(0,10).map(desc)});
+     }
+     for(const m of n.textContent.matchAll(/\S+/g)){range.setStart(n,m.index);range.setEnd(n,m.index+m[0].length);for(const b of range.getClientRects())words.push({word:m[0],rect:rect(b)});}
+    }
+    window.__rig220Bypass=[];const seen=new Set();
+    for(const line of lines){
+     for(let i=0;i<8;i++){
+      const top=document.elementFromPoint(line.x,line.y);if(!top||top===target||target.contains(top)||top.contains(target)||seen.has(top))break;
+      seen.add(top);window.__rig220Bypass.push({el:top,style:top.getAttribute('style'),before:desc(top)});top.style.setProperty('pointer-events','none','important');
+     }
+    }
+    return {target:desc(target),lines,words,bypassed:window.__rig220Bypass.map(x=>x.before),after:lines.map(l=>({x:l.x,y:l.y,stack:document.elementsFromPoint(l.x,l.y).slice(0,5).map(desc)}))};
+   });
+   await page.screenshot({path:path.join(out,id+'-candidate-hit-bypassed.png')});
+   await page.evaluate(()=>{for(const {el,style} of window.__rig220Bypass||[]){if(style===null)el.removeAttribute('style');else el.setAttribute('style',style);}const e=document.querySelector('.estate-deed[data-fg-cash-deed-split]>span:first-of-type');if(e){window.__rig220Color=e.getAttribute('style');e.style.setProperty('color','transparent','important');}});
+   await page.screenshot({path:path.join(out,id+'-candidate-transparent-ink.png')});
+   await page.evaluate(()=>{const e=document.querySelector('.estate-deed[data-fg-cash-deed-split]>span:first-of-type');if(e){if(window.__rig220Color===null)e.removeAttribute('style');else e.setAttribute('style',window.__rig220Color);}});
+   await page.screenshot({path:path.join(out,id+'-candidate-restored.png')});
+  }
   // The original full set of choices stays in the action dialog if grouped.
   const trigger=s.actions.find(x=>x.label.startsWith('Choose action'));
   let actions=s.actions;
