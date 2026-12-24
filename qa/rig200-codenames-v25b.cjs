@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const out='rig207-codenames-v30-evidence';fs.mkdirSync(out,{recursive:true});
-const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V29 comparator and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],errors:[]};
+const out='rig208-codenames-v31-evidence';fs.mkdirSync(out,{recursive:true});
+const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V30 comparator, prior-turn note compact label containment and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],errors:[]};
 (async()=>{const browser=await chromium.launch({headless:false,args:['--no-sandbox','--disable-background-networking']});try{
  const ctx=await browser.newContext({reducedMotion:'reduce',hasTouch:true});await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
  const sizes=[[320,568],[568,320],[390,844],[651,700],[700,740],[650,844],[651,844],[768,1024],[1024,768],[1920,975]];
@@ -9,13 +9,17 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
  const fullSnap=async sync=>await page.evaluate(sync=>{if(sync)syncLocalMascots();const s=snap();s.computed=[...document.querySelectorAll('#card-hand-dock,.at-codenames,.at-layout,.at-stage,.fg-board-table,.fg-board-field,.fg-seats-right,.fg-seats-left,.fg-seat-list')].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {class:e.className||e.id,rect:[r.x,r.y,r.width,r.height],css:[c.display,c.height,c.gridTemplateRows,c.overflowY]}});s.heading=[...document.querySelectorAll(".at-head,.at-head h3,.at-head small,.at-side p,.studio-pet,.seat-portrait")].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {class:e.className,tag:e.tagName,text:e.textContent,rect:[r.x,r.y,r.width,r.height],css:[c.display,c.position,c.gridArea,c.transform,c.left,c.top]}});return s},sync);
  const widthFilled=(b,width,height)=>!(height<=550&&width>height)||Number.isFinite(b.trackWidth)&&b.seats.every(seat=>Math.abs(seat.rect[2]-b.trackWidth*(b.zoom||1))<=.5);
  const statusContained=b=>b.seats.every(seat=>inside(seat.statusRect,seat.rect,1)&&(!/auto|scroll/.test(seat.statusScroll[4])||seat.statusScroll[1]<=seat.statusScroll[0]&&seat.statusScroll[3]<=seat.statusScroll[2]));
+ const labelContained=b=>{
+  const label=b.railInfo.nodes.find(n=>n.tag==='LABEL');if(!label)return true;
+  return label.ink.length>0&&label.ink.every(i=>inside(i,b.railInfo.r,.75)&&b.controls.every(c=>!bit(i,c.r)));
+ };
  const railContained=b=>!!b.railInfo&&b.railInfo.nodes.some(n=>n.cls==='action-prompt'&&n.r[2]>0&&n.r[3]>0)&&b.railInfo.nodes.every(n=>inside(n.r,b.railInfo.r,.75)&&n.ink.every(r=>inside(r,b.railInfo.r,1.5)));
  const anchorAligned=b=>b.float&&b.placeholder&&b.float.every((v,i)=>Math.abs(v-b.placeholder[i])<=1);
  const noScroll=b=>b.scrolls.length===0&&b.top[1]<=b.top[0]&&b.top[3]<=b.top[2]&&b.screen[1]<=b.screen[0]&&b.screen[3]<=b.screen[2]&&b.seats.every(seat=>seat.scroll[1]<=seat.scroll[0]&&seat.scroll[3]<=seat.scroll[2]);
  const strictLayout=(b,width,height,count,paid)=>{
   const expected=paid?80:40,rail=b.computed.find(e=>e.class.includes('fg-seats-left'))?.rect;
   return b.seats.length===count&&b.pieces.length===25&&b.seats.every(seat=>seat.background==='rgba(0, 0, 0, 0)'&&Math.abs(seat.rect[2]-b.seats[0].rect[2])<.2&&Math.abs(seat.rect[3]-b.seats[0].rect[3])<.2&&seat.text.every(t=>t.ink.every(i=>inside(i,seat.rect,1.5)))&&(()=>{const rr=seat.text.flatMap(t=>t.ink),top=Math.min(...rr.map(r=>r[1])),bottom=Math.max(...rr.map(r=>r[1]+r[3]));return Math.abs((top+bottom)/2-(seat.rect[1]+seat.rect[3]/2))<=2;})())&&
-    b.controls.every(c=>c.hit&&c.r[2]>=43.8&&c.r[3]>=43.8)&&widthFilled(b,width,height)&&statusContained(b)&&railContained(b)&&noScroll(b)&&anchorAligned(b)&&
+    b.controls.every(c=>c.hit&&c.r[2]>=43.8&&c.r[3]>=43.8)&&widthFilled(b,width,height)&&statusContained(b)&&railContained(b)&&labelContained(b)&&noScroll(b)&&anchorAligned(b)&&
     [b.float,b.placeholder].every(r=>r&&Math.abs(r[2]-expected)<.15&&Math.abs(r[3]-expected)<.15&&inside(r,rail))&&
     !b.seats.some(s=>s.text.some(t=>t.ink.some(i=>bit(i,b.float))))&&!b.pieces.some(r=>bit(r,b.float))&&!b.controls.some(c=>bit(c.r,b.float));
  };
@@ -60,7 +64,7 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
   pair.minPiece=b.pieces.length>0?b.pieces[0].slice(2):null;
   pair.centered=b.seats.every(seat=>{const rs=seat.text.flatMap(t=>t.ink);if(!rs.length)return false;const top=Math.min(...rs.map(r=>r[1])),bottom=Math.max(...rs.map(r=>r[1]+r[3]));return Math.abs((top+bottom)/2-(seat.rect[1]+seat.rect[3]/2))<=2;});
   pair.activeGrid=!(width<=650&&width<height||height<=550&&width>height)||b.computed.find(e=>e.class==='fg-seat-list')?.css[0]==='grid';
-  pair.wrapperFull=widthFilled(b,width,height);pair.statusContained=statusContained(b);pair.railContained=railContained(b);pair.baselineRailContained=railContained(a);pair.pass=pair.railContained&&pair.wrapperFull&&pair.statusContained&&pair.activeGrid&&pair.valid&&pair.art.exact&&!pair.art.overlap&&pair.art.inRail&&pair.inkInside&&pair.equalSeats&&pair.noScroll&&pair.centered&&pair.strict44===b.controls.length&&pair.action&&(phase!=='clue'||pair.manual);
+  pair.wrapperFull=widthFilled(b,width,height);pair.statusContained=statusContained(b);pair.railContained=railContained(b);pair.labelContained=labelContained(b);pair.baselineRailContained=railContained(a);pair.pass=pair.labelContained&&pair.railContained&&pair.wrapperFull&&pair.statusContained&&pair.activeGrid&&pair.valid&&pair.art.exact&&!pair.art.overlap&&pair.art.inRail&&pair.inkInside&&pair.equalSeats&&pair.noScroll&&pair.centered&&pair.strict44===b.controls.length&&pair.action&&(phase!=='clue'||pair.manual);
   report.pairs.push(pair);console.log(id,pair.valid,pair.art.exact,!pair.art.overlap,pair.art.inRail,pair.inkInside,pair.equalSeats,pair.noScroll,pair.controls+'/'+b.controls.length,pair.action,pair.manual,pair.minPiece);
  }
 
@@ -85,10 +89,10 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
   entry.pass=entry.arms.candidate.every(step=>step.pass);
   report.resizes.push(entry);console.log(id,entry.pass,entry.arms.candidate.map(x=>x.pass).join('/'));
  }
- const modeled=report.pairs.find(p=>p.id==='568x320-5-paid-clue');
- const h3=modeled?.baseline.railInfo.nodes.find(e=>e.tag==='H3');
- report.reproduced=!!modeled&&!!h3&&h3.r[1]<modeled.baseline.railInfo.r[1]-.5&&modeled.baseline.railInfo.scroll[1]===modeled.baseline.railInfo.scroll[0]&&modeled.baseline.railInfo.scroll[3]===modeled.baseline.railInfo.scroll[2]&&railContained(modeled.candidate)&&modeled.candidate.seats.every(s=>s.rect[2]>80);
- report.modeledActualClip={rail:modeled?.baseline.railInfo.r,h3:h3?.r,scroll:modeled?.baseline.railInfo.scroll};
+ const modeled=[5,6,8].map(n=>report.pairs.find(p=>p.id==='568x320-'+n+'-paid-clue-note'));
+ const normal=report.pairs.find(p=>p.id==='568x320-5-paid-clue');
+ report.reproduced=!!normal&&railContained(normal.baseline)&&modeled.every(p=>p&&!railContained(p.baseline)&&p.baseline.railInfo.scroll[3]>p.baseline.railInfo.scroll[2]&&railContained(p.candidate)&&labelContained(p.candidate));
+ report.modeledActualClip=modeled.map(p=>({id:p.id,baseline:p.baseline.railInfo.r,baselineScroll:p.baseline.railInfo.scroll,candidate:p.candidate.railInfo.r,candidateScroll:p.candidate.railInfo.scroll}));
  await ctx.close();if(report.pairs.some(p=>!p.pass)||report.resizes.some(p=>!p.pass)||!report.reproduced)process.exitCode=1;
  
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
