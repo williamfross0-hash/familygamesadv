@@ -323,3 +323,20 @@
   flex-wrap:wrap!important;min-width:0!important;max-width:100%!important;
  }
 }
+
+/* V15: keep observed left-aligned room/title/round labels; recover the
+   5-seat draw phase's 3px right-dock overflow from metadata spacing only. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game[data-piece-type="chickenfoot"][data-piece-type="chickenfoot"]>header>div{
+  justify-content:flex-start!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"][data-piece-type="chickenfoot"]>header>div:first-child{
+  gap:8px!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"][data-piece-type="chickenfoot"] #card-hand-dock>.stable-card-panel{
+  gap:1px!important;padding-block:1px!important;
+ }
+ #screen-game[data-piece-type="chickenfoot"][data-piece-type="chickenfoot"] #card-hand-dock>.stable-card-panel>.action-prompt{
+  margin-block:0!important;padding-block:0!important;
+ }
+}
