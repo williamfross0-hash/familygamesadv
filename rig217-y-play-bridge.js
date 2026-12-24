@@ -32,6 +32,8 @@ sendAction=a=>{
 };
 window.rigPlay={
  state, errors:()=>structuredClone(renderErrors), repaint,
+ // Explicit seeded rule scenarios; no runtime source mutation.
+ configure({dice,held,rolls,sheets}){gameState.status='playing';gameState.turnIndex=0;g.turn=1;g.note='';ledger.length=finish.length=renderErrors.length=0;Object.assign(g.public,{dice:[...dice],held:[...held],rolls,sheets:structuredClone(sheets),throwId:(g.public.throwId||0)+1,rollActor:0,rollPhase:g.phase});repaint();},
  bot(target){if(gameState.turnIndex===0||gameState.status!=='playing')throw Error('not bot turn');const move=available().find(x=>x.target===target);if(!move)throw Error('unavailable bot move '+target);execute(move,'synthetic-bot-callback');}
 };
 repaint();
