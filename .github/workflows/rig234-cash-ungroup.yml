@@ -1,0 +1,92 @@
+name: Rig234 Cash V34 ungroup no-action exact native HOLD
+on:
+  push:
+    branches: [rig234-cash-v34-ungroup-hold]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            index.html
+            unlock.js
+            status-turn-hotfix.css
+            yahtzee-compact-v14.css
+            rig201v20-cash-paid-shell.html
+            qa/rig234-cash-ungroup/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          for p in table-games.css shop-studio.css monopoly.css life.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js shop-studio.js status-drag.js poke-smiley.webp mascot-art/animals/penguin.webp estate-art/miniatures-0.webp life-photo/milestones.webp play-design.css table-pieces.js life.js monopoly.js life-photo/home.webp estate-art/civic.webp estate-art/basic-squares.webp status-turn-hotfix.css rig201v20-cash-paid-shell.html; do
+            test "$(git hash-object "$p")" = "$(git rev-parse acbad958e59d330d6fdb6d5da5314ed7ba2c8c61:"$p")"
+          done
+          test ! -e yahtzee-compact-v14.css
+          test "$(git hash-object cash-status-compact.css)" = 79500f30e4b22263d1cefda5cc54ad51bb7563e8
+          test "$(git hash-object cash-action-sheet.js)" = c6d9ecde69515a575381d9de22e4e99f1b26dcab
+          test "$(git hash-object unlock.js)" = 65ae8ded704011319fcee5905db036931bb27d02
+          test "$(git hash-object index.html)" = d5411c480261202d03275be5206f77b280b97d36
+          git show acbad958e59d330d6fdb6d5da5314ed7ba2c8c61:cash-status-compact.css > rig234-baseline.css
+          test "$(git hash-object rig234-baseline.css)" = 89f7f061864c3dd2d119766f1f02b749aab7750d
+          node --check cash-action-sheet.js
+          node --check unlock.js
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const s=fs.readFileSync('shop-studio.js','utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+          sed 's@href="cash-status-compact.css?v=9"@href="rig234-baseline.css"@' rig201v20-cash-paid-shell.html > rig234-baseline.html
+          sed 's@href="cash-status-compact.css?v=9"@href="cash-status-compact.css?v=34"@' rig201v20-cash-paid-shell.html > rig234-candidate.html
+      - name: Native V34 outer containment and inherited action controls
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig234-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig234-cash-ungroup/capture.cjs rig234-cash-ungroup-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig234-Cash-V34-Ungroup-Native-HOLD
+          path: rig234-cash-ungroup-evidence/
+          retention-days: 14
+          if-no-files-found: warn
