@@ -119,6 +119,7 @@ require('./active-turn.cjs');
 }
 
 require('./smiley-cheer.cjs');
+require('./rig211-compact-mascot.cjs');
 
 require('./local-seat-order.cjs');
 
