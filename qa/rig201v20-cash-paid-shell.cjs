@@ -1,11 +1,11 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const out='rig201v20-cash-paid-native-evidence',origin='http://127.0.0.1:8765';fs.mkdirSync(out,{recursive:true});
 const cases=[];const study=process.argv[2]||'shell';
-if(study==='deeds'){
+if(study==='deeds'||study==='deeds-target'){
  for(const [w,h,header,count] of [[320,568,148,8],[568,320,94,7],[568,320,94,8],[1024,768,76,8]])
  for(const [inspectLot,ownership] of [[39,'vacant'],[31,'hotel'],[34,'mortgaged'],[35,'owned'],[12,'owned'],[10,'vacant']])
  cases.push({w,h,header,count,mode:'monopoly',scenario:'crowded-deed-'+inspectLot+'-'+ownership,realShell:true,inspectLot,ownership});
-}else if(study==='shell'){
+}else if(study==='shell'||study==='shell-target'){
  for(const [w,h,header,counts] of [[320,568,148,[5,8]],[568,320,94,[7,8]],[1024,768,76,[8]]])
  for(const mode of ['life','monopoly'])
  for(const count of counts)
@@ -17,6 +17,14 @@ for(const [w,h,header] of [[320,568,148],[568,320,94],[1024,768,76]])for(const m
  for(const [w,h,header,counts] of [[320,568,89,[5,6,7,8]],[568,320,37,[7,8]],[390,844,89,[8]],[651,700,89,[8]],[700,740,89,[8]],[651,844,89,[8]]])
  for(const mode of ['life','monopoly'])for(const count of counts)for(const scenario of ['pick','early','late']) cases.push({w,h,header,count,mode,scenario,realShell:false});
  for(const [w,h,header] of [[320,568,89],[568,320,37]])for(const mode of ['life','monopoly'])for(const count of [7,8])for(const scenario of (mode==='life'?['career','home','wedding','family']:['buy','auction','manage','debt'])) cases.push({w,h,header,count,mode,scenario,realShell:false});
+}
+// Target all prior known expanded compact and original shell visual failures.
+if(study==='deeds-target')for(let i=cases.length-1;i>=0;i--)if(cases[i].w===1024)cases.splice(i,1);
+if(study==='shell-target')for(let i=cases.length-1;i>=0;i--){
+ const c=cases[i],keep=c.w===320&&c.mode==='monopoly'&&
+  ((c.count===5&&['early','bot','highcash'].includes(c.scenario))||
+   (c.count===8&&['early','bot','manage','debt','highcash'].includes(c.scenario)));
+ if(!keep)cases.splice(i,1);
 }
 const report={scope:'Headed Chromium isolated public actual rule/render callbacks, synthetic state. Actual observed stable dock heading, action prompt, dock-cards, dock-details and separate status banner; measured live header height modeled (banner parent inferred), not ordinary gameplay.',study,pairs:[],errors:[],v24:'V23 preserved exact leases; fix positioned token cutout containing block, explicit medium name grid and 33px Life bill paint row. Estimated shadow envelope not pixel alpha; screenshot required.'};
 const snap=()=>{const r=el=>{const b=el.getBoundingClientRect(),s=getComputedStyle(el);return {rect:[b.x,b.y,b.width,b.height],scroll:[el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight],zoom:el.currentCSSZoom,display:s.display,grid:s.gridTemplateRows,text:el.textContent.slice(0,200)}};
@@ -45,7 +53,7 @@ const snap=()=>{const r=el=>{const b=el.getBoundingClientRect(),s=getComputedSty
  return {...full,fonts,deedSplit:!!deed?.hasAttribute('data-fg-cash-deed-split'),deedOcclusion:occlusion,splitField:deed?.hasAttribute('data-fg-cash-deed-split')?r(deed.querySelector(':scope>span:first-of-type')):null,shell:r(q('.fg-board-table')),screenInfo:r(q('#screen-game')),header:r(q('#screen-game>header')),right:r(q('.fg-seats-right')),status:r(q('#turn-status-text')),banner:r(q('#meld-status-banner')),statusInk:(()=>{const n=q('#turn-status-text'),z=document.createRange();z.selectNodeContents(n);return [...z.getClientRects()].map(b=>[b.x,b.y,b.width,b.height])})(),anchor:document.querySelector('#screen-game').hasAttribute('data-fg-paid-cash-anchor'),actualMascots:[...document.querySelectorAll('.studio-pet[data-local-pet]>.seat-portrait,.fg-local-mascot')].map(e=>({portrait:r(e),style:getComputedStyle(e).visibility,opacity:getComputedStyle(e).opacity,placeholder:e.classList.contains('fg-local-placeholder')})),panel:r(panel),heading:panel.querySelector('h3')?r(panel.querySelector('h3')):null,seatScroll:full.seats.map(s=>s.scroll),tokenPaint:[...document.querySelectorAll('.fg-table-seat .estate-token')].map(e=>{const st=getComputedStyle(e),ps=getComputedStyle(e,'::before'),z=e.currentCSSZoom||1,rr=r(e).rect;return {rect:rr,position:st.position,cutout:e.classList.contains('fg-cutout'),pseudo:[ps.position,ps.content,Number.parseFloat(ps.width)*z,Number.parseFloat(ps.height)*z,ps.backgroundImage!=='none'],parent:e.closest('.fg-table-seat')?.getBoundingClientRect().height}}),seatDom:[...document.querySelectorAll('.fg-table-seat')].map(e=>({seat:r(e),grid:getComputedStyle(e).gridTemplateAreas,children:[...e.children].map(c=>({class:c.className,display:getComputedStyle(c).display,rect:r(c).rect,font:getComputedStyle(c).fontSize,lineHeight:getComputedStyle(c).lineHeight}))})),dockScroll:r(q('#card-hand-dock')).scroll};};
 (async()=>{
 const browser=await chromium.launch({headless:false,args:['--no-sandbox','--disable-background-networking']});
-try{const ctx=await browser.newContext({viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:study==='shell'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
+try{const ctx=await browser.newContext({viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:study.startsWith('shell')});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
 for(const c of cases){
  let {w,h,header,count,mode,scenario,realShell}=c,id=[w+'x'+h,mode,count,scenario].join('-'),pair={id,c};
  await page.setViewportSize({width:w,height:h});

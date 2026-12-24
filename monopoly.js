@@ -255,32 +255,42 @@
     deed?.removeAttribute('data-fg-cash-deed-split');
     if((!portrait&&!landscape&&!medium)||root.hasAttribute('data-wide-mascots')||!table||Number(table.dataset.seatCount)<(portrait?5:7)||table.querySelector('.studio-pet:not([data-local-pet])')||!deed||!track)return;
     const R=e=>e.getBoundingClientRect(), intersect=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-    // V29: the complete purpose paragraph may require its own physical rail field.
-    // Reset on every inspect/resize, measure only actual complete labels and keep all art exact.
-    deed.removeAttribute('data-fg-cash-deed-split');
+    // V30: keep the established full-deed dice fit first, then reserve the
+    // actual settled dice and document-level mascot in the purpose-field search.
+    // Restore the original deed if there is no fully valid independent rectangle.
     const purpose=deed.querySelector(':scope > span:first-of-type');
-    if(purpose){purpose.style.removeProperty('--fg-deed-left');purpose.style.removeProperty('--fg-deed-top');purpose.style.removeProperty('--fg-deed-width');}
-    const boardCenter=R(center);
-    if((portrait||landscape)&&purpose&&deed.querySelector(':scope > span ~ span')&&deed.querySelectorAll('.estate-occupants > span').length>=5&&R(deed).bottom>boardCenter.bottom){
-      const rail=root.querySelector('.fg-seats-right');
-      if(rail){
-        deed.setAttribute('data-fg-cash-deed-split','');
-        const zone=R(rail),z=purpose.currentCSSZoom||1;
-        purpose.style.setProperty('--fg-deed-width',Math.max(1,(zone.width-6)/z)+'px');
+    if(purpose){for(const k of ['left','top','width'])purpose.style.removeProperty('--fg-deed-'+k);}
+    function fitPurpose(){
+      if(!(matchMedia('(max-width:359px) and (orientation:portrait)').matches||landscape)||
+          !root.hasAttribute('data-fg-paid-cash-anchor')||!purpose||deed.querySelectorAll('.estate-occupants > span').length<5)return;
+      const c=R(center),current=R(deed),rail=root.querySelector('.fg-seats-right');
+      if(!rail||current.top>=c.top-.5&&current.bottom<=c.bottom+.5)return;
+      const zone=R(rail),z=purpose.currentCSSZoom||1;
+      deed.setAttribute('data-fg-cash-deed-split','');
+      const blocked=[R(track),...root.querySelectorAll('.estate-space,.fg-table-seat,#card-hand-dock button,#card-hand-dock h3,#card-hand-dock .action-prompt,.fg-rail-tools,header,.studio-pet:not([data-local-pet])'),...document.querySelectorAll('.fg-local-mascot')].map(e=>e instanceof Element?R(e):e).filter(r=>r.width&&r.height);
+      const edge={left:zone.left+3,right:zone.right-3,top:zone.top+3,bottom:zone.bottom-3};
+      // Search full and partial-width field positions derived from actual
+      // obstacle edges; exact measured line wrapping, no typography changes.
+      const xs=[edge.left,...blocked.map(b=>b.right+3).filter(x=>x>edge.left&&x<edge.right)].sort((a,b)=>a-b);
+      const rs=[edge.right,...blocked.map(b=>b.left-3).filter(x=>x>edge.left&&x<edge.right)].sort((a,b)=>b-a);
+      const slots=xs.flatMap(x=>rs.filter(r=>r-x>=96).map(r=>({x,w:r-x}))).sort((a,b)=>b.w-a.w||a.x-b.x);
+      for(const {x,w} of slots){
+        purpose.style.setProperty('--fg-deed-width',(w/z)+'px');
         purpose.style.setProperty('--fg-deed-left','0px');purpose.style.setProperty('--fg-deed-top','0px');
-        const p=R(purpose),blocked=[...root.querySelectorAll('.estate-space,.fg-table-seat,.estate-die,.fg-local-mascot,#card-hand-dock button,#card-hand-dock h3,#card-hand-dock .action-prompt,.fg-rail-tools,header')].map(R).filter(r=>r.width&&r.height);
-        for(let y=Math.ceil(zone.top+3);y+p.height<=zone.bottom-3;y++){
-          const x=zone.left+3,rect={left:x,right:x+p.width,top:y,bottom:y+p.height};
+        const p=R(purpose);
+        for(let y=Math.ceil(edge.top);y+p.height<=edge.bottom;y++){
+          const rect={left:x,right:x+p.width,top:y,bottom:y+p.height};
           if(blocked.some(b=>intersect(rect,b)))continue;
           purpose.style.setProperty('--fg-deed-left',((x-p.left)/z)+'px');purpose.style.setProperty('--fg-deed-top',((y-p.top)/z)+'px');
-          if(!blocked.some(b=>intersect(R(purpose),b)))break;
+          const placed=R(purpose),d=R(deed);
+          if(placed.left>=zone.left&&placed.right<=zone.right&&placed.top>=zone.top&&placed.bottom<=zone.bottom&&
+             !blocked.some(b=>intersect(placed,b))&&
+             d.left>=c.left-.5&&d.right<=c.right+.5&&d.top>=c.top-.5&&d.bottom<=c.bottom+.5)return;
         }
-        // Do not leave detached text overlapping the table when no valid region was found.
-        const placed=R(purpose);
-        if(placed.left<zone.left||placed.right>zone.right||placed.top<zone.top||placed.bottom>zone.bottom||blocked.some(b=>intersect(placed,b)))deed.removeAttribute('data-fg-cash-deed-split');
       }
+      deed.removeAttribute('data-fg-cash-deed-split');
     }
-    if(!intersect(R(deed),R(track)))return;
+    if(!intersect(R(deed),R(track))){fitPurpose();return;}
     const board=R(center.parentElement),centerRect=R(center),deedRect=R(deed);
     // The tabletop wrapper uses display:contents on board games and has no
     // layout box. A zero rectangle is not a real visible clipping boundary.
@@ -326,10 +336,11 @@
       for(const [x,y,inside]of positions){
         const a={left:x,top:y,right:x+w,bottom:y+h};if(!fits(a,inside))continue;
         lane.style.setProperty('--fg-cash-dice-left',((x-baseline.left)/zoom)+'px');lane.style.setProperty('--fg-cash-dice-top',((y-baseline.top)/zoom)+'px');
-        const actual=R(track);if(fits(actual,inside))return;
+        const actual=R(track);if(fits(actual,inside)){fitPurpose();return;}
       }
     }
     lane.classList.remove('fg-cash-dice-relocated');
+    fitPurpose();
   }
   window.addEventListener('resize',()=>requestAnimationFrame(fitCrowdedDice));
   function render(root,me,v){

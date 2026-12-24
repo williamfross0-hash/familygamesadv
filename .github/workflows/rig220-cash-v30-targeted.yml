@@ -1,0 +1,97 @@
+name: Rig220 Cash V30 exact structural deed recovery HOLD
+on:
+  push:
+    branches: [rig220-cash-v30-targeted-qa]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        study: [deeds-target, shell-target]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            status-turn-hotfix.css
+            yahtzee-compact-v14.css
+            rig201v20-cash-paid-shell.html
+            qa/rig201v20-cash-paid-shell.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
+          test "$(git hash-object cash-status-compact.css)" = 8134d18b28678512753e8358a78e9671a1afe797
+          test "$(git hash-object cash-action-sheet.js)" = 0f3966d85ace2629bca76b4bd0bde974d728c2b0
+          test "$(git hash-object life.js)" = 47a66d5c027385cfebedb77a829e9860f8e14574
+          test "$(git hash-object monopoly.js)" = 05c884635323d63b7860ad7ff0e15e9c435b4b43
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object mascot-art/animals/penguin.webp)" = d0bbabfb8274374782cf6cd21dbb661406d67fc0
+          test "$(git hash-object shop-studio.js)" = 44f88aac2f42e4f2caef9d3fb1a6a6bb3af8df99
+          # Baseline exact PR109; candidate runtime paths are the real deployed names.
+          git show c797b58c3df759f5e66de288cd0759541b940cb4:cash-status-compact.css > cash-v24-baseline.css
+          git show c797b58c3df759f5e66de288cd0759541b940cb4:cash-action-sheet.js > cash-v24-baseline-action.js
+          git show c797b58c3df759f5e66de288cd0759541b940cb4:monopoly.js > cash-v24-baseline-monopoly.js
+          git show c797b58c3df759f5e66de288cd0759541b940cb4:shop-studio.js > cash-v24-baseline-shop.js
+          node - <<'NODE'
+          const fs=require('node:fs');
+          for(const [name,out] of [['cash-v24-baseline-shop.js','status-cash-wide-mascot-slice.js'],['shop-studio.js','rig201v20-mascot-candidate.js']]){
+            const s=fs.readFileSync(name,'utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+            if(a<0||b<=a)throw Error('exact source slice missing');
+            fs.writeFileSync(out,s.slice(a,b));
+          }
+          NODE
+          sed -e 's@href="cash-status-compact.css?v=9"@href="cash-v24-baseline.css"@' -e 's@src="monopoly.js"@src="cash-v24-baseline-monopoly.js"@' -e 's@src="cash-action-sheet.js"@src="cash-v24-baseline-action.js"@' rig201v20-cash-paid-shell.html > rig201v20-cash-paid-shell-baseline.html
+          sed -e 's@href="cash-status-compact.css?v=9"@href="cash-status-compact.css?v=30"@' -e 's@src="status-cash-wide-mascot-slice.js"@src="rig201v20-mascot-candidate.js"@' rig201v20-cash-paid-shell.html > rig201v20-cash-paid-shell-candidate.html
+      - name: Native chromium diagnostic
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig201v20-cash-paid-shell-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig201v20-cash-paid-shell.cjs ${{ matrix.study }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig220-Cash-V30-Structural-Deed-${{ matrix.study }}-Native-HOLD
+          path: rig201v20-cash-paid-native-evidence/
+          retention-days: 14
+          if-no-files-found: warn
