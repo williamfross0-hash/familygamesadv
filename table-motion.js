@@ -119,6 +119,54 @@
       }
     }
     face.style.cssText+=';position:relative!important;inset:auto!important;margin:0!important;transform:none!important;box-sizing:border-box;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;opacity:1!important';
+    // Chicken prepared poster is a canvas (cloneNode does not copy pixels),
+    // and the flight leaves #screen-game so scoped poster styles do not apply.
+    // Freeze measured descendant boxes in the physical flight coordinate space.
+    if(gameState.mode==='chickenfoot' && el.classList.contains('fg-chicken-painted')){
+      // Reconstruct the source in its own (unrotated) physical coordinate
+      // space. A vertical board tile's bounding rectangle alone is not its
+      // artwork orientation. Flattening the physical boxes in screen space
+      // distorts the poster and leaves the half-divider on the wrong axis.
+      const matrix=new DOMMatrixReadOnly(css.transform==='none'?'matrix(1,0,0,1,0,0)':css.transform);
+      const axes=new DOMMatrixReadOnly([matrix.a,matrix.b,matrix.c,matrix.d,0,0]);
+      const inverse=axes.inverse(),mid={x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+      const local=box=>{
+        const corners=[[box.left,box.top],[box.right,box.top],[box.left,box.bottom],[box.right,box.bottom]].map(([x,y])=>inverse.transformPoint(new DOMPoint(x-mid.x,y-mid.y)));
+        const xs=corners.map(v=>v.x),ys=corners.map(v=>v.y);
+        const left=Math.min(...xs),top=Math.min(...ys);
+        return {left,top,width:Math.max(...xs)-left,height:Math.max(...ys)-top};
+      };
+      const physical=local(rect);
+      face.style.cssText+=';position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:'+physical.width+'px!important;height:'+physical.height+'px!important;transform:translate(-50%,-50%) matrix('+[axes.a,axes.b,axes.c,axes.d,0,0].join(',')+')!important;transform-origin:center!important;isolation:isolate;overflow:hidden;padding:0!important';
+      // Copy pixel-length details in the source's actual CSS-zoom space.
+      const z=el.currentCSSZoom||1, physicalStyle=(target,source,props,zoom=z)=>{
+        const st=getComputedStyle(source);
+        for(const prop of props){
+          const val=st.getPropertyValue(prop);
+          if(val)target.style.setProperty(prop,val.replace(/(-?[0-9.]+)px/g,(_,n)=>Number(n)*zoom+'px'),'important');
+        }
+      };
+      physicalStyle(face,el,['border-width','border-radius','box-shadow']);
+      const source=el.querySelector('.fg-chicken-poster'),copy=face.querySelector('.fg-chicken-poster');
+      if(source&&copy)copy.getContext('2d').drawImage(source,0,0);
+      for(const [selector,zIndex] of [['.fg-chicken-poster','-2'],['.fg-chicken-svg','-1']]){
+        const layer=face.querySelector(selector);
+        if(layer)layer.style.cssText+=';position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;border-radius:inherit;display:block!important;z-index:'+zIndex+'!important';
+      }
+      // Absolute grid children retain grid-cell positioning; that was
+      // the V8 14px rotated pip displacement. Freeze every visible box in
+      // the same face coordinate space, not its former grid-cell origin.
+      face.style.setProperty('display','block','important');
+      const insetLeft=(parseFloat(css.borderLeftWidth)||0)*z,
+        insetTop=(parseFloat(css.borderTopWidth)||0)*z;
+      const a=[...el.querySelectorAll('.pip-half,.domino-pip')],b=[...face.querySelectorAll('.pip-half,.domino-pip')];
+      for(let i=0;i<a.length&&i<b.length;i++){
+        const pip=a[i].classList.contains('domino-pip'),q=local(a[i].getBoundingClientRect());
+        if(pip)face.append(b[i]); // preserve source paint order above both halves
+        b[i].style.cssText+=';display:block!important;grid-area:auto!important;position:absolute!important;inset:auto!important;left:'+(q.left-physical.left-insetLeft)+'px!important;top:'+(q.top-physical.top-insetTop)+'px!important;width:'+q.width+'px!important;height:'+q.height+'px!important;margin:0!important;transform:none!important;box-sizing:border-box!important;padding:0!important;z-index:'+(pip?1:0)+'!important';
+        physicalStyle(b[i],a[i],['box-shadow','border-radius','border-width','border-style','border-color','background'],a[i].currentCSSZoom||z);
+      }
+    }
     flight.append(face);
     document.body.append(flight);
     const dx=innerWidth-w*.55-x, dy=innerHeight-h*.55-y;
@@ -212,3 +260,4 @@
   window.addEventListener('resize',clear);
   reduced.addEventListener('change',clear);
 })();
+
