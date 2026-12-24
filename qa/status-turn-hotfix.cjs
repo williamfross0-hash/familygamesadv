@@ -3,16 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1"><link rel="stylesheet" href="codenames-compact-v34\.css\?v=1"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1"><\/script><\/body>/);
-assert.match(index,/unlock\.js\?v=codenames-v34-[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5"/);
-const codeCompact=read('codenames-compact-v34.css');
-assert.match(codeCompact,/align-content:safe end!important/);
-assert.match(codeCompact,/\.at-head h3>\.action-prompt\{\s*display:block!important/);
-assert.match(codeCompact,/\.at-side form>label\{\s*white-space:nowrap!important/);
-assert.match(codeCompact,/\.at-side form>label>input\{\s*margin-block-start:2px!important/);
-assert.match(codeCompact,/\.fg-board-field \.at-words\{\s*height:min\(100cqh,100cqw\)!important/);
-assert.match(codeCompact,/\.fg-board-field \.at-word\{\s*padding:0!important;gap:2px!important/);
-assert.doesNotMatch(loader,/codenames-compact-v(?:25b?|26|27|28|29|30|31|32|33)\.css/);
+assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1"><\/script><\/body>/);
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5"/);
 const source=read('status-turn-hotfix.js'),css=read('status-turn-hotfix.css');
 const {actorFor,localText,opponentText,begins}=require(path.join(root,'status-turn-hotfix.js'));
 assert.match(css,/fg-turn-name-glow 1\.6s ease-in-out infinite!important/);
