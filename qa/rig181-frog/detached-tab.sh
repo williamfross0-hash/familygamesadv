@@ -11,15 +11,21 @@ trap 'kill "$server" "${browser:-}" 2>/dev/null || true' EXIT
 for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/frog-rig181-runtime-preview.html >/dev/null && break; sleep .2; done
 profile=$(mktemp -d)
 if [[ "$RIG177_ENGINE" == chrome ]]; then google-chrome --version; else "$RIG183_STOCK_FIREFOX" --version; fi >"$out/stock-browser-version.txt"
-url="http://127.0.0.1:8765/frog-rig181-runtime-preview.html?qa=rig181-runtime&variant=short&detached=1&pixelSnap=0&restartVariant=${RIG185_RESTART_VARIANT:-two}&clockArm=control&traceArm=${RIG217_ARM:-marks}"
+url="http://127.0.0.1:8765/frog-rig181-runtime-preview.html?qa=rig181-runtime&variant=short&detached=1&pixelSnap=0&restartVariant=${RIG185_RESTART_VARIANT:-two}&clockArm=control&traceArm=trace"
 dpr="${RIG181_DPR:-1}"
 screen="${RIG181_SCREEN:-2048x1200}"
 if [[ "$RIG177_ENGINE" == chrome ]]; then
- trace_args=()
- if [[ "${RIG217_ARM:-marks}" == trace ]]; then
-   trace_args=(--trace-startup=cc,disabled-by-default-cc.debug,blink.user_timing --trace-startup-duration=45 --trace-startup-format=json --trace-startup-file="$PWD/$out/chrome-compositor-trace.json")
- fi
- google-chrome "${trace_args[@]}" --no-first-run --no-default-browser-check --disable-features=Translate --user-data-dir="$profile" --start-maximized --ozone-platform=x11 --force-device-scale-factor="$dpr" "$url" >"$out/detached-browser.log" 2>&1 &
+ trace_args=(--trace-startup=cc,disabled-by-default-cc.debug,blink.user_timing --trace-startup-duration=45 --trace-startup-format=json --trace-startup-file="$PWD/$out/chrome-compositor-trace.json")
+ cadence="${RIG218_CADENCE:-stock}"
+ case "$cadence" in
+   stock) cadence_args=();;
+   presentation-only) cadence_args=(--disable-gpu-vsync);;
+   uncapped) cadence_args=(--disable-frame-rate-limit);;
+   *) echo "invalid cadence arm $cadence" >&2; exit 2;;
+ esac
+ printf '%s\n' "$cadence" "${cadence_args[@]}" >"$out/browser-cadence-flags.txt"
+ xrandr --current --verbose >"$out/xrandr-current.txt" 2>&1 || true
+ google-chrome "${trace_args[@]}" "${cadence_args[@]}" --no-first-run --no-default-browser-check --disable-features=Translate --user-data-dir="$profile" --start-maximized --ozone-platform=x11 --force-device-scale-factor="$dpr" "$url" >"$out/detached-browser.log" 2>&1 &
 else
  exe="${RIG183_STOCK_FIREFOX:?exact verified stock Firefox executable required}"
  printf 'user_pref("layout.css.devPixelsPerPx", "%s");\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.shell.checkDefaultBrowser", false);\nuser_pref("browser.startup.homepage_override.mstone", "ignore");\nuser_pref("browser.newtabpage.enabled", false);\nuser_pref("browser.tabs.warnOnClose", false);\nuser_pref("toolkit.telemetry.enabled", false);\nuser_pref("datareporting.policy.dataSubmissionEnabled", false);\nuser_pref("app.update.enabled", false);\nuser_pref("browser.search.suggest.enabled", false);\n' "$dpr" >"$profile/user.js"
@@ -110,7 +116,7 @@ python3 qa/rig181-frog/detached-verify.py "$report" | tee "$out/detached-verdict
 # The stock startup trace controller writes a completed trace after its
 # fixed duration. Trace arm only; never attach debugger/CDP or alter flags
 # affecting native animation/rendering. Marks arm has identical JS markers.
-if [[ "${RIG217_ARM:-marks}" == trace ]]; then
+if [[ "$RIG177_ENGINE" == chrome ]]; then
  for i in $(seq 1 90); do
    [[ -s "$out/chrome-compositor-trace.json" ]] && python3 - "$out/chrome-compositor-trace.json" <<'PY2' && break
 import json,sys
