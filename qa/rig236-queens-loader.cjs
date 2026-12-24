@@ -5,6 +5,10 @@ const after='<script src="status-turn-hotfix.js?v=3-active-visible1-heading1"></
 const oldIndex='-cash-status-compact9-sheet5-queens-adapter-reflow1"></script></body>';
 const newIndex='-cash-status-compact9-sheet5-queens-adapter-fit3"></script></body>';
 const git=(...args)=>cp.execFileSync('git',args,{encoding:'utf8'});
+const testedRuntime='081b9bd09bf09226262cc7f334a5d81fd3895efe';
+const qaOnly=git('diff','--name-only',testedRuntime,'HEAD').trim().split('\n').sort();
+assert.deepEqual(qaOnly,['.github/workflows/rig234-queens-adapter.yml','qa/rig236-queens-loader.cjs','qa/rig237-queens-fit.cjs'].sort());
+
 for(const [file,old,newv] of [['unlock.js',before,after],['index.html',oldIndex,newIndex]]){
  const prior=git('show',parent+':'+file),now=fs.readFileSync(file,'utf8');
  assert.equal(prior.split(old).length,2,file+' one exact anchor');

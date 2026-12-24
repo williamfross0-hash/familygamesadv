@@ -1,7 +1,7 @@
 name: Rig237 Queens measured fit correction independent QA HOLD
 on:
   push:
-    branches: [rig237-queens-fit-v3-hold]
+    branches: [rig237-queens-fit-v3-qa-hold]
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,7 @@ jobs:
           test "$(git hash-object sleeping-queens-compact.css)" = 8863964d2b0bd7f3863fd492628e8b84cc1cf85d
           test "$(git hash-object rig234-queens-adapter.html)" = d7ccde22640748e21e67de9b78ea74f7e2c28649
           test "$(git hash-object qa/rig234-queens-native.cjs)" = 8ee766e4c70b6969c1e3cc3c53980f78dfc7e802
-          test "$(git hash-object qa/rig237-queens-fit.cjs)" = 9893916e169a1bcd3c4dfd170c0f272f7391dd0e
+          test "$(git hash-object qa/rig237-queens-fit.cjs)" = 7a0bcfb5e62d3a282bb013da2c83e6907ed72ef3
       - name: Verify exact loader delta, ordering, and cache refresh
         run: node qa/rig236-queens-loader.cjs
       - name: Install Chromium native runtime
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig237-Queens-V3-Native-HOLD
+          name: Rig237-Queens-V3-QA-Native-HOLD
           path: |
             rig235-queens-adapter-native/
             rig237-queens-fit-native/

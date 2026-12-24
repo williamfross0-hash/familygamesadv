@@ -14,7 +14,7 @@ async function snap(page){return page.evaluate(()=>{
  const h=rect(heading),hr=row&&rect(row);
  return {viewport:[innerWidth,innerHeight],active:a.hasAttribute('data-fg-queens-compact'),dock:box(d),app:box(a),doc:box(document.documentElement),
  table:box(q('#tabletop-area')),header:rect(q('#screen-game>header')),border:[cs.borderTopWidth,cs.borderTopColor,cs.paddingTop,cs.boxSizing],heading:h,headingOwner:heading.parentElement.parentElement.id,headingMarker:heading.hasAttribute('data-fg-queens-heading'),headingText:heading.textContent,headingInk:ink(heading),headingInkInside:ink(heading).every(r=>inside(r,h)),row:hr,headingInsideRow:hr&&inside(h,hr),
- seats:all('.special-seat-status').map(rect),card:all('.special-face').map(e=>({label:e.querySelector('.special-label')?.textContent,rect:rect(e),hand:!!e.closest('#card-hand-dock')})),
+ seats:all('.special-seat-status').map(rect),card:all('#screen-game .special-face').map(e=>({label:e.querySelector('.special-label')?.textContent,rect:rect(e),hand:!!e.closest('#card-hand-dock')})),
  targets:all('#screen-game button').map(e=>{const r=rect(e),hit=document.elementFromPoint(r[0]+r[2]/2,r[1]+r[3]/2);return {label:e.getAttribute('aria-label')||e.textContent,rect:r,hit:!!hit&&e.contains(hit)}}),
  state:qa.state(),markers:[all('.fg-queens-heading-row').length,all('[data-fg-queens-heading]').length]};
  });}
@@ -56,7 +56,7 @@ async function run(browser,w,h,arm){
    checks.transparentPixelReclaimed=states(c).every(s=>s.active&&s.border[0]==='0px'&&s.border[1]===b.steps.opening.border[1]&&s.dock.client[1]===48&&s.dock.scroll[1]===48&&s.dock.rect[3]===48);
    checks.noScroll=states(c).every(s=>[s.doc,s.app,s.table,s.dock].every(fits)&&s.app.rect[3]===h);
    checks.headingWithinRowAndClear=states(c).every(s=>s.headingInsideRow&&s.headingInkInside&&s.headingMarker&&s.headingOwner==='card-hand-dock'&&s.seats.every(t=>!overlap(s.heading,t)));
-   checks.artFrozen=compact.every(n=>c.steps[n].card.every(x=>x.rect[2]===46&&x.rect[3]===48&&x.rect[1]+x.rect[3]<=h)&&eq(c.steps[n].card.map(x=>[x.label,x.hand,x.rect[0],x.rect[2],x.rect[3]]),b.steps[n].card.map(x=>[x.label,x.hand,x.rect[0],x.rect[2],x.rect[3]])));
+   checks.artFrozen=compact.every(n=>c.steps[n].card.length===17&&b.steps[n].card.length===17&&c.steps[n].card.every((x,i)=>{const y=b.steps[n].card[i];return x.rect[2]===46&&x.rect[3]===48&&x.rect[1]+x.rect[3]<=h&&x.label===y.label&&x.hand===y.hand&&eq(x.rect,[y.rect[0],y.rect[1]-(x.hand?1:0),46,48]);}));
    checks.tableHeaderAndSeatsUnchanged=compact.every(n=>eq([c.steps[n].table.rect,c.steps[n].header,c.steps[n].seats],[b.steps[n].table.rect,b.steps[n].header,b.steps[n].seats]));
    checks.targets44=states(c).every(s=>s.targets.every(t=>t.hit&&t.rect[2]>=44&&t.rect[3]>=44));
    checks.tradeCancel=c.steps.trade.state.trade&&!c.steps.cancel.state.trade&&eq(c.steps.human.state.rack,c.steps.cancel.state.rack);
