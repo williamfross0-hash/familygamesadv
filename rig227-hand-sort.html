@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rig227 hand-sort runtime-source boundary model</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#073e31;color:#fff6df;font:16px/1.3 system-ui,sans-serif}header{background:#10372e;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}button{cursor:pointer}
+#screen-game{height:100vh;display:flex;flex-direction:column}#tabletop-area{flex:1;padding:18px;min-height:0}#card-hand-dock{min-height:210px;border-top:1px solid #5f805d;padding:12px}#castle-table{display:flex;flex-direction:column;gap:12px}.castle-panel{border:1px solid #658d74;padding:10px;background:#114c3d;border-radius:8px}.castle-panel h3{margin:0 0 10px}.hand-row{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:nowrap}.test-card{width:55px;height:78px;border:1px solid #d8bb71;border-radius:5px;background:#fff4d4;color:#102e22;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;flex:none}.test-card.domino-piece{width:68px;height:38px}.test-card.back{background:#386477;color:#fff}.test-card:focus-visible{outline:3px solid #e9b554}.castle-action{min-height:35px;background:#efc878;color:#1c241e;border:1px solid #9c804c;border-radius:5px;font-weight:600;padding:5px 10px}.header-action{min-height:38px;min-width:105px}.hidden,[hidden]{display:none!important}#menu{padding:20px}
+</style></head><body><section id="menu" hidden><h1>Family Games modeled menu</h1><button id="enter" class="castle-action header-action">Resume game</button></section>
+<main id="screen-game"><header><strong id="title"></strong><button id="leave" class="castle-action header-action">Leave game</button></header><div id="tabletop-area"><div id="castle-table"></div></div><div id="card-hand-dock"></div></main>
+<script>
+const p=new URLSearchParams(location.search), mode=p.get('mode'), $=id=>document.getElementById(id);
+const definitions={
+ sleepingqueens:{selector:'special-face',values:['2','8','2','5','8'],key:'number',groups:[0,2,1,4,3]},
+ sushigo:{selector:'special-face',values:['Tempura','Maki','Tempura','Sashimi','Maki'],key:'dish',groups:[1,4,0,2,3]},
+ uno:{selector:'uno-card',values:['red 3','green 4','red 7','blue 2','green 8'],key:'color',groups:[1,4,0,2,3]},
+ skipbo:{selector:'skipbo-card',values:['7','3','5','4','3'],key:'run',groups:[1,3,2,4,0]},
+ gin:{selector:'castle-card',values:['2♣','8♥','2♥','5♠','8♣'],key:'rank',groups:[0,2,1,4,3]},
+ drawdominoes:{selector:'domino-piece',values:['2 by 5','4 by 6','2 by 3','1 by 1','4 by 5'],key:'matching end',groups:[0,2,1,4,3]}
+};
+const d=definitions[mode], myPlayerId='human'; let gameState={mode,status:'playing',players:[{id:myPlayerId}],turnIndex:0};let stage='empty',actions=[],leaves=0,entries=0,replacement=0,initialNodes=[];
+$('title').textContent='Modeled '+mode+' private hand';
+function element(parent,tag,text,cls){const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;if(tag==='button')e.type='button';parent.append(e);return e}
+function panel(root,title){const e=element(root,'div','','castle-panel');element(e,'h3',title);return e}
+function row(parent,owner='human',back=false){const r=element(parent,'div','','hand-row');for(let i=0;i<d.values.length;i++){const v=d.values[i], e=element(r,'button','','test-card '+d.selector);e.dataset.identity=owner+'-card-'+i;e.dataset.owner=owner;if(back)e.classList.add('back');e.dataset.index=i;e.setAttribute('aria-label',v);if(mode==='sleepingqueens'||mode==='sushigo'){element(e,'span',v,'special-label')}else if(mode==='uno'){const [color,value]=v.split(' ');e.dataset.color=color;e.dataset.value=value;element(e,'span',v,'uno-value')}else e.textContent=v;e.addEventListener('click',()=>actions.push({index:i,id:e.dataset.identity,stage,value:v}));}if(owner==='human')initialNodes=[...r.children];return r}
+function render(which){stage=which;const table=$('castle-table'),dock=$('card-hand-dock');table.replaceChildren();dock.replaceChildren();
+ if(which==='empty')return;
+ if(which==='opponent-only'){row(panel(table,'Opponent visible cards'),'opponent');return;}
+ if(which==='dock-back-only'){row(panel(table,'Opponent visible cards'),'opponent');row(dock,'opponent',true);return;}
+ if(which==='dock-direct-precedence'){row(panel(table,'Opponent visible cards'),'opponent');row(dock);return;}
+ if(which==='table-fallback'){row(panel(table,'Opponent visible cards'),'opponent');row(panel(table,'Your hand'));return;}
+ if(which==='dock-panel-precedence'){row(panel(table,'Opponent visible cards'),'opponent');row(panel(table,'Stale table row'),'stale');row(panel(dock,'Your hand'));return;}
+ if(which==='single'){panel(table,'Opponent table placeholder');return;}
+ if(which==='two-empty'){panel(table,'Opponent table');panel(table,'Empty hand');return;}
+ if(which==='table-hand'){panel(table,'Opponent table');row(panel(table,'Your hand'));return;}
+ if(which==='dock-panel'){panel(table,'Opponent table');row(panel(dock,'Your hand'));return;}
+ if(which==='dock-face'){panel(table,'Opponent table');row(dock);return;}
+ throw Error('unexpected stage '+which);
+}
+$('leave').onclick=()=>{leaves++;gameState=null;render('empty');$('screen-game').hidden=true;$('menu').hidden=false};
+$('enter').onclick=()=>{entries++;gameState={mode,status:'playing',players:[{id:myPlayerId}],turnIndex:0};$('screen-game').hidden=false;$('menu').hidden=true;render('opponent-only')};
+function snap(){const r=document.querySelector('.test-card[data-owner=human]')?.parentElement,nodes=[...(r?.children||[])],rect=e=>{const q=e.getBoundingClientRect();return [q.x,q.y,q.width,q.height]};return {stage,state:gameState?.status||null,rack:d.values,actions:[...actions],leaves,entries,barCount:document.querySelectorAll('.fg-hand-sorts').length,other:[...document.querySelectorAll('.test-card:not([data-owner=human])')].map(e=>({id:e.dataset.identity,order:e.style.order,break:e.classList.contains('fg-sort-break')})),button:[...document.querySelectorAll('.fg-hand-sorts button')].map(e=>[e.dataset.key,e.getAttribute('aria-pressed'),rect(e)]),dom:nodes.map(e=>e.dataset.identity),originalNodes:nodes.every((e,i)=>e===initialNodes[i]),visual:[...nodes].sort((a,b)=>a.getBoundingClientRect().x-b.getBoundingClientRect().x).map(e=>Number(e.dataset.index)),card:nodes.map(e=>({id:e.dataset.identity,order:e.style.order,break:e.classList.contains('fg-sort-break'),r:rect(e)})),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight,innerWidth,innerHeight],table:[ $('tabletop-area').scrollHeight,$('tabletop-area').clientHeight],dock:[$('card-hand-dock').scrollHeight,$('card-hand-dock').clientHeight],hidden:$('screen-game').hidden}}
+window.qa={render,snap,config:d,repaint(){replacement++;render(stage)}};
+document.write('<script src="'+(p.get('arm')==='baseline'?'qa/rig227-hand-sort-baseline.js':'hand-sort.js')+'"><\/script>');
+</script></body></html>

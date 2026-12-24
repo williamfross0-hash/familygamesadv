@@ -1,0 +1,64 @@
+name: Rig227 independent hand-sort native HOLD
+on:
+  push:
+    branches: [rig227-hand-sort-qa-hold]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact runtime lease and one-line proposal check
+        run: |
+          set -eux
+          test "$(git hash-object hand-sort.js)" = 2ed7e100fbf1645f28786952bfbcee70aa07714a
+          test "$(git hash-object qa/rig227-hand-sort-baseline.js)" = 9844d6e8426391d5e54457833490cc04736bed08
+          test "$(git hash-object index.html)" = 3520746a25ff5442e757fa246f67d96f2335afb5
+          test "$(git hash-object unlock.js)" = 61314610aedb8bab30658bec4f6a338af5c22227
+          test "$(git hash-object specialty-cards.js)" = 806177ce749e1152c49f64fce5ab84d25959f253
+          test "$(git hash-object rig227-hand-sort.html)" = 32fd035d3cf267688e5518c2a8d91d578e094b23
+          test "$(git hash-object qa/rig227-hand-sort.cjs)" = 9323b1a48118c698f6ee6d20b5818a3b532a8727
+          python - <<'PY'
+          from pathlib import Path
+          a,b=[Path(p).read_bytes() for p in ('qa/rig227-hand-sort-baseline.js','hand-sort.js')]
+          assert a.count(b'(panels?.length>1 && panels[panels.length-1])') == 1
+          assert a.replace(b'(panels?.length>1 && panels[panels.length-1])',b'(panels?.length>1 ? panels[panels.length-1] : null)') == b
+          PY
+      - name: Install Chromium native runtime
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - name: Native hand-sort paired mount repaint leave and pointer diagnostic
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig227-hand-sort.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig227-hand-sort.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig227-hand-sort.cjs
+      - name: Exact full-frame native PNG pairs
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),{PNG}=require('pngjs'),dir='rig227-hand-sort-native';
+          const rows=fs.readdirSync(dir).filter(f=>f.includes('-baseline-')&&f.endsWith('.png')).map(f=>{
+            const g=f.replace('-baseline-','-candidate-'),a=PNG.sync.read(fs.readFileSync(dir+'/'+f)),b=PNG.sync.read(fs.readFileSync(dir+'/'+g));let mismatch=0;
+            if(a.width!==b.width||a.height!==b.height)return {f,g,mismatch:null};
+            for(let i=0;i<a.data.length;i+=4)if(a.data[i]!==b.data[i]||a.data[i+1]!==b.data[i+1]||a.data[i+2]!==b.data[i+2]||a.data[i+3]!==b.data[i+3])mismatch++;
+            return {f,g,mismatch,width:a.width,height:a.height}
+          });
+          fs.writeFileSync(dir+'/rgb-pairs.json',JSON.stringify(rows,null,2));console.log(JSON.stringify({pairs:rows.length,exact:rows.filter(r=>r.mismatch===0).length}));
+          if(rows.length!==24||rows.some(r=>r.mismatch!==0))process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig227-Hand-Sort-Native-HOLD
+          path: rig227-hand-sort-native/
+          retention-days: 14
+          if-no-files-found: warn
