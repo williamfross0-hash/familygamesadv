@@ -1,0 +1,542 @@
+/* Rig194 V14: constrain the generic second zoom only when its live inline layout variable is present. */
+@media(max-width:740px){
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]{--fg-y-zoom:1;--fg-y-pet:calc(40px / var(--fg-y-zoom));}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #castle-table,
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock .castle-panel{
+    zoom:var(--fg-y-zoom)!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #tabletop-area{
+    padding:2px 4px!important;gap:2px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #castle-table{
+    min-width:0!important;width:100%!important;min-height:0!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-seats .y-seat{
+    font-size:10px!important;line-height:1.08!important;min-height:42px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-game .y-seats .y-seat:has(>.studio-pet[data-local-pet][data-team="poke-smiley"]){
+    --seat-pet-size:var(--fg-y-pet);display:grid!important;
+    grid-template-columns:minmax(0,1fr) var(--fg-y-pet);
+    grid-template-rows:auto auto;align-content:center;justify-content:center;
+    align-items:center;column-gap:1px!important;row-gap:0!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-game .y-seats .y-seat:has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>strong{
+    grid-column:1;grid-row:1;min-width:0;max-width:100%;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-game .y-seats .y-seat:has(>.studio-pet[data-local-pet][data-team="poke-smiley"])>small{
+    grid-column:1;grid-row:2;font-size:9px!important;white-space:normal!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-seats .y-seat>.studio-pet[data-local-pet][data-team="poke-smiley"]{
+    grid-column:2;grid-row:1/3;width:var(--fg-y-pet)!important;height:var(--fg-y-pet)!important;min-width:var(--fg-y-pet);min-height:var(--fg-y-pet);margin:0!important;justify-self:center;align-self:center;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-seats .y-seat>.studio-pet[data-local-pet][data-team="poke-smiley"]>.seat-portrait{
+    width:var(--fg-y-pet)!important;height:var(--fg-y-pet)!important;min-width:var(--fg-y-pet);min-height:var(--fg-y-pet);
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper table{
+    font-size:11px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper td button{
+    min-height:22px!important;font-size:11px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-tray>.castle-action{
+    min-height:30px!important;font-size:11px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper .y-compare{
+    font-size:11px!important;
+  }
+}
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape){
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-seats .y-seat :is(strong,small){
+    font-size:10px!important;line-height:1.04!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper table{font-size:10px!important}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper td button{min-height:18px!important;font-size:10px!important}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-tray>.castle-action{min-height:24px!important;font-size:10px!important}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper .y-compare{font-size:10px!important}
+}
+
+@media(max-width:359px),(max-width:700px) and (max-height:550px) and (orientation:landscape){
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]{--fg-y-zoom:.7}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper table{font-size:13px!important}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper td button{min-height:24px!important;font-size:12px!important}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-tray>.castle-action{min-height:32px!important;font-size:12px!important}
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-seats .y-seat :is(strong,small){font-size:12px!important;line-height:1.05!important}
+}
+
+@media(max-width:740px){
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock .castle-panel{zoom:1!important;line-height:1.05!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock .castle-panel>h3{font-size:11px!important;min-height:0!important;line-height:1.1!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock .castle-panel>p{font-size:10px!important;line-height:1.1!important}
+}
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]{--fg-y-zoom:.68}
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper :is(td,th){padding:0!important;line-height:1!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper .y-compare{font-size:11px!important;line-height:1!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper tbody tr{grid-template-columns:minmax(0,2.05fr) repeat(2,minmax(0,1fr));}
+}
+
+/* Scope the secondary live instruction panel; its fixed generic dock height
+   cannot hold an unscaled stable card panel. Reserve real physical height;
+   leave action callbacks and original renderer/score controls intact. */
+@media(max-width:740px){
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock{
+   height:auto!important; min-height:0!important;flex:0 0 auto!important;
+   max-height:none!important; padding:3px 5px!important;
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock>.castle-panel{
+   display:grid!important; grid-template-columns:auto minmax(0,1fr);align-items:center;
+   gap:4px!important; width:100%!important;min-width:0!important;
+   padding:2px 3px!important; margin:0!important;min-height:0!important;
+   height:auto!important;max-height:none!important;overflow:visible!important;
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock>.castle-panel>h3{
+   width:auto!important; min-width:0!important;max-width:100%!important;
+   height:auto!important;min-height:0!important;max-height:none!important;white-space:normal!important;
+   padding:0!important;margin:0!important;font-size:11px!important;
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock>.castle-panel>p{
+   min-width:0!important; margin:0!important;padding:0!important;font-size:10px!important;line-height:1.1!important;
+ }
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper td button{
+   min-height:28px!important; font-size:13px!important;
+ }
+}
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper td button{
+   min-height:25px!important; font-size:13px!important;
+ }
+}
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper td button{min-height:24px!important}
+ #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game .y-paper th{font-size:12px!important}
+}
+
+/* Rig196 V17: measured ordinary dock markup, no synthetic stable-panel dependence.
+   Default, single paid and all original action callbacks remain distinct. */
+@media(max-width:359px),(max-width:740px) and (max-height:400px) and (orientation:landscape){
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock>.castle-panel{
+    grid-template-columns:minmax(66px,.4fr) minmax(0,1fr); gap:3px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock>.castle-panel h3>.action-prompt{
+    display:block!important;margin:0!important;padding:0!important;line-height:1.05!important;
+    white-space:normal!important;font-size:11px!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] #card-hand-dock>.castle-panel>p{
+    font-size:11px!important;line-height:1.1!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"])){
+    --fg-y-paid:calc(80px / var(--fg-y-zoom));position:relative!important;
+    padding-inline-start:calc(var(--fg-y-paid) + 4px)!important;
+    min-height:var(--fg-y-paid)!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"]))>.y-seat{
+    position:static!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-seats>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"]){
+    position:absolute!important;inset-inline-start:0!important;inset-block-start:0!important;
+    width:var(--fg-y-paid)!important;height:var(--fg-y-paid)!important;
+    min-width:var(--fg-y-paid)!important;min-height:var(--fg-y-paid)!important;margin:0!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-seats>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"])>.seat-portrait{
+    width:var(--fg-y-paid)!important;height:var(--fg-y-paid)!important;
+    min-width:var(--fg-y-paid)!important;min-height:var(--fg-y-paid)!important;
+  }
+}
+@media(max-width:740px) and (max-height:400px) and (orientation:landscape){
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"]:not([data-wide-mascots]) .y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"])){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #screen-game#screen-game[data-piece-type="yahtzee"][style*="--layout-zoom"] .y-game>.y-seats .y-seat{
+    min-height:32px!important;
+  }
+}
+
+/* Rig197 independent compact score pagination and physical action targets.
+   Keep the original renderer, artwork, rule callbacks and comparison selector.
+   No overflow hiding: all the visible content must actually fit. */
+@media(max-width:740px){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] #castle-table{
+   zoom:1!important;display:block!important;height:auto!important;min-height:0!important;flex:none!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game{
+   display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+   margin:0!important;padding:0!important;gap:2px!important;min-height:0!important;align-items:start!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>h3{
+   grid-column:1;grid-row:1;font-size:12px!important;line-height:1.1!important;margin:0!important;padding:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats{
+   --fg-y-reserve:42px;grid-column:1;grid-row:2;
+   margin:0!important;padding:0!important;position:relative!important;
+   grid-template-columns:repeat(4,minmax(0,1fr))!important;
+   grid-auto-rows:1fr!important;gap:1px!important;min-height:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:not(:has(>.y-seat:nth-child(3))){
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="1"]){
+   padding-inline-start:calc(var(--fg-y-reserve) + 3px)!important;min-height:var(--fg-y-reserve)!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"])){
+   --fg-y-reserve:84px;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-seats .y-seat{
+   position:static!important;display:flex!important;flex-direction:column!important;
+   min-height:32px!important;align-items:center!important;justify-content:center!important;
+   font-size:11px!important;line-height:1.05!important;padding:0!important;margin:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-seats .y-seat :is(strong,small){
+   font-size:11px!important;line-height:1.05!important;white-space:normal!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-game .y-seats .y-seat>.studio-pet[data-local-pet][data-count="1"]{
+   position:absolute!important;inset:0 auto auto 0!important;display:flex!important;
+   width:var(--fg-y-reserve)!important;height:var(--fg-y-reserve)!important;
+   min-width:var(--fg-y-reserve)!important;min-height:var(--fg-y-reserve)!important;margin:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-game .y-seats .y-seat>.studio-pet[data-local-pet][data-count="1"]>.seat-portrait{
+   width:var(--fg-y-reserve)!important;height:var(--fg-y-reserve)!important;
+   min-width:var(--fg-y-reserve)!important;min-height:var(--fg-y-reserve)!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-layout{
+   display:grid!important;grid-column:1;grid-row:3;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+   min-height:0!important;gap:2px!important;align-items:start!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray{
+   grid-column:1;grid-row:1;display:grid!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;
+   padding:1px!important;border-width:2px!important;align-content:center!important;align-items:center!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray .y-title{
+   grid-column:1/-1;font-size:11px!important;line-height:1.05!important;padding:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-rack{
+   grid-column:1/-1;gap:2px!important;justify-content:center!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-cup{
+   box-sizing:border-box!important;display:grid!important;place-items:center!important;align-content:center!important;
+   width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;
+   margin:0!important;padding:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-die{width:28px!important;min-width:28px!important}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-cup small{font-size:10px!important;line-height:1!important;height:10px!important}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray>.castle-action{
+   width:100%!important;min-width:44px!important;min-height:44px!important;font-size:11px!important;line-height:1.1!important;padding:2px!important;margin:0!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper{
+   grid-column:1;grid-row:2;min-height:0!important;padding:1px!important;border-width:2px!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged]{
+   font-size:12px!important;line-height:1.1!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] tbody{
+   grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-flow:row!important;grid-auto-rows:44px!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] :is(tbody,thead)>tr{
+   grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(44px,1fr))!important;
+   min-height:0!important;align-items:center!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] tbody tr[hidden]{
+   display:none!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] tbody tr :is(th,td){min-width:0!important}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] td button{
+   min-height:44px!important;height:44px!important;min-width:44px!important;font-size:14px!important;font-weight:bold!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-pager[hidden]{display:none!important}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-pager{
+   display:flex;gap:2px;align-items:center;min-height:44px;width:100%;color:#30291f;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-pager>button{
+   flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;
+   border-radius:.3rem;background:#30291f;color:white;font-size:20px;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-pager>button:disabled{background:#77736a}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-pager>span{flex:0 0 42px;font-size:11px;text-align:center;line-height:1.1}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-paper .y-pager>.y-compare{min-width:0;flex:1;display:flex!important;align-items:center!important;justify-content:end!important;flex-direction:row!important;gap:0!important;font-size:0!important;padding:0!important}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-paper .y-pager>.y-compare>select{
+   min-width:44px!important;width:100%!important;max-width:100%!important;height:44px!important;min-height:44px!important;font-size:12px!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] #card-hand-dock>.castle-panel{
+   grid-template-columns:minmax(66px,.32fr) minmax(0,1fr)!important;padding:1px!important;gap:3px!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] #card-hand-dock>.castle-panel>p{
+   font-size:10px!important;line-height:1.05!important;padding:0!important;
+ }
+}
+@media(max-width:600px),(max-height:500px) and (max-width:1023px){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats{--fg-y-reserve:40px}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="1"]:not([data-team="poke-smiley"])){--fg-y-reserve:80px}
+}
+/* V24 separates artwork breakpoints from compact layout breakpoints.
+   The exact pre-V23 physical dice widths remain independent of paging. */
+@media(max-width:359px),(max-width:700px) and (max-height:350px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-die{width:20px!important;min-width:20px!important}
+}
+@media(max-width:359px),(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-seats .y-seat :is(strong,small){font-size:10px!important;line-height:1!important}
+}
+@media(max-width:740px) and (min-width:600px){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)!important;grid-template-rows:auto!important;}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper{grid-column:2;grid-row:1;}
+}
+@media(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game{
+   grid-template-columns:minmax(0,49fr) minmax(0,51fr)!important;grid-template-rows:auto auto auto!important;
+ }
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-layout{display:contents!important}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray{grid-column:1;grid-row:3}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper{grid-column:2;grid-row:1/4}
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-seats .y-seat{min-height:34px!important}
+}
+
+/* V19 only: keep a real compact game grid even for the inherited two-seat
+   landscape special case; make score row tracks contain their fixed targets. */
+@media(max-width:740px){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] tbody{
+   grid-auto-rows:46px!important;
+ }
+}
+@media(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game{
+   display:grid!important;grid-template-columns:minmax(0,49fr) minmax(0,51fr)!important;
+   grid-template-rows:auto auto auto!important;gap:1px!important;align-items:start!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats{
+   grid-column:1!important;grid-row:2!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper{
+   grid-column:2!important;grid-row:1/4!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray{
+   grid-column:1!important;grid-row:3!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray>.y-title{
+   grid-column:1!important;grid-row:2!important;font-size:10px!important;white-space:normal!important;text-align:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray>.y-rack{
+   grid-column:1/-1!important;grid-row:1!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray>.castle-action{
+   grid-row:2!important;
+ }
+}
+
+/* V20 correction of visible free-mascot overlap: free and paid use the same
+   reserved roster column instead of the inherited free grid-line anchoring. */
+@media(max-width:740px){
+ #screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats .y-seat:has(>.studio-pet[data-local-pet][data-count="1"]){
+   position:static!important;display:flex!important;flex-direction:column!important;
+   align-items:center!important;justify-content:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:not([data-wide-mascots]) .y-seats .y-seat>.studio-pet[data-local-pet][data-count="1"]{
+   position:absolute!important;grid-column:auto!important;grid-row:auto!important;
+   inset:0 auto auto 0!important;justify-self:start!important;align-self:start!important;
+ }
+}
+
+/* V21: actual menu PR98 revealed generic hand sort injected into dice tray.
+   It belongs to card/tile hands, not the independently indexed Yahtzee dice.
+   Keep actual five dice, hold/release/roll, score, comparison and pager intact. */
+#screen-game[data-piece-type="yahtzee"] .y-tray [role="group"][aria-label="Sort your hand"]{
+ display:none!important;
+}
+@media(max-width:359px),(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] #tabletop-area{
+   padding-block:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-tray{
+   padding:0!important;border-width:1px!important;
+ }
+}
+@media(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game{
+   gap:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game > h3{
+   font-size:11px!important;line-height:1!important;
+ }
+}
+
+/* V22: the real long action prompt must not create a taller 568 dock.
+   Give the complete heading and prompt an adequately wide first column,
+   without abbreviating either the prompt or instructions. */
+@media(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] #card-hand-dock>.castle-panel{
+   grid-template-columns:minmax(140px,.48fr) minmax(0,1fr)!important;
+ }
+}
+
+/* V23: strict physical fit across intermediate short portrait and landscape widths.
+   Keep typography and all artwork at their V22 physical dimensions. Equal seat padding
+   contains the measurable line ink without clipping; spend existing inter-panel gaps
+   on the extra pixels rather than shrinking or masking. */
+@media(max-width:740px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-seats .y-seat{
+  padding-block:1px!important;
+ }
+}
+@media(max-width:359px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game,
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-layout{
+   gap:0!important;
+ }
+}
+
+
+/* V24: preserve the exact comparator's column semantics at the full pager
+   breakpoint; 701–740px tall layouts otherwise retained all opponent columns.
+   This is a column selection, not overflow masking; every opponent remains
+   accessible via the original selector and every category via the original pager. */
+@media(max-width:740px){
+ #screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game .y-paper table[data-y-paged] .y-other{
+  display:none!important;
+ }
+}
+
+/* V25 local multi-mascot lane: the actual physical artwork boxes occupy
+   dedicated roster space, not the player labels, dice or score actions.
+   Use the same physical breakpoint as the independent floating layer. */
+@media(max-width:740px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"])){
+   --fg-y-team-pet:84px;--fg-y-team-cols:2;--fg-y-team-rows:1;
+   --fg-y-team-width:calc(var(--fg-y-team-cols)*(var(--fg-y-team-pet) + 6px) - 6px);
+   --fg-y-team-height:calc(var(--fg-y-team-rows)*(var(--fg-y-team-pet) + 6px) - 6px);
+   display:grid!important;padding-inline-start:calc(var(--fg-y-team-width) + 3px)!important;
+   min-height:var(--fg-y-team-height)!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet]:is([data-count="3"],[data-count="4"])){--fg-y-team-rows:2}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"]){
+   position:absolute!important;inset:0 auto auto 0!important;margin:0!important;
+   display:grid!important;grid-template-columns:repeat(var(--fg-y-team-cols),var(--fg-y-team-pet))!important;
+   grid-auto-rows:var(--fg-y-team-pet)!important;gap:6px!important;
+   width:var(--fg-y-team-width)!important;height:var(--fg-y-team-height)!important;
+   min-width:var(--fg-y-team-width)!important;min-height:var(--fg-y-team-height)!important;
+   max-width:none!important;max-height:none!important;align-content:start!important;justify-content:start!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"])>.seat-portrait{
+   box-sizing:border-box!important;width:var(--fg-y-team-pet)!important;height:var(--fg-y-team-pet)!important;
+   min-width:var(--fg-y-team-pet)!important;min-height:var(--fg-y-team-pet)!important;
+   max-width:none!important;max-height:none!important;margin:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"]))>.y-seat{
+   float:none!important;min-width:0!important;width:100%!important;
+ }
+}
+@media(max-width:600px),(max-height:500px) and (max-width:740px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"])){--fg-y-team-pet:80px}
+}
+@media(min-width:600px) and (max-width:740px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"])){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="3"]){--fg-y-team-cols:3;--fg-y-team-rows:1}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="4"]){--fg-y-team-cols:4;--fg-y-team-rows:1}
+}
+@media(max-width:740px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])){
+   grid-template-rows:auto auto auto!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet]:not([data-count="1"])){
+   grid-column:1/-1!important;grid-row:2!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="3"]){--fg-y-team-cols:3;--fg-y-team-rows:1}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game>.y-seats:has(>.y-seat>.studio-pet[data-local-pet][data-count="4"]){--fg-y-team-cols:4;--fg-y-team-rows:1}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper{grid-row:3!important;grid-column:2!important}
+}
+
+/* V26: all compact multi-mascot score controls stay physical 44px.
+   Place paginator and the original one-category table alongside each
+   other in the existing paper, preserving names, category, score, select
+   and both prev/next controls without clipping an entire score row. */
+@media(max-width:359px),(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper{
+   display:grid!important;grid-template-columns:minmax(132px,.92fr) minmax(132px,1fr)!important;
+   gap:1px!important;align-items:center!important;align-content:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper>.y-pager{
+   display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;
+   grid-template-rows:44px 44px!important;gap:1px!important;min-width:0!important;
+   align-items:center!important;align-content:center!important;justify-content:stretch!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper>.y-pager>span{
+   width:auto!important;min-width:0!important;font-size:10px!important;line-height:1!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper>.y-pager>.y-compare{
+   grid-column:1/-1!important;grid-row:2!important;width:100%!important;margin:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged]{
+   width:100%!important;min-width:0!important;margin:0!important;font-size:11px!important;line-height:1.05!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged] :is(tbody,thead)>tr{
+   grid-template-columns:minmax(0,1fr) repeat(2,minmax(44px,1fr))!important;gap:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged] :is(th,td){
+   overflow-wrap:anywhere!important;white-space:normal!important;min-width:0!important;
+   padding-inline:0!important;line-height:1!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged] th{font-size:11px!important}
+}
+@media(max-width:359px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:has(.y-game .studio-pet[data-local-pet]:not([data-count="1"])) #card-hand-dock>.castle-panel{
+   grid-template-columns:minmax(102px,.44fr) minmax(0,1fr)!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-tray{
+   grid-template-columns:repeat(12,minmax(0,1fr))!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-tray>.y-title{
+   grid-column:1/4!important;grid-row:1!important;white-space:normal!important;text-align:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-tray>.y-rack{
+   grid-column:4/-1!important;grid-row:1!important;min-width:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-tray>.castle-action{
+   grid-column:span 4!important;grid-row:2!important;
+ }
+}
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:has(.y-game .studio-pet[data-local-pet]:not([data-count="1"])) #card-hand-dock>.castle-panel{
+   grid-template-columns:minmax(174px,.52fr) minmax(0,1fr)!important;
+ }
+}
+
+/* V27: actual Chromium drew a 15px horizontal scrollbar on the multi-pet
+   portrait panel although integer scrollWidth equaled clientWidth. Keep a
+   physical 1px inline clearance on both sides, without clipping overflow,
+   narrowing any 44px action target, or changing the physical artwork cells. */
+@media(max-width:359px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"]))>:is(.y-seats,.y-layout){
+   width:calc(100% - 2px)!important;max-width:calc(100% - 2px)!important;min-width:0!important;
+   justify-self:center!important;
+ }
+}
+@media(max-width:359px),(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged] :is(tbody,thead)>tr{
+   grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(44px,1fr))!important;
+ }
+}
+/* Only the redundant outer dock padding, not text or controls, supplies
+   the 4px needed by the four-pet five/six/seven-seat score state. */
+@media(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"]:has(.y-game .studio-pet[data-local-pet]:not([data-count="1"])) #card-hand-dock{
+   padding-block:1px!important;
+ }
+}
+
+/* V28: the portrait multi-mascot grid is not a separate scrolling region.
+   The real outer tabletop remains overflow:auto and the paper remains an
+   independently audited scroll container. Visible overflow, never hidden
+   or clipped: any displaced descendant must fail the native bounds audit. */
+@media(max-width:359px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])){
+   overflow:visible!important;
+ }
+}
+@media(max-width:359px),(max-width:599px) and (max-height:400px) and (orientation:landscape){
+ /* The split one-category paper has three narrow equal text/value tracks.
+    Keep short header words legible and unbroken without reducing targets. */
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged] :is(tbody,thead)>tr{
+   grid-template-columns:minmax(0,1.05fr) repeat(2,minmax(44px,1fr))!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-piece-type="yahtzee"] .y-game:has(.studio-pet[data-local-pet]:not([data-count="1"])) .y-paper table[data-y-paged] thead th{
+   font-size:10px!important;line-height:1.05!important;word-break:normal!important;overflow-wrap:anywhere!important;
+ }
+}
