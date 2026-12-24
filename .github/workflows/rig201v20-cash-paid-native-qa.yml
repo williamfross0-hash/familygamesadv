@@ -1,7 +1,7 @@
-name: Rig205 Cash V23 full balance and bill paint containment HOLD
+name: Rig205 Cash V24 cutout and shadow reserved native HOLD
 on:
   push:
-    branches: [rig205-cash-v23-full-balance-bill-paint-qa]
+    branches: [rig205-cash-v24-cutout-shadow-qa]
 permissions:
   contents: read
 jobs:
@@ -140,7 +140,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig205-Cash-V23-Paid-Shell-${{ matrix.study }}-Native-HOLD
+          name: Rig205-Cash-V24-Paid-Shell-${{ matrix.study }}-Native-HOLD
           path: rig201v20-cash-paid-native-evidence/
           retention-days: 14
           if-no-files-found: warn
