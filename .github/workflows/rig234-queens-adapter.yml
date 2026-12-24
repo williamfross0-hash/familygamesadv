@@ -1,7 +1,7 @@
-name: Rig235 Queens reversible adapter independent QA HOLD
+name: Rig236 Queens loader integration independent QA HOLD
 on:
   push:
-    branches: [rig235-queens-adapter-reflow-hold]
+    branches: [rig236-queens-loader-hold]
 permissions:
   contents: read
 jobs:
@@ -37,6 +37,8 @@ jobs:
           test "$(git hash-object sleeping-queens-compact.css)" = c6e79d5230e849eb3aad73e91a7a02c0d4945aa1
           test "$(git hash-object rig234-queens-adapter.html)" = d9f066472e9df8fab2348fde84079f880a2ee91b
           test "$(git hash-object qa/rig234-queens-native.cjs)" = 8ee766e4c70b6969c1e3cc3c53980f78dfc7e802
+      - name: Verify exact loader delta, ordering, and cache refresh
+        run: node qa/rig236-queens-loader.cjs
       - name: Install Chromium native runtime
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -50,7 +52,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig235-Queens-Adapter-Reflow-Native-HOLD
+          name: Rig236-Queens-Loader-Native-HOLD
           path: rig235-queens-adapter-native/
           retention-days: 14
           if-no-files-found: warn
