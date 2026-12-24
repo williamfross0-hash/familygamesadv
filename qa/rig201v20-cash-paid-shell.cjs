@@ -8,12 +8,13 @@ if(study==='shell'){
  for(const scenario of ['early','bot','late'])
  cases.push({w,h,header,count,mode,scenario,realShell:true});
 for(const [w,h,header] of [[320,568,148],[568,320,94],[1024,768,76]])for(const mode of ['life','monopoly'])for(const scenario of (mode==='life'?['career','home','wedding','family']:['buy','auction','manage','debt'])) cases.push({w,h,header,count:8,mode,scenario,realShell:true});
+ for(const [w,h,header,counts] of [[320,568,148,[5,8]],[568,320,94,[7,8]]])for(const count of counts)cases.push({w,h,header,count,mode:'monopoly',scenario:'highcash',realShell:true});
 }else{
  for(const [w,h,header,counts] of [[320,568,89,[5,6,7,8]],[568,320,37,[7,8]],[390,844,89,[8]],[651,700,89,[8]],[700,740,89,[8]],[651,844,89,[8]]])
  for(const mode of ['life','monopoly'])for(const count of counts)for(const scenario of ['pick','early','late']) cases.push({w,h,header,count,mode,scenario,realShell:false});
  for(const [w,h,header] of [[320,568,89],[568,320,37]])for(const mode of ['life','monopoly'])for(const count of [7,8])for(const scenario of (mode==='life'?['career','home','wedding','family']:['buy','auction','manage','debt'])) cases.push({w,h,header,count,mode,scenario,realShell:false});
 }
-const report={scope:'Headed Chromium isolated public actual rule/render callbacks, synthetic state. Actual observed stable dock heading, action prompt, dock-cards, dock-details and separate status banner; measured live header height modeled (banner parent inferred), not ordinary gameplay.',study,pairs:[],errors:[]};
+const report={scope:'Headed Chromium isolated public actual rule/render callbacks, synthetic state. Actual observed stable dock heading, action prompt, dock-cards, dock-details and separate status banner; measured live header height modeled (banner parent inferred), not ordinary gameplay.',study,pairs:[],errors:[],v23:'Exact V22 preserved source plus per-stack geometry lease, highcash smoke scenarios; estimated shadow envelope not pixel alpha.'};
 const snap=()=>{const r=el=>{const b=el.getBoundingClientRect(),s=getComputedStyle(el);return {rect:[b.x,b.y,b.width,b.height],scroll:[el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight],zoom:el.currentCSSZoom,display:s.display,grid:s.gridTemplateRows,text:el.textContent.slice(0,200)}};
  const q=s=>document.querySelector(s),full=runtimeSnap(),panel=q('#card-hand-dock>.castle-panel');
  return {...full,shell:r(q('.fg-board-table')),screenInfo:r(q('#screen-game')),header:r(q('#screen-game>header')),right:r(q('.fg-seats-right')),status:r(q('#turn-status-text')),banner:r(q('#meld-status-banner')),statusInk:(()=>{const n=q('#turn-status-text'),z=document.createRange();z.selectNodeContents(n);return [...z.getClientRects()].map(b=>[b.x,b.y,b.width,b.height])})(),anchor:document.querySelector('#screen-game').hasAttribute('data-fg-paid-cash-anchor'),actualMascots:[...document.querySelectorAll('.studio-pet[data-local-pet]>.seat-portrait,.fg-local-mascot')].map(e=>({portrait:r(e),style:getComputedStyle(e).visibility,opacity:getComputedStyle(e).opacity,placeholder:e.classList.contains('fg-local-placeholder')})),panel:r(panel),heading:panel.querySelector('h3')?r(panel.querySelector('h3')):null,seatScroll:full.seats.map(s=>s.scroll),seatDom:[...document.querySelectorAll('.fg-table-seat')].map(e=>({seat:r(e),grid:getComputedStyle(e).gridTemplateAreas,children:[...e.children].map(c=>({class:c.className,display:getComputedStyle(c).display,rect:r(c).rect,font:getComputedStyle(c).fontSize,lineHeight:getComputedStyle(c).lineHeight}))})),dockScroll:r(q('#card-hand-dock')).scroll};};
@@ -25,8 +26,9 @@ for(const c of cases){
  await page.setViewportSize({width:w,height:h});
  const params={mode,count,phase:scenario==='pick'?'pick':scenario==='late'?'late':'early',header};
  if(realShell){params.realShell='1';params.paid='1';}
- if(scenario==='bot')params.bot='1'; 
- if(!['pick','early','late','bot'].includes(scenario)) params.scenario=scenario;
+ if(scenario==='bot')params.bot='1';
+ if(scenario==='highcash')params.highCash='1'; 
+ if(!['pick','early','late','bot','highcash'].includes(scenario)) params.scenario=scenario;
  if(realShell&&mode==='monopoly'&&scenario!=='pick') params.dice='1';
  for(const arm of ['baseline','candidate']){
   await page.goto(origin+'/rig201v20-cash-paid-shell-'+arm+'.html?'+new URLSearchParams(params),{waitUntil:'load'});

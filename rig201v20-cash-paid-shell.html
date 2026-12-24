@@ -65,6 +65,7 @@ if(scenario){
   }
  }
 }
+if(p.has('highCash'))for(let i=0;i<count;i++){if(mode==='monopoly')g.public.money[i]=242000+i*7319;else g.public.balance[i]=242000+i*7319;}
 if(mode==='monopoly'&&p.has('dice')&&g.phase!=='Choose your piece'){g.public.dice=[4,3];g.public.serial=1;}
 const choiceHistory=[];let liveMoves=[];
 function sendAction(a){

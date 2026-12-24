@@ -1,7 +1,7 @@
-name: Rig203 Cash V22 compact visible status row native HOLD
+name: Rig205 Cash V23 full balance and bill paint containment HOLD
 on:
   push:
-    branches: [rig203-cash-v22-visible-rows-qa]
+    branches: [rig205-cash-v23-full-balance-bill-paint-qa]
 permissions:
   contents: read
 jobs:
@@ -82,6 +82,7 @@ jobs:
               if(width>0){table.style.setProperty('--fg-paid-board-w',width+'px');table.dataset.fgPaidCashRail='';}
             }
           }else{delete table.dataset.fgPaidCashRail;table.style.removeProperty('--fg-paid-board-w');}
+          delete table.dataset.fgCashV23;
           let anchor;
           if(eligible&&rail&&dock){
             const r=rail.getBoundingClientRect(),d=dock.getBoundingClientRect(),b=table.querySelector('.estate-board')?.getBoundingClientRect(),h=table.querySelector('header')?.getBoundingClientRect();
@@ -103,6 +104,22 @@ jobs:
           }
           if(anchor){table.style.setProperty('--fg-paid-anchor-x',anchor[0]+'px');table.style.setProperty('--fg-paid-anchor-y',anchor[1]+'px');table.style.setProperty('--fg-paid-anchor-size',size+'px');table.dataset.fgPaidCashAnchor='';}
           else{delete table.dataset.fgPaidCashAnchor;for(const k of ['x','y','size'])table.style.removeProperty('--fg-paid-anchor-'+k);}
+          // Lease the exact V22 measure before the V23 medium-only reflow.
+          // No global scale, shadow, transform or artwork mutation.
+          if(anchor&&medium){
+            const selector=table.dataset.pieceType==='life'?'.fg-table-seat[data-local-seat]':'.fg-table-seat:not([data-local-seat])';
+            for(const seat of table.querySelectorAll(selector)){
+              const tray=seat.querySelector(':scope>.fg-bill-tray'),token=seat.querySelector(':scope>.fg-seat-name>.estate-token');
+              if(!tray||!token)continue;
+              const rect=tray.getBoundingClientRect();
+              if(!rect.width||!rect.height)continue;
+              const set=(e,key,r)=>{const z=e.currentCSSZoom||1;e.style.setProperty('--fg-v23-'+key+'-w',(r.width/z)+'px');e.style.setProperty('--fg-v23-'+key+'-h',(r.height/z)+'px');};
+              set(seat,'tray',rect);set(seat,'token',token.getBoundingClientRect());
+              for(const stack of tray.querySelectorAll('.fg-bill-stack'))set(stack,'stack',stack.getBoundingClientRect());
+              seat.dataset.fgV23Lease='';
+            }
+            table.dataset.fgCashV23='';
+          }
           }
           if(table.id==='screen-game'){badge=localBadge();seated=badge?[...badge.children]:[];}
           const seatRect=seated[0]?.getBoundingClientRect()`);
@@ -123,7 +140,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig203-Cash-V22-Paid-Shell-${{ matrix.study }}-Native-HOLD
+          name: Rig205-Cash-V23-Paid-Shell-${{ matrix.study }}-Native-HOLD
           path: rig201v20-cash-paid-native-evidence/
           retention-days: 14
           if-no-files-found: warn

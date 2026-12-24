@@ -664,3 +664,74 @@
   padding-block:1px!important;
  }
 }
+
+/* Rig205 V23: 320 portrait, five-to-seven Life seats. The prior narrow
+   33% cash track wrapped every six-digit balance, and its detached token
+   sat below the name. Use independent full-width status rows and keep the
+   original physical token beside the name, not over detail or cash. */
+@media(max-width:359px) and (orientation:portrait){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:not([data-fg-paid-cash-rail])[data-piece-type="life"] .fg-board-table .fg-table-seat:has(>.fg-cash-total){
+  grid-template:"name" max-content "cash" max-content "detail" max-content / minmax(0,1fr)!important;
+  align-content:safe center!important;align-items:center!important;justify-items:center!important;
+  padding:0!important;gap:2px 0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:not([data-fg-paid-cash-rail])[data-piece-type="life"] .fg-board-table .fg-table-seat>:is(.fg-seat-name,.fg-cash-total,.fg-seat-detail){
+  margin:0!important;padding:0!important;min-width:0!important;max-width:100%!important;width:100%!important;min-height:0!important;max-height:none!important;align-self:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:not([data-fg-paid-cash-rail])[data-piece-type="life"] .fg-board-table .fg-table-seat>.fg-seat-name{
+  display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;grid-template-rows:max-content!important;gap:1px!important;align-items:center!important;justify-items:center!important;position:static!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:not([data-fg-paid-cash-rail])[data-piece-type="life"] .fg-board-table .fg-table-seat>.fg-seat-name>.estate-token{
+  grid-column:1!important;grid-row:1!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:not([data-fg-paid-cash-rail])[data-piece-type="life"] .fg-board-table .fg-table-seat>.fg-seat-name>strong{
+  grid-column:2!important;grid-row:1!important;min-width:0!important;max-width:100%!important;width:auto!important;word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;line-height:1.12!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:not([data-fg-paid-cash-rail])[data-piece-type="life"] .fg-board-table .fg-table-seat>.fg-cash-total{
+  white-space:nowrap!important;line-height:1.12!important;text-align:center!important;
+ }
+}
+/* Medium Life: the anchored paid mascot is already out of flow. Reclaim
+   its empty grid track for the original full name and cash. The measured
+   previous tray and exact per-stack physical sizes remain leased. */
+@media(min-width:651px) and (max-width:1100px) and (min-height:551px){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="life"] .fg-board-table .fg-table-seat[data-local-seat]:has(>.fg-bill-tray){
+  grid-template:"name cash" minmax(0,1fr) "bills bills" minmax(0,1fr) "detail detail" minmax(0,1fr) / minmax(0,1fr) max-content!important;
+  align-content:stretch!important;align-items:center!important;justify-items:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="life"] .fg-board-table .fg-table-seat[data-local-seat]>.fg-seat-name{
+  grid-area:name!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="life"] .fg-board-table .fg-table-seat[data-local-seat]>.fg-seat-name>strong{
+  width:auto!important;min-width:0!important;max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="life"] .fg-board-table .fg-table-seat[data-local-seat]>.fg-cash-total{grid-area:cash!important;white-space:nowrap!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="life"] .fg-board-table .fg-table-seat[data-local-seat]>.fg-seat-detail{grid-area:detail!important;width:100%!important;max-width:100%!important;}
+ /* Medium Monopoly bots: a tall column token/name previously left the
+    twenty-pixel bill/shadow paint interval at the very bottom of a seat.
+    Use a full-width token/name row, then separate cash, detail and paint
+    tracks. Do not crop, restyle shadows or alter bill/token dimensions. */
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="monopoly"] .fg-board-table .fg-table-seat:not([data-local-seat]):has(>.fg-bill-tray){
+  grid-template:"name name" max-content "cash detail" max-content "bills bills" 24px / minmax(0,42%) minmax(0,58%)!important;
+  padding:2px!important;gap:0!important;align-content:safe center!important;align-items:center!important;justify-items:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="monopoly"] .fg-board-table .fg-table-seat:not([data-local-seat])>.fg-seat-name{
+  grid-area:name!important;display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:2px!important;margin:0!important;padding:0!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="monopoly"] .fg-board-table .fg-table-seat:not([data-local-seat])>.fg-seat-name>strong{
+  width:auto!important;min-width:0!important;max-width:100%!important;overflow-wrap:normal!important;word-break:normal!important;white-space:normal!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="monopoly"] .fg-board-table .fg-table-seat:not([data-local-seat])>.fg-cash-total{grid-area:cash!important;white-space:nowrap!important;margin:0!important;padding:0!important;min-width:0!important;max-width:100%!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23][data-piece-type="monopoly"] .fg-board-table .fg-table-seat:not([data-local-seat])>.fg-seat-detail{grid-area:detail!important;margin:0!important;padding:0!important;min-width:0!important;max-width:100%!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23] .fg-table-seat[data-fg-v23-lease]>.fg-seat-name>.estate-token{
+  box-sizing:border-box!important;flex:none!important;width:var(--fg-v23-token-w)!important;height:var(--fg-v23-token-h)!important;min-width:var(--fg-v23-token-w)!important;min-height:var(--fg-v23-token-h)!important;max-width:var(--fg-v23-token-w)!important;max-height:var(--fg-v23-token-h)!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23] .fg-table-seat[data-fg-v23-lease]>.fg-bill-tray{
+  grid-area:bills!important;box-sizing:border-box!important;justify-self:center!important;align-self:start!important;
+  width:var(--fg-v23-tray-w)!important;min-width:var(--fg-v23-tray-w)!important;max-width:var(--fg-v23-tray-w)!important;height:var(--fg-v23-tray-h)!important;min-height:var(--fg-v23-tray-h)!important;max-height:var(--fg-v23-tray-h)!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-fg-cash-v23] .fg-table-seat[data-fg-v23-lease]>.fg-bill-tray>.fg-bill-stack{
+  box-sizing:border-box!important;flex:0 0 var(--fg-v23-stack-w)!important;width:var(--fg-v23-stack-w)!important;min-width:var(--fg-v23-stack-w)!important;max-width:var(--fg-v23-stack-w)!important;
+  height:var(--fg-v23-stack-h)!important;min-height:var(--fg-v23-stack-h)!important;max-height:var(--fg-v23-stack-h)!important;
+ }
+}
