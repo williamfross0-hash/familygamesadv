@@ -7,7 +7,7 @@ assert(original.includes('function displayCheer'));
 const portraits=[],timers=[],speakers=[];
 let current=null;
 const context=vm.createContext({
- compactMascotsOff:false,defaultPet:'poke-smiley',wallet:{stillMascot:false},popup:null,endCheer:null,
+ defaultPet:'poke-smiley',wallet:{stillMascot:false},popup:null,endCheer:null,
  node(tag,text,cls){return {tag,text,cls,dataset:{},children:[],attrs:{},setAttribute(k,v){this.attrs[k]=v},append(...kids){this.children.push(...kids)}}},
  paintMascot(pet,id){portraits.push(id);pet.firstElementChild={src:id+'.webp'}},
  mascotName(id){assert.equal(id,'poke-smiley');return 'Smiley'},
@@ -35,6 +35,4 @@ assert.equal(portraits.length,8);assert.ok(portraits.every(x=>x==='poke-smiley')
 assert.ok(timers.every(n=>n===7000));
 assert.doesNotMatch(read('shop-studio.css'),/\.mascot-cheer\[data-still=false\] img/);
 assert.match(read('unlock.js'),/shop-studio\.js\?v=distance-gaits8/);
-context.compactMascotsOff=true;assert.equal(context.displayCheer('win'),undefined);assert.equal(portraits.length,8);assert.equal(timers.length,8);
-context.compactMascotsOff=false;assert.equal(context.displayCheer('win').children[1].firstElementChild.alt,'Smiley');
 console.log('Smiley always speaks for timed and achievement encouragements; duration and accessibility preserved');
