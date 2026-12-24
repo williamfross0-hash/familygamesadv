@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const out='rig209-codenames-v32-evidence';fs.mkdirSync(out,{recursive:true});
-const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V31 comparator, compact and desktop label containment and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],errors:[]};
+const out='rig210-codenames-v33-evidence';fs.mkdirSync(out,{recursive:true});
+const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V32 comparator, direct word/key Range containment, exact original artwork styles/font/width and no smaller height; compact and desktop label containment and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],stress:[],errors:[]};
 (async()=>{const browser=await chromium.launch({headless:false,args:['--no-sandbox','--disable-background-networking']});try{
  const ctx=await browser.newContext({reducedMotion:'reduce',hasTouch:true});await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
  const sizes=[[320,568],[568,320],[390,844],[651,700],[700,740],[650,844],[651,844],[768,1024],[1024,768],[1920,975]];
@@ -16,9 +16,18 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
  const railContained=b=>!!b.railInfo&&b.railInfo.nodes.some(n=>n.cls==='action-prompt'&&n.r[2]>0&&n.r[3]>0)&&b.railInfo.nodes.every(n=>inside(n.r,b.railInfo.r,.75)&&n.ink.every(r=>inside(r,b.railInfo.r,1.5)));
  const anchorAligned=b=>b.float&&b.placeholder&&b.float.every((v,i)=>Math.abs(v-b.placeholder[i])<=1);
  const noScroll=b=>b.scrolls.length===0&&b.top[1]<=b.top[0]&&b.top[3]<=b.top[2]&&b.screen[1]<=b.screen[0]&&b.screen[3]<=b.screen[2]&&b.seats.every(seat=>seat.scroll[1]<=seat.scroll[0]&&seat.scroll[3]<=seat.scroll[2]);
+ // Direct Range boxes must fit physical card and not overlap each other.
+ const cardInk=(w)=>w.wordInk.length>0&&(!w.key||w.keyInk.length>0)&&
+    [...w.wordInk,...w.keyInk].every(r=>inside(r,w.r,.5))&&
+    w.wordInk.every(r=>w.keyInk.every(k=>!bit(r,k)))&&
+    w.scroll[1]<=w.scroll[0]&&w.scroll[3]<=w.scroll[2]&&(!w.keyScroll||w.keyScroll[1]<=w.keyScroll[0]&&w.keyScroll[3]<=w.keyScroll[2])&&w.hit;
+ const boardContained=b=>b.boardWords.length===25&&b.boardWords.every(cardInk);
+ const boardPreserved=(a,b)=>a.boardWords.length===25&&b.boardWords.length===25&&a.boardWords.every((w,i)=>{
+  const v=b.boardWords[i];return w.word===v.word&&w.key===v.key&&JSON.stringify(w.style)===JSON.stringify(v.style)&&JSON.stringify(w.keyStyle)===JSON.stringify(v.keyStyle)&&Math.abs(w.r[2]-v.r[2])<=.15&&v.r[3]>=w.r[3]-.15;
+ });
  const strictLayout=(b,width,height,count,paid)=>{
   const expected=paid?80:40,rail=b.computed.find(e=>e.class.includes('fg-seats-left'))?.rect;
-  return b.seats.length===count&&b.pieces.length===25&&b.seats.every(seat=>seat.background==='rgba(0, 0, 0, 0)'&&Math.abs(seat.rect[2]-b.seats[0].rect[2])<.2&&Math.abs(seat.rect[3]-b.seats[0].rect[3])<.2&&seat.text.every(t=>t.ink.every(i=>inside(i,seat.rect,1.5)))&&(()=>{const rr=seat.text.flatMap(t=>t.ink),top=Math.min(...rr.map(r=>r[1])),bottom=Math.max(...rr.map(r=>r[1]+r[3]));return Math.abs((top+bottom)/2-(seat.rect[1]+seat.rect[3]/2))<=2;})())&&
+  return b.seats.length===count&&b.pieces.length===25&&boardContained(b)&&b.seats.every(seat=>seat.background==='rgba(0, 0, 0, 0)'&&Math.abs(seat.rect[2]-b.seats[0].rect[2])<.2&&Math.abs(seat.rect[3]-b.seats[0].rect[3])<.2&&seat.text.every(t=>t.ink.every(i=>inside(i,seat.rect,1.5)))&&(()=>{const rr=seat.text.flatMap(t=>t.ink),top=Math.min(...rr.map(r=>r[1])),bottom=Math.max(...rr.map(r=>r[1]+r[3]));return Math.abs((top+bottom)/2-(seat.rect[1]+seat.rect[3]/2))<=2;})())&&
     b.controls.every(c=>c.hit&&c.r[2]>=43.8&&c.r[3]>=43.8)&&widthFilled(b,width,height)&&statusContained(b)&&railContained(b)&&labelContained(b)&&noScroll(b)&&anchorAligned(b)&&
     [b.float,b.placeholder].every(r=>r&&Math.abs(r[2]-expected)<.15&&Math.abs(r[3]-expected)<.15&&inside(r,rail))&&
     !b.seats.some(s=>s.text.some(t=>t.ink.some(i=>bit(i,b.float))))&&!b.pieces.some(r=>bit(r,b.float))&&!b.controls.some(c=>bit(c.r,b.float));
@@ -64,7 +73,7 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
   pair.minPiece=b.pieces.length>0?b.pieces[0].slice(2):null;
   pair.centered=b.seats.every(seat=>{const rs=seat.text.flatMap(t=>t.ink);if(!rs.length)return false;const top=Math.min(...rs.map(r=>r[1])),bottom=Math.max(...rs.map(r=>r[1]+r[3]));return Math.abs((top+bottom)/2-(seat.rect[1]+seat.rect[3]/2))<=2;});
   pair.activeGrid=!(width<=650&&width<height||height<=550&&width>height)||b.computed.find(e=>e.class==='fg-seat-list')?.css[0]==='grid';
-  pair.wrapperFull=widthFilled(b,width,height);pair.statusContained=statusContained(b);pair.railContained=railContained(b);pair.labelContained=labelContained(b);pair.baselineRailContained=railContained(a);pair.pass=pair.labelContained&&pair.railContained&&pair.wrapperFull&&pair.statusContained&&pair.activeGrid&&pair.valid&&pair.art.exact&&!pair.art.overlap&&pair.art.inRail&&pair.inkInside&&pair.equalSeats&&pair.noScroll&&pair.centered&&pair.strict44===b.controls.length&&pair.action&&(phase!=='clue'||pair.manual);
+  pair.wrapperFull=widthFilled(b,width,height);pair.statusContained=statusContained(b);pair.railContained=railContained(b);pair.labelContained=labelContained(b);pair.baselineRailContained=railContained(a);pair.boardContained=boardContained(b);pair.baselineBoardContained=boardContained(a);pair.boardPreserved=boardPreserved(a,b);pair.pass=pair.boardContained&&pair.boardPreserved&&pair.labelContained&&pair.railContained&&pair.wrapperFull&&pair.statusContained&&pair.activeGrid&&pair.valid&&pair.art.exact&&!pair.art.overlap&&pair.art.inRail&&pair.inkInside&&pair.equalSeats&&pair.noScroll&&pair.centered&&pair.strict44===b.controls.length&&pair.action&&(phase!=='clue'||pair.manual);
   report.pairs.push(pair);console.log(id,pair.valid,pair.art.exact,!pair.art.overlap,pair.art.inRail,pair.inkInside,pair.equalSeats,pair.noScroll,pair.controls+'/'+b.controls.length,pair.action,pair.manual,pair.minPiece);
  }
 
@@ -86,15 +95,36 @@ const report={scope:'Actual public renderer and rules, measured normal single-ch
    }
    entry.arms[arm]=steps;
   }
-  entry.pass=entry.arms.candidate.every(step=>step.pass);
+  entry.pass=entry.arms.candidate.every((step,i)=>step.pass&&boardPreserved(entry.arms.baseline[i].snap,step.snap));
   report.resizes.push(entry);console.log(id,entry.pass,entry.arms.candidate.map(x=>x.pass).join('/'));
+ }
+ // Every exact source lexicon word in every key/revealed/hidden state in
+ // native rendered compact cards; these are synthetic rule-state stresses,
+ // not game completion. All card labels use the unchanged original renderer.
+ const src=fs.readFileSync('atelier-codenames.js','utf8');
+ const lex=src.slice(src.indexOf('const lexicon={'),src.indexOf('const lists='));
+ const all=[...new Set([...lex.matchAll(/'([A-Z ]+)'/g)].flatMap(m=>m[1].split(' ')))];
+ if(all.length<100||!all.includes('SATELLITE'))throw Error('lexicon extraction incomplete '+all.length);
+ report.lexicon=all;
+ for(const [width,height] of [[320,568],[568,320],[390,844]])for(const kind of ['key','revealed','hidden'])for(const role of kind==='hidden'?[0]:[0,1,2,3])for(let start=0;start<all.length;start+=25){
+  const batch=all.slice(start,start+25);while(batch.length<25)batch.push(all[batch.length]);
+  const id=['stress',width+'x'+height,kind,role,start].join('-'),pair={id,uniqueWords:Math.min(25,all.length-start)};
+  await page.setViewportSize({width,height});
+  for(const arm of ['baseline','candidate']){
+   await page.goto('http://127.0.0.1:8765/rig200-'+arm+'.html?count=8&paid&phase='+(kind==='hidden'?'guess':'clue')+'&stress='+batch.join(',')+'&kind='+kind+'&role='+role);
+   await page.waitForTimeout(50);const snap=await fullSnap(true);pair[arm]=snap.boardWords;
+   pair[arm+'Failures']=snap.boardWords.filter(w=>!cardInk(w));
+   if(start===0||pair[arm+'Failures'].length)await page.screenshot({path:path.join(out,id+'-'+arm+'.png')});
+  }
+  pair.pass=!pair.candidateFailures.length&&boardPreserved({boardWords:pair.baseline},{boardWords:pair.candidate});
+  report.stress.push(pair);
  }
  const modeled=[5,6,8].map(n=>report.pairs.find(p=>p.id==='568x320-'+n+'-paid-clue-note'));
  const desktop=report.pairs.filter(p=>p.id.startsWith('1920x975-')&&p.id.endsWith('-clue'));
  const separation=b=>{const label=b.railInfo.nodes.find(n=>n.tag==='LABEL');const input=b.controls.find(c=>c.tag==='INPUT');return input&&label?input.r[1]-Math.max(...label.ink.map(i=>i[1]+i[3])):null};
- report.reproduced=desktop.length===10&&desktop.every(p=>!labelContained(p.baseline)&&labelContained(p.candidate)&&separation(p.baseline)<-.5&&separation(p.candidate)>.5)&&modeled.every(p=>p&&railContained(p.baseline)&&labelContained(p.baseline)&&railContained(p.candidate)&&labelContained(p.candidate));
+ report.reproduced=desktop.length===10&&desktop.every(p=>labelContained(p.baseline)&&labelContained(p.candidate)&&Math.abs(separation(p.baseline)-separation(p.candidate))<.1&&separation(p.candidate)>.5)&&modeled.every(p=>p&&railContained(p.baseline)&&labelContained(p.baseline)&&railContained(p.candidate)&&labelContained(p.candidate))&&modeled.some(p=>p&&!p.baselineBoardContained&&p.boardContained);
  report.modeledDesktopLabel=desktop.map(p=>({id:p.id,baseline:separation(p.baseline),candidate:separation(p.candidate)}));
- await ctx.close();if(report.pairs.some(p=>!p.pass)||report.resizes.some(p=>!p.pass)||!report.reproduced)process.exitCode=1;
+ await ctx.close();if(report.pairs.some(p=>!p.pass)||report.resizes.some(p=>!p.pass)||report.stress.some(p=>!p.pass)||!report.reproduced)process.exitCode=1;
  
  }finally{await browser.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));}
 })().catch(e=>{report.errors.push(String(e.stack||e));fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.error(e);process.exitCode=1});
