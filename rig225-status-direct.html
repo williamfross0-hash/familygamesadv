@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rig225 PR119 direct-mode lifecycle / exact public renderer</title>
+<style>
+/* Shell is modeled from actual Rig224 1280x750 computed viewport and zoom. Encrypted
+ * fitter and wrapper aren't available as public JS; no claim of exact shell. */
+*{box-sizing:border-box}body{margin:0;color:#fff3d8;background:#123e31;font:16px/1.5 system-ui}
+#screen-game{box-sizing:border-box;zoom:1;width:100vw;height:100vh;display:flex;flex-direction:column;--layout-zoom:.934375;--piece-width:2.75rem;--piece-height:3.8rem;--table-card-scale:1.320;position:relative}
+#screen-game>header{flex:none;padding:.5rem 1rem;height:67.796875px;min-height:0}
+#tabletop-area{flex:1;min-height:0;padding:.5rem;overflow:auto}
+#card-hand-dock{padding:.5rem;flex:none}
+.castle-panel{padding:.55rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+#castle-table>.castle-panel,.stable-card-panel{zoom:var(--layout-zoom)}
+.castle-panel>h3{margin:0;font-size:1.15rem}
+.castle-row{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.castle-action{background:#efc878;color:#1c241e;border:1px solid #9c804c;border-radius:.35rem;font:inherit;font-weight:600;padding:.35rem .55rem;cursor:pointer}
+.special-seat-status>strong,.special-seat-status>small{display:block}
+.hidden-help,.hidden{display:none!important}
+#rig225-menu{padding:2rem}
+#rig225-menu button,#leave{min-height:36px;min-width:110px}
+</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css">
+<link rel="stylesheet" href="specialty-cards.css">
+<link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+</head><body><section id="rig225-menu" hidden><h1>Modeled menu — PR119 direct lifecycle</h1><button id="enter">New game</button></section><main id="screen-game" style="zoom:1!important;width:100vw!important;height:100vh!important;" data-piece-type="sleepingqueens"><header>Sleeping Queens · Direct status lifecycle fixture <button id="leave">Leave game</button></header><div id="turn-status-text"></div><div id="tabletop-area"><div id="castle-table"></div></div><div id="card-hand-dock"></div></main>
+<div class="hidden-help"><div id="help-panel-sushigo"></div><div id="help-panel-sleepingqueens"></div><div id="game-round-num"></div></div>
+<script>
+const $=id=>document.getElementById(id), tableGames=new Map(),registerTable=(id,rules)=>tableGames.set(id,rules);
+const p=new URLSearchParams(location.search),count=5,meId='human',myPlayerId=meId,isHost=true,isHostDisconnected=false;
+const players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:meId,name:i?'Opponent '+i:'Local player',connected:true,isBot:!!i,rack:[1,2,5,8,8].map((number,k)=>({number,id:100*i+k}))}));
+const g={id:'native-test',turn:0,actor:0,public:{asleep:Array(12).fill(true),won:players.map(()=>[])},beds:Array.from({length:12},(_,i)=>i),phase:'Play a card or trade',trade:false,attack:null,discard:[],stock:Array.from({length:30},(_,i)=>({id:1000+i,number:i%10+1}))};
+let gameState={mode:'sleepingqueens',status:'playing',players,turnIndex:0,roundNumber:1,code:'native-test',family:g};
+function cardElement(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;if(tag==='button')el.type='button';parent.append(el);return el}
+function cardPanel(root,title){const hand=root.childElementCount>0,panel=cardElement(hand?$('card-hand-dock'):root,'div','','castle-panel'+(hand?' stable-card-panel':''));cardElement(panel,'h3',title,'');return panel}
+function appendBotTakeover(){}
+function fgRemove(rack,cards){for(const c of cards){const idx=rack.indexOf(c);if(idx>=0)rack.splice(idx,1)}}
+function tableNext(s){gameState.turnIndex=(s+1)%players.length}
+function shuffleDeck(){} function fgFinish(){throw Error('unexpected finish')} function scheduleBotIfNeeded(){}
+let actionLog=[];let moveEntries=[];let fgBot=()=>{};
+let applyFamilyAction=(pid,a)=>{if(pid!==meId||gameState.turnIndex!==0||a.round!==g.id||a.turn!==g.turn||a.type!=='familyMove'||!moveEntries[a.choice])throw Error('invalid modeled familyMove');moveEntries[a.choice].run();g.turn++;broadcastState()};
+function sendAction(a){actionLog.push(a);applyFamilyAction(meId,a)}
+function broadcastState(){render()}
+function render(){
+ const rules=tableGames.get(gameState.mode),root=$('castle-table'),dock=$('card-hand-dock');root.replaceChildren();dock.replaceChildren();moveEntries=[];
+ if(gameState.turnIndex===0)rules.moves(g,0,players[0].rack,(label,run,weight,card,target)=>moveEntries.push({label,run,weight,card:card?.id,target}));
+ rules.render(root,players[0],{id:g.id,turn:g.turn,phase:g.phase,note:g.note,table:g.public,choices:moveEntries});
+ // Modeled wrapper matches Rig221 observed .castle-row nested .dock-controls.
+ const panel=dock.firstElementChild,actions=panel.lastElementChild;
+ const wrapper=cardElement(panel,'div','','dock-controls');wrapper.append(actions);
+}
+</script>
+<script src="game-drag.js"></script><script src="specialty-cards.js"></script><script src="hand-sort.js"></script><script>document.write('<script src="'+(p.get('arm')==='baseline'?'status-drag-baseline.js':'status-drag.js')+'"><\/script>')</script>
+<script>
+const screen=$('screen-game'),menu=$('rig225-menu');
+let menuCallbacks=0,leaveCallbacks=0,enterCallbacks=0;
+$('leave').addEventListener('click',()=>{leaveCallbacks++;gameState=null;screen.classList.add('hidden');menu.hidden=false;});
+$('enter').addEventListener('click',()=>{menuCallbacks++;enterCallbacks++;gameState={mode:'sleepingqueens',status:'playing',players,turnIndex:0,roundNumber:2,code:'native-second-round',family:g};menu.hidden=true;screen.classList.remove('hidden');render();});
+render();
+const rect=n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
+window.qa={
+  pulse(){screen.classList.toggle('rig225-pulse')},
+  snapshot(){return {state:gameState?.status??null,code:gameState?.code??null,menuHidden:menu.hidden,screenHidden:screen.classList.contains('hidden'),menuCallbacks,leaveCallbacks,enterCallbacks,actionCount:actionLog.length,rack:players[0].rack.map(x=>x.number),source:document.querySelectorAll('[data-fg-status-source]').length,overlay:document.querySelectorAll('[data-fg-status-overlay]').length,free:screen.querySelectorAll('[data-fg-status-free]').length,path:screen.querySelectorAll('[data-fg-status-path]').length,inlineOffsets:[...screen.querySelectorAll('[style]')].filter(x=>x.style.getPropertyValue('--fg-status-x')||x.style.getPropertyValue('--fg-status-y')).length,status:[...screen.querySelectorAll('.special-seat-status')].map(x=>({name:x.querySelector('strong')?.textContent,rect:rect(x),handle:rect(x.querySelector('strong'))})),art:[...screen.querySelectorAll('.special-face')].map(rect),bed:[...$('castle-table').querySelectorAll('.special-face')].map(rect),hand:[...$('card-hand-dock').querySelectorAll('.special-face')].map(rect),dock:[$('card-hand-dock').clientWidth,$('card-hand-dock').clientHeight,$('card-hand-dock').scrollWidth,$('card-hand-dock').scrollHeight],table:[$('tabletop-area').clientWidth,$('tabletop-area').clientHeight,$('tabletop-area').scrollWidth,$('tabletop-area').scrollHeight]};}
+};
+</script>
+</body></html>
