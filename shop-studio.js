@@ -80,11 +80,13 @@
   function myStudio(){
     const pets=myPets();
     return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,
+      ...(compactMascotsOff?{compactNoReceive:true}:{}),
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
     const pets=withDefault(seatPets(s?.pets,s?.pet));
     return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,
+      ...(s?.compactNoReceive===true?{compactNoReceive:true}:{}),
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
   function sync(){
@@ -102,6 +104,7 @@
   function seat(id){return gameState?.players.find(p=>p.id===id && p.connected && !p.isBot);}
   function route(from,to,packet){
     if(!seat(from)||!seat(to)||from===to)return;
+    if(packet?.kind==='poke'&&(to===myPlayerId?compactMascotsOff:seat(to).studio?.compactNoReceive===true))return;
     if(to===myPlayerId)receive(from,packet);
     else if(isHost)sendPeerMessage(guestConns[to],{type:'studio_delivery',from,packet});
     else sendPeerMessage(hostConn,{type:'studio_send',to,packet});
@@ -404,8 +407,9 @@
   for(const [key,title] of [['receivePokes','Block incoming Pokes'],['receiveReactions','Block incoming Peeks']]){
     const label=node('label'),box=node('input');box.type='checkbox';
     label.append(box,document.createTextNode(title));incoming.append(label);
-    incoming.addEventListener('beforetoggle',e=>{if(e.newState==='open')box.checked=wallet[key]===false;});
+    incoming.addEventListener('beforetoggle',e=>{if(e.newState==='open'){box.disabled=compactMascotsOff;box.checked=compactMascotsOff||wallet[key]===false;}});
     box.onchange=()=>{
+      if(compactMascotsOff)return;
       wallet=loadWallet();wallet[key]=!box.checked;saveWallet();
       if(!box.checked)return;
       if(key==='receivePokes')activePoke?.stop();
@@ -416,7 +420,7 @@
 
   const reviewMode=window.practiceStore && new URLSearchParams(location.search).get('mascotReview');
   function opponents(){
-    return socialOpponents(myPlayerId);
+    return socialOpponents(myPlayerId).filter(p=>p.studio?.compactNoReceive!==true);
   }
   function refreshPoke(){
     if(!gameState || gameState.status!=='playing'){
@@ -457,7 +461,7 @@
     });
   }
   const localPortraits=new Map();
-  let floatingLayer,compactMascotEpoch=0;
+  let floatingLayer,compactMascotEpoch=0,compactMascotsOff=false,cashCompactLease='';
   let mascotPositions={};
   try{mascotPositions=JSON.parse(localStorage.getItem('fg-local-mascot-positions')||'{}')||{};}catch{}
   function visibleScreen(el){
@@ -470,8 +474,34 @@
     if(visibleScreen($('screen-solitaire')))return $('screen-solitaire');
     return ['playing','round_end'].includes(gameState?.status)&&visibleScreen($('screen-game'))?$('screen-game'):null;
   }
+  // Rig240: preserve exact V38b geometry, suppress art only when the paid
+  // 80px default portrait has no safe slot at the tested crowded Cash breakpoint.
+  // Session/viewport/equipment lease; never write preferences or equipment.
+  function cashCompactKey(screen){
+    if(!gameState||!['playing','round_end'].includes(gameState.status)||!visibleScreen(screen)
+      ||screen.dataset.pieceType!=='monopoly'
+      ||!matchMedia('(min-width:360px) and (max-width:400px) and (min-height:560px) and (max-height:568px) and (orientation:portrait)').matches)return '';
+    const pets=myPets();
+    if(pets.length!==1||pets[0]!=='penguin'||mascotPositions[pets[0]]||
+      ![7,8].includes(Number(screen.querySelector('.fg-board-table')?.dataset.seatCount))||
+      screen.hasAttribute('data-wide-mascots')||
+      screen.querySelector('.fg-board-table .studio-pet:not([data-local-pet]):not([data-team="poke-smiley"]), #card-hand-dock .fg-cash-action-open'))return '';
+    return JSON.stringify([gameState.code,gameState.mode,innerWidth,innerHeight,pets]);
+  }
+  function markCashCompact(screen,off){
+    if(compactMascotsOff===off)return;
+    compactMascotsOff=off;
+    screen.toggleAttribute('data-fg-cash-send-only',off);
+    // Keep the hidden physical placeholder/layout intact. Device policy is
+    // advertised to peers, but no Block Popups setting is ever overwritten.
+    if(floatingLayer)floatingLayer.inert=off;
+    if(off){activePoke?.stop();clearReactions();dismiss();}
+    queueMicrotask(()=>{sync();refreshPoke();});
+  }
   function syncLocalMascots(){
     const epoch=++compactMascotEpoch;
+    const screen=$('screen-game'),key=cashCompactKey(screen);
+    if(cashCompactLease!==key){cashCompactLease=key;markCashCompact(screen,false);}
     const table=mascotTable();
     if(!table){
       floatingLayer?.remove();floatingLayer=null;localPortraits.clear();
@@ -480,6 +510,7 @@
     }
     let badge=table.id==='screen-game'?localBadge():null;
     if(!floatingLayer){floatingLayer=node('div',null,'fg-local-mascots');document.body.append(floatingLayer);}
+    floatingLayer.inert=compactMascotsOff;
     let seated=badge?[...badge.children]:[],pets=displayedPets(myPets(),myPlayerId);
     // Match Classic's 42px original portrait at desktop size, independent of
     // renderer badge widths/zoom. Compact phones use the 40px original portrait.
@@ -551,7 +582,8 @@
        matchMedia('(min-width:360px) and (max-width:400px) and (min-height:560px) and (max-height:568px) and (orientation:portrait)').matches&&
        [7,8].includes(Number(table.querySelector('.fg-board-table')?.dataset.seatCount))&&
        pets.length===1&&(pets[0]===defaultPet||pets[0]==='penguin')&&!table.hasAttribute('data-wide-mascots')&&
-       !table.querySelector('.fg-board-table .studio-pet:not([data-local-pet]), #card-hand-dock .fg-cash-action-open')&&!mascotPositions[pets[0]];
+       !table.querySelector('#card-hand-dock .fg-cash-action-open')&&!mascotPositions[pets[0]]&&
+       (!table.querySelector('.fg-board-table .studio-pet:not([data-local-pet])')||!!cashCompactKey(table))&&!compactMascotsOff;
     const compactSlot=()=>{
       const blockers=[];
       const visible=e=>e&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&getComputedStyle(e).display!=='none';
@@ -617,6 +649,7 @@
           if(remaining){settle(remaining-1);return;}
           const best=compactSlot();
           if(best)item.style.transform=visitPose(best[0],best[1]);
+          else if(cashCompactLease&&cashCompactKey(table)===cashCompactLease)markCashCompact(table,true);
         });
         settle(3);
       }
@@ -627,6 +660,7 @@
   let reactions=[],reactionVisit=null,reactionRoom=null;
   function clearReactions(){reactions.length=0;reactionRoom=null;const old=reactionVisit;reactionVisit=null;old?.stop();}
   function nextReaction(){
+    if(compactMascotsOff){clearReactions();return;}
     const item=reactions.shift();if(!item)return;
     const target=onePet(myPets());
     reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
@@ -636,7 +670,7 @@
     pick(player){return onePet(equippedPets(player));},
     equipped(){return myPets();},
     react(player,phrase,selected){
-      if(document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
+      if(compactMascotsOff||document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
       if(reactionRoom!==gameState.code)clearReactions();reactionRoom=gameState.code;
       const pets=equippedPets(player),pet=pets.includes(selected)?selected:pets[0];if(!pet)return;
       reactions.push({name:player.name,pet,phrase,still:!!player.studio?.still});
@@ -644,7 +678,7 @@
     }
   };
   function showPoke(name,id,effectId,senderId){
-    if(wallet.receivePokes===false||document.hidden||gameState?.status!=='playing')return;
+    if(compactMascotsOff||wallet.receivePokes===false||document.hidden||gameState?.status!=='playing')return;
     activePoke?.stop();
     incomingPokeFocus={target:onePet(myPets()),sender:senderId,visitor:id,room:gameState.code,round:gameState.roundNumber};
     const selected=incomingPokeFocus.target;decorate();
@@ -728,6 +762,7 @@
     return line;
   }
   function displayCheer(event){
+    if(compactMascotsOff)return;
     const line=cheerLine(event);
     if(!line)return;
     dismiss();

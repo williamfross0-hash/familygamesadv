@@ -970,3 +970,10 @@
  #screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat[data-local-seat]>.studio-pet[data-local-pet]:has(>.seat-portrait.fg-local-placeholder){--seat-pet-size:12px!important;box-sizing:border-box!important;width:12px!important;height:12px!important;min-width:12px!important;max-width:12px!important;min-height:12px!important;max-height:12px!important;padding:0!important;gap:0!important;}
  #screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat[data-local-seat]>.studio-pet[data-local-pet]>.seat-portrait.fg-local-placeholder{box-sizing:border-box!important;width:12px!important;height:12px!important;min-width:12px!important;max-width:12px!important;min-height:12px!important;max-height:12px!important;margin:0!important;}
 }
+
+/* Rig240 V40 — explicit compact send-only lease only after no 80px empty slot.
+   Hidden artwork retains its physical placeholder geometry; no resize. */
+@media(min-width:360px) and (max-width:400px) and (min-height:560px) and (max-height:568px) and (orientation:portrait){
+ #screen-game[data-fg-cash-send-only][data-piece-type="monopoly"] .studio-pet,
+ body:has(#screen-game[data-fg-cash-send-only][data-piece-type="monopoly"]) .fg-local-mascots{visibility:hidden!important;pointer-events:none!important;}
+}
