@@ -254,6 +254,33 @@ const cashStatusGuard=cashCompactPort.replace(/([^{}]+)\{([^{}]*)\}/g,(rule,sele
 assert.equal(nonStatusTypography,3);
 const diceNoTransform=cashStatusGuard.replace(/(#screen-game\[data-piece-type="monopoly"\] \.estate-lane\.fg-cash-dice-relocated>\.estate-dice\{[^{}]*)\btransform:none;/,'$1');
 assert.notEqual(diceNoTransform,cashStatusGuard,'exact non-status dice reposition guard');
-assert(!/\b(?:font-size|transform|zoom|opacity|visibility|pointer-events)\s*:/.test(diceNoTransform));
+// Rig241: narrow V40 art-only exception to the existing physical/status guard.
+// Pin the complete media query, marker, pet-only selectors and declarations.
+// A changed scope/property or any additional forbidden declaration still fails.
+const sendOnlyArtRule="@media(min-width:360px) and (max-width:400px) and (min-height:560px) and (max-height:568px) and (orientation:portrait){\n #screen-game[data-fg-cash-send-only][data-piece-type=\"monopoly\"] .studio-pet,\n body:has(#screen-game[data-fg-cash-send-only][data-piece-type=\"monopoly\"]) .fg-local-mascots{visibility:hidden!important;pointer-events:none!important;}\n}";
+const guardedCashCss=source=>{
+  assert.equal(source.split(sendOnlyArtRule).length,2,'exact single V40 paid compact send-only art rule');
+  return source.replace(sendOnlyArtRule,'');
+};
+const forbiddenCashDecl=/\b(?:font-size|transform|zoom|opacity|visibility|pointer-events)\s*:/;
+assert(!forbiddenCashDecl.test(guardedCashCss(diceNoTransform)));
+// Negative guard self-tests: duplicates, wider breakpoints, status selectors,
+// opacity, and unrelated visibility/pointer changes must never be exempted.
+for(const mutant of [
+  diceNoTransform+sendOnlyArtRule,
+  diceNoTransform.replace(sendOnlyArtRule,sendOnlyArtRule.replace('max-width:400px','max-width:401px')),
+  diceNoTransform.replace(sendOnlyArtRule,sendOnlyArtRule.replace(' .studio-pet',' .fg-table-seat')),
+  diceNoTransform.replace(sendOnlyArtRule,sendOnlyArtRule.replace('visibility:hidden','opacity:0'))
+]) assert.throws(()=>guardedCashCss(mutant));
+for(const mutation of ['visibility:hidden','pointer-events:none','opacity:0','font-size:3px','zoom:0.5','transform:scale(0.5)'])
+  assert(forbiddenCashDecl.test(guardedCashCss(diceNoTransform+'\n.unrelated{'+mutation+';}')));
+// The marker origin remains exact scoped runtime logic, not a general CSS switch.
+assert.match(studio,/screen\.toggleAttribute\('data-fg-cash-send-only',off\)/);
+assert.match(studio,/pets\.length!==1\|\|pets\[0\]!=='penguin'\|\|mascotPositions\[pets\[0\]\]/);
+assert.match(studio,/!\[7,8\]\.includes\(Number\(screen\.querySelector\('\.fg-board-table'\)\?\.dataset\.seatCount\)\)/);
+assert.match(studio,/!matchMedia\('\(min-width:360px\) and \(max-width:400px\) and \(min-height:560px\) and \(max-height:568px\) and \(orientation:portrait\)'\)\.matches/);
+assert.match(studio,/else if\(cashCompactLease&&cashCompactKey\(table\)===cashCompactLease\)markCashCompact\(table,true\)/);
+assert.match(studio,/if\(cashCompactLease!==key\)\{cashCompactLease=key;markCashCompact\(screen,false\);\}/);
+console.log('PASS exact V40 paid compact art-only CSS exception; ten negative mutations rejected and marker scope pinned (actual multiplayer HOLD).');
 assert(!/display\s*:\s*none/.test(cashCompactPort.split("/* Rig185 action-sheet V1")[0]));
 assert.match(cashCompactPort,/estate-occupants[^{}]*\{[^}]*repeat\(2,minmax\(0,1fr\)\)/);
