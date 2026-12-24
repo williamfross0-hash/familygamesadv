@@ -274,6 +274,17 @@ if(new URLSearchParams(location.search).get('detached')==='1' && gate){
   im.decode().then(()=>probeTrace.push({...data,stage:'native-decode-probe-resolved',t:performance.now(),wall:Date.now(),sameSrc:im.currentSrc===data.src}),err=>probeTrace.push({...data,stage:'native-decode-probe-rejected',t:performance.now(),wall:Date.now(),name:err.name}));
  },true);
 
+ // Rig217: Causal trace timebase anchors only; no animation or layout
+ // intervention, no RAF or decode probe in either paired arm.
+ const traceArm=new URLSearchParams(location.search).get('traceArm')||'marks';
+ if(!['marks','trace'].includes(traceArm)||clockArm!=='control')throw Error('Rig217 trace arm requires control');
+ let anchorCount=0;
+ function traceAnchor(kind,data){
+  if(!['start-done','trusted-swap','visibilitychange','visibility-document-post-runtime','heartbeat'].includes(kind))return;
+  const t=performance.now(),name='rig217-anchor-'+(++anchorCount)+'-'+kind+'-t'+Math.round(t*1000);
+  const mark=performance.mark(name,{startTime:t});
+  data.traceAnchor={name,startTime:mark.startTime,wall:Date.now(),timeOrigin:performance.timeOrigin};
+ }
  let lastTimingSignature;
  function detachedReport(kind,evt){
   const cards=[...$('fixture').querySelectorAll('img.rank-creature')].map(im=>({id:im.closest('[data-qa-card]').dataset.qaCard,mode:im.dataset.livingTempo,source:im.getAttribute('src'),current:im.currentSrc,still:im.dataset.nativeStill,route:im.dataset.nativeUrl,visible:im.dataset.motionVisible,failed:im.dataset.nativeFailed,natural:[im.naturalWidth,im.naturalHeight],raster:Number(im.dataset.frogRasterSize),complete:im.complete,restart:im.dataset.nativeRestart,placement:im.dataset.frogPlacement||null,computedTransform:getComputedStyle(im).transform,rect:(()=>{const q=im.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})(),slot:(()=>{const q=im.parentElement.getBoundingClientRect();return [q.x,q.y,q.width,q.height]})(),wrapper:(()=>{const q=im.closest('[data-qa-card]').getBoundingClientRect();return [q.x,q.y,q.width,q.height]})(),markerGeneration:im.closest('[data-qa-card]').dataset.qaNativeGeneration??null,markerStage:im.closest('[data-qa-card]').dataset.qaNativeStage??null}));
@@ -289,6 +300,7 @@ if(new URLSearchParams(location.search).get('detached')==='1' && gate){
    }
   }
   if(kind==='heartbeat'||kind==='start-done'){if(clockArm!=='control')data.clockTrace=clockTrace.slice(-180);if(clockArm==='probe')data.probeTrace=probeTrace.slice(-120);}
+  data.traceArm=traceArm;traceAnchor(kind,data);
   navigator.sendBeacon('/rig182-trace',JSON.stringify(data));
  }
  for(const k of ['visibilitychange','focus','blur','pageshow','pagehide'])window.addEventListener(k,e=>{detachedReport(k,e);if(k==='visibilitychange'){queueMicrotask(()=>detachedReport('visibility-after-listeners-microtask',e));setTimeout(()=>detachedReport('visibility+150'),150);setTimeout(()=>detachedReport('visibility+1100'),1100);}},true);
