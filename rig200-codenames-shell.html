@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<title>Rig183b public renderer trial — synthetic state, not ordinary game</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#124334;color:#fff4de;font:14px/1.15 system-ui;overflow:hidden}#screen-game{display:flex;flex-direction:column;position:relative;width:100vw;height:100dvh;overflow:hidden}#screen-game>header{height:76px;display:flex;align-items:center;align-content:start;justify-content:flex-start;font-size:12px;flex-wrap:wrap;overflow:hidden;border-bottom:1px solid #b9ad80;flex:none}#tabletop-area{flex:1;min-height:0;overflow:auto;padding:4px}#castle-table{height:100%;min-height:0}.at-table,.at-layout,.at-stage{height:100%;min-height:0}button:disabled{opacity:1} #screen-game>#meld-status-banner,#screen-game>#tabletop-area,#screen-game>#rack-area,#screen-game>#chat-drawer{display:none!important}button{font:inherit}.y-layout{min-height:0}h3,p{margin:2px}#turn-status-text{font-weight:bold}#card-hand-dock{padding:4px}</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="yahtzee.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link rel="stylesheet" href="display-fit.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+<link rel="stylesheet" href="cash-status-compact.css"><link rel="stylesheet" href="yahtzee-compact-v11.css"><link rel="stylesheet" href="status-turn-hotfix.css"><style>
+/* Reproduce the OBSERVED live compact flex-list computed property before
+   loading the candidate. Exact full live CSS cascade is not available here. */
+@media(max-width:650px) and (orientation:portrait){#screen-game .fg-seat-list{display:flex;flex-direction:column}}
+@media(max-height:550px) and (orientation:landscape){#screen-game .fg-seat-list{display:flex;flex-direction:row;flex-wrap:wrap}}
+/* Actual V28 live 568x320 paid5: 170.609px list, 2px grid gap,
+   tracks about 84.305px; each parent width36.64px = track/2 - 5.5px.
+   The exact rule origin is UNKNOWN; model that observed inherited width
+   constraint, not an assertion about the unavailable full live cascade.
+   Earlier V28 grid adoption cannot override this wrapper width. */
+@media(max-width:600px) and (max-height:550px) and (orientation:landscape){
+ #screen-game .fg-seat-list>.fg-table-seat {width:calc(50% - 5.5px)!important;inline-size:calc(50% - 5.5px)!important;max-width:calc(50% - 5.5px)!important;max-inline-size:calc(50% - 5.5px)!important}
+}
+</style><!-- candidate link -->
+</head><body><div id="screen-game" class="felt-table h-screen flex flex-col overflow-hidden relative family-table"><header class="bg-emerald-950/90 border-b border-emerald-800/80 px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-20"><div><b>SOLO</b>　<b>Codenames</b>　Rd 1</div><div><button>642,186</button> <button disabled>Voice - online only</button> <button>Mute</button> <button>Peek</button> <button>Poke</button> <button>Boop ▾</button> <button>All human ▾</button> <button>Block Popups</button> <button>Chat</button> <button>Help</button> <button>Leave</button></div></header><div id="meld-status-banner"><div id="turn-status-text"></div></div><main id="tabletop-area"><div id="castle-table"></div></main><section id="card-hand-dock"></section><footer id="rack-area"></footer><aside class="hidden" id="chat-drawer"></aside></div>
+<script>
+const p=new URLSearchParams(location.search);const $=id=>document.getElementById(id),screen=$('screen-game'),defaultPet='poke-smiley',myPlayerId='local',dlg={open:false},wallet={stillMascot:true},isHost=true,isHostDisconnected=false;
+let gameState={status:'playing',mode:'codenames',players:[],turnIndex:0,code:'rig184'},registrations={};const familyTurnGuides={},familyStrategySets=[['basic','','','brown','#f3e3c3','#34271c']];
+window.familyStrategySets=familyStrategySets;function registerBoardShop(c){return ()=>c.themes[0]}function registerTable(m,c){registrations[m]=c}function paintCartoonBoard(){return false}function fgZeros(){return gameState.players.map(()=>0)}function fgFinish(){}function sendAction(a){historyActions.push(a);if(a.type==='atelierClue'){applyFamilyAction(myPlayerId,a);}else if(a.type==='familyMove'){moves[a.choice].fn();g.turn++;}}function applyFamilyAction(){}function sendToastToPlayer(...a){throw Error(a.join(' '))}function broadcastState(){}function scheduleBotIfNeeded(){}
+const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el};
+function cardElement(p,tag,value,cls){const e=node(tag,value,cls);p.append(e);return e}function cardPanel(p,title){const el=cardElement(p,'section','','castle-panel');cardElement(el,'h3',title);return el}
+const FGDrag={selection:()=>({all:()=>[],keys:()=>[],nodes:()=>[],clear(){},toggle(){}}),bind(){}},FGBoardRoll={view:()=>({pending:false,arm(){}})},FGDice={duration:500,overlay(){}};
+const myPets=()=>[p.has('paid')?'penguin':defaultPet],displayedPets=x=>x,mascotName=id=>id==='penguin'?'Penguin':'Smiley',visitPose=(x,y)=>'translate('+x+'px,'+y+'px) translate(-50%,-50%)',bindMascotDrag=()=>{};
+function paintMascot(el,pet){if(el.dataset.pet===pet)return;el.dataset.pet=pet;const img=node('img');img.alt='';img.src=pet===defaultPet?'poke-smiley.webp':'mascot-art/animals/'+pet+'.webp';el.replaceChildren(img)}
+</script><script src="shared-board.js"></script><script src="atelier.js"></script><script src="atelier-codenames.js"></script><script src="rig185-mascot-slice.js"></script>
+<script>
+const mode='codenames',count=+p.get('count'),scale=+p.get('scale')||1;
+screen.dataset.pieceType=mode;gameState.mode=mode;
+const head=screen.querySelector('header');
+function measuredHeader(){
+ const physical=innerWidth===320?147.75:innerWidth===568?112.234375:innerWidth===1024?43:76;
+ if(innerWidth===1024&&innerHeight===768){
+  screen.style.setProperty('--desktop-scale','.75');screen.style.width='calc(100vw / .75)';head.style.height=(physical/.75)+'px';
+ }else{screen.style.removeProperty('--desktop-scale');screen.style.removeProperty('width');head.style.height=physical+'px';}
+}
+measuredHeader();window.addEventListener('resize',measuredHeader);
+if(scale!==1){screen.dataset.fgDisplayFit='';screen.style.setProperty('--fg-display-scale',String(scale))}
+const names=['Rig196 Number','Aunt Clara (Bot)','Uncle Joe (Bot)','Cousin Leo (Bot)','Grandma Mae (Bot)','Grandpa Sam (Bot)','Niece Mia (Bot)','Nephew Max (Bot)'];
+const phase=p.get('phase'),watching=phase==='botclue'||phase==='botguess',guessPhase=phase==='guess'||phase==='botguess',mine=guessPhase&&!watching?2:0;
+gameState.players=Array.from({length:count},(_,i)=>({id:i===mine?'local':'bot'+i,name:i===mine?names[0]:names[i]===names[0]?'Bot Zero':names[i],connected:true,isBot:i!==mine}));
+let seed=181;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const root=$('card-hand-dock'),g={public:null,id:1,turn:1},reg=registrations[mode];gameState.family=g;reg.start(g);
+g.public.team=watching&&!guessPhase?1:0;gameState.turnIndex=g.public.team;
+if(guessPhase){
+ const opening=[];reg.moves(g,0,null,(label,fn,priority,payload,target)=>opening.push({label,fn,target}));
+ opening[0].fn();
+ gameState.turnIndex=watching?2:mine;g.public.guesses=1;
+}
+const historyActions=[],moves=[];
+if(!watching)reg.moves(g,mine,null,(label,fn,priority,payload,target)=>moves.push({label,fn,target}));
+const view={id:g.id,turn:g.turn,phase:g.phase,table:g.public,choices:moves,intel:mine<2?g.key:undefined,note:'Prior word · Red agent'};
+reg.render(root,gameState.players[mine],view);
+const h3=root.querySelector('.at-head h3'),prompt=cardElement(h3,'span',watching?gameState.players[gameState.turnIndex].name+' · '+g.phase:'Your turn · '+(guessPhase?'Guess a word':moves[0].label),'action-prompt');
+prompt.setAttribute('role','status');prompt.setAttribute('aria-live','polite');prompt.setAttribute('aria-atomic','true');
+const local=screen.querySelector('.fg-table-seat[data-local-seat]');
+local.classList.add('studio-seat');local.dataset.seatPets='1';local.style.setProperty('--seat-pet-count','1');
+const badge=cardElement(local,'span','','studio-pet');badge.dataset.localPet='';badge.dataset.team=myPets()[0];badge.dataset.count='1';badge.dataset.motion='still';
+paintMascot(cardElement(badge,'span','','seat-portrait'),myPets()[0]);
+syncLocalMascots();
+window.state=()=>({historyActions,phase:g.phase,turn:g.turn,revealed:g.public.revealed.slice(),clue:g.public.clue});
+window.snap=()=>{const r=e=>e?Object.values(e.getBoundingClientRect().toJSON()).slice(0,4):null, rect=e=>e?[e.getBoundingClientRect().x,e.getBoundingClientRect().y,e.getBoundingClientRect().width,e.getBoundingClientRect().height]:null;
+const list=[...screen.querySelectorAll(mode==='codenames'?'.fg-table-seat':'.y-seat')];return {dockChildren:[...root.children].map(e=>e.className),zoom:screen.currentCSSZoom,trackWidth:parseFloat(getComputedStyle(screen.querySelector('.fg-seat-list')).gridTemplateColumns),headerHeight:head.getBoundingClientRect().height,seats:list.map(e=>({rect:rect(e),local:e===local,statusRect:rect(e.querySelector('.at-code-seat')),statusScroll:(()=>{const c=e.querySelector('.at-code-seat');return [c.clientWidth,c.scrollWidth,c.clientHeight,c.scrollHeight,getComputedStyle(c).overflow]})(),css:(()=>{const c=getComputedStyle(e);return [c.width,c.maxWidth,c.inlineSize,c.maxInlineSize,c.overflow,c.justifySelf]})(),text:[...e.querySelectorAll('strong,small')].map(n=>({text:n.textContent,rect:rect(n),ink:[...(()=>{const x=document.createRange();x.selectNodeContents(n);return x.getClientRects()})()].map(n=>[n.x,n.y,n.width,n.height])})),scroll:[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight],background:getComputedStyle(e).backgroundColor})),float:rect(document.querySelector('.fg-local-mascot')),placeholder:rect(local.querySelector('.seat-portrait')),pieces:[...screen.querySelectorAll('.at-word')].map(rect),table:rect(screen.querySelector(mode==='codenames'?'.at-words':'.y-paper')),controls:[...screen.querySelectorAll(mode==='codenames'?'.at-side button,.at-side input,.at-side select':'.y-tray button,.y-paper button,.y-paper select')].filter(e=>e.getClientRects().length&&!e.disabled).map(e=>({text:e.textContent||e.getAttribute('aria-label'),tag:e.tagName,r:rect(e),hit:(()=>{const q=e.getBoundingClientRect(),n=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return (n===e||e.contains(n))&&q.x>=0&&q.y>=0&&q.right<=innerWidth+.5&&q.bottom<=innerHeight+.5})()})),layout:[...screen.querySelectorAll('.fg-board-table,.fg-board-field,.fg-table-seats,.at-side,.y-game,.y-layout,.y-tray,.y-paper,#castle-table>.castle-panel')].map(e=>({cls:e.className,r:rect(e),scroll:[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]})),scrolls:[...root.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return /auto|scroll/.test(c.overflowX+c.overflowY)&&(e.scrollHeight>e.clientHeight||e.scrollWidth>e.clientWidth)&&e.getBoundingClientRect().width>0}).map(e=>({class:e.className,client:[e.clientWidth,e.clientHeight],scroll:[e.scrollWidth,e.scrollHeight]})),top:[root.clientWidth,root.scrollWidth,root.clientHeight,root.scrollHeight],screen:[screen.clientWidth,screen.scrollWidth,screen.clientHeight,screen.scrollHeight]}}
+</script></body></html>
+
