@@ -1,7 +1,7 @@
 name: Rig238 Cash V38b compact status and mascot collision native HOLD
 on:
   push:
-    branches: [rig238-cash-v38b-status-hold]
+    branches: [rig239-cash-v38b-qa-hold]
 permissions:
   contents: read
 jobs:

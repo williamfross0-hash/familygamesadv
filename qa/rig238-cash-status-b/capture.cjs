@@ -47,7 +47,7 @@ async function main(){
  await ctx.route('**/*',rt=>new URL(rt.request().url()).origin===origin?rt.continue():rt.abort());
  const page=await ctx.newPage();page.on('pageerror',e=>row.errors.push(String(e)));await page.mouse.move(1,1);
  const params=new URLSearchParams({mode:'monopoly',count:String(c.count),phase:'early',header:'148',realShell:'1',dice:'1',scenario:c.scenario||'buy'}); if(c.paid)params.set('paid','1');
- await page.goto(origin+'/rig238-'+variant+'.html?'+params,{waitUntil:'load'});
+ await page.goto(origin+'/rig238b-'+variant+'.html?'+params,{waitUntil:'load'});
  await page.waitForFunction(()=>window.runtimeSnap&&runtimeSnap().actualSpaces>0);
  await page.waitForFunction(()=>[...document.querySelectorAll('.estate-token')].every(e=>e.classList.contains('fg-cutout')));
  const settle=async()=>{await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});await page.waitForTimeout(160)};
