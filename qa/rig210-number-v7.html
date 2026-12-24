@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';object-src 'none';frame-src 'none';form-action 'none'">
+<title>Number anchor QA / Rig185 measured number dock model / public renderer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#124334;color:#fff4de;font:14px/1.15 system-ui;overflow:hidden}
+#screen-game{position:relative;width:100vw;height:100dvh;overflow:hidden;--piece-width:44px;--piece-height:61px;--table-card-scale:1;--layout-zoom:1}
+#screen-game>header{height:76px;display:flex;align-items:center;justify-content:center;font-size:12px;border-bottom:1px solid #b9ad80}
+#screen-game .estate-stage{height:100%;min-height:0;container-type:size}
+#screen-game{display:flex;flex-direction:column}
+#screen-game>header{flex:0 0 56px;height:56px}
+#tabletop-area{flex:1 1 auto;min-height:0;overflow:auto}
+#card-hand-dock{background:#1b3c30;padding:7.75px 10.375px;min-width:0}
+#card-hand-dock>.stable-card-panel{zoom:var(--model-panel-zoom,1);display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px;min-width:0;min-height:0}
+#card-hand-dock .fg-hand-sorts{display:flex;align-items:center;min-height:44px;width:100%}
+#card-hand-dock .fg-hand-sorts>button{min-height:44px;font:700 15px system-ui;padding:4px 8px;background:#eab54b;border:1px solid #333;border-radius:4px}
+#card-hand-dock .dock-cards{display:flex;gap:5px;min-height:171px;align-items:center;width:max-content}
+#card-hand-dock .dock-cards .castle-card{width:118px;height:164px;min-width:118px;min-height:164px}
+#card-hand-dock .dock-details{display:flex;flex-direction:column;gap:4px;width:100%}
+#card-hand-dock .dock-details small{display:block;font:700 15px/24px system-ui}
+#card-hand-dock .dock-details .castle-action{font:700 16px system-ui;min-height:37px;border:1px solid #554;white-space:normal;background:#eab54b;padding:4px 8px;border-radius:4px}
+#card-hand-dock .action-prompt{display:block;font:700 14px/22px system-ui}
+@media(max-width:950px){#card-hand-dock .dock-cards{min-height:97px}#card-hand-dock .dock-cards .castle-card{width:64px;height:92px;min-width:64px;min-height:92px}#card-hand-dock .fg-hand-sorts{min-height:30px}#card-hand-dock .fg-hand-sorts>button{min-height:30px}}
+@media(max-height:550px) and (orientation:landscape){#card-hand-dock .dock-cards{min-height:65px}#card-hand-dock .dock-cards .castle-card{width:42px;height:61px;min-width:42px;min-height:61px}#card-hand-dock .fg-hand-sorts{min-height:24px}#card-hand-dock .fg-hand-sorts>button{min-height:24px;font-size:11px}#card-hand-dock .dock-details .castle-action{font-size:12px;min-height:23px}}
+
+.castle-panel{display:flex;min-width:0;min-height:0;flex-direction:column;gap:4px;align-items:center}
+.castle-row{display:flex;min-width:0;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.castle-card{display:inline-grid;place-items:center;min-width:44px;min-height:61px;color:#221;padding:2px;background:#fff9e2;border:1px solid #555;border-radius:4px}
+.counted-pile{display:flex;flex-direction:column;align-items:center}
+.counted-deck{position:relative;display:block;width:44px;height:61px;border:2px solid #eee;border-radius:4px;background:repeating-linear-gradient(45deg,#972227 0 8px,#2b2446 8px 16px)}
+.deck-count{font-size:11px;font-weight:bold}
+</style>
+<link rel="stylesheet" href="table-games.css"><link rel="stylesheet" href="shop-studio.css"><link rel="stylesheet" href="monopoly.css"><link rel="stylesheet" href="life.css"><link rel="stylesheet" href="disc-games.css"><link rel="stylesheet" href="shared-board.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="board-left-layout.css"><link rel="stylesheet" href="active-turn.css"><link rel="stylesheet" href="display-fit.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+</head><body>
+<div id="screen-game"><header>PUBLIC CALLBACK / MEASURED DOCK MODEL / NOT NORMAL MENU</header><main id="tabletop-area"><div id="castle-table"></div></main><div id="card-hand-dock"></div><span id="turn-status-text" hidden></span></div>
+<script src="shared-board.js"></script><script>
+const $=id=>document.getElementById(id),screen=$('screen-game'),isHost=false,isHostDisconnected=false,myPlayerId='local';
+let gameState={mode:'connectfour',players:[],status:'playing',turnIndex:0,code:'rig182-a'},panelCount=0,actions=[];
+function cardElement(parent,tag,text,cls){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=text;if(cls)e.className=cls;parent?.append(e);return e}
+function cardPanel(root,title){const host=panelCount++===0?root:$('card-hand-dock'),e=cardElement(host,'section','','castle-panel stable-card-panel');cardElement(e,'h3',title);return e;}
+function registerBoardShop({themes}){return ()=>themes[0]}
+const paintCartoonBoard=()=>false,cartoonById=new Map(),FGDrag={bind(){}},sendAction=arg=>actions.push(arg);
+function startKids(){}function fgMoves(){}function fgView(){}function renderFamily(){}
+const fgName=c=>String(({14:'A',13:'K',12:'Q',11:'J'})[c.rank]||c.rank)+['♣','♦','♥','♠'][c.suit];
+function renderCountedDeck(parent,label,count){const wrap=cardElement(parent,'div','','counted-pile');cardElement(wrap,'span',label);const back=cardElement(wrap,'span','','counted-deck');back.setAttribute('role','img');back.setAttribute('aria-label',label+': '+count+' face-down cards');cardElement(back,'span',count,'deck-count');return wrap;}
+function FGPublicCardFace(name,cls){const el=cardElement(null,'span',name,'castle-card '+cls);el.setAttribute('aria-label',name);return el}
+function localSeat(){
+ return screen.querySelector('.fg-table-seat[data-back-owner="local"],.extra-seat[data-back-owner="local"]');
+}
+function fixture(mode,count,room='rig182-a'){
+ gameState.mode=mode;gameState.code=room;gameState.turnIndex=0;screen.dataset.pieceType=mode;
+ gameState.players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:'local',name:i?(i===1?'Aunt Clara (Bot)':'Bot '+i):'Player1 Long Name',connected:true,isBot:!!i,rackCount:3,rack:Array.from({length:3},(_,j)=>({rank:2+j,suit:j%4,id:'r'+i+'-'+j}))}));
+ panelCount=0;$('castle-table').replaceChildren();$('card-hand-dock').replaceChildren();
+ let v={id:'rig182',hand:1,turn:1,choices:[],phase:'Play',stockCount:12,discard:[{id:'public',rank:13,suit:2}],table:{total:19,lives:Array(count).fill(3)},score:Array(count).fill(0)};
+ if(mode==='connectfour'||mode==='reversi'){
+   const n=mode==='connectfour'?42:64;v.table={cells:Array(n).fill(0),last:-1};v.table.cells[n-1]=1;v.table.cells[n-2]=2;v.choices=[{label:'Place here',target:mode==='connectfour'?35:19}];v.phase='Place a disc';
+ }else{v.choices=mode==='thirtyone'?[{label:'Draw from stock'},{label:'Draw from discard'},{label:'Knock'}]:phase==='lose'?[{label:'Lose one life'}]:[{label:'Play 2♣',card:'r0-0'},{label:'Play 3♦',card:'r0-1'},{label:'Play 4♥',card:'r0-2'}];v.phase=mode==='thirtyone'?'Draw or knock':'Keep total below 99';}
+ if(mode==='thirtyone'&&phase==='discard'){v.phase='Discard';gameState.players[0].rack.push({rank:7,suit:2,id:'r0-3'});v.choices=gameState.players[0].rack.map(c=>({label:'Discard '+fgName(c),card:c.id}));}
+ gameState.family=v;renderFamily(gameState.players[0]);
+ // Mirror the measured common hand fitter structure, not the encrypted loader.
+ const d=$('card-hand-dock').firstElementChild,h=d.firstElementChild,row=d.querySelector('.castle-row'),actions=d.querySelector('.castle-row:last-child'),small=d.querySelector('small');
+ const prompt=cardElement(h,'span','Your turn · '+v.choices.map(c=>c.label).join(' · '),'action-prompt');
+ const sort=cardElement(null,'div','','fg-hand-sorts');cardElement(sort,'button','Group sort');h.after(sort);
+ row.classList.add('dock-cards','fitted-hand');const details=cardElement(d,'div','','dock-controls dock-details');if(small)details.append(small);if(actions!==row)details.append(actions);
+ 
+}
+function statusSnap(){
+ const rr=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
+ const info=e=>{const st=getComputedStyle(e),walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let t,ink=[];while(t=walker.nextNode()){if(t.textContent.trim()){const range=document.createRange();range.selectNodeContents(t);ink.push(...[...range.getClientRects()].map(r=>[r.x,r.y,r.width,r.height]));}}return {text:e.textContent,rect:rr(e),ink,offset:e.offsetWidth,currentZoom:e.currentCSSZoom??null,cssZoom:st.zoom,transform:st.transform}};
+ const row=localSeat(),disc=row.querySelector('.disc-player'),source=disc?[disc.querySelector('strong'),disc.querySelector('span:not(.disc-piece)')]:[row.querySelector('.nn-name'),row.querySelector('.nn-stats')];
+ const phys=[...screen.querySelectorAll('.fg-table-seat,.extra-seat,.disc-piece,.counted-deck,.estate-board,.castle-card,.disc-cell,.extra-cell,.castle-action')].map(e=>[e.className,rr(e)]);
+ return {source:source.map(info),ghost:[...document.querySelectorAll('[data-fg-status-ghost]')].map(e=>({wrapper:rr(e),visual:info(e.firstElementChild)})),phys,actions:actions.slice(),pointerFine:matchMedia('(pointer:fine)').matches,hasTouch:navigator.maxTouchPoints,handles:screen.querySelectorAll('[data-fg-status-handle]').length,scroll:[screen.scrollWidth,screen.scrollHeight],device:[innerWidth,innerHeight]};
+}
+</script><script src="table-games-qa-render.js"></script><script src="disc-games.js"></script><script src="STATUS_SOURCE"></script>
+<script>let q=new URLSearchParams(location.search),mode=q.get('mode'),count=+q.get('count'),z=+(q.get('scale')||1),phase=q.get('phase')||'draw';screen.style.setProperty('--model-panel-zoom',q.get('panel')||'1');if(z!==1){screen.dataset.fgDisplayFit='';screen.style.setProperty('--fg-display-scale',String(z))}fixture(mode,count);</script>
+<script>
+const defaultPet='poke-smiley',localPortraits=new Map(),mascotPositions={},dlg={open:false},wallet={stillMascot:true};
+let floatingLayer;
+const pet=q.get('pet')||'penguin';
+const displayedPets=x=>x,myPets=()=>[pet],mascotName=x=>x,visitPose=(x,y)=>'translate(' + x+'px,'+y+'px) translate(-50%, -50%)';
+const localBadge=()=>document.querySelector('.studio-pet[data-local-pet]');
+const node=(tag,value,cls)=>cardElement(null,tag,value,cls);
+function paintMascot(el,id){el.dataset.pet=id;const img=cardElement(el,'img');img.src=id===defaultPet?'poke-smiley.webp':'mascot-art/animals/'+id+'.webp';}
+function bindMascotDrag(el,apply){el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.addEventListener('pointermove',move);el.addEventListener('pointerup',()=>el.removeEventListener('pointermove',move),{once:true});function move(e){apply(e.clientX,e.clientY)}})}
+const playerSeat=localSeat(),badge=cardElement(playerSeat,'span','','studio-pet');badge.dataset.localPet='yes';badge.dataset.motion='still';playerSeat.classList.add('studio-seat');const b=cardElement(badge,'span','','seat-portrait');paintMascot(b,pet);
+document.getElementById('screen-game').querySelector('header').style.flexBasis=innerWidth===568?'112px':innerWidth===740?'125px':'43px';
+// Independent measured-shell diagnostic arm; preserve original broad fixture
+// above, calibrate observed actual header/table/dock and roster geometry only.
+// Synthetic hand controls/public piles remain modeled, not actual normal menu.
+if(q.get('shell')==='observed'&&+q.get('count')===8){
+ const header=screen.querySelector('header'),tableArea=$('tabletop-area'),dock=$('card-hand-dock'),roster=screen.querySelector('.fg-stable-extra-seats'),panel=roster.parentElement;
+ const portrait=innerWidth===320,observed=portrait?{header:147.75,table:244.171875,dock:176.078125,group:287.375,x:16.3125,y:175.078125,seatW:62.640625,seatH:89.203125,cols:4,rowGap:1.4375,cardW:27.40625,cardH:39.453125}:{header:112.234375,table:98.96875,dock:108.796875,group:374,x:11.65625,y:131.1875,seatW:60.75,seatH:34.953125,cols:6,rowGap:.734375};
+ const cssZoom=e=>{let z=1;for(let n=e;n;n=n.parentElement){const v=parseFloat(getComputedStyle(n).zoom);if(Number.isFinite(v)&&v>0)z*=v;}return z};
+ const physical=(e,p,v)=>e.style.setProperty(p,(v/cssZoom(e))+'px','important');
+ header.style.flexBasis=observed.header+'px';header.style.height=observed.header+'px';tableArea.style.flex='0 0 '+observed.table+'px';dock.style.setProperty('--fg-dock-height',observed.dock+'px');dock.style.height=observed.dock+'px';dock.style.boxSizing='border-box';
+ // The measured values are PHYSICAL. Convert once to the existing CSS zoom.
+ // Keep the original CSS zoom, and do not apply physical widths as CSS px.
+ physical(roster,'width',observed.group);
+ roster.style.setProperty('grid-template-columns','repeat('+observed.cols+','+(observed.seatW/cssZoom(roster))+'px)','important');
+ roster.style.setProperty('grid-template-rows','repeat(2,'+(observed.seatH/cssZoom(roster))+'px)','important');
+ roster.style.setProperty('justify-content','space-between','important');physical(roster,'row-gap',observed.rowGap);physical(roster,'padding-inline',1.4375);
+ for(const e of roster.children){physical(e,'width',observed.seatW);physical(e,'height',observed.seatH)}
+ if(portrait){
+  physical(panel,'width',observed.group);panel.style.marginInline='auto';physical(panel.querySelector('h3'),'min-height',17.296875);
+  playerSeat.style.order='4';[...roster.children].filter(e=>e!==playerSeat).reverse().forEach((e,i)=>e.style.order=String(i+(i>=4?1:0)));
+  for(const e of roster.querySelectorAll('.counted-deck')){physical(e,'width',observed.cardW);physical(e,'height',observed.cardH)}
+  // The observed phase is a compact discard hand. Synthetic fixture cards
+  // are still public adapter objects, not the encrypted actual face painter.
+  for(const e of dock.querySelectorAll('.dock-cards .castle-card')){physical(e,'width',35);physical(e,'min-width',35);physical(e,'height',48);physical(e,'min-height',48)}
+  physical(dock.querySelector('.dock-cards'),'min-height',48);
+  for(const e of roster.querySelectorAll('.nn-name')){physical(e,'min-height',15.14);physical(e,'height',15.14)}
+ }else{
+  physical(panel,'width',542);panel.style.marginInline='auto';playerSeat.style.gridColumn='5';playerSeat.style.gridRow='1';
+  // The prior snapshot has only outer status geometry for this arm, not
+  // exact art dimensions. Preserve existing source card sizing here.
+ }
+ // Position using measured physical roster origin; relative offset rather
+ // than a second scale. Parent/control content remains synthetic.
+ const rr=roster.getBoundingClientRect();roster.style.position='relative';physical(roster,'left',observed.x-rr.x);physical(roster,'top',observed.y-rr.y);
+ window.measuredShell=observed;
+}
+
+window.anchorStats=()=>{const m=document.querySelector('.fg-local-mascot'),r=m.getBoundingClientRect(),hit=[],hitRaw=[];
+function check(a,e,label,include=false){
+  if(a.width<=0||a.height<=0)return;
+  let l=a.left,t=a.top,rr=a.right,b=a.bottom;
+  const overlaps=()=>Math.min(r.right,rr)>Math.max(r.left,l)&&Math.min(r.bottom,b)>Math.max(r.top,t);
+  if(overlaps())hitRaw.push(label);
+  for(let n=include?e:e.parentElement;n;n=n.parentElement){
+    const s=getComputedStyle(n),q=n.getBoundingClientRect();
+    if(n.offsetWidth&&s.overflowX!=='visible'){const x=q.width/n.offsetWidth;l=Math.max(l,q.left+n.clientLeft*x);rr=Math.min(rr,q.left+(n.clientLeft+n.clientWidth)*x)}
+    if(n.offsetHeight&&s.overflowY!=='visible'){const y=q.height/n.offsetHeight;t=Math.max(t,q.top+n.clientTop*y);b=Math.min(b,q.top+(n.clientTop+n.clientHeight)*y)}
+  }
+  if(l<rr&&t<b&&overlaps())hit.push(label);
+}
+for(const el of screen.querySelectorAll('header,button,.counted-deck,.castle-card'))check(el.getBoundingClientRect(),el,[el.className,el.textContent.trim().slice(0,28)]);
+const walker=document.createTreeWalker(screen,NodeFilter.SHOW_TEXT),range=document.createRange();let t;while(t=walker.nextNode()){if(!t.textContent.trim()||t.parentElement.closest('[hidden],.hidden,script,style,.fg-local-placeholder')||getComputedStyle(t.parentElement).visibility==='hidden')continue;range.selectNodeContents(t);for(const a of range.getClientRects())check(a,t.parentElement,['ink',t.textContent.trim().slice(0,28)],true)}
+const local=localSeat(),seat=local.getBoundingClientRect(),gap=Math.hypot(Math.max(0,seat.left-r.right,r.left-seat.right),Math.max(0,seat.top-r.bottom,r.top-seat.bottom));
+const rect=e=>{const q=e?.getBoundingClientRect();return q?[q.x,q.y,q.width,q.height]:null};
+const slots=[...screen.querySelectorAll('.fg-stable-extra-seats>.extra-seat')].map(rect),table=$('tabletop-area'),dock=$('card-hand-dock');
+return {rect:[r.x,r.y,r.width,r.height],hit,hitRaw,gap,slotEquality:slots.every(a=>Math.abs(a[2]-slots[0][2])<=.5&&Math.abs(a[3]-slots[0][3])<=.5),tableHorizontalOverflow:table.scrollWidth-table.clientWidth,rootScroll:[screen.scrollWidth-screen.clientWidth,screen.scrollHeight-screen.clientHeight],shell:window.measuredShell||null,shellActual:{header:rect(screen.querySelector('header')),table:rect($('tabletop-area')),dock:rect($('card-hand-dock')),roster:rect(screen.querySelector('.fg-stable-extra-seats')),local:rect(local),name:rect(local.querySelector('strong')),card:rect(local.querySelector('.counted-deck'))},seat:statusSnap().phys,load:m.querySelector('img').complete&&m.querySelector('img').naturalWidth>0,lane:screen.querySelector('.fg-stable-extra-seats')?.dataset.fgNumberMascotLane||null,scroll:[...screen.querySelectorAll('#tabletop-area,#card-hand-dock')].map(e=>[e.id,e.scrollLeft,e.scrollTop,e.clientWidth,e.clientHeight,e.scrollWidth,e.scrollHeight])}}
+</script><script src="ANCHOR_SOURCE"></script><script>syncLocalMascots();requestAnimationFrame(()=>syncLocalMascots());</script></body></html>
