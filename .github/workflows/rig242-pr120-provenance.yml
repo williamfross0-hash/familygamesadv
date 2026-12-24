@@ -1,0 +1,52 @@
+name: Rig242 PR120 Escape provenance native HOLD
+on:
+  push:
+    branches: [rig242-pr120-escape-provenance-hold]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          test "$(git hash-object hand-sort.js)" = 2ed7e100fbf1645f28786952bfbcee70aa07714a
+          test "$(git hash-object index.html)" = 3520746a25ff5442e757fa246f67d96f2335afb5
+          test "$(git hash-object unlock.js)" = 61314610aedb8bab30658bec4f6a338af5c22227
+          test "$(git hash-object game-drag.js)" = 926ea0e704540d41b2221c398b35682016363990
+          test "$(git hash-object specialty-cards.js)" = 806177ce749e1152c49f64fce5ab84d25959f253
+          test "$(git hash-object specialty-art.webp)" = cd8306cd691924c32b54e0824e4f9ccfdcafc0f3
+          test "$(git hash-object play-design.css)" = 6a5f42b5ddbe32f611b20482925a4759a176d02a
+          test "$(git hash-object specialty-cards.css)" = 937ad655a4ecedb51dd0941f0515969f52d2c92d
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
+          test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
+          test "$(git hash-object rig242-pr120-provenance.html)" = d7ec4f3b3ea96edd05c2358b8da1daaf37833391
+          test "$(git hash-object qa/rig242-pr120-provenance.cjs)" = 02d86fc74b7b8344704bdd38fbaee2ed49cc63e7
+      - name: Install Chromium native runtime
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native Escape trusted pointer provenance
+        run: |
+          python3 -m http.server 18242 --bind 127.0.0.1 >/tmp/rig241-pr120.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:18242/rig242-pr120-provenance.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig242-pr120-provenance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig242-PR120-Escape-Provenance-Native-HOLD
+          path: qa/rig242-pr120-provenance-native/
+          retention-days: 14
+          if-no-files-found: warn
