@@ -1,0 +1,87 @@
+name: Rig215 Number compact mascot-off measured landscape side dock HOLD
+on:
+  push:
+    branches: [rig215-number-side-dock-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            table-games.js
+            table-games.css
+            number-side-dock.js
+            shop-studio.js
+            shop-studio.css
+            status-drag.js
+            shared-board.js
+            shared-board.css
+            disc-games.css
+            disc-games.js
+            monopoly.css
+            life.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            mascot-art/animals/penguin.webp
+            poke-smiley.webp
+            qa/rig215-number-side-dock.html
+            qa/rig215-number-side-dock.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lease exact baseline and isolate public callbacks
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD^)" = f62eaae06e683553c6de954571f8526cda7b9242
+          git show HEAD^:table-games.css > table-games-baseline.css
+          test "$(git hash-object table-games-baseline.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
+          cmp -n "$(stat -c %s table-games-baseline.css)" table-games-baseline.css table-games.css
+          git show HEAD^:shop-studio.js > shop-studio-baseline.js
+          git show HEAD^:status-drag.js > status-drag-baseline.js
+          test "$(git hash-object status-drag-baseline.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object shop-studio-baseline.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
+          for f in table-games.js shop-studio.js status-drag.js shop-studio.css shared-board.js shared-board.css disc-games.css disc-games.js monopoly.css life.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css mascot-art/animals/penguin.webp poke-smiley.webp; do test "$(git hash-object "$f")" = "$(git rev-parse HEAD^:"$f")"; done
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('table-games.js','utf8'),a=s.indexOf('function registerTable('),b=s.indexOf('// Public tabletop inventory',a);
+          if(a<0||b<=a)throw Error('registration slice missing');
+          fs.writeFileSync('table-games-qa-render.js',s.slice(0,a)+'function registerTable(id,config){tableGames.set(id,config)}\n'+s.slice(b));
+          for(const [f,out] of [['shop-studio.js','anchor-candidate.js'],['shop-studio-baseline.js','anchor-baseline.js']]){const s=fs.readFileSync(f,'utf8');fs.writeFileSync(out,s.slice(s.indexOf('  function visibleScreen('),s.indexOf("  function localPortrait(")));}
+          NODE
+          printf '/* Baseline: no side-dock runtime. */\n' > number-side-dock-baseline.js
+          sed -e 's/LANE_SOURCE/number-side-dock-baseline.js/' -e 's/ANCHOR_SOURCE/anchor-baseline.js/' -e 's/STATUS_SOURCE/status-drag-baseline.js/' -e 's/TABLE_SOURCE/table-games-baseline.css/' qa/rig215-number-side-dock.html > compact-off-baseline.html
+          sed -e 's/LANE_SOURCE/number-side-dock.js/' -e 's/ANCHOR_SOURCE/anchor-candidate.js/' -e 's/STATUS_SOURCE/status-drag.js/' -e 's/TABLE_SOURCE/table-games.css/' qa/rig215-number-side-dock.html > compact-off-candidate.html
+      - name: Install stock native engines
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Paired native public fixture capture; no normal-menu release
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/number-anchor-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/compact-off-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig215-number-side-dock.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig215-Number-Side-Dock-${{ matrix.engine }}-HOLD
+          path: number-off-native/
+          retention-days: 14
+          if-no-files-found: warn
