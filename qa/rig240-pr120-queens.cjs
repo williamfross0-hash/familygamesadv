@@ -36,7 +36,7 @@ try {for(const arm of ['unsorted','grouped']){
  result.checks.dragonWaitRendered=dragonWait?.label==='Dragon'&&dragonWait.tag==='SPAN';
  result.checks.dragonWaitHit=dragonWait?.probe.every(p=>p.contained);
  // A waiting span is non-actionable even when physically hit. No synthetic click.
- await page.evaluate(()=>qa.botAction('Play knight'));await step('opponent-knight');await page.evaluate(()=>qa.botAction('Choose Heart Queen'));const defend=await step('dragon-legal');
+ await page.evaluate(()=>qa.botAction('Play Knight'));await step('opponent-knight');await page.evaluate(()=>qa.botAction('Choose Heart Queen'));const defend=await step('dragon-legal');
  const dragon=defend.rendered.find(c=>c.id===1031);
  result.checks.dragonLegalAvailable=defend.state.turn===0&&defend.state.phase==='Defend or allow the knight'&&dragon?.label==='Dragon'&&dragon.tag==='BUTTON';
  result.checks.dragonLegalHit=dragon?.probe.every(p=>p.contained);

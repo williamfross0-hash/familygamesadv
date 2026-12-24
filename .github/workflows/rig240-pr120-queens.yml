@@ -1,7 +1,7 @@
 name: Rig240 PR120 duplicate Dragon native HOLD
 on:
   push:
-    branches: [rig240-pr120-queens-qa-hold]
+    branches: [rig240-pr120-queens-qa2-hold]
 permissions:
   contents: read
 jobs:
@@ -32,7 +32,7 @@ jobs:
           test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
           test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
           test "$(git hash-object rig240-pr120-queens.html)" = 987a0819fdf117e4da73d6f9a7ce2b0974e5274b
-          test "$(git hash-object qa/rig240-pr120-queens.cjs)" = 00025bce29ff6f2c7ab6c192e7b4e58412952edb
+          test "$(git hash-object qa/rig240-pr120-queens.cjs)" = 6dc31d81e886047fc834e07e145b0a719ec45e97
       - name: Install Chromium native runtime
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig240-PR120-Queens-Duplicate-Dragon-Native-HOLD
+          name: Rig240-PR120-Queens-Duplicate-Dragon-QA2-Native-HOLD
           path: rig240-pr120-queens-native/
           retention-days: 14
           if-no-files-found: warn
