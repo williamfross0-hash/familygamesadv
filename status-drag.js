@@ -7,8 +7,11 @@
   const nameSelector='.table-seat-name,.fg-seat-name,.castle-seat-header h3,.player-status-header strong,h3,strong,small,.fg-seat-detail,.fg-cash-total,.nn-stats';
   const inactiveSelector='button,input,select,textarea,a,summary,[role="button"],[role="img"],.counted-deck,.counted-pile,.studio-pet,.seat-portrait,[data-fg-drag],.castle-card,.rummy-tile,.fg-bill-tray,.word-rack-backs,.domino-count,.status-deck,.skipbo-pile,.skipbo-discards,.skipbo-stock-stack,.table-seat-card,.table-pile-back,.tile-deck,.skipbo-card,.uno-card';
   const positions=new Map(),floating=new Map();
-  let scope='',gesture=null,frame=0,blocked=null;
-  const desktop=()=>innerWidth>=1024&&matchMedia('(pointer:fine)').matches;
+  let scope='',gesture=null,frame=0,blocked=null,lastNumberTap=null;
+  // Number's status text is independently draggable at its compact/tablet
+  // breakpoints too. Other games retain the existing desktop-only gate.
+  const numberMode=()=>typeof gameState!=='undefined'&&['ninetynine','thirtyone'].includes(gameState?.mode)&&['ninetynine','thirtyone'].includes(screen.dataset.pieceType);
+  const desktop=()=>numberMode()||(innerWidth>=1024&&matchMedia('(pointer:fine)').matches);
   const alive=()=>!screen.hidden&&!screen.classList.contains('hidden')&&screen.getBoundingClientRect().width>0&&typeof gameState!=='undefined'&&!!gameState&&gameState.status==='playing';
   const style=document.createElement('style');
   style.textContent=`
@@ -21,6 +24,15 @@
     }
     #screen-game#screen-game .at-seats > [data-fg-status-current]{
       color:#fff33c!important;font-weight:700!important;text-shadow:0 1px 2px #000,0 0 3px #000!important;
+    }
+    #screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) [data-fg-status-handle]{
+      cursor:grab;user-select:none;touch-action:none
+    }
+    #screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) [data-fg-status-source]{
+      opacity:0!important;pointer-events:none!important
+    }
+    [data-fg-status-number] [data-fg-status-ghost]{
+      cursor:grab;user-select:none;touch-action:none
     }
     @media(min-width:1024px) and (pointer:fine) {
       #screen-game [data-fg-status-handle]{cursor:grab;user-select:none;touch-action:none}
@@ -155,7 +167,7 @@
     if(entry&&(!entry.parts.every((source,i)=>source===parts[i])))removeFloating(id),entry=null;
     if(!entry){
       const layer=document.createElement('div');
-      layer.setAttribute('data-fg-status-overlay',id);layer.setAttribute('aria-hidden','true');
+      layer.setAttribute('data-fg-status-overlay',id);layer.setAttribute('aria-hidden','true');if(numberMode())layer.setAttribute('data-fg-status-number','');
       layer.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:65;pointer-events:none;margin:0;padding:0;border:0;overflow:visible';
       for(const source of parts){
         const box=source.getBoundingClientRect();if(!box.width||!box.height)continue;
@@ -248,16 +260,48 @@
   }
   function refreshScope(){
     const next=alive()?[gameState.code,gameState.mode,gameState.family?.id].join('/'):'';
-    if(next!==scope){for(const id of [...floating.keys()])removeFloating(id);positions.clear();scope=next;gesture=null;}
+    if(next!==scope){for(const id of [...floating.keys()])removeFloating(id);positions.clear();scope=next;gesture=null;lastNumberTap=null;}
     return !!next;
+  }
+  // Number portals use physical viewport pixels. Preserve the user's
+  // requested position unless it would obscure a floating mascot or another
+  // independently moved status group; never move the mascot to make room.
+  function numberPortalPoint(x,y,r,b,id){
+    const pad=4,maxX=Math.max(b.left,b.right-r.width),maxY=Math.max(b.top,b.bottom-r.height);
+    const occupied=[];
+    for(const e of document.querySelectorAll('.fg-local-mascot')){
+      const q=e.getBoundingClientRect(),st=getComputedStyle(e);
+      if(q.width&&q.height&&st.visibility!=='hidden'&&st.display!=='none')occupied.push(q);
+    }
+    for(const [key,entry] of floating)if(key!==id){const q=groupRect([...entry.layer.children]);if(q)occupied.push(q);}
+    const fits=(a,c)=>occupied.every(q=>a+r.width<=q.left-pad||a>=q.right+pad||c+r.height<=q.top-pad||c>=q.bottom+pad);
+    x=clamp(x,b.left,maxX);y=clamp(y,b.top,maxY);
+    if(fits(x,y))return [x,y];
+    const xs=new Set([x,b.left,maxX]),ys=new Set([y,b.top,maxY]);
+    for(const q of occupied){
+      xs.add(clamp(q.left-pad-r.width,b.left,maxX));xs.add(clamp(q.right+pad,b.left,maxX));
+      ys.add(clamp(q.top-pad-r.height,b.top,maxY));ys.add(clamp(q.bottom+pad,b.top,maxY));
+    }
+    let best=null,score=Infinity;
+    for(const a of xs)for(const c of ys){const d=(a-x)**2+(c-y)**2;if(d<score&&fits(a,c)){best=[a,c];score=d;}}
+    return best;
   }
   function apply(node,point,b){
     clearPosition(node);
     const parts=movingParts(node),r=groupRect(parts);
     if(!r)return;
-    const x=b.left+point.x*Math.max(0,b.right-b.left-r.width);
-    const y=b.top+point.y*Math.max(0,b.bottom-b.top-r.height);
-    if(portalParts(node)){placeFloating(node,parts,r,x,y);return;}
+    let x=b.left+point.x*Math.max(0,b.right-b.left-r.width);
+    let y=b.top+point.y*Math.max(0,b.bottom-b.top-r.height);
+    if(portalParts(node)){
+      if(numberMode()){
+        const safe=numberPortalPoint(x,y,r,b,key(node));
+        // Do not conceal the real label if an exceptionally crowded viewport
+        // offers no safe physical placement.
+        if(!safe){removeFloating(key(node));positions.delete(key(node));return;}
+        [x,y]=safe;
+      }
+      placeFloating(node,parts,r,x,y);return;
+    }
     for(const part of parts){
       const box=part.getBoundingClientRect();
       if(!box.width||!box.height)continue;
@@ -328,24 +372,36 @@
     const resize=new ResizeObserver(schedule);
     for(const node of [screen,document.getElementById('table-seats'),document.getElementById('rack-area'),document.getElementById('tabletop-area')])if(node)resize.observe(node);
   }
+  // Chromium can adjust a coarse touch event's DOM target to a nearby
+  // focusable mascot. Number status text is draggable at the exact physical
+  // point, not at the browser's adjusted target. Never tunnel through a
+  // mascot/card/action that actually covers that point.
+  function numberPointerTarget(e){
+    if(numberMode()&&e.pointerType==='touch'&&typeof document.elementFromPoint==='function')
+      return document.elementFromPoint(e.clientX,e.clientY)||e.target;
+    return e.target;
+  }
   document.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||!desktop()||!refreshScope()||e.target.closest(inactiveSelector))return;
-    const ghost=e.target.closest('[data-fg-status-ghost]');
+    if(!e.isPrimary||e.button!==0||!desktop()||!refreshScope())return;
+    const target=numberPointerTarget(e);
+    if(!target?.closest||target.closest(inactiveSelector))return;
+    const ghost=target.closest('[data-fg-status-ghost]');
     const overlay=ghost?.closest('[data-fg-status-overlay]');
-    const text=e.target.closest('[data-fg-status-handle]');
+    const text=target.closest('[data-fg-status-handle]');
     if(!text&&!overlay)return;
     const node=seats().find(n=>overlay?key(n)===overlay.getAttribute('data-fg-status-overlay'):n.contains(text));
     if(!node)return;
     const r=overlay?groupRect([...overlay.children]):groupRect(movingParts(node));if(!r)return;
     gesture={id:e.pointerId,key:key(node),scope,x:e.clientX,y:e.clientY,offsetX:e.clientX-r.left,offsetY:e.clientY-r.top,moved:false,original:positions.get(key(node))};
-    // No competing table-group drag should start from the name text.
+    // No competing table-group or adjusted mascot drag should begin.
+    if(numberMode()&&e.pointerType==='touch')e.preventDefault();
     e.stopPropagation();
   },true);
   document.addEventListener('pointermove',e=>{
     const g=gesture;if(!g||g.id!==e.pointerId||g.scope!==scope||!alive())return;
     if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;
     const node=seats().find(n=>key(n)===g.key);if(!node)return;
-    g.moved=true;e.preventDefault();
+    g.moved=true;e.preventDefault();if(numberMode()&&e.pointerType==='touch')e.stopPropagation();
     const r=groupRect(movingParts(node)),b=bounds();if(!r)return;
     const maxX=Math.max(0,b.right-b.left-r.width),maxY=Math.max(0,b.bottom-b.top-r.height);
     const x=clamp(e.clientX-g.offsetX-b.left,0,maxX),y=clamp(e.clientY-g.offsetY-b.top,0,maxY);
@@ -354,7 +410,13 @@
   },{capture:true,passive:false});
   document.addEventListener('pointerup',e=>{
     const g=gesture;if(!g||g.id!==e.pointerId)return;
-    if(g.moved){e.preventDefault();blocked={x:e.clientX,y:e.clientY,until:performance.now()+400};}
+    if(g.moved){e.preventDefault();blocked={x:e.clientX,y:e.clientY,until:performance.now()+400};lastNumberTap=null;}
+    else if(numberMode()&&e.pointerType==='touch'&&positions.has(g.key)){
+      const now=performance.now(),prior=lastNumberTap;
+      if(prior&&prior.key===g.key&&now-prior.at<=400&&Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=24){
+        positions.delete(g.key);lastNumberTap=null;e.preventDefault();schedule();
+      }else lastNumberTap={key:g.key,at:now,x:e.clientX,y:e.clientY};
+    }
     gesture=null;
   },true);
   function cancel(){
