@@ -89,3 +89,40 @@
 #screen-game#screen-game[data-fg-queens-compact] .special-seat-status[data-fg-queens-long-name]>small{
  grid-row:2;grid-column:2;white-space:nowrap;text-align:center!important;
 }
+
+/* V4: the actual stable dock groups existing trade actions into a wrapper.
+   Keep both full-size controls in the same 48px dock row. The dense-choice
+   sheet still owns its existing controls, and the empty wrapper stays hidden. */
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact] [data-fg-queens-hand] [data-fg-queens-controls]:not([data-fg-queens-controls-empty]),
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact] [data-fg-queens-hand] [data-fg-queens-controls] .castle-row{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;align-content:center!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;
+ gap:1px!important;padding:0!important;margin:0!important;
+}
+/* The live status hotfix owns the primary heading text and its prompt child.
+   Keep both original nodes and both cues visible in the second 14px row.
+   No new duplicate labels, no movement out of the original heading. */
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact] [data-fg-queens-hand]>h3[data-fg-queens-heading]:has(>.action-prompt){
+ display:flex!important;flex-direction:row!important;justify-content:center!important;
+ align-items:center!important;gap:12px!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact] [data-fg-queens-hand]>h3[data-fg-queens-heading]>.action-prompt{
+ display:block!important;flex:none!important;margin:0!important;padding:0!important;
+ font-size:11px!important;line-height:1.2!important;text-align:center!important;
+}
+/* The actual two-default-mascot roster has free horizontal space. Allocate
+   it to the intact badges outside the two equal original 110x36 statuses.
+   Paid/multiple and three-to-five-seat layouts are deliberately not changed. */
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]) .special-seats:has(>.special-seat:nth-child(2):last-child):has(>.special-seat>.studio-pet[data-team="poke-smiley"]):not(:has(>.special-seat>.studio-pet:not([data-team="poke-smiley"]))){
+ grid-template-columns:repeat(2,160px)!important;justify-items:center!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]) .special-seats:has(>.special-seat:nth-child(2):last-child):not(:has(>.special-seat>.studio-pet:not([data-team="poke-smiley"])))>.special-seat[data-fg-queen-seat]:has(>.studio-pet[data-team="poke-smiley"]){
+ position:relative!important;overflow:visible!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]) .special-seats:has(>.special-seat:nth-child(2):last-child):not(:has(>.special-seat>.studio-pet:not([data-team="poke-smiley"])))>.special-seat[data-fg-queen-seat]>.studio-pet[data-team="poke-smiley"]{
+ position:absolute!important;top:0!important;bottom:auto!important;left:calc(100% + 4px)!important;right:auto!important;transform:none!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]) .special-seats:has(>.special-seat:nth-child(2):last-child):not(:has(>.special-seat>.studio-pet:not([data-team="poke-smiley"])))>.special-seat[data-fg-queen-local]>.studio-pet[data-team="poke-smiley"]{
+ left:auto!important;right:calc(100% + 4px)!important;
+}
