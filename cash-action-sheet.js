@@ -1,15 +1,18 @@
 /* Compact estate multi-choice action sheet. All original rule buttons and
    handlers are retained; pages navigate them without vertical gameplay scroll.
-   No change for single-action, paid mascot or roomy layouts. */
+   No change for single-action, nonlocal or multiple paid mascots, or roomy layouts. One local paid Penguin uses the identical grouped original buttons. */
 (()=>{
   const media=matchMedia('(max-width:359px) and (orientation:portrait), (max-width:700px) and (max-height:350px) and (orientation:landscape)');
   const grouped=new Map();
+  const crowdedWide=matchMedia('(min-width:651px) and (max-width:1100px) and (min-height:551px)');
   function scope(row,alreadyGrouped=false){
     const root=document.querySelector('#screen-game');
     const table=root?.querySelector('.fg-board-table');
-    if(!media.matches||!root||!table||!['life','monopoly'].includes(root.dataset.pieceType)||root.hasAttribute('data-wide-mascots'))return false;
+    if(!root||!table||!['life','monopoly'].includes(root.dataset.pieceType)||root.hasAttribute('data-wide-mascots'))return false;
+    const wideDense=crowdedWide.matches&&root.dataset.pieceType==='monopoly'&&Number(table.dataset.seatCount)>=7&&((grouped.get(row)?.buttons.length||row.children.length)>4);
+    if(!media.matches&&!wideDense)return false;
     const count=Number(table.dataset.seatCount),min=innerWidth<=359&&innerHeight>=innerWidth?5:7;
-    return count>=min&&count<=8&&!table.querySelector('.studio-pet:not([data-local-pet][data-team="poke-smiley"])')&&(alreadyGrouped||row.children.length>1);
+    return count>=min&&count<=8&&!table.querySelector('.studio-pet:not([data-local-pet][data-team="poke-smiley"],[data-local-pet][data-team="penguin"][data-count="1"])')&&(alreadyGrouped||row.children.length>1);
   }
   function create(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
   function ungroup(row){
