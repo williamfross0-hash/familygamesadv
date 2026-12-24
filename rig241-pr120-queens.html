@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rig241 PR120 Queens duplicate drag public-renderer model</title>
+<style>
+/* Shell models measured Rig225/226 compact app/layout/card scales and header/dock rectangles. Not encrypted fitter or actual app. */
+*{box-sizing:border-box}body{margin:0;color:#fff3d8;background:#123e31;font:16px/1.5 system-ui}
+#screen-game{box-sizing:border-box;zoom:1;width:100vw;height:100vh;display:flex;flex-direction:column;--layout-zoom:.934375;--piece-width:2.75rem;--piece-height:3.8rem;--table-card-scale:1.320;position:relative}
+#screen-game>header{flex:none;padding:.5rem 1rem;height:var(--qa-header);min-height:0}
+#tabletop-area{flex:1;min-height:0;padding:.5rem;overflow:auto}
+#card-hand-dock{padding:.5rem;flex:none}
+#turn-status-text{display:none}
+.castle-panel{padding:.55rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+#castle-table>.castle-panel,.stable-card-panel{zoom:var(--layout-zoom)}
+.castle-panel>h3{margin:0;font-size:1.15rem}
+.castle-row{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.castle-action{background:#efc878;color:#1c241e;border:1px solid #9c804c;border-radius:.35rem;font:inherit;font-weight:600;padding:.35rem .55rem;cursor:pointer}
+.special-seat-status>strong,.special-seat-status>small{display:block}
+.hidden-help{display:none}
+</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css">
+<link rel="stylesheet" href="specialty-cards.css">
+<link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+</head><body><main id="screen-game" data-piece-type="sleepingqueens"><header>Sleeping Queens · Native isolated fixture</header><div id="turn-status-text"></div><div id="tabletop-area"><div id="castle-table"></div></div><div id="card-hand-dock"></div></main>
+<div class="hidden-help"><div id="help-panel-sushigo"></div><div id="help-panel-sleepingqueens"></div><div id="game-round-num"></div></div>
+<script>
+const $=id=>document.getElementById(id), tableGames=new Map(),registerTable=(id,rules)=>tableGames.set(id,rules);
+const meId='human',myPlayerId=meId,isHost=true,isHostDisconnected=false;
+if(!((innerWidth===651&&innerHeight===700)||(innerWidth===1024&&innerHeight===768)))throw Error("QA fixture two modeled two-seat viewports only");
+const app=$('screen-game'),cfg=innerWidth===651?{app:1,layout:.6859375,card:1.722,header:116.234375,dock:217}:{app:1,layout:1,card:1,header:116,dock:217};
+for(const [prop,val] of Object.entries({zoom:cfg.app,width:'calc(100vw / '+cfg.app+')',height:'calc(100vh / '+cfg.app+')','--layout-zoom':cfg.layout,'--table-card-scale':cfg.card,'--qa-header':cfg.header+'px','--fg-dock-height':cfg.dock+'px'}))app.style.setProperty(prop,val,'important');
+const players=[{id:meId,name:'Local player',connected:true,isBot:false,rack:[8,1,7,8,3].map((number,i)=>({number,id:10+i}))},{id:'bot',name:'Opponent',connected:true,isBot:true,rack:[{id:41,kind:1},{id:42,number:1},{id:43,number:2},{id:44,number:3},{id:45,number:4}]}];
+const g={id:'native-test',turn:0,actor:0,public:{asleep:[false,...Array(11).fill(true)],won:[[0],[]]},beds:[null,...Array.from({length:11},(_,i)=>i+1)],phase:'Play a card or trade',trade:false,attack:null,discard:[],stock:[...Array.from({length:30},(_,i)=>({id:1000+i,number:i%10+1})),{id:1032,number:9},{id:1031,kind:2},{id:1030,number:6}]};
+let gameState={mode:'sleepingqueens',status:'playing',players,turnIndex:0,roundNumber:1,code:'native-test',family:g};
+function cardElement(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;if(tag==='button')el.type='button';parent.append(el);return el}
+function cardPanel(root,title){const hand=root.childElementCount>0,panel=cardElement(hand?$('card-hand-dock'):root,'div','','castle-panel'+(hand?' stable-card-panel':''));cardElement(panel,'h3',title,'');return panel}
+function appendBotTakeover(){}
+function fgRemove(rack,cards){for(const c of cards){const idx=rack.indexOf(c);if(idx>=0)rack.splice(idx,1)}}
+function tableNext(s){gameState.turnIndex=(s+1)%players.length}
+function shuffleDeck(){} function fgFinish(){throw Error('unexpected finish')} function scheduleBotIfNeeded(){}
+let actionLog=[], moveEntries=[], fgBot=()=>{}, mountNodes=[];
+function fgMoves(s) {const out=[];tableGames.get(gameState.mode).moves(g,s,players[s].rack,(label,run,weight,card,target)=>out.push({label,run,weight,card:card?.id,target}));return out}
+let applyFamilyAction=(pid,a)=>{const s=players.findIndex(p=>p.id===pid);const moves=fgMoves(s);if(gameState.turnIndex!==s||a.round!==g.id||a.turn!==g.turn||a.type!=='familyMove'||!moves[a.choice])throw Error('invalid modeled familyMove');moves[a.choice].run();g.turn++;broadcastState()};
+function sendAction(a){actionLog.push({kind:'human',...a});applyFamilyAction(meId,a)}
+function broadcastState(){render()}
+function render(){
+ const rules=tableGames.get(gameState.mode),root=$('castle-table'),dock=$('card-hand-dock');root.replaceChildren();dock.replaceChildren();moveEntries=[];
+ if(gameState.turnIndex===0)moveEntries=fgMoves(0);
+ rules.render(root,players[0],{id:g.id,turn:g.turn,phase:g.phase,note:g.note,table:g.public,choices:moveEntries});
+ const panel=dock.firstElementChild,actions=panel.lastElementChild;
+ const wrapper=cardElement(panel,'div','','dock-controls');wrapper.append(actions);
+ mountNodes=[...dock.querySelectorAll('.special-rack>.special-face')];
+}
+function botAction(label){if(gameState.turnIndex!==1)throw Error('not bot turn');const m=fgMoves(1),choice=m.findIndex(a=>a.label===label);if(choice<0)throw Error('unknown modeled opponent action '+label);const a={type:'familyMove',round:g.id,turn:g.turn,choice};actionLog.push({kind:'modeled-opponent',label,...a});applyFamilyAction('bot',a)}
+function sample(){const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}, q=s=>document.querySelector(s);
+ const nodes=[...document.querySelectorAll('#card-hand-dock .special-rack>.special-face')],bar=q('.fg-hand-sorts button');
+ const card=nodes.map((e,i)=>{const b=rect(e),probe=[[.2,.2],[.5,.5],[.8,.8]].map(([x,y])=>{const hit=document.elementFromPoint(b[0]+b[2]*x,b[1]+b[3]*y);return {contained:e.contains(hit),tag:hit?.tagName,cls:hit?.className,aria:hit?.getAttribute('aria-label')}});return {id:players[0].rack[i].id,label:e.querySelector('.special-label').textContent,tag:e.tagName,order:e.style.order,break:e.classList.contains('fg-sort-break'),selected:e.getAttribute('aria-pressed')==='true',free:e.hasAttribute('data-fg-free-card'),sameNode:e===mountNodes[i],rect:b,probe}});
+ return {rendered:card, visual:[...card].sort((a,b)=>a.rect[1]-b.rect[1]||a.rect[0]-b.rect[0]).map(c=>c.id),state:{phase:g.phase,attack:g.attack,trade:g.trade,turn:gameState.turnIndex,actor:g.actor,token:g.turn,rack:players[0].rack.map(c=>({...c})),discard:g.discard.map(c=>({...c})),won:g.public.won,actions:[...actionLog]},sort:{pressed:bar?.getAttribute('aria-pressed')||null,rect:bar?rect(bar):null},dock:{rect:rect($('card-hand-dock')),scroll:[$('card-hand-dock').scrollWidth,$('card-hand-dock').scrollHeight],client:[$('card-hand-dock').clientWidth,$('card-hand-dock').clientHeight]},root:rect(app),gesture:{ghost:document.querySelectorAll('.fg-drag-ghost').length,ghostCards:document.querySelectorAll('.fg-drag-ghost>.special-face').length,dropReady:document.querySelectorAll('.fg-drop-ready').length}};
+}
+</script>
+<script src="game-drag.js"></script><script src="specialty-cards.js"></script><script src="hand-sort.js"></script><script src="status-drag.js"></script>
+<script>render();window.qa={sample,botAction,render}</script></body></html>
