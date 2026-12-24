@@ -1,7 +1,7 @@
-name: Rig237 Queens measured fit correction independent QA HOLD
+name: Rig240 Queens V6b sparse owned note native QA HOLD
 on:
   push:
-    branches: [rig237-queens-fit-v3-qa-hold]
+    branches: [rig240-queens-fit-v6b-qa-hold]
 permissions:
   contents: read
 jobs:
@@ -34,10 +34,14 @@ jobs:
           test "$(git hash-object active-turn.css)" = 90560b77a04c85ad433d697f3038b24cd757dc7b
           test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
           test "$(git hash-object sleeping-queens-compact.js)" = 78e090efbebedaba3a5fe02da7ecdcc8c21d22aa
-          test "$(git hash-object sleeping-queens-compact.css)" = 8863964d2b0bd7f3863fd492628e8b84cc1cf85d
+          test "$(git hash-object sleeping-queens-compact.css)" = a98fae7a47d13524965e357f7329f30132d9b4b0
           test "$(git hash-object rig234-queens-adapter.html)" = d7ccde22640748e21e67de9b78ea74f7e2c28649
           test "$(git hash-object qa/rig234-queens-native.cjs)" = 8ee766e4c70b6969c1e3cc3c53980f78dfc7e802
           test "$(git hash-object qa/rig237-queens-fit.cjs)" = 7a0bcfb5e62d3a282bb013da2c83e6907ed72ef3
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
+          test "$(git hash-object rig240-queens-actual-model.html)" = fce7925b2488437ea1d72d10857d0c094ba3df27
+          test "$(git hash-object qa/rig240-queens-fit.cjs)" = 787e9e9b9ef90c823fbb5104300cf5af50ee3be4
       - name: Verify exact loader delta, ordering, and cache refresh
         run: node qa/rig236-queens-loader.cjs
       - name: Install Chromium native runtime
@@ -51,13 +55,15 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig234-queens-adapter.html -o /dev/null && break; sleep 1; done
           fit=0; xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig237-queens-fit.cjs || fit=$?
           legacy=0; xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig234-queens-native.cjs || legacy=$?
-          test "$fit" = 0 && test "$legacy" = 0
+          v4=0; xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig240-queens-fit.cjs || v4=$?
+          test "$fit" = 0 && test "$legacy" = 0 && test "$v4" = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig237-Queens-V3-QA-Native-HOLD
+          name: Rig240-Queens-V6b-Native-HOLD
           path: |
             rig235-queens-adapter-native/
             rig237-queens-fit-native/
+            rig240-queens-fit-v6b-native/
           retention-days: 14
           if-no-files-found: warn
