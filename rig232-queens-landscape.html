@@ -1,0 +1,260 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rig232 Queens landscape public renderer diagnostic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff3d8;background:#123e31;font:16px/1.5 system-ui}
+#screen-game{width:100vw;height:100dvh;display:flex;flex-direction:column;position:relative;--table-card-scale:1;--layout-zoom:1}
+#screen-game>header{flex:none;height:var(--qa-header);padding:8px;display:flex;align-items:center;justify-content:center}
+#tabletop-area{flex:1;min-height:0;padding:4px;overflow:auto}
+#card-hand-dock{padding:4px;flex:none}
+#turn-status-text,.hidden-help{display:none}
+.castle-panel{padding:4px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.castle-panel>h3{margin:0;font-size:var(--qa-heading);line-height:1.2}
+.castle-row{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.castle-action{background:#efc878;color:#1c241e;border:1px solid #9c804c;border-radius:.35rem;font:inherit;font-weight:600;padding:.35rem .55rem;cursor:pointer}
+.special-seat-status>strong,.special-seat-status>small{display:block}
+</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css">
+<link rel="stylesheet" href="specialty-cards.css"><link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+<style>
+/* The public renderer is exact. Shell measurements and card geometry are
+ * replayed, not the encrypted app or its unknown repeated fitter calls.
+ * Font sizes are diagnostic choices common to both arms, not measured live. */
+#screen-game#screen-game .special-face{width:var(--qa-art-w);height:var(--qa-art-h);zoom:1}
+#screen-game#screen-game .sleeping-grid{grid-template-columns:repeat(4,var(--qa-art-w))}
+#screen-game#screen-game .sleeping-grid>.empty-bed{width:var(--qa-art-w);height:var(--qa-art-h)}
+#screen-game#screen-game .special-seat-status{font-size:var(--qa-text);line-height:1.2;min-width:0}
+#screen-game#screen-game .special-seat-status :is(strong,small){font-size:var(--qa-text);line-height:1.2;overflow-wrap:anywhere}
+#screen-game#screen-game :is(.special-label,.special-hint){font-size:var(--qa-card-font)}
+#screen-game#screen-game :is(.castle-action,.fg-hand-sorts button,.special-note){font-size:var(--qa-text);line-height:1.2}
+#screen-game#screen-game .special-picture{font-size:var(--qa-picture)}
+/* Scoped QA candidate. Keep actual renderer card node + callbacks as outer
+ * box, center original unscaled art in an independent touch footprint. */
+#screen-game#screen-game[data-qa-arm="candidate"] .special-face.qa-hit{
+ width:max(44px,var(--qa-art-w));height:max(44px,var(--qa-art-h));zoom:1;
+ padding:0;border:0;border-radius:0;background:none;color:inherit;overflow:visible;
+ display:inline-grid;place-items:center;justify-content:center;align-content:center
+}
+#screen-game#screen-game[data-qa-arm="candidate"] .qa-hit>.qa-art{
+ width:var(--qa-art-w);height:var(--qa-art-h);zoom:1;display:inline-flex;
+ pointer-events:none
+}
+#screen-game#screen-game[data-qa-arm="candidate"] .qa-hit>.qa-art[data-active]{border:2px solid #e6ad28}
+#screen-game#screen-game[data-qa-arm="candidate"] .qa-hit>.qa-art[data-back]{border-color:#c9a759}
+#screen-game#screen-game[data-qa-arm="candidate"] #tabletop-area{padding:1px!important}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel {padding:0!important;gap:2px!important;display:grid;grid-template-rows:auto auto auto minmax(0,auto);align-content:start}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel>h3{margin:0!important;text-align:center}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px!important;align-items:stretch}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seats>.special-seat{
+ width:100%;min-width:0;padding:0!important;background:none!important;border:0!important;border-radius:0;
+ display:grid;grid-template-rows:var(--qa-status-height) var(--qa-collection-height);gap:0!important;
+ align-content:center;justify-content:center;justify-items:stretch;min-height:0
+}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seat[data-back-owner="human"]{order:999}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seat-status{
+ display:flex;flex-direction:column;justify-content:center;padding-block:2px;align-items:stretch;text-align:center;
+ width:100%;min-width:0;min-height:0;overflow-wrap:anywhere
+}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seat-status :is(strong,small){padding-block:1px;text-align:center;min-width:0}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-collection{display:flex;gap:1px;align-content:start;align-items:center;justify-content:center;flex-wrap:wrap;min-height:0;width:100%}
+#screen-game#screen-game[data-qa-arm="candidate"] .sleeping-grid{
+ grid-template-columns:repeat(6,max(44px,var(--qa-art-w)));grid-auto-rows:max(44px,var(--qa-art-h));
+ gap:1px!important;margin:0 auto!important
+}
+#screen-game#screen-game[data-qa-arm="candidate"] .sleeping-grid>.empty-bed{justify-self:center;align-self:center}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-note{padding:0!important;margin:0!important;min-height:calc(var(--qa-text)*1.2)}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock{padding:1px!important}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,auto) auto;
+ padding:0!important;gap:2px!important;min-height:0!important;align-content:start
+}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>h3{grid-column:1;grid-row:1;min-height:0!important;margin:0!important;align-self:center}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .fg-hand-sorts{grid-column:2;grid-row:1;margin:0!important;align-self:center}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.special-rack{grid-column:1/-1;grid-row:2;margin:0!important;gap:2px!important;min-width:0!important}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls{grid-column:1/-1;grid-row:3;margin:0!important}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action){grid-template-columns:minmax(0,1fr) auto auto}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>button.castle-action{grid-column:3;grid-row:1}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .castle-action,
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .fg-hand-sorts button{min-width:44px!important;min-height:44px!important}
+#screen-game#screen-game[data-qa-arm="candidate"] .qa-art[data-number]{padding-inline:0!important}
+#screen-game#screen-game[data-qa-arm="candidate"] .qa-art[data-number]>.special-hint{white-space:nowrap}
+@media(orientation:landscape) and (max-height:400px){
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seats{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #screen-game#screen-game[data-qa-arm="candidate"] .sleeping-grid{grid-template-columns:repeat(12,max(44px,var(--qa-art-w)))}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel{grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls{grid-column:3;grid-row:1}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action)>.dock-controls{grid-column:1/-1;grid-row:3}
+}
+
+/* Rig231 narrow topology only. No change to shell geometry, artwork dimensions,
+ * source, typeface or font size. Keep property overrides confined to QA arm. */
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock{scrollbar-gutter:auto}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seats>.special-seat{
+ grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start;
+}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seats>.special-seat[data-back-owner="human"]{order:-1}
+#screen-game#screen-game[data-qa-arm="candidate"] .special-seat-status :is(strong,small){padding-block:0}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel{
+ grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto auto;
+ grid-template-areas:"title note" "seats seats" "beds beds";gap:1px!important;
+ align-items:center
+}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel>h3{grid-area:title;text-align:left}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel>.special-note{grid-area:note;justify-self:end}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel>.special-seats{grid-area:seats;justify-content:center}
+#screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel>.sleeping-grid{grid-area:beds}
+#screen-game#screen-game[data-qa-arm="candidate"] .qa-art[data-number]>.special-hint{white-space:normal;overflow-wrap:anywhere}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls>.castle-row{
+ gap:2px!important;display:flex;flex-wrap:nowrap;justify-content:center
+}
+#screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel :is(.castle-action,.fg-hand-sorts>button){
+ padding-inline:3px!important;min-width:44px!important;white-space:normal!important;overflow-wrap:normal!important
+}
+@media(orientation:portrait) and (max-width:320px){
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seats{grid-template-columns:repeat(2,150px)}
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seat{grid-template-rows:28px 97px!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel{
+  grid-template-rows:44px 48px auto;grid-template-columns:minmax(0,1fr) 67px;
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action){grid-template-columns:minmax(0,1fr) 67px 76px}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>h3{margin:0!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .fg-hand-sorts{justify-self:center}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls>.castle-row>.castle-action{flex:1 1 0}
+}
+@media(orientation:landscape) and (max-height:400px){
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seats{grid-template-columns:repeat(5,108px)}
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seat{grid-template-rows:24px 89px!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-collection{align-content:start;align-items:start}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel{
+  grid-template-columns:1fr auto auto auto;grid-template-rows:44px 44px;align-items:center
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action){grid-template-columns:1fr auto auto auto}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>h3{grid-column:1;grid-row:2;margin:0!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.special-rack{grid-column:2/-1;grid-row:2}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{grid-column:1;grid-row:1}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>button.castle-action{grid-column:2;grid-row:1}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls,
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action)>.dock-controls{grid-column:3/-1;grid-row:1}
+}
+
+/* Rig232: one explicitly owner-indexed collection strip. The common header
+ * keeps its measured 112px reserve, untouched and deliberately unmodeled.
+ * This is a candidate topology diagnostic, not an actual encrypted fitter.
+ * All active card buttons stay the actual renderer nodes and retain handlers. */
+@media(orientation:landscape) and (max-height:400px){
+ #screen-game#screen-game[data-qa-arm="candidate"] #castle-table>.castle-panel{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:16px 30px 61px 48px!important;
+  grid-template-areas:"heading" "seats" "owned" "beds"!important;
+  gap:0!important;align-content:start!important
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-heading-row{
+  grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;height:16px
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-heading-row :is(h3,.special-note){
+  font-size:10px!important;line-height:1.2!important;margin:0!important;padding:0!important;white-space:normal!important;min-width:0
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-heading-row h3:first-child{font-weight:750}
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-heading-row h3:nth-child(2){text-align:center;color:#ffc960}
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-heading-row .special-note{text-align:right}
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seats{grid-template-columns:repeat(5,110px);gap:2px!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seats>.special-seat{
+  grid-template-rows:30px!important;height:30px!important
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .special-seat-status{padding:0!important;height:30px!important;gap:0!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-owned-strip{
+  grid-area:owned;display:flex;gap:2px;justify-content:center;align-items:flex-start;min-width:0;height:61px;
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-owned-group{
+  flex:none;display:grid;grid-template-rows:12px 48px;justify-items:center;align-items:center;min-width:0;
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-owned-group[hidden]{display:none!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-owner-label{font-size:10px;line-height:1.1;text-align:center;white-space:nowrap}
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-owned-group>.special-collection{width:auto;display:flex;flex-wrap:nowrap;gap:1px!important;align-items:center}
+ #screen-game#screen-game[data-qa-arm="candidate"] .sleeping-grid{
+  grid-template-columns:repeat(12,44px);
+  grid-auto-rows:48px!important;align-self:end
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] .qa-art[data-number]{padding-inline:0!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel,
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action){
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:center!important;gap:2px!important;padding:0!important;min-width:0!important
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.special-rack{
+  display:flex!important;flex:none!important;flex-wrap:nowrap!important;gap:1px!important;justify-content:center!important;
+  width:auto!important;max-width:none!important;margin:0!important
+ }
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.fg-hand-sorts{flex:none;display:flex;flex-wrap:nowrap;gap:0!important;margin:0!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.fg-hand-sorts>button{max-width:44px}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>button.castle-action{min-width:50px!important;max-width:54px;flex:none}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls{flex:0 1 auto;width:auto!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls>.castle-row{gap:1px!important}
+ #screen-game#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls>.castle-row>.castle-action{
+  flex:1 0 auto;min-width:44px!important;max-width:68px;font-size:10px!important;height:44px;padding-inline:1px!important
+ }
+}
+</style></head><body>
+<main id="screen-game" data-piece-type="sleepingqueens"><header>Sleeping Queens · modeled isolated shell</header><div id="turn-status-text"></div><div id="tabletop-area"><div id="castle-table"></div></div><div id="card-hand-dock"></div></main>
+<div class="hidden-help"><div id="help-panel-sushigo"></div><div id="help-panel-sleepingqueens"></div><div id="game-round-num"></div></div>
+<script>
+const $=id=>document.getElementById(id),tableGames=new Map(),registerTable=(id,rules)=>tableGames.set(id,rules);
+const p=new URLSearchParams(location.search),arm=p.get('arm')||'baseline',meId='human',myPlayerId=meId,isHost=true,isHostDisconnected=false;
+const cases={
+ '568x320':{count:5,header:112,dock:arm==='candidate'?50:109,art:arm==='candidate'?[35,48]:[18.953125,26.1875],humanArt:[18.953125,26.1875],font:arm==='candidate'?[10,8,16,11]:[8,6,11,11],status:30,collection:48},
+ '320x568':{count:2,header:148,dock:176,art:[35,48],humanArt:[35,48],font:[10,8,16,13],status:30,collection:98}
+};
+const cfg=cases[innerWidth+'x'+innerHeight];if(!cfg)throw Error('invalid QA viewport');const count=cfg.count;
+const app=$('screen-game');app.dataset.qaArm=arm;
+for(const [prop,val] of Object.entries({'--qa-header':cfg.header+'px','--fg-dock-height':cfg.dock+'px','--qa-art-w':cfg.art[0]+'px','--qa-art-h':cfg.art[1]+'px','--qa-text':cfg.font[0]+'px','--qa-card-font':cfg.font[1]+'px','--qa-picture':cfg.font[2]+'px','--qa-heading':cfg.font[3]+'px','--qa-status-height':cfg.status+'px','--qa-collection-height':cfg.collection+'px'}))app.style.setProperty(prop,val,'important');
+const names=count===5?['Rig196 Number','Grandma Cake','Cousin Leo','Holly Mistletoe','Pancake Player']:['Rig196 Number','Opponent one'];
+const players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:meId,name:names[i],connected:true,isBot:!!i,rack:[1,2,5,8,8].map((number,k)=>({number,id:100*i+k}))}));
+const g={id:'native-test',turn:0,actor:1,public:{asleep:Array(12).fill(true),won:players.map(()=>[])},beds:Array.from({length:12},(_,i)=>i),phase:'Play a card or trade',trade:false,attack:null,discard:[],stock:Array.from({length:30},(_,i)=>({id:1000+i,number:i%10+1}))};
+let gameState={mode:'sleepingqueens',status:'playing',players,turnIndex:1,roundNumber:1,code:'native-test',family:g};
+function cardElement(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;if(tag==='button')el.type='button';parent.append(el);return el}
+function cardPanel(root,title){const hand=root.childElementCount>0,panel=cardElement(hand?$('card-hand-dock'):root,'div','','castle-panel'+(hand?' stable-card-panel':''));cardElement(panel,'h3',title,'');return panel}
+function appendBotTakeover(){} function fgRemove(rack,cards){for(const c of cards){const idx=rack.indexOf(c);if(idx>=0)rack.splice(idx,1)}}
+function tableNext(s){gameState.turnIndex=(s+1)%players.length}
+function shuffleDeck(){}function fgFinish(){throw Error('unexpected finish')}function scheduleBotIfNeeded(){}let actionLog=[],moveEntries=[],fgBot=()=>{};
+let applyFamilyAction=(pid,a)=>{if(pid!==meId||gameState.turnIndex!==0||a.round!==g.id||a.turn!==g.turn||a.type!=='familyMove'||!moveEntries[a.choice])throw Error('invalid modeled familyMove');moveEntries[a.choice].run();g.turn++;broadcastState()};
+function sendAction(a){actionLog.push(a);applyFamilyAction(meId,a)}function broadcastState(){render()}
+function render(){
+ const rules=tableGames.get(gameState.mode),root=$('castle-table'),dock=$('card-hand-dock');root.replaceChildren();dock.replaceChildren();moveEntries=[];
+ if(gameState.turnIndex===0)rules.moves(g,0,players[0].rack,(label,run,weight,card,target)=>moveEntries.push({label,run,weight,card:card?.id,target}));
+ rules.render(root,players[0],{id:g.id,turn:g.turn,phase:g.phase,note:g.note,table:g.public,choices:moveEntries});
+ const panel=dock.firstElementChild,actions=panel.lastElementChild;
+ const wrapper=cardElement(panel,'div','','dock-controls');wrapper.append(actions);
+ // QA-only separable art/hit box. Keep actual button, aria-label, title, onclick and drag binding.
+ if(arm==='candidate')for(const el of [...app.querySelectorAll('.special-face')]){
+   const inner=document.createElement('span');inner.className=el.className+' qa-art';
+   if(el.tagName==='BUTTON')inner.dataset.active='';if(el.classList.contains('special-back'))inner.dataset.back='';
+   if(el.querySelector('.special-hint')?.textContent==='Number')inner.dataset.number='';
+   while(el.firstChild)inner.append(el.firstChild);el.append(inner);el.classList.add('qa-hit');
+ }
+ if(arm==='candidate'&&innerWidth===568){
+   const main=root.firstElementChild,seatRow=main.querySelector('.special-seats');
+   const heading=cardElement(main,'div','','qa-heading-row');
+   heading.append(main.querySelector(':scope > h3'),panel.querySelector(':scope > h3'));
+   const note=main.querySelector(':scope > .special-note');if(note)heading.append(note);
+   const owned=cardElement(main,'div','','qa-owned-strip');
+   for(const [i,seat] of [...seatRow.children].entries()){
+     const status=seat.querySelector('.special-seat-status'),who=status.querySelector('strong');
+     who.textContent=(i+1)+' · '+who.textContent;
+     const collection=seat.querySelector('.special-collection');
+     const group=cardElement(owned,'div','','qa-owned-group');
+     group.dataset.backOwner=seat.dataset.backOwner;group.setAttribute('aria-label',players[i].name+' collection');
+     if(collection.childElementCount){
+       cardElement(group,'span','Seat '+(i+1),'qa-owner-label');
+       group.append(collection);
+     }else{group.hidden=true;group.append(collection)}
+   }
+ }
+}
+</script>
+<script src="game-drag.js"></script><script src="specialty-cards.js"></script><script src="hand-sort.js"></script><script src="status-drag.js"></script>
+<script>
+render();window.qa={state:()=>({phase:g.phase,trade:g.trade,turn:gameState.turnIndex,rack:players[0].rack.map(x=>x.number??'power'+x.kind),discard:g.discard.map(x=>x.number??'power'+x.kind),actions:actionLog,asleep:[...g.public.asleep],won:g.public.won.map(x=>[...x])}),
+ human:()=>{g.public.asleep[0]=false;g.public.won[1]=[0];g.note='Opponent woke a queen.';gameState.turnIndex=0;g.actor=0;g.turn++;if(arm==='baseline'){app.style.setProperty('--qa-art-w',cfg.humanArt[0]+'px');app.style.setProperty('--qa-art-h',cfg.humanArt[1]+'px')}render()},
+ maxCrowded:()=>{g.public.won=[[5],[0,9,11],[1,6,10],[2,8],[3,7]];const taken=new Set(g.public.won.flat());g.public.asleep=g.beds.map(q=>!taken.has(q));g.note='Eleven queens awake.';players[0].rack=[{id:20,kind:3},{id:21,kind:0},{id:22,number:8},{id:23,number:8},{id:24,number:2}];gameState.turnIndex=0;g.actor=0;g.phase='Play a card or trade';g.trade=false;g.attack=null;g.turn++;render()},
+ denseTrade:()=>{players[0].rack=[1,1,2,2,4].map((number,k)=>({number,id:30+k}));gameState.turnIndex=0;g.actor=0;g.phase='Play a card or trade';g.trade=false;g.attack=null;g.turn++;render()},
+ crowded:()=>{g.public.won=count===5?[[],[0,9,11],[1,6,10],[2,8],[3]]:[[5,7,9,10],[0,6,8,11]];const taken=new Set(g.public.won.flat());g.public.asleep=g.beds.map(q=>!taken.has(q));g.note='Opponent collections are visible.';players[0].rack=[{id:10,kind:3},{id:11,kind:0},{id:12,number:8},{id:13,number:8},{id:14,number:2}];gameState.turnIndex=0;g.actor=0;g.phase='Play a card or trade';g.trade=false;g.attack=null;g.turn++;render()}
+};
+</script></body></html>
