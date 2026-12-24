@@ -203,3 +203,32 @@
     --fg-uno-compact-roster-scale:min(.85,var(--table-card-scale,1));
   }
 }
+
+/* Rig221 Sleeping Queens: desktop-only dock grouping experiment. The
+   tabletop status moves outside its old bounds, not inside the hand dock.
+   Preserve the dock's stable scrollbar gutter and don't change art scale. */
+@media (min-width:1280px) and (min-height:750px) {
+ #screen-game#screen-game[data-piece-type="sleepingqueens"] #card-hand-dock:has(.special-rack) {
+  overflow:auto!important;scrollbar-gutter:stable;
+ }
+ #screen-game[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel:has(>.special-rack) {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);
+  align-items:center;align-content:start;
+ }
+ #screen-game[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel:has(>.special-rack)>h3 {
+  grid-column:1;grid-row:1;
+ }
+ #screen-game[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel:has(>.special-rack)>.fg-hand-sorts {
+  grid-column:2;grid-row:1;margin:0!important;
+ }
+ #screen-game[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel:has(>.special-rack)>button.castle-action {
+  grid-column:3;grid-row:1;margin:0!important;
+ }
+ #screen-game[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel:has(>.special-rack)>:is(.dock-controls,.castle-row:not(.special-rack)) {
+  grid-column:4;grid-row:1;margin:0!important;min-width:0;
+ }
+ #screen-game[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel:has(>.special-rack)>.special-rack {
+  grid-column:1/-1;grid-row:2;
+ }
+}
