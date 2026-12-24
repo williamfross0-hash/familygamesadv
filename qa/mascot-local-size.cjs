@@ -4,7 +4,10 @@ const code=src.slice(src.indexOf('  function visibleScreen('),src.indexOf("  win
 let screen='screen-game',shop=false,hasBadge=false,pets=['poke-smiley'];let removed=0,layer,pieceType='card',badgeWidth=40;
 function el(id){return {id,dataset:{pieceType},hidden:false,classList:{contains:()=>id==='modal-shop'?!shop:id!==screen,add(){},remove(){}},getBoundingClientRect:()=>({width:100,height:100,left:0,top:0,bottom:100}),querySelector:()=>null}}
 const ctx={defaultPet:'poke-smiley',matchMedia:query=>{assert.equal(query,'(max-width:600px), (max-height:500px) and (max-width:1023px)');return {matches:ctx.innerWidth<=600||ctx.innerHeight<=500&&ctx.innerWidth<=1023}},gameState:{status:'playing'},$:el,dlg:{open:false},getComputedStyle:()=>({display:'block',visibility:'visible'}),document:{body:{append(e){layer=e}},querySelectorAll:()=>[]},localBadge:()=>hasBadge?{children:pets.map((pet,i)=>({dataset:{pet},classList:{add(){}},getBoundingClientRect:()=>({width:badgeWidth,height:badgeWidth,left:1130-i*badgeWidth,top:710})})),dataset:{motion:'wait'}}:null,localPortraits:new Map(),mascotPositions:{},displayedPets:x=>x,myPets:()=>pets,myPlayerId:'me',wallet:{},innerWidth:1200,innerHeight:800,node(){return {style:{},dataset:{},append(){},remove(){removed++},setAttribute(){},addEventListener(){},getBoundingClientRect:()=>({width:52,height:52})}},paintMascot(){},mascotName:()=> 'Smiley',bindMascotDrag(e,fn){e.move=fn},visitPose:(x,y)=>[x,y],localStorage:{setItem(){}}};
-vm.createContext(ctx);vm.runInContext("let floatingLayer;"+code,ctx);
+// The extracted runtime declares its normal render-epoch state above visibleScreen.
+const localState=src.match(/^  let floatingLayer(?:,compactMascotEpoch=0)?;$/m)?.[0];
+assert.ok(localState,'exact runtime floating state declaration');
+vm.createContext(ctx);vm.runInContext(localState+code,ctx);
 const sync=()=>vm.runInContext('syncLocalMascots()',ctx);
 sync();assert.equal(ctx.localPortraits.size,1);assert.equal(ctx.localPortraits.get('poke-smiley').style.width,'42px');const item=ctx.localPortraits.get('poke-smiley');item.move(720,400);sync();assert.deepEqual(item.style.transform,[720,400]);
 shop=true;sync();assert.equal(ctx.localPortraits.size,0);shop=false;sync();assert.deepEqual(ctx.localPortraits.get('poke-smiley').style.transform,[720,400]);
