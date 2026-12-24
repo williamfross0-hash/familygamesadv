@@ -1,0 +1,65 @@
+name: Rig217 Chicken V15 all 17 styles compact matrix native HOLD
+on:
+  push:
+    branches: [rig217-chicken-v15-pure-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {w: 320, h: 568, paid: true}
+          - {w: 568, h: 320, paid: false}
+    env:
+      RIG202_CF_WIDTH: ${{ matrix.w }}
+      RIG202_CF_HEIGHT: ${{ matrix.h }}
+      RIG202_CF_PAID: ${{ matrix.paid }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            rig199-chicken-shell.html
+            qa/rig202-chicken-allstyles-v13.cjs
+            chicken-foot-common-fit.css
+            chicken-foot-common-fit.js
+            chicken-foot-art-ready.css
+            chicken-foot-art-ready.js
+            table-games.css
+            table-games.js
+            tile-styles.css
+            tile-styles.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            shop-studio.css
+            play-design.css
+            tile-art
+            mascot-art
+            table-motion.js
+            board-left-layout.css
+            display-fit.css
+            table-transparency.css
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 >/tmp/rig194-cf.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig199-chicken-shell.html >/dev/null
+          xvfb-run -a node qa/rig202-chicken-allstyles-v13.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig217-chicken-v15-allstyles-${{ matrix.w }}-${{ matrix.h }}-${{ matrix.paid }}
+          path: |
+            rig202-chicken-allstyles-v13-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
