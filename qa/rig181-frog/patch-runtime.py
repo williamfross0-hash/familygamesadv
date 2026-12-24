@@ -50,3 +50,10 @@ s=u.read_text();s=once(s,'studio-collections.js?v=rig157-frog-statics','studio-c
 print(json.dumps({'generated_runtime':gitsha(p),'generated_catalogue':gitsha(c),'generated_loader':gitsha(u),'scope':'actual ordinary runtime generated only in isolated QA checkout, not remote main'}))
 
 
+# Exact preview guard follows selected native metadata, only QA fixture.
+if part=='whole':
+ preview=Path('frog-rig181-runtime-preview.html')
+ v=preview.read_text()
+ for split,whole in (("'29,1530'","'28,1530'"),("'30,1580'","'29,1580'"),("'29,2460'","'28,2460'"),("'30,2540'","'29,2540'")):
+  v=once(v,split,whole)
+ preview.write_text(v)
