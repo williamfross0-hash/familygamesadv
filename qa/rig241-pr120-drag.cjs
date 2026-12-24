@@ -20,7 +20,11 @@ const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b), ids=s=>s.state.rack.map(c
  await page.keyboard.press('Escape');await page.mouse.up();const escaped=await step('escaped',450);
  r.checks.escapeNoCommitAndClean=eq(ids(escaped),ids(selected))&&eq(escaped.state.actions,selected.state.actions)&&escaped.gesture.ghost===0&&escaped.gesture.dropReady===0;
  // Model legitimate render replacement during in-flight drag. Old DOM must not commit stale selected pair.
- if(!eq(picked(escaped),[10,13]))throw Error('Unexpected selected pair after escape');
+ r.checks.escapeRetainsSelectedPair=eq(picked(escaped),[10,13]);
+ // Preserve strict failure but restore pair with real pointer selection to exercise independent remaining checks.
+ for(const id of picked(escaped).filter(id=>![10,13].includes(id)))await cards.nth(ids(escaped).indexOf(id)).click();
+ for(const id of [10,13].filter(id=>!picked(escaped).includes(id)))await cards.nth(ids(escaped).indexOf(id)).click();
+ const restored=await step('escape-reselected');r.checks.reselectAfterEscape=eq(picked(restored),[10,13]);
  await startDrag();await step('stale-drag',0);await page.evaluate(()=>qa.render());await page.mouse.move(11,11);await page.mouse.up();const remount=await step('remount',450);
  r.checks.remountNoCommitAndClean=eq(ids(remount),ids(selected))&&eq(remount.state.actions,selected.state.actions)&&remount.gesture.ghost===0&&remount.gesture.dropReady===0&&picked(remount).length===0;
  r.checks.sortPersistOnRemount=eq(remount.visual,selected.visual)&&remount.sort.pressed===selected.sort.pressed;

@@ -1,7 +1,7 @@
 name: Rig241 PR120 duplicate drag native HOLD
 on:
   push:
-    branches: [rig241-pr120-drag-qa-hold]
+    branches: [rig241-pr120-drag-qa2-hold]
 permissions:
   contents: read
 jobs:
@@ -32,7 +32,7 @@ jobs:
           test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
           test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
           test "$(git hash-object rig241-pr120-queens.html)" = e0878a8681a197297ec3334d55e1b6d24dd89c69
-          test "$(git hash-object qa/rig241-pr120-drag.cjs)" = a02d1d570fbb351122633fe8a38ec960a1dc769f
+          test "$(git hash-object qa/rig241-pr120-drag.cjs)" = e11c141545ddf7582f5a83943f18f16ecb49b37b
       - name: Install Chromium native runtime
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig241-PR120-Duplicate-Drag-Native-HOLD
+          name: Rig241-PR120-Duplicate-Drag-QA2-Native-HOLD
           path: qa/rig241-pr120-drag-native/
           retention-days: 14
           if-no-files-found: warn
