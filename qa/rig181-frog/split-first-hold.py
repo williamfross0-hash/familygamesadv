@@ -1,5 +1,5 @@
 """Native WebP first hold split into two physically identical frames, no JS stepping.
-The first 20ms frame may encounter a Firefox startup scheduling issue; the
+The first 12ms frame may encounter a Firefox startup scheduling issue; the
 following identical native frame still preserves most authored first-pose dwell.
 Only animation container metadata and one original bitstream copy are changed.
 Fail closed on source shape, exact pixel mismatch, timing mismatch, or loop change.
@@ -9,6 +9,8 @@ from PIL import Image
 import io, json, hashlib, os
 partition=os.environ.get("RIG208_FIRST_PARTITION","split")
 assert partition in ("split","whole")
+first_ms=int(os.environ.get('RIG210_FIRST_MS','12'))
+assert first_ms in (12,20)
 def decode(b):
  im=Image.open(io.BytesIO(b)); data=[]
  for i in range(im.n_frames):
@@ -28,9 +30,9 @@ def patch(b,first):
    dur=int.from_bytes(body[12:15],'little');assert dur==first
    flags=body[15];assert flags in (2,3),(flags,body[:16])
    firstbody=bytearray(body)
-   firstbody[12:15]=(20).to_bytes(3,'little')
+   firstbody[12:15]=first_ms.to_bytes(3,'little')
    firstbody[15]=flags&~1 # don't dispose between identical native poses
-   body[12:15]=(dur-20).to_bytes(3,'little')
+   body[12:15]=(dur-first_ms).to_bytes(3,'little')
    def encode(d):return b'ANMF'+len(d).to_bytes(4,'little')+bytes(d)+(b'\0' if len(d)%2 else b'')
    chunks.extend([encode(firstbody),encode(body)])
   else:chunks.append(chunk)
@@ -54,7 +56,7 @@ for d in (Path('living-actions/native/frog-repairs-rig173'),Path('living-actions
   ns,nl,nf=decode(new)
   assert ns==size and loop==nl==0
   assert len(nf)==len(frames)+1 and nf[0][0]==nf[1][0]==frames[0][0]
-  assert nf[0][1]==20 and nf[0][1]+nf[1][1]==frames[0][1] and nf[2:]==frames[1:]
+  assert nf[0][1]==first_ms and nf[0][1]+nf[1][1]==frames[0][1] and nf[2:]==frames[1:]
   # Exact RGBA pixel identity for every original pose and total native loop time.
   assert sum(x[1] for x in nf)==sum(x[1] for x in frames)
   q.write_bytes(new)
