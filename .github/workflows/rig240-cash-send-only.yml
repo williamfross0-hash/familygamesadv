@@ -1,7 +1,7 @@
-name: Rig240 Cash V40 floating mascot empty-slot native HOLD
+name: Rig240 Cash V40 QA2 floating mascot empty-slot native HOLD
 on:
   push:
-    branches: [rig240-cash-v40-send-only-hold]
+    branches: [rig240-cash-v40-qa2-hold]
 permissions:
   contents: read
 jobs:
@@ -75,7 +75,7 @@ jobs:
           for (const [variant,file] of [['baseline','rig240-original-studio.js'],['candidate','shop-studio.js']]){
             const s=fs.readFileSync(file,'utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
             if(a<0||b<=a)throw Error('exact source slice missing');
-            fs.writeFileSync('rig240-'+variant+'-mascot-slice.js',s.slice(a,b));
+            fs.writeFileSync('rig240-'+variant+'-mascot-slice.js',s.slice(a,b+"  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots));".length));
             let html=fs.readFileSync('rig201v20-cash-paid-shell.html','utf8').replace('cash-status-compact.css?v=9',variant==='baseline'?'rig240-original-cash.css?v=38b':'cash-status-compact.css?v=40').replace('status-cash-wide-mascot-slice.js','rig240-'+variant+'-mascot-slice.js').replace('let gameState=','const activePoke=null, clearReactions=()=>{}, dismiss=()=>{}, sync=()=>{}, refreshPoke=()=>{}; let gameState=');
             fs.writeFileSync('rig240-'+variant+'.html',html);
           }
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rig240-Cash-V40-SendOnly-Native-HOLD
+          name: Rig240-Cash-V40-QA2-SendOnly-Native-HOLD
           path: rig240-cash-send-only-evidence/
           retention-days: 14
           if-no-files-found: warn

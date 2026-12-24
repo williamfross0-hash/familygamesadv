@@ -88,7 +88,7 @@ async function main(){
  if(row.grouped)throw Error('unexpected ordinary grouping');
  await tap(c.target,'#card-hand-dock>.stable-card-panel>.estate-actions>button');row.after=await capture('after');
  if(c.id==='400-8-paid-auction'){
-   await page.setViewportSize({width:401,height:c.h});await settle();row.resize=await page.evaluate(snap);
+   await page.setViewportSize({width:401,height:c.h});await settle();row.resize=await page.evaluate(snap);await page.screenshot({path:path.join(out,c.id+'-'+variant+'-resize401.png')});
  }
  }catch(e){row.errors.push(String(e.stack||e))}finally{await ctx.close();fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2))}
  }
