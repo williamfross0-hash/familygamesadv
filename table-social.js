@@ -8,10 +8,6 @@ function fitsMultiplayerTable(id,n){
 function socialOpponents(sender){
   return (gameState?.players||[]).filter(p=>p.id!==sender&&p.connected&&!p.isBot);
 }
-// The receiver's advertised device policy applies only to Peek recipients.
-function peekOpponents(sender){
-  return socialOpponents(sender).filter(p=>p.studio?.compactNoReceive!==true);
-}
 // Host-owned ballots use room snapshots. Reactions are transient room messages.
 (() => {
   const phrases=['Nice play!','So close!','👏 Applause','Good game!','I’m thrilled!','What a relief!','Oh no!','Plot twist!','I’m on the edge of my seat!','You got me laughing!','That made my day!','For You!!!','HUG'];
@@ -27,7 +23,7 @@ function peekOpponents(sender){
   recipients.setAttribute('aria-label','Peek recipient');menu.append(recipients);
   let roster='';
   function refreshReact(){
-    const people=gameState?.status==='playing'?peekOpponents(myPlayerId):[];
+    const people=gameState?.status==='playing'?socialOpponents(myPlayerId):[];
     const key=JSON.stringify(people.map(p=>[p.id,p.name]));
     if(key!==roster){
       const saved=recipients.value;
@@ -58,7 +54,7 @@ function peekOpponents(sender){
     menu.hidePopover();
     if(gameState?.status!=='playing'||isHostDisconnected)return;
     const to=recipients.value;
-    if(!peekOpponents(myPlayerId).some(p=>!to||p.id===to))return;
+    if(!socialOpponents(myPlayerId).some(p=>!to||p.id===to))return;
     if(isHost)relay(myPlayerId,i,to);
     else sendPeerMessage(hostConn,{type:'room_react',reaction:i,to});
   }));
@@ -75,7 +71,7 @@ function peekOpponents(sender){
     if(now-(last.get(id)??-Infinity)<900)return;
     const player=gameState.players.find(p=>p.id===id);
     if(!player?.connected||player.isBot||typeof to!=='string')return;
-    const audience=peekOpponents(id).filter(p=>!to||p.id===to);
+    const audience=socialOpponents(id).filter(p=>!to||p.id===to);
     if(!audience.length)return;
     const pet=window.mascotVisits.pick(player);
     last.set(id,now);
