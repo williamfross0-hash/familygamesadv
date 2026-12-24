@@ -1,5 +1,5 @@
 """Native WebP first hold split into two physically identical frames, no JS stepping.
-The first 12ms frame may encounter a Firefox startup scheduling issue; the
+The first 11/12ms frame may encounter a Firefox startup scheduling issue; the
 following identical native frame still preserves most authored first-pose dwell.
 Only animation container metadata and one original bitstream copy are changed.
 Fail closed on source shape, exact pixel mismatch, timing mismatch, or loop change.
@@ -10,7 +10,7 @@ import io, json, hashlib, os
 partition=os.environ.get("RIG208_FIRST_PARTITION","split")
 assert partition in ("split","whole")
 first_ms=int(os.environ.get('RIG210_FIRST_MS','12'))
-assert first_ms in (12,20)
+assert first_ms in (11,12,20)
 def decode(b):
  im=Image.open(io.BytesIO(b)); data=[]
  for i in range(im.n_frames):
