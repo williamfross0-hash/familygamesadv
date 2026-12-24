@@ -43,7 +43,7 @@ function harness(){
       const current=[...rafs];rafs.clear();for(const [,fn] of current)fn(now);
     }
   }
-  function start(kind,id,pet,still=false){c.params={kind,id,pet,still};return evalJS("startMascotVisit({name:'Sender',pet:params.pet,effect:(params.kind==='peek'?mascotPeeks:mascotPokes).get(params.id),anchor:()=>receiver,paint,still:params.still})");}
+  function start(kind,id,pet,still=false,senderSize=0){c.params={kind,id,pet,still,senderSize};return evalJS("startMascotVisit({name:'Sender',pet:params.pet,effect:(params.kind==='peek'?mascotPeeks:mascotPokes).get(params.id),anchor:()=>receiver,paint,senderSize:params.senderSize,still:params.still})");}
   return {receiver,evalJS,tick,start,doc};
 }
 const h=harness(),ids=h.evalJS("({pokes:mascotPokes.ids(),peeks:mascotPeeks.ids(),gaits:Object.keys(travelGaits)})");
@@ -73,3 +73,28 @@ for(const [kind,variants] of [['poke',ids.pokes],['peek',ids.peeks]])for(const i
   }
 }
 console.log('PASS '+checked+' deterministic sender size, receiver restoration, registry, reduced-motion and resize phase cases; 28 scale calibrations.');
+
+// Cross-size visits: every shared effect in both unequal directions keeps
+// the actual receiver clone unchanged and never reverts the visiting size.
+let cross=0;
+for(const [kind,variants] of [['poke',ids.pokes],['peek',ids.peeks]])for(const id of variants){
+  for(const [pet,sender,recv,expected,still] of [
+    ['penguin',84,42,84,false],['penguin',80,42,80,false],
+    ['poke-smiley',42,84,84,false],['penguin',84,42,84,true]
+  ]){
+    const h=harness(),{receiver,tick,evalJS}=h;
+    receiver.style.width=receiver.style.height=recv+'px';
+    const visit=h.start(kind,id,pet,still,sender),visitor=visit.layer.querySelector('.poke-visitor');
+    assert.equal(visitor.offsetWidth,expected);
+    tick(2400);assert.equal(visitor.offsetWidth,expected);assert.equal(receiver.offsetWidth,recv);
+    tick(2600);assert.equal(visitor.offsetWidth,expected);
+    if(kind==='poke'&&!still)assert.equal(visit.layer.querySelector('.poke-roller').offsetWidth,recv);
+    const action=evalJS(`(${kind==='poke'?'mascotPokes':'mascotPeeks'}).get(${JSON.stringify(id)}).actionMs`);
+    tick(action);assert.ok(visit.layer.classList.contains('fg-visit-hold'));assert.equal(visitor.offsetWidth,expected);
+    assert.equal(receiver.offsetWidth,recv);
+    assert.equal(receiver.classList.contains('fg-visit-hidden'),kind==='poke');
+    receiver.style.width=receiver.style.height='92px';tick(100);assert.equal(visitor.offsetWidth,92);
+    tick(2100);assert.equal(visit.layer.isConnected,false);assert.equal(receiver.classList.contains('fg-visit-hidden'),false);cross++;
+  }
+}
+console.log('PASS '+cross+' unequal sender/receiver effect, hold, live resize and cleanup cases.');

@@ -1,0 +1,62 @@
+name: Rig232 independent paid visit larger size native HOLD
+on:
+  push:
+    branches: [rig232-paid-visit-size-hold]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            mascot-pokes.js
+            shop-studio.js
+            shop-studio.css
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            mascot-art/motion/penguin.webp
+            mascot-art/gait/penguin.webp
+            qa/rig232-paid-visit/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and prepare isolated actual renderer
+        run: |
+          set -eux
+          test "$(git hash-object mascot-pokes.js)" = 329ae9b1c4c9549cdfb3d65e56623d859f857808
+          test "$(git hash-object shop-studio.js)" = f79871fc4b47f1ee71ba27623875eeb6dc160afc
+          test "$(git hash-object shop-studio.css)" = 29b91f8ac3a360f45f4856e10b9aa9cf0d785858
+          test "$(git hash-object poke-smiley.webp)" = fc437614e3c7851f25dbe4353c5cf5eb970314f5
+          test "$(git hash-object mascot-art/animals/penguin.webp)" = d0bbabfb8274374782cf6cd21dbb661406d67fc0
+          test "$(git hash-object mascot-art/motion/penguin.webp)" = 6145feaa08d95144493202543c3144973ac16978
+          test "$(git hash-object mascot-art/gait/penguin.webp)" = 2bc5914121515dec5eb3504f56009e494584002d
+          mkdir -p .rig232-native/mascot-art/{animals,motion,gait} .rig232-native/results
+          cp mascot-pokes.js shop-studio.css poke-smiley.webp qa/rig232-paid-visit/fixture.html .rig232-native/
+          cp mascot-art/animals/penguin.webp .rig232-native/mascot-art/animals/
+          cp mascot-art/motion/penguin.webp .rig232-native/mascot-art/motion/
+          cp mascot-art/gait/penguin.webp .rig232-native/mascot-art/gait/
+          git show 4c6b67ae5532a1c0bc95e7e2592828166160569d:mascot-pokes.js > .rig232-native/baseline.js
+          test "$(git hash-object .rig232-native/baseline.js)" = b223b1efa7183ff71a76d2e14267cefa1583d2b4
+          node - <<'NODE'
+          const fs=require('fs'),s=fs.readFileSync('shop-studio.js','utf8'),a=s.indexOf('  function paintMascot('),b=s.indexOf('\n  }',a)+4;
+          if(a<0||b<=a)throw Error('exact paint slice missing');
+          fs.writeFileSync('.rig232-native/paint.js',s.slice(a,b));
+          NODE
+      - name: Native Chromium motion and hold
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node qa/rig232-paid-visit/native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig232-paid-visit-native-HOLD
+          path: .rig232-native/results/
+          include-hidden-files: true
+          if-no-files-found: warn

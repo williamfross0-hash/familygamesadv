@@ -79,12 +79,13 @@
   function owned(item){return wallet[item.key]?.includes(item.id);}
   function myStudio(){
     const pets=myPets();
-    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,
+    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,mascotUnit:localMascotUnit(),
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
     const pets=withDefault(seatPets(s?.pets,s?.pet));
     return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,
+      ...((s?.mascotUnit===40||s?.mascotUnit===42)?{mascotUnit:s.mascotUnit}:{}),
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
   function sync(){
@@ -470,6 +471,13 @@
     if(visibleScreen($('screen-solitaire')))return $('screen-solitaire');
     return ['playing','round_end'].includes(gameState?.status)&&visibleScreen($('screen-game'))?$('screen-game'):null;
   }
+  // Shared stationary and outgoing reference. Only a canonical device unit is
+  // advertised, not arbitrary dimensions; a legacy peer falls back to desktop.
+  function localMascotUnit(){return matchMedia('(max-width:600px), (max-height:500px) and (max-width:1023px)').matches?40:42;}
+  function senderVisitSize(player,pet){
+    const unit=player?.studio?.mascotUnit===40?40:42;
+    return (pet===defaultPet?1:2)*unit;
+  }
   function syncLocalMascots(){
     const table=mascotTable();
     if(!table){
@@ -482,7 +490,7 @@
     const seated=badge?[...badge.children]:[],pets=displayedPets(myPets(),myPlayerId);
     // Match Classic's 42px original portrait at desktop size, independent of
     // renderer badge widths/zoom. Compact phones use the 40px original portrait.
-    const portraitSize=matchMedia('(max-width:600px), (max-height:500px) and (max-width:1023px)').matches?40:42;
+    const portraitSize=localMascotUnit();
     // The original-size free smiley stays half the size of paid local mascots.
     const sizeFactor=pets.length===1&&pets[0]===defaultPet?1:2;
     const size=Math.min(innerWidth,innerHeight,sizeFactor*portraitSize);
@@ -516,13 +524,14 @@
     }
   }
   window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots));
+  window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(gameState)sync();}));
   function localPortrait(pet){return localPortraits.get(pet)||[...localPortraits.values()][0]||localBadge()?.firstElementChild;}
   let reactions=[],reactionVisit=null,reactionRoom=null;
   function clearReactions(){reactions.length=0;reactionRoom=null;const old=reactionVisit;reactionVisit=null;old?.stop();}
   function nextReaction(){
     const item=reactions.shift();if(!item)return;
     const target=onePet(myPets());
-    reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
+    reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),senderSize:item.senderSize,anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
   }
   window.mascotVisits={
     clearReactions,
@@ -532,7 +541,7 @@
       if(document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
       if(reactionRoom!==gameState.code)clearReactions();reactionRoom=gameState.code;
       const pets=equippedPets(player),pet=pets.includes(selected)?selected:pets[0];if(!pet)return;
-      reactions.push({name:player.name,pet,phrase,still:!!player.studio?.still});
+      reactions.push({name:player.name,pet,phrase,senderSize:senderVisitSize(player,pet),still:!!player.studio?.still});
       if(!reactionVisit)nextReaction();
     }
   };
@@ -541,7 +550,7 @@
     activePoke?.stop();
     incomingPokeFocus={target:onePet(myPets()),sender:senderId,visitor:id,room:gameState.code,round:gameState.roundNumber};
     const selected=incomingPokeFocus.target;decorate();
-    activePoke=startMascotVisit({name,pet:id,effect:mascotPokes.get(effectId),anchor:()=>localPortrait(selected),paint:paintMascot,still:wallet.stillMascot,onDone(){activePoke=null;incomingPokeFocus=null;decorate();}});
+    activePoke=startMascotVisit({name,pet:id,effect:mascotPokes.get(effectId),senderSize:senderVisitSize(seat(senderId),id),anchor:()=>localPortrait(selected),paint:paintMascot,still:wallet.stillMascot,onDone(){activePoke=null;incomingPokeFocus=null;decorate();}});
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden){activePoke?.stop();clearOutgoingPoke();clearReactions();}});
   // Each device cheers for its own player. Table redraws never restart the clock.

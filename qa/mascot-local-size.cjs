@@ -34,3 +34,10 @@ screen='screen-solitaire';ctx.gameState=null;ctx.innerWidth=1920;ctx.innerHeight
 screen='screen-lantern';sync();assert.equal(ctx.localPortraits.size,0);
 screen='screen-game';ctx.gameState={status:'playing'};ctx.innerWidth=30;ctx.innerHeight=100;sizeFor('penguin',30);
 console.log('PASS Solitaire reference size, Lantern separate screen exclusion and tiny viewport cap');
+
+// Canonical advertised device unit and sender identity mapping; no raw arbitrary size accepted.
+const senderSize=(unit,pet)=>{ctx.remote={studio:{mascotUnit:unit}};ctx.pet=pet;return vm.runInContext('senderVisitSize(remote,pet)',ctx)};
+for(const [unit,free,paid] of [[40,40,80],[42,42,84],[undefined,42,84],[9999,42,84],['40',42,84]]) {
+ assert.equal(senderSize(unit,'poke-smiley'),free);assert.equal(senderSize(unit,'penguin'),paid);
+}
+console.log('PASS canonical sender size, paid/free and invalid/legacy unit fallback.');

@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="shop-studio.css"><style>body{margin:0;background:#12644d;color:#fff;font:18px system-ui}header{padding:18px;background:#074337}#label{position:fixed;left:20px;top:80px}.fg-local-mascots{pointer-events:none}</style></head><body><header>Family Games — isolated mascot-size comparison</header><div id="label"></div><div class="fg-local-mascots"><span class="seat-portrait fg-local-mascot" id="receiver"></span></div><script>
+const cartoonById=new Map(),animals=['penguin'],dolls={},defaultPet='poke-smiley';
+</script><script src="paint.js"></script><script>
+const url=new URL(location.href),baseline=url.searchParams.get('baseline')==='1';
+document.write('<script src="'+(baseline?'baseline.js':'mascot-pokes.js')+'"><\/script>');
+</script><script>
+window.setup=(receiverPet,receiverSize)=>{
+ const r=document.getElementById('receiver'); paintMascot(r,receiverPet);r.style.width=r.style.height=receiverSize+'px';
+ r.style.transform=visitPose(innerWidth*.25,innerHeight*.66);
+};
+window.go=(kind,pet,senderSize,receiverPet,receiverSize,still=false)=>{
+ setup(receiverPet,receiverSize);
+ document.getElementById('label').textContent=(baseline?'Original':'Corrected')+' · '+kind+' · '+pet+' '+senderSize+'px → '+receiverPet+' '+receiverSize+'px';
+ window.vis=startMascotVisit({name:'QA Sender',pet,senderSize,anchor:()=>document.getElementById('receiver'),effect:kind==='peek'?mascotPeeks.get('Nice play!'):mascotPokes.get('bump'),paint:paintMascot,still});
+};
+window.measure=()=>{
+ const v=document.querySelector('.poke-visitor'),r=document.getElementById('receiver'),t=document.querySelector('.poke-roller'),l=document.querySelector('.fg-mascot-visit');
+ const b=x=>x?{width:x.style.width,height:x.style.height,pet:x.dataset.pet,rect:x.getBoundingClientRect().toJSON(),natural:x.querySelector('img')?.naturalWidth||0}:null;
+ return {v:b(v),r:b(r),t:b(t),hold:l?.classList.contains('fg-visit-hold')||false,hidden:r.classList.contains('fg-visit-hidden'),scroll:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]};
+};
+</script></body></html>

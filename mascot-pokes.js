@@ -453,7 +453,7 @@ function stuntFrame(effect,b,dest,t,w,h,shot){
   return {vx,vy,va,vs,prop,tx,ty,ta,tsx,tsy,opacity,bubble};
 }
 // The anchor is a function so a redraw or drag during flight resolves to the current mascot.
-function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{}}){
+function startMascotVisit({name,pet,effect,anchor,paint,senderSize=0,still=false,onDone=()=>{}}){
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit';
   const visitor=visitElement(layer,'poke-visitor');paint(visitor,pet);
   const balloon=document.createElement('div');balloon.className='poke-balloon';balloon.hidden=true;balloon.setAttribute('role','status');balloon.textContent=effect.caption;
@@ -464,11 +464,24 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   const stop=()=>{if(stopped)return;stopped=true;timers.forEach(clearTimeout);cancelAnimationFrame(frame);hiddenTargets.forEach(el=>el.classList.remove('fg-visit-hidden'));layer.remove();onDone();};
   const bounds=()=>{const el=anchor?.(),r=el?.getBoundingClientRect();return r?.width?{el,x:r.left+r.width/2,y:r.top+r.height/2,size:r.width}:{el:null,x:innerWidth/2,y:innerHeight*.5,size:52};};
   const setVisitorSize=size=>{visitor.style.width=visitor.style.height=size+'px';};
-  const initial=bounds(),size=initial.size;setVisitorSize(size);
+  // Preserve the receiver's actual geometry for its clone and choreography.
+  // The visitor alone uses the larger physical reference on every phase.
+  const visitSize=b=>Math.min(innerWidth,innerHeight,Math.max(b.size,Number.isFinite(senderSize)&&senderSize>0?Math.min(84,senderSize):0));
+  const clampVisit=(x,y,sz)=>({x:Math.max(sz/2,Math.min(innerWidth-sz/2,x)),y:Math.max(sz/2,Math.min(innerHeight-sz/2,y))});
+  const initial=bounds(),size=visitSize(initial);setVisitorSize(size);
   const isPoke=effect.kind==='poke',physical=physicalPokes.has(effect.id);
   let lastX=initial.x,lastY=initial.y,side=initial.x<innerWidth/2?1:-1;
   const shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial,null,Math.random,cannonObstacles(layer,innerWidth,innerHeight)):null;
-  const location=b=>shot?cannonImpact(b,shot.direction):visitDestination(effect,b,innerWidth,innerHeight,side);
+  const location=b=>{
+    const dest=shot?cannonImpact(b,shot.direction):visitDestination(effect,b,innerWidth,innerHeight,side);
+    // A larger Peek needs enough separation from the still-visible target.
+    if(!isPoke&&visitSize(b)>b.size){
+      const sz=visitSize(b),gap=b.size*.1,offset=(b.size+sz)/2+gap;
+      const candidate=effect.above?clampVisit(b.x,b.y-offset,sz):clampVisit(b.x+side*offset,b.y,sz);
+      return {...dest,vx:candidate.x,vy:candidate.y};
+    }
+    return dest;
+  };
   const first=location(initial);
   const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
     {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
@@ -491,7 +504,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
     if(stopped)return;
     const t=Math.min(1,(now-start)/pokeImpactMs),launch=shot ? .13 : 0,travel=Math.max(0,(t-launch)/(1-launch)),p=flightProgress(travel),pointOnPath=flightPoint(path,p);
     const anchorNow=bounds(),follow=.24+.76*t**12;
-    setVisitorSize(anchorNow.size);lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
+    setVisitorSize(visitSize(anchorNow));lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
     const dest=location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
     if(shot){
       const point=ballisticPoint(shot.arc,distanceTime(shot.distance,travel)),track=travel*travel*travel;
@@ -505,7 +518,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
     }else{
       const x=pointOnPath.x+(dest.vx-end.x)*weight,y=pointOnPath.y+(dest.vy-end.y)*weight;
       visitor.style.transform=visitPose(x,y,effect.id==='bump'?rollDirection*360*rollTurns*p:locomotion?0:pose.angle);
-      if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;locomotion.step(walkingDistance,anchorNow.size,dx,dy);}
+      if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;locomotion.step(walkingDistance,visitSize(anchorNow),dx,dy);}
       if(beam){const intensity=phase(t,.73,1);positionUfoBeam(beam,x,y+size*.66,anchorNow.x,anchorNow.y+size*.5,size,intensity);}
     }
     if(body&&!locomotion)body.style.transform=shot||effect.id==='bump'?'':'rotate('+pose.lean+'deg)';
@@ -520,11 +533,12 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
     balloon.hidden=false;
     const holdFrame=()=>{if(stopped)return;const b=bounds(),dest=location(b);
       if(isPoke)hide(b.el);
-      const x=isPoke?b.x:dest.vx,y=isPoke?b.y:dest.vy;
-      setVisitorSize(b.size);visitor.style.transform=visitPose(x,y);
-      const bw=balloon.offsetWidth,bh=balloon.offsetHeight,up=y-b.size*.6-bh;
+      const sz=visitSize(b),point=sz>b.size?clampVisit(isPoke?b.x:dest.vx,isPoke?b.y:dest.vy,sz):{x:isPoke?b.x:dest.vx,y:isPoke?b.y:dest.vy};
+      const {x,y}=point;
+      setVisitorSize(sz);visitor.style.transform=visitPose(x,y);
+      const bw=balloon.offsetWidth,bh=balloon.offsetHeight,up=y-sz*.6-bh;
       balloon.style.left=Math.max(4,Math.min(innerWidth-bw-4,x-bw/2))+'px';
-      balloon.style.top=Math.max(4,Math.min(innerHeight-bh-4,up>=4?up:y+b.size*.6))+'px';
+      balloon.style.top=Math.max(4,Math.min(innerHeight-bh-4,up>=4?up:y+sz*.6))+'px';
       frame=requestAnimationFrame(holdFrame);
     };
     holdFrame();after(peekHoldMs,stop);
@@ -533,7 +547,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
   if(reduced)visitor.hidden=true;else frame=requestAnimationFrame(fly);
   after(pokeImpactMs,()=>{
     cancelAnimationFrame(frame);locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
-    const b=bounds(),{vx,vy}=location(b);setVisitorSize(b.size);visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
+    const b=bounds(),{vx,vy}=location(b);setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
       hide(b.el);
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
@@ -547,7 +561,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);hide(live.el);
           const q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
-          setVisitorSize(live.size);visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
+          setVisitorSize(visitSize(live));visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
           if(rig)rig.style.opacity=String(q.prop);
           if(beam)positionUfoBeam(beam,q.vx,q.vy+live.size*.66,q.tx,q.ty+live.size*.5,live.size,q.prop);
           if(target){target.style.width=target.style.height=live.size+'px';target.style.transform=visitPose(q.tx,q.ty,q.ta)+' scale('+q.tsx+','+q.tsy+')';target.style.opacity=String(q.opacity);}
@@ -562,12 +576,12 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
         const moveIntoSeat=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);hide(live.el);
           const q=flightProgress((t-.62)/.38);
           visitor.style.transform=visitPose(dest.vx+(live.x-dest.vx)*q,dest.vy+(live.y-dest.vy)*q);
-          setVisitorSize(live.size);
+          setVisitorSize(visitSize(live));
           if(t<1)frame=requestAnimationFrame(moveIntoSeat);
         };frame=requestAnimationFrame(moveIntoSeat);
       }else{
         const followPeek=()=>{if(stopped)return;const live=bounds(),dest=location(live);
-          setVisitorSize(live.size);visitor.style.transform=visitPose(dest.vx,dest.vy);
+          setVisitorSize(visitSize(live));visitor.style.transform=visitPose(dest.vx,dest.vy);
           frame=requestAnimationFrame(followPeek);
         };frame=requestAnimationFrame(followPeek);
       }
