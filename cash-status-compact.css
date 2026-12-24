@@ -954,3 +954,13 @@
   padding-bottom:calc(var(--fg-board-action-size) + 7px)!important;
  }
 }
+
+/* Rig238 V38: intrinsic compact crowded Monopoly status rows. Preserve physical artwork and font sizes. The original scrollbar remains as a safety fallback for content outside the measured cases; it must not activate in certified cases. */
+@media(min-width:360px) and (max-width:400px) and (min-height:560px) and (max-height:568px) and (orientation:portrait){
+#screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat:has(>.fg-cash-total){display:grid!important;grid-template:"name name" max-content "cash detail" max-content/minmax(0,max-content) minmax(0,max-content)!important;gap:0 2px!important;padding:1px!important;align-content:center!important;justify-content:center!important;overflow:auto!important;}
+#screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat>.fg-seat-name{grid-area:name!important;display:flex!important;flex-flow:row nowrap!important;justify-content:center!important;align-items:center!important;width:auto!important;max-width:100%!important;gap:2px!important;}
+#screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat>.fg-seat-name>strong{width:auto!important;min-width:0!important;max-width:100%!important;}
+#screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat>.fg-cash-total{grid-area:cash!important;}
+#screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat>.fg-seat-detail{grid-area:detail!important;}
+#screen-game#screen-game[data-piece-type="monopoly"] .fg-board-table:is([data-seat-count="7"],[data-seat-count="8"]) .fg-table-seat[data-local-seat]>.studio-pet{position:absolute!important;right:2px!important;top:2px!important;margin:0!important;}
+}
