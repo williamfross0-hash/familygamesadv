@@ -37,7 +37,7 @@ function total(s){return s.boxes.reduce((a,b)=>a+(b??0),0)+(s.boxes.slice(0,6).r
    };
    async function tap(locator,label,strict=true){
     await locator.waitFor({state:'visible'});await page.evaluate(()=>syncLocalMascots());const v=await locator.evaluate(e=>{const r=e.getBoundingClientRect(),p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {r:[r.x,r.y,r.width,r.height],hit:e===p||e.contains(p),disabled:e.disabled,inside:r.x>=0&&r.y>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5}});
-    v.pass=v.hit&&v.inside&&!v.disabled&&(!strict||v.r[2]>=43.99&&v.r[3]>=43.99);c.actions.push({label,...v});assert(v.pass,JSON.stringify({label,v}));
+    v.pass=v.hit&&v.inside&&!v.disabled&&(!strict||v.r[2]>=43.99&&v.r[3]>=43.99);c.actions.push({label,...v});if(!v.pass)await page.screenshot({path:out+'/'+c.id+'-fail-'+c.actions.length+'.png'});assert(v.pass,JSON.stringify({label,v}));
     await page.touchscreen.tap(v.r[0]+v.r[2]/2,v.r[1]+v.r[3]/2);await page.waitForTimeout(40);
    }
    async function scorePage(i){for(let tries=0;tries<16;tries++){const row=page.locator('.y-paper tbody tr').nth(i);if(await row.isVisible())return row;const next=page.locator('.y-pager button').nth(1);if(!await next.isVisible()||await next.isDisabled())break;await tap(next,'pager-next',false);}throw Error('score page unavailable '+i);}

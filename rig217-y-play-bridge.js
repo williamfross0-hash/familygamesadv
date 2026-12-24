@@ -9,7 +9,7 @@ fgFinish=(a,totals,highest,note)=>{finish.push({totals:[...totals],highest,note}
 function available(){const list=[];reg.moves(g,gameState.turnIndex,null,(label,fn,priority,payload,target)=>list.push({label,fn,priority,payload,target}));return list;}
 function state(){return {turn:g.turn,actor:gameState.turnIndex,status:gameState.status,phase:g.phase,dice:[...g.public.dice],held:[...g.public.held],rolls:g.public.rolls,sheets:structuredClone(g.public.sheets),finish:structuredClone(finish),choices:available().map(x=>({label:x.label,target:x.target,priority:x.priority})),ledger:structuredClone(ledger)};}
 function repaint(){
- root.replaceChildren();$('card-hand-dock').replaceChildren();
+ root.replaceChildren();$('card-hand-dock').replaceChildren();cardElement($('card-hand-dock'),'div').id='turn-status-text';
  currentMoves=gameState.status==='playing'&&gameState.turnIndex===0?available():[];
  Object.assign(view,{id:g.id,turn:g.turn,phase:g.phase,table:g.public,note:g.note,choices:currentMoves.map(({label,target})=>({label,target}))});
  reg.render(root,gameState.players[0],view);
