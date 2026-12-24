@@ -29,6 +29,7 @@
       const row=dock.querySelector('.dock-cards'),panel=dock.querySelector('.stable-card-panel');
       const count=row?.querySelectorAll(':scope>.domino-piece').length||0;
       if(row&&panel&&count){
+        dock.style.setProperty('--cf-dock-physical-zoom',String(zoom(panel)));
         const r=row.getBoundingClientRect(),d=dock.getBoundingClientRect();
         const gap=(parseFloat(getComputedStyle(row).gap)||0)*zoom(row);
         const trailing=[...panel.children].filter(e=>e!==row&&e.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_PRECEDING).reduce((h,e)=>h+e.getBoundingClientRect().height+gap,0);
