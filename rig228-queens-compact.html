@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rig228 Queens compact diagnostic / exact public renderer</title>
+<style>
+/* Shell models measured Rig225/226 compact app/layout/card scales and header/dock rectangles. Not encrypted fitter or actual app. */
+*{box-sizing:border-box}body{margin:0;color:#fff3d8;background:#123e31;font:16px/1.5 system-ui}
+#screen-game{box-sizing:border-box;zoom:1;width:100vw;height:100vh;display:flex;flex-direction:column;--layout-zoom:.934375;--piece-width:2.75rem;--piece-height:3.8rem;--table-card-scale:1.320;position:relative}
+#screen-game>header{flex:none;padding:.5rem 1rem;height:var(--qa-header);min-height:0}
+#tabletop-area{flex:1;min-height:0;padding:.5rem;overflow:auto}
+#card-hand-dock{padding:.5rem;flex:none}
+#turn-status-text{display:none}
+.castle-panel{padding:.55rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+#castle-table>.castle-panel,.stable-card-panel{zoom:var(--layout-zoom)}
+.castle-panel>h3{margin:0;font-size:1.15rem}
+.castle-row{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.castle-action{background:#efc878;color:#1c241e;border:1px solid #9c804c;border-radius:.35rem;font:inherit;font-weight:600;padding:.35rem .55rem;cursor:pointer}
+.special-seat-status>strong,.special-seat-status>small{display:block}
+.hidden-help{display:none}
+</style>
+<link rel="stylesheet" href="play-design.css"><link rel="stylesheet" href="table-games.css">
+<link rel="stylesheet" href="specialty-cards.css">
+<link rel="stylesheet" href="stable-controls.css"><link rel="stylesheet" href="table-transparency.css"><link rel="stylesheet" href="status-content-center.css">
+<style>
+/* QA-only compact reflow. Retain measured opening scale and dock/header sizes.
+ * Not installed on runtime. No desktop rule, font or card overrides.
+ * Three lanes when opening/human normal; a separate action strip in trade,
+ * where selected-card and generated group actions require additional space. */
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>.special-rack) {
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;
+ grid-template-rows:auto auto auto;gap:.2rem .4rem;padding:.25rem;
+ align-items:center;align-content:start;min-height:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>h3 {
+ grid-column:1;grid-row:1;min-block-size:0!important;margin:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.fg-hand-sorts {
+ grid-column:2;grid-row:1;margin:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.special-rack {
+ grid-column:1/-1;grid-row:2;margin:0!important;min-height:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>.dock-controls {
+ grid-column:3;grid-row:1;margin:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>button.castle-action)>.dock-controls {
+ grid-column:1/-1;grid-row:3;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel>button.castle-action {
+ grid-column:3;grid-row:1;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel .castle-action {
+ min-block-size:var(--qa-target)!important;min-inline-size:var(--qa-target)!important;
+}
+/* Preserve exact measured outer dock and art while recovering internal packing.
+ * QA-only candidate removes redundant vertical padding, and retains 2 physical px row separation.
+ * This does not alter fonts, card size, or the legal renderer. */
+#screen-game[data-qa-arm="candidate"] #card-hand-dock {
+ padding-block:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .stable-card-panel:has(>.special-rack) {
+ padding-block:0!important;row-gap:var(--qa-gap)!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .special-face[data-qa-number] {
+ padding-inline:0!important;
+}
+#screen-game[data-qa-arm="candidate"] #card-hand-dock .special-face[data-qa-number]>.special-hint {
+ white-space:nowrap!important;overflow-wrap:normal!important;
+}
+</style></head><body><main id="screen-game"  data-piece-type="sleepingqueens"><header>Sleeping Queens · Native isolated fixture</header><div id="turn-status-text"></div><div id="tabletop-area"><div id="castle-table"></div></div><div id="card-hand-dock"></div></main>
+<div class="hidden-help"><div id="help-panel-sushigo"></div><div id="help-panel-sleepingqueens"></div><div id="game-round-num"></div></div>
+<script>
+const $=id=>document.getElementById(id), tableGames=new Map(),registerTable=(id,rules)=>tableGames.set(id,rules);
+const p=new URLSearchParams(location.search),count=Number(p.get('seats')||2),arm=p.get('arm')||'baseline',meId='human',myPlayerId=meId,isHost=true,isHostDisconnected=false;
+const cfg=count===5?{app:.750733,layout:.8659867922379645,human:.8659867922379645,card:1.685,header:43,dock:161.4375}:{app:1,layout:.9015625,human:.6859375,card:1.722,header:116.234375,dock:217};
+const app=$('screen-game');app.dataset.qaArm=arm;
+for(const [prop,val] of Object.entries({zoom:cfg.app,width:'calc(100vw / '+cfg.app+')',height:'calc(100vh / '+cfg.app+')','--layout-zoom':cfg.layout,'--table-card-scale':cfg.card,'--qa-header':cfg.header/cfg.app+'px','--fg-dock-height':cfg.dock/cfg.app+'px','--qa-target':44/(cfg.app*cfg.layout)+'px','--qa-gap':2/(cfg.app*cfg.layout)+'px'}))app.style.setProperty(prop,val,'important');
+
+const players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:meId,name:i?'Opponent '+i:'Local player',connected:true,isBot:!!i,rack:[1,2,5,8,8].map((number,k)=>({number,id:100*i+k}))}));
+const g={id:'native-test',turn:0,actor:1,public:{asleep:Array(12).fill(true),won:players.map(()=>[])},beds:Array.from({length:12},(_,i)=>i),phase:'Play a card or trade',trade:false,attack:null,discard:[],stock:Array.from({length:30},(_,i)=>({id:1000+i,number:i%10+1}))};
+let gameState={mode:'sleepingqueens',status:'playing',players,turnIndex:1,roundNumber:1,code:'native-test',family:g};
+function cardElement(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;if(tag==='button')el.type='button';parent.append(el);return el}
+function cardPanel(root,title){const hand=root.childElementCount>0,panel=cardElement(hand?$('card-hand-dock'):root,'div','','castle-panel'+(hand?' stable-card-panel':''));cardElement(panel,'h3',title,'');return panel}
+function appendBotTakeover(){}
+function fgRemove(rack,cards){for(const c of cards){const idx=rack.indexOf(c);if(idx>=0)rack.splice(idx,1)}}
+function tableNext(s){gameState.turnIndex=(s+1)%players.length}
+function shuffleDeck(){} function fgFinish(){throw Error('unexpected finish')} function scheduleBotIfNeeded(){}
+let actionLog=[];let moveEntries=[];let fgBot=()=>{};
+let applyFamilyAction=(pid,a)=>{if(pid!==meId||gameState.turnIndex!==0||a.round!==g.id||a.turn!==g.turn||a.type!=='familyMove'||!moveEntries[a.choice])throw Error('invalid modeled familyMove');moveEntries[a.choice].run();g.turn++;broadcastState()};
+function sendAction(a){actionLog.push(a);applyFamilyAction(meId,a)}
+function broadcastState(){render()}
+function render(){
+ const rules=tableGames.get(gameState.mode),root=$('castle-table'),dock=$('card-hand-dock');root.replaceChildren();dock.replaceChildren();moveEntries=[];
+ if(gameState.turnIndex===0)rules.moves(g,0,players[0].rack,(label,run,weight,card,target)=>moveEntries.push({label,run,weight,card:card?.id,target}));
+ rules.render(root,players[0],{id:g.id,turn:g.turn,phase:g.phase,note:g.note,table:g.public,choices:moveEntries});
+ // Modeled wrapper matches Rig221 observed .castle-row nested .dock-controls.
+ const panel=dock.firstElementChild,actions=panel.lastElementChild;
+ const wrapper=cardElement(panel,'div','','dock-controls');wrapper.append(actions);
+ for(const hint of panel.querySelectorAll('.special-hint'))if(hint.textContent==='Number')hint.parentElement.setAttribute('data-qa-number','');
+}
+</script>
+<script src="game-drag.js"></script><script src="specialty-cards.js"></script><script src="hand-sort.js"></script><script src="status-drag.js"></script>
+<script>render();window.qa={state:()=>({phase:g.phase,trade:g.trade,turn:gameState.turnIndex,rack:players[0].rack.map(x=>x.number),discard:g.discard.map(x=>x.number),actions:actionLog}),human:()=>{g.public.asleep[0]=false;g.public.won[1]=[0];g.note='Opponent 1 woke a queen.';gameState.turnIndex=0;g.actor=0;g.turn++;if(arm==='baseline')app.style.setProperty('--layout-zoom',cfg.human,'important');render()}}</script>
+</body></html>
