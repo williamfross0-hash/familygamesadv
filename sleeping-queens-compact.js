@@ -8,6 +8,7 @@
   function restore(){
     const t=current;current=null;
     if(!t)return;
+    for(const [el,nodes] of t.nameNodes)if(el.isConnected)el.replaceChildren(...nodes);
     for(const [target,anchor] of t.moves)if(anchor.isConnected&&target.isConnected)anchor.replaceWith(target);
     for(const [el,k,prior] of t.attrs)if(el.isConnected){if(prior===null)el.removeAttribute(k);else el.setAttribute(k,prior);}
     for(const el of t.created)el.remove();
@@ -34,7 +35,7 @@
     const dense=controls.querySelectorAll(':scope>button.castle-action').length>=5;
     // Never replace a board with actionable public cards or bed targets.
     if(dense&&(bed.querySelector('button')||rows.some(r=>r.querySelector('button'))))return;
-    const t=current={table,hand,moves:[],attrs:[],created:[]};
+    const t=current={table,hand,moves:[],attrs:[],created:[],nameNodes:[]};
     const attr=(node,k,val='')=>{t.attrs.push([node,k,node.getAttribute(k)]);node.setAttribute(k,val);};
     const make=(par,tag,cls,txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;par.append(n);t.created.push(n);return n};
     const move=(n,dest)=>{const a=document.createComment('fg-queens-home');n.before(a);dest.append(n);t.moves.push([n,a]);};
@@ -47,8 +48,19 @@
       if(String(owner.id)===String(typeof myPlayerId==='undefined'?null:myPlayerId))attr(slot,'data-fg-queen-local');
       const status=slot.querySelector(':scope>.special-seat-status'),small=status?.querySelector('small');
       if(small){const marker=make(small,'span','fg-queen-seat-index',num+' · ');small.prepend(marker);}
+      const strong=status?.querySelector(':scope>strong');
+      // The renderer's direct full-name + score text is retained verbatim,
+      // only split for long inactive names. Existing active-name marker/hit
+      // owners are untouched, and original text node restored on scope exit.
+      if(strong&&owner.name.length>24&&strong.childNodes.length===1&&strong.firstChild.nodeType===3&&strong.textContent.startsWith(owner.name+' · ')&&strong.getAttribute('aria-current')!=='true'){
+        t.nameNodes.push([strong,[...strong.childNodes]]);
+        const suffix=strong.textContent.slice(owner.name.length);
+        const n=document.createElement('span');n.className='fg-queens-wrap-name';n.textContent=owner.name;
+        const p=document.createElement('span');p.className='fg-queens-wrap-points';p.textContent=suffix;
+        strong.replaceChildren(n,p);attr(status,'data-fg-queens-long-name');
+      }
       const group=make(strip,'div','fg-queens-owned-group');group.dataset.queenOwner=String(owner.id);group.setAttribute('aria-label',owner.name+' collection');
-      if(rows[k].childElementCount)make(group,'span','fg-queens-owner-label','Seat '+num);else group.hidden=true;
+      if(rows[k].childElementCount){const badge=make(group,'span','fg-queens-owner-label',String(num));badge.setAttribute('aria-label','Seat '+num);badge.title='Seat '+num;}else group.hidden=true;
       move(rows[k],group);
     });
     if(groupBox!==hand)attr(groupBox,'data-fg-queens-controls');

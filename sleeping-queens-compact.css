@@ -6,15 +6,15 @@
 #screen-game#screen-game[data-fg-queens-compact] #tabletop-area {padding:0!important;gap:0!important}
 #screen-game#screen-game[data-fg-queens-compact] #castle-table {zoom:1!important;display:block!important;min-height:0!important;min-width:0!important;margin:0!important;padding:0!important}
 #screen-game#screen-game[data-fg-queens-compact] [data-fg-queens-table]{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:16px 36px 60px 48px!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:28px 36px 48px 48px!important;
  grid-template-areas:"heading" "seats" "owned" "beds";gap:0!important;align-content:start!important;
  zoom:1!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;
 }
 #screen-game#screen-game[data-fg-queens-compact] .fg-queens-heading-row{
- grid-area:heading;display:grid;grid-template-columns:20% 45% 35%;align-items:center;min-width:0;height:16px;
+ grid-area:heading;display:grid;grid-template-columns:40% 60%;align-items:start;min-width:0;height:28px;
 }
 #screen-game#screen-game[data-fg-queens-compact] .fg-queens-heading-row h3{font-size:11px!important;line-height:1.2!important;margin:0!important;padding:0!important;text-align:left}
-#screen-game#screen-game[data-fg-queens-compact] .fg-queens-heading-row .special-note{grid-column:3;font-size:10px!important;line-height:1.2!important;margin:0!important;padding:0!important;text-align:right}
+#screen-game#screen-game[data-fg-queens-compact] .fg-queens-heading-row .special-note{grid-column:2;font-size:10px!important;line-height:1.2!important;margin:0!important;padding:0!important;text-align:right}
 #screen-game#screen-game[data-fg-queens-compact] .special-seats{grid-area:seats;display:grid!important;grid-template-columns:repeat(5,110px)!important;gap:2px!important;justify-content:center!important;align-items:stretch!important;padding:0!important;margin:0!important}
 #screen-game#screen-game[data-fg-queens-compact] .special-seat[data-fg-queen-seat]{
  width:110px!important;height:36px!important;padding:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:36px!important;
@@ -24,10 +24,10 @@
 #screen-game#screen-game[data-fg-queens-compact] .special-seat-status{display:flex!important;flex-direction:column;justify-content:center!important;align-content:center!important;text-align:center;
  width:100%!important;height:36px!important;min-height:0!important;min-width:0!important;max-width:none!important;padding:0!important;gap:0!important}
 #screen-game#screen-game[data-fg-queens-compact] .special-seat-status>:is(strong,small){display:block;font-size:10px!important;line-height:12px!important;padding:0!important;margin:0!important;min-width:0!important;text-align:center;overflow-wrap:anywhere}
-#screen-game#screen-game[data-fg-queens-compact] .fg-queens-owned-strip{grid-area:owned;display:flex;gap:2px;justify-content:center;align-items:flex-start;min-width:0;height:60px}
-#screen-game#screen-game[data-fg-queens-compact] .fg-queens-owned-group{flex:none;display:grid;grid-template-rows:12px 48px;justify-items:center;align-items:center;min-width:0}
+#screen-game#screen-game[data-fg-queens-compact] .fg-queens-owned-strip{grid-area:owned;display:flex;gap:2px;justify-content:center;align-items:flex-start;min-width:0;height:48px}
+#screen-game#screen-game[data-fg-queens-compact] .fg-queens-owned-group{flex:none;display:grid;grid-template-columns:9px auto;grid-template-rows:48px;justify-items:center;align-items:center;min-width:0}
 #screen-game#screen-game[data-fg-queens-compact] .fg-queens-owned-group[hidden]{display:none!important}
-#screen-game#screen-game[data-fg-queens-compact] .fg-queens-owner-label{font-size:10px;line-height:1.1;text-align:center;white-space:nowrap}
+#screen-game#screen-game[data-fg-queens-compact] .fg-queens-owner-label{font-size:10px;line-height:1.1;text-align:center;white-space:nowrap;font-weight:700}
 #screen-game#screen-game[data-fg-queens-compact] .fg-queens-owned-group>.special-collection{width:auto;display:flex;flex-wrap:nowrap;gap:1px!important;align-items:center}
 #screen-game#screen-game[data-fg-queens-compact] :is([data-fg-queens-table],[data-fg-queens-hand]) .special-face{
  box-sizing:border-box;width:46px!important;height:48px!important;zoom:1!important;margin:0!important;padding-inline:0!important;border-inline-width:0!important;
@@ -47,7 +47,7 @@
  overflow:visible!important;position:static!important;
 }
 #screen-game#screen-game[data-fg-queens-compact] [data-fg-queens-hand]>h3[data-fg-queens-heading]{
- position:absolute!important;top:var(--fg-queens-heading-offset)!important;left:20%!important;width:45%!important;height:16px!important;
+ position:absolute!important;top:calc(var(--fg-queens-heading-offset) + 14px)!important;left:0!important;width:100%!important;height:14px!important;
  min-height:0!important;min-block-size:0!important;max-height:none!important;padding:0!important;margin:0!important;
  font-size:11px!important;line-height:1.2!important;text-align:center!important;z-index:1;
 }
@@ -65,8 +65,23 @@
  display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:1px!important;margin:0!important;
 }
 #screen-game#screen-game[data-fg-queens-compact] [data-fg-queens-hand] [data-fg-queens-controls] button.castle-action{width:64px!important;min-width:64px!important;max-width:64px!important;flex:0 0 64px!important}
-#screen-game#screen-game[data-fg-queens-compact] .fg-queens-trade-sheet{grid-row:3/5;grid-column:1;z-index:2;align-self:stretch;justify-self:stretch;display:grid;grid-template-rows:16px 90px;align-content:center;gap:0;padding:0 4px;border:1px solid #c9a759;border-radius:4px;background:#203c32}
-#screen-game#screen-game[data-fg-queens-compact] .fg-queens-sheet-title{font-size:11px;line-height:14px;margin:0;text-align:center;color:#ffe8ae}
+#screen-game#screen-game[data-fg-queens-compact] .fg-queens-trade-sheet{grid-row:3/5;grid-column:1;z-index:2;align-self:stretch;justify-self:stretch;display:grid;grid-template-rows:90px;align-content:center;gap:0;padding:0 4px;border:1px solid #c9a759;border-radius:4px;background:#203c32}
+#screen-game#screen-game[data-fg-queens-compact] .fg-queens-sheet-title{display:none!important}
 #screen-game#screen-game[data-fg-queens-compact] .fg-queens-trade-sheet .castle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,44px);gap:2px!important;align-content:center;align-items:stretch;margin:0!important}
 #screen-game#screen-game[data-fg-queens-compact] .fg-queens-trade-sheet .castle-action{width:100%;height:44px;min-width:44px;min-height:44px;padding:0 4px;font-size:10px!important;line-height:1.2;white-space:normal;overflow-wrap:normal}
 #screen-game#screen-game[data-fg-queens-compact] [data-fg-queens-suspended]{visibility:hidden!important}
+
+/* Compact long inactive names: two lines of full name, one line of points/card count. */
+#screen-game#screen-game[data-fg-queens-compact] .special-seat-status[data-fg-queens-long-name]{
+ display:grid!important;grid-template-columns:auto auto;grid-template-rows:24px 12px;justify-content:center!important;align-items:center!important;column-gap:0!important;
+}
+#screen-game#screen-game[data-fg-queens-compact] .special-seat-status[data-fg-queens-long-name]>strong{display:contents!important}
+#screen-game#screen-game[data-fg-queens-compact] .special-seat-status[data-fg-queens-long-name] .fg-queens-wrap-name{
+ grid-row:1;grid-column:1/3;width:110px;max-height:24px;word-break:break-all;overflow-wrap:anywhere;text-align:center;font-size:10px;line-height:12px
+}
+#screen-game#screen-game[data-fg-queens-compact] .special-seat-status[data-fg-queens-long-name] .fg-queens-wrap-points{
+ grid-row:2;grid-column:1;font-size:10px;line-height:12px;white-space:nowrap;font-weight:700;
+}
+#screen-game#screen-game[data-fg-queens-compact] .special-seat-status[data-fg-queens-long-name]>small{
+ grid-row:2;grid-column:2;white-space:nowrap;text-align:center!important;
+}
