@@ -126,3 +126,37 @@
 #screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]) .special-seats:has(>.special-seat:nth-child(2):last-child):not(:has(>.special-seat>.studio-pet:not([data-team="poke-smiley"])))>.special-seat[data-fg-queen-local]>.studio-pet[data-team="poke-smiley"]{
  left:auto!important;right:calc(100% + 4px)!important;
 }
+
+/* V5: the V4 live primary and action-prompt total ~630px, longer than
+   the 568–599px row. Give each original text node an independent lane
+   within the existing reserved 28px heading area; no card, status,
+   mascot, dock, control, font-size, or callback changes.
+   The direct heading text and its original prompt child remain rooted
+   in the real hand panel for the status/turn hotfix and lifecycle. */
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:has([data-fg-queens-heading]>.action-prompt) .fg-queens-heading-row{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:14px 14px!important;gap:0!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:has([data-fg-queens-heading]>.action-prompt) .fg-queens-heading-row>h3{
+ grid-column:1!important;grid-row:1!important;width:max-content!important;min-width:108px!important;white-space:nowrap!important;line-height:14px!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:has([data-fg-queens-heading]>.action-prompt) .fg-queens-heading-row>.special-note{
+ grid-column:2!important;grid-row:2!important;line-height:14px!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact] [data-fg-queens-hand]>h3[data-fg-queens-heading]:has(>.action-prompt){
+ display:block!important;width:50%!important;text-align:center!important;line-height:14px!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact] [data-fg-queens-hand]>h3[data-fg-queens-heading]>.action-prompt{
+ position:absolute!important;left:112px!important;top:-14px!important;
+ width:calc(200% - 116px)!important;line-height:14px!important;text-align:center!important;
+}
+
+/* A missing note does not need half of the second row. Reserve the complete
+   original row for the primary instead; the first-row prompt keeps exactly
+   the same title/viewport slots. This does not suppress existing notes. */
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not(:has(.fg-queens-heading-row>.special-note)) [data-fg-queens-hand]>h3[data-fg-queens-heading]:has(>.action-prompt){
+ width:100%!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not(:has(.fg-queens-heading-row>.special-note)) [data-fg-queens-hand]>h3[data-fg-queens-heading]>.action-prompt{
+ width:calc(100% - 116px)!important;
+}
