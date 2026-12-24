@@ -118,7 +118,7 @@
     if(node.matches('.hearts-seat'))textParts=heartsParts(node);
     const disc=node.matches('.disc-player')?node:[...node.children].find(n=>n.matches('.disc-player'));
     if(disc)textParts=discParts(disc);
-    if(typeof gameState!=='undefined'&&gameState?.mode==='uno'&&node.matches('.table-seat,.uno-seat')){
+    if(gameState.mode==='uno'&&node.matches('.table-seat,.uno-seat')){
       textParts=[];
       for(const child of node.children){
         if(child.matches('.player-status-header')) {
