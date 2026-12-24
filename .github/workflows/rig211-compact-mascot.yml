@@ -1,0 +1,50 @@
+name: Rig211 compact mascot send-only native HOLD
+on:
+  push:
+    branches: [rig211-compact-mascot-send-only-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            shop-studio.js
+            shop-studio.css
+            mascot-pokes.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            mascot-art/motion/penguin.webp
+            qa/rig211-compact-mascot.cjs
+            qa/rig211-compact-mascot.html
+            qa/rig211-compact-native.cjs
+            qa/mascot-local-size.cjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Source regression
+        run: |
+          node qa/mascot-local-size.cjs
+          node qa/rig211-compact-mascot.cjs
+      - name: Native render
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps "$ENGINE"
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/rig211-http.log 2>&1 &
+          node qa/rig211-compact-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig211-compact-mascot-${{ matrix.engine }}-HOLD
+          path: rig211-compact-evidence/

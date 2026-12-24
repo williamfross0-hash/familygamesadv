@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../shop-studio.css"><style>
+*{box-sizing:border-box}body{margin:0;background:#174b35;color:white;font:14px system-ui}.hidden,[hidden]{display:none!important}
+#screen-game{width:100vw;height:100dvh;overflow:hidden;position:relative;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#143527;padding:4px;min-height:45px}
+button,select{font:inherit;min-height:28px}
+main{display:grid;grid-template-columns:28% 72%;flex:1;min-height:0;padding:4px;gap:3px}
+.fg-seat-list{display:grid;grid-template-rows:repeat(8,1fr);gap:2px;min-height:0}
+.fg-table-seat{position:relative;display:grid;grid-template-columns:1fr;min-height:0;align-content:center;justify-items:center;text-align:center}
+.fg-seat-name,.fg-cash-total{font:700 10px system-ui}.fg-seat-detail{font:9px system-ui}
+.estate-board{width:min(100%,65vh);height:auto;aspect-ratio:1;align-self:center;display:grid;place-items:center;background:#d2cf9f;color:#253825;border:4px solid #835a35}
+.fg-seat-list .studio-seat{padding-block-start:0!important}
+.studio-pet[data-local-pet]{right:0;top:0}
+@media(min-width:900px){main{grid-template-columns:20% 80%}.fg-table-seat{justify-items:start;padding-left:8px}.studio-pet[data-local-pet]{right:4px;top:4px}}
+</style></head><body>
+<div id="screen-game" data-piece-type="life"><header><b>Life · compact social renderer fixture</b><button id="btn-peek">Peek</button><button id="btn-toggle-chat">Chat</button></header><main><aside class="fg-seat-list"></aside><section class="estate-board"><strong>Tabletop</strong></section></main></div>
+<div id="screen-home" hidden><button id="btn-open-shop-home">Shop</button></div><div id="screen-lobby" hidden><button id="btn-open-shop-lobby">Shop</button><div id="lobby-players-list"></div></div><div id="screen-solitaire" hidden></div><div id="modal-shop" hidden><div id="shop-content"></div></div><div id="round-end-scores"></div>
+<script>
+const $=id=>document.getElementById(id),cartoonById=new Map(),cartoonCollections=[],SHOP_CARD_BACKS=[],SHOP_CARD_FACES=[],SHOP_THEMES=[],SHOP_TILES=[],tableBackCatalog=new Map();
+let cardBackArt=()=>'',isHost=true,isHostDisconnected=false,isOfflineMode=false,hostConn={open:true},guestConns={a:{id:'a'},b:{id:'b'}};
+const myPlayerId=new URLSearchParams(location.search).get('id')||'a',other=myPlayerId==='a'?'b':'a';
+let wallet={mascots:['penguin'],receivePokes:true,receiveReactions:true,stillMascot:true,coins:700000};
+let gameState={code:'qa-room',mode:'life',status:'playing',roundNumber:1,turnIndex:0,players:[...['a','b'].map(id=>({id,name:'Player '+id,connected:true,studio:{pets:['penguin'],still:true}})),...Array.from({length:6},(_,i)=>({id:'bot'+i,name:'Bot '+i,isBot:true,connected:true}))]};
+const getPlayerById=id=>gameState.players.find(p=>p.id===id),socialOpponents=id=>gameState.players.filter(p=>p.id!==id&&!p.isBot&&p.connected);
+let sent=[],toasts=[],corePeeks=0;
+function sendPeerMessage(conn,msg){sent.push({to:conn.id,...msg});}
+function broadcastState(){} function sanitizeStateForPlayer(){return structuredClone(gameState)} function handleGuestMessage(){}
+function saveWallet(){}function loadWallet(){return wallet}function updateWalletDisplays(){}function showToast(s){toasts.push(s)}function storageGet(k){return localStorage.getItem(k)}function storageSet(k,v){localStorage.setItem(k,v)}
+function renderLobby(){} function renderGameTable(){
+ const rail=document.querySelector('.fg-seat-list');rail.replaceChildren(...gameState.players.filter(p=>p.id!==myPlayerId).concat(getPlayerById(myPlayerId)).map(p=>{
+ const d=document.createElement('div');d.className='fg-table-seat';d.dataset.backOwner=p.id;d.innerHTML='<strong class="fg-seat-name">'+p.name+'</strong><strong class="fg-cash-total">$100,000</strong><span class="fg-seat-detail">Home · Child</span>';return d;}));}
+function renderCurrentScreen(){renderGameTable()}
+function showRoomReaction(id,phrase,pet){corePeeks++;window.mascotVisits.react(getPlayerById(id),phrase,pet)}
+$('btn-peek').onclick=()=>sendPeerMessage(guestConns[other],{type:'qa_peek',from:myPlayerId,phrase:'HUG',pet:window.mascotVisits.pick(getPlayerById(myPlayerId))});
+const casinoModes=new Set(),familyProfile={flush:async()=>{}};
+window.fixture={render:()=>renderCurrentScreen(),receive:p=>p.type==='qa_peek'?window.showRoomReaction(p.from,p.phrase,p.pet):window.receiveStudioGift(p.from,p.packet),profile:(id,s)=>{getPlayerById(id).studio=s;renderCurrentScreen()},snap:()=>({off:$('screen-game').hasAttribute('data-compact-mascots-off'),badges:document.querySelectorAll('.studio-pet').length,floating:[...document.querySelectorAll('.fg-local-mascot')].map(x=>{let r=x.getBoundingClientRect();return [r.width,r.height]}),visits:document.querySelectorAll('.fg-mascot-visit').length,corePeeks,sent,profile:getPlayerById(myPlayerId).studio,wallet,buttons:[...document.querySelectorAll('button')].filter(b=>['Poke','Peek'].includes(b.textContent)).map(b=>[b.textContent,b.disabled]),toasts})};
+</script><script src="../mascot-pokes.js"></script><script src="../shop-studio.js"></script><script>window.fixture.render()</script></body></html>
