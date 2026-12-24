@@ -1,0 +1,122 @@
+name: Rig213 fresh pure PR112 Yahtzee V30 exact native scope HOLD
+on:
+  push:
+    branches: [rig213-yahtzee-v30-pure-native-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            index.html
+            unlock.js
+            qa/status-content-center.cjs
+            qa/status-turn-hotfix.cjs
+            atelier.js
+            atelier-codenames.js
+            atelier.css
+            yahtzee.js
+            yahtzee.css
+            shared-board.js
+            play-design.css
+            table-games.css
+            shop-studio.css
+            shop-studio.js
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            status-turn-hotfix.css
+            poke-smiley.webp
+            mascot-art/motion/penguin.webp
+            mascot-art/motion/fox.webp
+            mascot-art/motion/cat.webp
+            mascot-art/motion/rabbit.webp
+            atelier-art/codenames.webp
+            table-art/florentine-leather.webp
+            tile-art/ivory.webp
+            rig211-y-v30.html
+            yahtzee-compact-v11.css
+            yahtzee-compact-v30.css
+            yahtzee-compact-pager-v21.js
+            mascot-pokes.js
+            game-drag.js
+            qa/rig211-y-v30.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact source leases and fixture slices
+        run: |
+          set -eux
+          test "$(git hash-object index.html)" = bb5e5d45b96bcb25771d02a30686223ac9c0def5
+          test "$(git hash-object unlock.js)" = 5438399b22175b2b080786d093aaa41099470acf
+          test "$(git hash-object qa/status-content-center.cjs)" = 80de857713f6218eee899de5e5423e02936dad7e
+          test "$(git hash-object qa/status-turn-hotfix.cjs)" = 6c3c60d42f8819bd7e2a14c8ecda48177be3994b
+          test "$(git hash-object yahtzee-compact-v30.css)" = 5d4fa58970d19353cb68c704ecc9100d820ac7b7
+          test "$(git hash-object yahtzee-compact-pager-v21.js)" = 2afdea92f7955042d1845f109b4e5f7862b9867c
+          test "$(git hash-object rig211-y-v30.html)" = a2976b33bcfd49419b188dc60344bd4ddf9a1a7c
+          test "$(git hash-object qa/rig211-y-v30.cjs)" = a0d8043d459a2e4cac926e954aab89a031113809
+          test "$(git hash-object yahtzee.js)" = 2081e34bb0b3d794d10e14b24d47ec308da78ca0
+          test "$(git hash-object yahtzee.css)" = 66a6da76414acac48e8afeb558eea447f154794a
+          test "$(git hash-object game-drag.js)" = 926ea0e704540d41b2221c398b35682016363990
+          test "$(git hash-object mascot-pokes.js)" = b223b1efa7183ff71a76d2e14267cefa1583d2b4
+          test "$(git hash-object shop-studio.js)" = f214f7bd21bdf2479ef21c0e67c55b1825e20a21
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('shop-studio.js','utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf('  function localPortrait(pet)',a);
+          if(a<0||b<=a)throw Error('missing mascot slice');
+          fs.writeFileSync('rig185-mascot-slice.js',s.slice(a,b));
+          const d=fs.readFileSync('mascot-pokes.js','utf8'),c=d.indexOf('function bindMascotDrag(');
+          if(c<0)throw Error('missing drag slice');
+          fs.writeFileSync('rig206-mascot-drag-slice.js',d.slice(c));
+          NODE
+      - name: Install native browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Native screenshots and original score/action controls
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig206-yahtzee.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig211-y-v30.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig211-y-v30.cjs
+      - name: Require unchanged strict native scoped metrics
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const e=process.env.ENGINE,r=JSON.parse(fs.readFileSync('rig211-y-v30-'+e+'/report.json')),c=r.cases;
+          const pages=c.flatMap(x=>x.pages),comparisons=c.flatMap(x=>x.compares||[]),actions=c.flatMap(x=>x.actions),scores=c.flatMap(x=>x.scores),taps=c.flatMap(x=>x.dieTaps||[]),drag=c.flatMap(x=>x.drag?.passes||[]),touch=c.flatMap(x=>x.touch?[x.touch]:[]);
+          assert.equal(r.engine,e);assert.deepEqual(r.errors,[]);
+          assert.equal(c.length,228);assert.ok(c.every(x=>x.strict&&x.fit&&x.exactSize&&x.physicalDice&&!x.collisions.length));
+          assert.equal(pages.length,2324);assert.ok(pages.every(x=>x.fit&&x.hit&&x.scoreInk&&x.readableHeaders));
+          assert.equal(comparisons.length,838);assert.ok(comparisons.every(x=>x.pass&&x.readableHeaders));
+          assert.equal(actions.length,600);assert.equal(scores.length,1612);assert.ok([...actions,...scores].every(x=>x.hit&&x.contained&&x.strict44&&x.applied));
+          assert.equal(taps.length,620);assert.ok(taps.every(x=>x.pass));
+          assert.equal(drag.length,18);assert.ok(drag.every(x=>x.pass));
+          assert.equal(touch.length,e==='chromium'?6:0);assert.ok(touch.every(x=>x.pass));
+          console.log('Strict isolated native scope confirmed; normal-menu and release HOLD');
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig213-Yahtzee-V30-Pure-${{ matrix.engine }}-HOLD
+          path: rig211-y-v30-${{ matrix.engine }}/
+          retention-days: 14
+          if-no-files-found: warn
