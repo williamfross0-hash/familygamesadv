@@ -28,7 +28,17 @@ wmctrl -ir "$id" -b add,maximized_vert,maximized_horz
 wmctrl -ia "$id"
 for i in $(seq 1 80); do grep -q '"kind": "start-done"' "$report" && break; sleep .25; done
 grep -q '"kind": "start-done"' "$report"
-sleep 2
+# Rig212: seeded randomized warm delay and capture scheduling. Original
+# runtime, native sources, view geometry and trusted X11 events unchanged.
+read preDelay warmDelay hiddenDelay < <(python3 - "$out" <<'PY2'
+import random,os,json,sys
+seed=int(os.environ['RIG212_SEED']);r=random.Random(seed)
+d={'seed':seed,'pre_capture_s':round(r.uniform(1.5,3.0),3),'warm_click_s':round(r.uniform(.8,1.6),3),'hidden_tab_s':round(r.uniform(3,3.7),3),'fps_requested':120}
+json.dump(d,open(sys.argv[1]+'/randomization.json','w'),indent=2)
+print(d['pre_capture_s'],d['warm_click_s'],d['hidden_tab_s'])
+PY2
+)
+sleep "$preDelay"
 # Real physical pointer click on actual warm swap. Native beacon provides CSS rectangle;
 # derive root pixel coordinate from the maximized X11 viewport, no automation attachment.
 read x y < <(python3 - "$report" "$screen" <<'PY2'
@@ -39,16 +49,37 @@ x,y,w,h=r['swapRect'];d=r['dpr'];H=int(sys.argv[2].split('x')[1])
 print(round((x+w/2)*d),round(H-r['viewport'][1]*d+(y+h/2)*d))
 PY2
 )
-ffmpeg -hide_banner -loglevel info -f x11grab -draw_mouse 0 -framerate 60 -video_size "$screen" -i "$DISPLAY+0,0" -t 7 -c:v libx264rgb -crf 0 -preset ultrafast -threads 2 -fps_mode passthrough -y "$out/detached-warm-swap.mp4" >"$out/detached-warm-video.log" 2>&1 &
+# Crop capture to all four exact physical card wrappers plus 24px
+# surrounding border; retain marker+poster pixels and root coordinates.
+# Source geometry and original DPR, native art and Chrome runtime unchanged.
+read cropX cropY cropSize < <(python3 - "$report" "$screen" "$out" <<'PY2'
+import json,sys,math
+a=[json.loads(x) for x in open(sys.argv[1])]
+r=next(x for x in reversed(a) if x.get('swapRect') and len(x['cards'])==4)
+W,H=map(int,sys.argv[2].split('x'));d=r['dpr'];offset=H-r['viewport'][1]*d
+assert d==2 and all(c['computedTransform']=='none' for c in r['cards'])
+q=[c['wrapper'] for c in r['cards']]
+l=max(0,math.floor(min(x*d for x,y,w,h in q))-24)
+t=max(0,math.floor(min(y*d+offset for x,y,w,h in q))-24)
+right=min(W,math.ceil(max((x+w)*d for x,y,w,h in q))+24)
+bottom=min(H,math.ceil(max((y+h)*d+offset for x,y,w,h in q))+24)
+ww=right-l;hh=bottom-t
+assert ww*hh<W*H/4,(ww,hh,W,H)
+meta={'root':[W,H],'crop':[l,t,ww,hh],'dpr':d,'rootViewportY':offset,'requestedFPS':120,'pre_capture_cards':r['cards']}
+json.dump(meta,open(sys.argv[3]+'/crop-capture.json','w'),indent=2)
+print(l,t,str(ww)+'x'+str(hh))
+PY2
+)
+ffmpeg -hide_banner -loglevel info -f x11grab -draw_mouse 0 -framerate 120 -video_size "$cropSize" -i "$DISPLAY+$cropX,$cropY" -t 7 -c:v libx264rgb -crf 0 -preset ultrafast -threads 2 -fps_mode passthrough -y "$out/detached-warm-swap.mp4" >"$out/detached-warm-video.log" 2>&1 &
 warm=$!
-sleep .8
+sleep "$warmDelay"
 date +%s%N >"$out/detached-warm-os-click-ns.txt"
 xdotool mousemove "$x" "$y" click 1
 wait "$warm"
 
 wmctrl -l >"$out/detached-windows-before.txt"
 xdotool getactivewindow >>"$out/detached-windows-before.txt"
-ffmpeg -hide_banner -loglevel info -f x11grab -draw_mouse 0 -framerate 60 -video_size "$screen" -i "$DISPLAY+0,0" -t 12 -c:v libx264rgb -crf 0 -preset ultrafast -threads 2 -fps_mode passthrough -y "$out/detached-os-tab.mp4" >"$out/detached-video.log" 2>&1 &
+ffmpeg -hide_banner -loglevel info -f x11grab -draw_mouse 0 -framerate 120 -video_size "$cropSize" -i "$DISPLAY+$cropX,$cropY" -t 12 -c:v libx264rgb -crf 0 -preset ultrafast -threads 2 -fps_mode passthrough -y "$out/detached-os-tab.mp4" >"$out/detached-video.log" 2>&1 &
 record=$!
 sleep 1
 xdotool key --clearmodifiers ctrl+t
@@ -56,7 +87,7 @@ sleep .5
 xdotool key --clearmodifiers ctrl+l
 xdotool type --clearmodifiers 'about:blank'
 xdotool key --clearmodifiers Return
-sleep 3
+sleep "$hiddenDelay"
 wmctrl -l >"$out/detached-windows-hidden.txt"
 xdotool getactivewindow >>"$out/detached-windows-hidden.txt"
 if [[ "$RIG177_ENGINE" == firefox ]]; then
