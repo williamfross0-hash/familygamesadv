@@ -35,7 +35,7 @@
     const table = document.getElementById('castle-table');
     const dock = document.getElementById('card-hand-dock');
     const panels = table?.querySelectorAll(':scope > .castle-panel');
-    const hand = dock?.querySelector(':scope > .castle-panel') || (panels?.length>1 && panels[panels.length-1]);
+    const hand = dock?.querySelector(':scope > .castle-panel') || (panels?.length>1 ? panels[panels.length-1] : null);
     if(mode==='yahtzee'){
       if(gameState.players[gameState.turnIndex]?.id!==myPlayerId)return;
       return [table?.querySelector('.y-rack'), '.y-cup'];
