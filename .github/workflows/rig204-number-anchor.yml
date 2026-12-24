@@ -1,0 +1,80 @@
+name: Rig204 Number visible-scroll mascot anchor V2 HOLD
+on:
+  push:
+    branches: [rig204-number-mascot-anchor-v2-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            table-games.js
+            table-games.css
+            shop-studio.js
+            shop-studio.css
+            status-drag.js
+            shared-board.js
+            shared-board.css
+            disc-games.css
+            disc-games.js
+            monopoly.css
+            life.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            mascot-art/animals/penguin.webp
+            poke-smiley.webp
+            qa/rig204-number-anchor.html
+            qa/rig204-number-anchor-native.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lease exact baseline and isolate public callbacks
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD^)" = f62eaae06e683553c6de954571f8526cda7b9242
+          git show HEAD^:shop-studio.js > shop-studio-baseline.js
+          test "$(git hash-object shop-studio-baseline.js)" = 6780a2223e7a06783792ae99c8c039826451cccb
+          for f in table-games.js table-games.css shop-studio.css status-drag.js shared-board.js shared-board.css disc-games.css disc-games.js monopoly.css life.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css mascot-art/animals/penguin.webp poke-smiley.webp; do test "$(git hash-object "$f")" = "$(git rev-parse HEAD^:"$f")"; done
+          node - <<'NODE'
+          const fs=require('node:fs'),s=fs.readFileSync('table-games.js','utf8'),a=s.indexOf('function registerTable('),b=s.indexOf('// Public tabletop inventory',a);
+          if(a<0||b<=a)throw Error('registration slice missing');
+          fs.writeFileSync('table-games-qa-render.js',s.slice(0,a)+'function registerTable(id,config){tableGames.set(id,config)}\n'+s.slice(b));
+          for(const [f,out] of [['shop-studio.js','anchor-candidate.js'],['shop-studio-baseline.js','anchor-baseline.js']]){const s=fs.readFileSync(f,'utf8');fs.writeFileSync(out,s.slice(s.indexOf('  function visibleScreen('),s.indexOf("  function localPortrait(")));}
+          NODE
+          sed 's/ANCHOR_SOURCE/anchor-baseline.js/' qa/rig204-number-anchor.html > anchor-baseline.html
+          sed 's/ANCHOR_SOURCE/anchor-candidate.js/' qa/rig204-number-anchor.html > anchor-candidate.html
+      - name: Install stock native engines
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Paired native public fixture capture; no normal-menu release
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/number-anchor-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/anchor-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig204-number-anchor-native.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig204-Number-Anchor-V2-${{ matrix.engine }}-HOLD
+          path: number-anchor-native/
+          retention-days: 14
+          if-no-files-found: warn
