@@ -866,3 +866,14 @@
   grid-template-columns:max-content minmax(0,1fr)!important;
  }
 }
+
+/* Rig219 V29 experimental distinct, measured purpose space for the compact crowded deed.
+   The purpose remains in the same semantic deed, with an explicitly independent rail field.
+   Preserve font, label, preview, token, board and dice sizes. No hidden text or scaling. */
+@media(max-width:359px) and (orientation:portrait),(max-width:700px) and (max-height:350px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed[data-fg-cash-deed-split]{border-width:1px!important;grid-template-columns:max-content minmax(0,1fr)!important;grid-template-rows:max-content max-content max-content!important;width:calc(100% + 6px)!important;max-width:calc(100% + 6px)!important;align-self:center!important;justify-self:center!important;gap:0 1px!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed[data-fg-cash-deed-split]>.estate-square-preview{grid-row:2!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed[data-fg-cash-deed-split]>span:last-of-type{grid-row:2!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed[data-fg-cash-deed-split]>.estate-occupants{grid-row:3!important;}
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed[data-fg-cash-deed-split]>span:first-of-type{position:fixed!important;left:var(--fg-deed-left,0px)!important;top:var(--fg-deed-top,0px)!important;width:var(--fg-deed-width,1px)!important;max-width:none!important;box-sizing:border-box!important;grid-area:auto!important;display:block!important;background:#fff9ee!important;color:#202720!important;border:1px solid var(--estate-dark)!important;padding:1px 2px!important;z-index:4!important;text-align:center!important;line-height:14px!important;}
+}

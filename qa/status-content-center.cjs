@@ -231,7 +231,7 @@ assert(Math.abs(observedUno.x+startUno+(observedUno.header[2]+40+1)/2-(observedU
 console.log('PASS UNO portrait exact source guard and measured 320x568 eight-seat baseline model: grouped physical horizontal span 133.47px vs old distant spread; actual candidate outer height/first-paint/drag/other resolutions remain HOLD.');
 
 // Rig185 compact runtime loader and size-preservation source guards; native acceptance separate.
-assert.match(loader, /<script src="status-drag\.js\?v=9-native-zoom-reset1"><\/script><link rel="stylesheet" href="cash-status-compact\.css\?v=28">/);
+assert.match(loader, /<script src="status-drag\.js\?v=9-native-zoom-reset1"><\/script><link rel="stylesheet" href="cash-status-compact\.css\?v=29">/);
 const cashCompactPort=read("cash-status-compact.css");
 assert.match(cashCompactPort, /grid-template:"name pet" auto "cash pet" auto "detail pet" auto\/minmax\(0,max-content\) var\(--fg-cash-roomy-pet\)!important/);
 // Retain the global physical status-size guard; V4 adds exactly three
