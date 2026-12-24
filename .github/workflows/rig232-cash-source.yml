@@ -1,0 +1,96 @@
+name: Rig232 Cash V32 short portrait exact source HOLD
+on:
+  push:
+    branches: [rig232-cash-v32-short-portrait-hold]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            table-games.css
+            shop-studio.css
+            monopoly.css
+            life.css
+            shared-board.css
+            stable-controls.css
+            board-left-layout.css
+            active-turn.css
+            display-fit.css
+            table-transparency.css
+            status-content-center.css
+            shared-board.js
+            shop-studio.js
+            status-drag.js
+            poke-smiley.webp
+            mascot-art/animals/penguin.webp
+            estate-art/miniatures-0.webp
+            life-photo/milestones.webp
+            play-design.css
+            table-pieces.js
+            life.js
+            monopoly.js
+            life-photo/home.webp
+            estate-art/civic.webp
+            estate-art/basic-squares.webp
+            cash-status-compact.css
+            cash-action-sheet.js
+            index.html
+            unlock.js
+            status-turn-hotfix.css
+            yahtzee-compact-v14.css
+            rig201v20-cash-paid-shell.html
+            qa/rig232-cash-source/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source leases
+        run: |
+          set -eux
+          for p in table-games.css shop-studio.css monopoly.css life.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js shop-studio.js status-drag.js poke-smiley.webp mascot-art/animals/penguin.webp estate-art/miniatures-0.webp life-photo/milestones.webp play-design.css table-pieces.js life.js monopoly.js life-photo/home.webp estate-art/civic.webp estate-art/basic-squares.webp status-turn-hotfix.css rig201v20-cash-paid-shell.html; do
+            test "$(git hash-object "$p")" = "$(git rev-parse 3809b46d6308e9228facf21c24cde28b33435e6d:"$p")"
+          done
+          test ! -e yahtzee-compact-v14.css
+          test "$(git hash-object cash-status-compact.css)" = cebe762bc3a756d5b4e1a5e4f867f2b20deac28b
+          test "$(git hash-object cash-action-sheet.js)" = c6d9ecde69515a575381d9de22e4e99f1b26dcab
+          test "$(git hash-object unlock.js)" = 43e614c2eb0f5e14495a9dd2c1151ac26d2b6653
+          test "$(git hash-object index.html)" = c937f09fc7b796f02bbcdabec0ebd69a096d3fc6
+          git show 3809b46d6308e9228facf21c24cde28b33435e6d:cash-status-compact.css > rig232-baseline.css
+          git show 3809b46d6308e9228facf21c24cde28b33435e6d:cash-action-sheet.js > rig232-baseline.js
+          test "$(git hash-object rig232-baseline.css)" = a408a4cd2e874cc054c4f8f8d645504ed6a0a08f
+          test "$(git hash-object rig232-baseline.js)" = 0f3966d85ace2629bca76b4bd0bde974d728c2b0
+          test "$(git rev-parse 3809b46d6308e9228facf21c24cde28b33435e6d:unlock.js)" = 102de798fe3109384036e29df633588e073f9282
+          test "$(git rev-parse 3809b46d6308e9228facf21c24cde28b33435e6d:index.html)" = 531ff262cfec0f747c6b41b637cfc81854397cb5
+          node --check cash-action-sheet.js
+          node --check unlock.js
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const s=fs.readFileSync('shop-studio.js','utf8'),a=s.indexOf('  function localBadge(){'),b=s.indexOf("  window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots))");
+          if(a<0||b<=a)throw Error('exact source slice missing');
+          fs.writeFileSync('status-cash-wide-mascot-slice.js',s.slice(a,b));
+          NODE
+          sed 's@href="cash-status-compact.css?v=9"@href="rig232-baseline.css"@;s@src="cash-action-sheet.js"@src="rig232-baseline.js"@' rig201v20-cash-paid-shell.html > rig232-baseline.html
+          sed 's@href="cash-status-compact.css?v=9"@href="cash-status-compact.css?v=32"@' rig201v20-cash-paid-shell.html > rig232-candidate.html
+      - name: Native Chromium short portrait debt controls
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig194-cash-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig232-baseline.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig232-cash-source/capture.cjs rig232-cash-source-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig232-Cash-V32-Short-Portrait-Native-HOLD
+          path: rig232-cash-source-evidence/
+          retention-days: 14
+          if-no-files-found: warn

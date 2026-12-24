@@ -10,7 +10,9 @@
     const table=root?.querySelector('.fg-board-table');
     if(!root||!table||!['life','monopoly'].includes(root.dataset.pieceType)||root.hasAttribute('data-wide-mascots'))return false;
     const wideDense=crowdedWide.matches&&root.dataset.pieceType==='monopoly'&&Number(table.dataset.seatCount)>=7&&((grouped.get(row)?.buttons.length||row.children.length)>4);
-    if(!media.matches&&!wideDense)return false;
+    // Rig232: extend existing original-button sheet solely to short portrait crowded Monopoly debt/manage choice sets.
+    const shortDense=matchMedia('(min-width:360px) and (max-width:400px) and (max-height:568px) and (orientation:portrait)').matches&&root.dataset.pieceType==='monopoly'&&Number(table.dataset.seatCount)>=7&&((grouped.get(row)?.buttons.length||row.children.length)>4);
+    if(!media.matches&&!wideDense&&!shortDense)return false;
     const count=Number(table.dataset.seatCount),min=innerWidth<=359&&innerHeight>=innerWidth?5:7;
     return count>=min&&count<=8&&!table.querySelector('.studio-pet:not([data-local-pet][data-team="poke-smiley"],[data-local-pet][data-team="penguin"][data-count="1"])')&&(alreadyGrouped||row.children.length>1);
   }
