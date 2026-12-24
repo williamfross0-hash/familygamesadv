@@ -165,5 +165,3 @@ require('./estate-picker-compact.cjs');
 
 require('./status-content-center.cjs');
 require('./status-turn-hotfix.cjs');
-
-require('./compact-peek-relay.cjs');
