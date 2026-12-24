@@ -785,3 +785,34 @@
    height:auto!important;max-height:none!important;
  }
 }
+
+
+/* Rig215 V26: only residual V25 native geometry failures. Preserve the
+   measured equal physical typography and art; use the existing dock scale
+   and reclaimed redundant gaps instead of changing any glyph size. */
+@media(max-width:700px) and (max-height:350px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:is([data-piece-type="life"],[data-piece-type="monopoly"]) #card-hand-dock>.stable-card-panel .estate-actions>button,
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor]:is([data-piece-type="life"],[data-piece-type="monopoly"]) #card-hand-dock>.stable-card-panel .fg-cash-action-open{
+   min-height:calc(44px / .82 / var(--fg-display-scale,1))!important;
+   min-width:calc(44px / .82 / var(--fg-display-scale,1))!important;
+   height:auto!important;max-height:none!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed:has(.estate-occupants>span:nth-child(5)){
+   box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+   margin:0!important;padding:0!important;gap:0!important;justify-self:center!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed:has(.estate-occupants>span:nth-child(5))>.estate-occupants{
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="monopoly"] .estate-center>.estate-deed:has(.estate-occupants>span:nth-child(5))>.estate-occupants>span{
+   gap:0!important;
+ }
+}
+@media(max-width:359px) and (orientation:portrait){
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="life"] #card-hand-dock>.stable-card-panel:has(>.estate-actions:empty){
+   grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
+ }
+ #screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game#screen-game[data-fg-paid-cash-anchor][data-piece-type="life"] #card-hand-dock>.stable-card-panel:has(>.estate-actions:empty)>h3{
+   grid-column:1/-1!important;
+ }
+}
