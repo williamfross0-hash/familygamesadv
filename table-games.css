@@ -1202,3 +1202,55 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
    row-gap:0!important;
  }
 }
+
+/* Rig211 Number compact send-only mascot-off layout, strictly opt-in.
+   The shared local social policy owns this attribute, mascot visibility and
+   inbound delivery. This layout only reclaims empty mascot reservations.
+   Never alter card dimensions, type sizes, zoom, or the normal enabled path. */
+@media(max-width:600px),(max-height:500px) and (max-width:1023px) {
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table>.fg-stable-extra-seats {
+   grid-auto-rows:1fr!important;grid-template-rows:none!important;
+   row-gap:1px!important;margin-block:0!important;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table>.fg-stable-extra-seats>.extra-seat {
+   padding-block-start:1px!important;padding-block-end:0!important;
+   gap:1px!important;min-height:0!important;height:auto!important;block-size:auto!important;
+   align-content:center;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .extra-seat>.nn-name {
+   min-block-size:0!important;min-height:0!important;height:auto!important;
+   overflow-wrap:anywhere;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .extra-seat>.nn-stats {
+   grid-template-rows:none;grid-auto-rows:auto;min-height:0;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .extra-seat>.nn-hand {
+   height:auto!important;min-height:0;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .extra-seat>.nn-seat-action:empty {display:none}
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table>.extra-board {
+   margin:0!important;padding:0!important;gap:1px!important;min-block-size:0!important;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table>.extra-board>.fg-extra-public-pile {
+   padding:0!important;gap:1px!important;
+ }
+ /* Put both stock labels beside, never on or instead of its original art. */
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .fg-extra-public-pile>.fg-public-pile {
+   display:grid!important;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;
+   align-items:center;justify-items:center;column-gap:2px;row-gap:0;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .fg-extra-public-pile>.fg-public-pile>.counted-deck {
+   grid-column:1;grid-row:1/3;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .fg-extra-public-pile>.fg-public-pile>span:first-child {
+   grid-column:2;grid-row:1;
+ }
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table .fg-extra-public-pile>.fg-public-pile>.fg-pile-count-compact {
+   grid-column:2;grid-row:2;
+ }
+}
+@media(max-width:600px) and (orientation:portrait) {
+ #screen-game#screen-game[data-compact-mascots-off]:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) .fg-expanded-card-table>.fg-stable-extra-seats>.extra-seat {
+   grid-template-rows:auto auto auto auto!important;
+ }
+}
