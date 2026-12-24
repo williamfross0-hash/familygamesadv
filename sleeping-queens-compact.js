@@ -75,9 +75,12 @@
     offset();
   }
   function offset(){
-    const table=screen.querySelector('#tabletop-area'),dock=screen.querySelector('#card-hand-dock');
-    if(table&&dock&&current){
-      const y=(table.getBoundingClientRect().top-dock.getBoundingClientRect().top)/(dock.currentCSSZoom||1);
+    const row=current?.table.querySelector(':scope>.fg-queens-heading-row'),dock=screen.querySelector('#card-hand-dock');
+    if(row&&dock){
+      // Absolute heading remains in the dock panel for the actual turn hotfix.
+      // Convert from the heading row's physical top to the dock padding edge,
+      // not the outer border box or a displaced/table-fitted ancestor.
+      const y=(row.getBoundingClientRect().top-dock.getBoundingClientRect().top)/(dock.currentCSSZoom||1)-parseFloat(getComputedStyle(dock).borderTopWidth);
       const size=y+'px';if(screen.style.getPropertyValue('--fg-queens-heading-offset')!==size)screen.style.setProperty('--fg-queens-heading-offset',size);
     }
   }

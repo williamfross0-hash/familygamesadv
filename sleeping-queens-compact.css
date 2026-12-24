@@ -39,7 +39,11 @@
 #screen-game#screen-game[data-fg-queens-compact] :is([data-fg-queens-table],[data-fg-queens-hand]) .special-picture{font-size:16px!important}
 #screen-game#screen-game[data-fg-queens-compact] .sleeping-grid{grid-area:beds;display:grid!important;grid-template-columns:repeat(12,46px)!important;grid-auto-rows:48px!important;align-self:end;gap:1px!important;margin:0 auto!important}
 #screen-game#screen-game[data-fg-queens-compact] .sleeping-grid>.empty-bed{width:46px!important;height:48px!important;justify-self:center;align-self:center}
-#screen-game#screen-game[data-fg-queens-compact] #card-hand-dock{padding:0!important;scrollbar-gutter:auto!important;position:relative;overflow:visible!important;zoom:1!important}
+#screen-game#screen-game[data-fg-queens-compact] #card-hand-dock{
+ /* The live shared dock has a transparent top border inside its fixed 48px
+    border-box. Reclaim that invisible pixel, not the cards or table budget. */
+ border-top-width:0!important;padding:0!important;scrollbar-gutter:auto!important;position:relative;overflow:visible!important;zoom:1!important
+}
 #screen-game#screen-game[data-fg-queens-compact] [data-fg-queens-hand]{
  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;
  height:48px!important;min-height:0!important;margin:0!important;border:0!important;padding:0!important;gap:2px!important;min-width:0!important;zoom:1!important;

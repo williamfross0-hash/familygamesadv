@@ -5,7 +5,7 @@ const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
 assert.match(loader,/<link rel="stylesheet" href="status-content-center\.css\?v=5-uno-portrait1"><script src="status-drag\.js\?v=9-native-zoom-reset1"><\/script>/,'load internal centering before drag/fit scripts');
-assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5-queens-adapter-reflow1"/,'cache-bust unlocking script');
+assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5-queens-adapter-fit3"/,'cache-bust unlocking script');
 const css=read('status-content-center.css'),board=read('board-left-layout.css'),table=read('table-games.css'),studio=read('shop-studio.js');
 assert.match(board,/"name cash" minmax\(0,1fr\) "bills bills" minmax\(0,1fr\) "detail detail" minmax\(0,1fr\)\/minmax\(0,1fr\) minmax\(0,1fr\)!important/);
 assert.match(table,/grid-template-rows:minmax\(1\.35em,auto\) auto minmax\(0,1fr\)/);

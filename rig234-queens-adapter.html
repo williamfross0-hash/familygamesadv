@@ -5,6 +5,8 @@
 #screen-game>header{flex:none;height:var(--qa-header);padding:8px;display:flex;align-items:center;justify-content:center}
 #tabletop-area{flex:1;min-height:0;padding:4px;overflow:auto}
 #card-hand-dock{padding:4px;flex:none}
+/* Measured live encrypted shell had a 1px transparent top border. */
+#screen-game[data-qa-fit="measured"] #card-hand-dock{border-top:1px solid transparent}
 #turn-status-text,.hidden-help{display:none}
 .castle-panel{padding:4px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .castle-panel>h3{margin:0;font-size:var(--qa-heading);line-height:1.2}
@@ -30,8 +32,12 @@ const cases={
  '568x320':{count:5,header:112,dock:109,art:[18.953125,26.1875],humanArt:[18.953125,26.1875],font:arm==='candidate'?[10,8,16,11]:[8,6,11,11],status:36,collection:48},
  '320x568':{count:2,header:148,dock:176,art:[35,48],humanArt:[35,48],font:[10,8,16,13],status:30,collection:98}
 };
-const cfg=cases[innerWidth+'x'+innerHeight];if(!cfg)throw Error('invalid QA viewport');const count=cfg.count;
-const app=$('screen-game');app.dataset.qaArm=arm;
+const fit=p.get('fit'),measured=fit==='measured';
+const cfg=measured&&['568x320','599x400'].includes(innerWidth+'x'+innerHeight)
+ ? {...cases['568x320'],count:2,header:110.234375}
+ : cases[innerWidth+'x'+innerHeight];
+if(!cfg)throw Error('invalid QA viewport');const count=cfg.count;
+const app=$('screen-game');app.dataset.qaArm=arm;if(measured)app.dataset.qaFit=fit;
 for(const [prop,val] of Object.entries({'--qa-header':cfg.header+'px','--fg-dock-height':cfg.dock+'px','--piece-width':cfg.art[0]+'px','--piece-height':cfg.art[1]+'px','--qa-art-w':cfg.art[0]+'px','--qa-art-h':cfg.art[1]+'px','--qa-text':cfg.font[0]+'px','--qa-card-font':cfg.font[1]+'px','--qa-picture':cfg.font[2]+'px','--qa-heading':cfg.font[3]+'px','--qa-status-height':cfg.status+'px','--qa-collection-height':cfg.collection+'px'}))app.style.setProperty(prop,val);
 const names=count===5?['Rig196 Number','Grandma Cake','Cousin Leo','Holly Mistletoe','Pancake Player']:['Rig196 Number','Opponent one'];
 const players=Array.from({length:count},(_,i)=>({id:i?'bot'+i:meId,name:names[i],connected:true,isBot:!!i,rack:[1,2,5,8,8].map((number,k)=>({number,id:100*i+k}))}));
