@@ -1,0 +1,53 @@
+name: Rig223 Queens native dock fixture HOLD
+on:
+  push:
+    branches: [rig223-queens-native-hold]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact public runtime and QA source leases
+        run: |
+          set -eux
+          git show 4c6b67ae5532a1c0bc95e7e2592828166160569d:specialty-cards.css > specialty-cards-baseline.css
+          test "$(git hash-object specialty-cards-baseline.css)" = 937ad655a4ecedb51dd0941f0515969f52d2c92d
+          test "$(git hash-object specialty-cards.css)" = ed626bac432a818262cbe7e848e57918b9c8e772
+          test "$(git hash-object specialty-cards.js)" = 806177ce749e1152c49f64fce5ab84d25959f253
+          test "$(git hash-object table-games.css)" = 595405ba0f0dcd42ffe31d0ca7a81a4c081c0145
+          test "$(git hash-object play-design.css)" = 6a5f42b5ddbe32f611b20482925a4759a176d02a
+          test "$(git hash-object stable-controls.css)" = bd5aac729cd7aad3682ca8fe03b441f5167448f9
+          test "$(git hash-object status-drag.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object hand-sort.js)" = 9844d6e8426391d5e54457833490cc04736bed08
+          test "$(git hash-object game-drag.js)" = 926ea0e704540d41b2221c398b35682016363990
+          test "$(git hash-object status-content-center.css)" = f97a11ad84aba42c2897fb95e8cc273890ea78bb
+          test "$(git hash-object table-transparency.css)" = 4215fa262162abf3bb748a92227e5e27e9daae97
+          test "$(git hash-object specialty-art.webp)" = cd8306cd691924c32b54e0824e4f9ccfdcafc0f3
+          test "$(git hash-object rig223-queens.html)" = 803dc8aff44a96b79602beb482656f48e966dcfb
+          test "$(git hash-object qa/rig223-queens.cjs)" = 4dfbeb0ac709ad8eb3796239c086dd5de41495ac
+      - name: Install Chromium native runtime
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Baseline and candidate modeled native screen
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig223-queens.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig223-queens.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig223-queens.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig223-Queens-Native-HOLD
+          path: rig223-queens-native/
+          retention-days: 14
+          if-no-files-found: warn
