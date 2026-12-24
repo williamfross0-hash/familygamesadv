@@ -160,3 +160,33 @@
 #screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not(:has(.fg-queens-heading-row>.special-note)) [data-fg-queens-hand]>h3[data-fg-queens-heading]>.action-prompt{
  width:calc(100% - 116px)!important;
 }
+
+/* V6: in a two-seat free/default-mascot game with at most one actual
+   owned queen per seat and an original visible note, use the unoccupied
+   CENTER of the existing full-height owned row. The original 48px card
+   groups fit separately at its outer edges; each badge/queen keeps its
+   original physical size and callback. No extra height, hidden text, or
+   shrinking. The primary keeps V5b's full-width centered text position.
+   Paid, crowded collections, dense trade modal and 3–5 seats keep their
+   previous layout (their unresolved scopes remain held). */
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) .fg-queens-heading-row{
+ position:relative!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) .fg-queens-heading-row>.special-note{
+ position:absolute!important;grid-column:auto!important;grid-row:auto!important;inset:64px 64px auto!important;width:auto!important;height:48px!important;display:grid!important;place-items:center!important;padding:0 4px!important;margin:0!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:14px!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) [data-fg-queens-hand]>h3[data-fg-queens-heading]:has(>.action-prompt){
+ width:100%!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) [data-fg-queens-hand]>h3[data-fg-queens-heading]>.action-prompt{
+ width:calc(100% - 116px)!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) .fg-queens-owned-strip{
+ display:grid!important;grid-template-columns:64px minmax(0,1fr) 64px!important;grid-template-rows:48px!important;gap:0!important;justify-items:center!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) .fg-queens-owned-strip>.fg-queens-owned-group:first-child{
+ grid-column:1!important;grid-row:1!important;
+}
+#screen-game#screen-game[data-piece-type="sleepingqueens"][data-fg-queens-compact]:not([data-wide-mascots]):has([data-fg-queens-heading]>.action-prompt):has(.fg-queens-heading-row>.special-note):has(.special-seats>.special-seat:nth-child(2):last-child):not(:has(.special-seats>.special-seat>.studio-pet:not([data-team="poke-smiley"]))):has(.fg-queens-owned-strip:not([data-fg-queens-suspended])):not(:has(.fg-queens-owned-strip>.fg-queens-owned-group:not([hidden])>.special-collection>:nth-child(2))) .fg-queens-owned-strip>.fg-queens-owned-group:nth-child(2){
+ grid-column:3!important;grid-row:1!important;
+}
