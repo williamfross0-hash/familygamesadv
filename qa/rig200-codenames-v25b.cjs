@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const out='rig210-codenames-v33-evidence';fs.mkdirSync(out,{recursive:true});
+const out='rig210-codenames-v34-evidence';fs.mkdirSync(out,{recursive:true});
 const report={scope:'Actual public renderer and rules, measured normal single-child dock and measured Rig201 live header heights 147.75/112.234375 and retained exact live names; synthetic header markup/desktop scale, Rig203 observed 36.64px wrapper adversarial half-width model; actual Rig207 live V29 visible h3 38.75, rail y122.422 h188.391 and status spans modeled, V32 comparator, direct word/key Range containment, exact original artwork styles/font/width and no smaller height; compact and desktop label containment and real browser same-document viewport resize. NOT complete live CSS or ordinary menu/physical touch.',pairs:[],resizes:[],stress:[],errors:[]};
 (async()=>{const browser=await chromium.launch({headless:false,args:['--no-sandbox','--disable-background-networking']});try{
  const ctx=await browser.newContext({reducedMotion:'reduce',hasTouch:true});await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e)));
