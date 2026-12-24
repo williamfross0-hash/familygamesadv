@@ -54,12 +54,16 @@ jobs:
           set -eux
           # Every original runtime/fixture input must match exact original V31,
           # and its V30 parent except the one scoped declaration.
-          for p in table-games.css shop-studio.css monopoly.css life.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js shop-studio.js status-drag.js poke-smiley.webp mascot-art/animals/penguin.webp estate-art/miniatures-0.webp life-photo/milestones.webp play-design.css table-pieces.js life.js monopoly.js life-photo/home.webp estate-art/civic.webp estate-art/basic-squares.webp cash-status-compact.css cash-action-sheet.js status-turn-hotfix.css yahtzee-compact-v14.css rig201v20-cash-paid-shell.html; do
+          for p in table-games.css shop-studio.css monopoly.css life.css shared-board.css stable-controls.css board-left-layout.css active-turn.css display-fit.css table-transparency.css status-content-center.css shared-board.js shop-studio.js status-drag.js poke-smiley.webp mascot-art/animals/penguin.webp estate-art/miniatures-0.webp life-photo/milestones.webp play-design.css table-pieces.js life.js monopoly.js life-photo/home.webp estate-art/civic.webp estate-art/basic-squares.webp cash-status-compact.css cash-action-sheet.js status-turn-hotfix.css rig201v20-cash-paid-shell.html; do
             test "$(git hash-object "$p")" = "$(git rev-parse 3809b46d6308e9228facf21c24cde28b33435e6d:"$p")"
             if [ "$p" != cash-status-compact.css ]; then
               test "$(git rev-parse f266e5b6d9d7b89b9e248960b3c557d83a20ccc4:"$p")" = "$(git hash-object "$p")"
             fi
           done
+          # The original sparse list contains one absent resource; lease its absence.
+          test ! -e yahtzee-compact-v14.css
+          if git cat-file -e 3809b46d6308e9228facf21c24cde28b33435e6d:yahtzee-compact-v14.css; then exit 1; fi
+          if git cat-file -e f266e5b6d9d7b89b9e248960b3c557d83a20ccc4:yahtzee-compact-v14.css; then exit 1; fi
           test "$(git hash-object status-turn-hotfix.css)" = 64e064114ff9c140bd052689dde9308dad2bcf05
           test "$(git hash-object cash-status-compact.css)" = a408a4cd2e874cc054c4f8f8d645504ed6a0a08f
           test "$(git hash-object cash-action-sheet.js)" = 0f3966d85ace2629bca76b4bd0bde974d728c2b0

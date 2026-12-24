@@ -6,7 +6,7 @@ const loader=read('unlock.js'),index=read('index.html');
 assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1"><\/script><\/body>/);
 assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5"/);
 assert.match(index,/-cash-v31-status-content-center1-/);
-assert.match(loader,/cash-status-compact\.css\?v=30/);
+assert.match(loader,/cash-status-compact\.css\?v=31/);
 const source=read('status-turn-hotfix.js'),css=read('status-turn-hotfix.css');
 const {actorFor,localText,opponentText,begins}=require(path.join(root,'status-turn-hotfix.js'));
 assert.match(css,/fg-turn-name-glow 1\.6s ease-in-out infinite!important/);
