@@ -1,0 +1,54 @@
+name: Rig217 status drag null-state native HOLD
+on:
+  push:
+    branches: [rig217-status-drag-menu-null-qa]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            status-drag.js
+            rig217-status-null.html
+            qa/rig217-status-null.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact baseline and candidate source lease
+        run: |
+          set -eux
+          git show c2d0235bf8de07324b68274310b2175009db9217:status-drag.js > status-drag-baseline.js
+          test "$(git hash-object status-drag-baseline.js)" = 2dd8fff1064be695f69084b217159f43eab61252
+          test "$(git hash-object status-drag.js)" = 30ab11c898ba44745e5436d6204dd3d934853392
+          test "$(git hash-object rig217-status-null.html)" = 1e77e862eb88ede891e23cc335a5771640f31eee
+          test "$(git hash-object qa/rig217-status-null.cjs)" = 4383e46142ed72e82343f2b001cb684d84ec9010
+      - name: Install native browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Native actual null lifecycle and stale UNO portal transition
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/rig217-status-null.log 2>&1 &
+          trap 'kill "$!" || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/rig217-status-null.html -o /dev/null && break; sleep 1; done
+          xvfb-run -a -s '-screen 0 2048x1200x24' node qa/rig217-status-null.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig217-Status-Null-${{ matrix.engine }}-Native-HOLD
+          path: rig217-status-null-${{ matrix.engine }}/
+          retention-days: 14
+          if-no-files-found: warn

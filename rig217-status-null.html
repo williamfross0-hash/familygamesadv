@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';connect-src 'none';img-src 'self' data:">
+<title>Rig217 status drag null-state regression fixture</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#16372d;color:#f6f0d8;font:16px system-ui}
+#screen-game{position:relative;width:100vw;height:100vh;padding:50px}.hidden{display:none}
+#menu{padding:30px}.table-seat,.uno-seat{width:280px;height:90px;margin:12px;padding:12px;border:1px solid #d9c28c;display:grid;grid-template-columns:1fr 60px;align-items:center}
+.player-status-header{display:grid;gap:4px}.counted-deck{width:44px;height:60px;border:2px solid #ddd;border-radius:6px;background:#861e1e}.counted-deck span{display:none}
+</style></head><body>
+<div id="menu"><h1>Normal menu — null-state fixture</h1><button>Menu action</button></div>
+<section id="screen-game" class="hidden">
+ <main id="tabletop-area">
+  <div class="table-seat" data-back-owner="local"><div class="player-status-header"><strong>Local player</strong><small>Hand: 7 cards</small></div><div class="counted-deck" aria-label="Physical cards"></div></div>
+  <div class="uno-seat" data-back-owner="bot1"><div class="player-status-header"><strong>Opponent</strong><small>Hand: 7 cards</small></div><div class="counted-deck" aria-label="Physical cards"></div></div>
+ </main>
+</section>
+<script>
+const p=new URLSearchParams(location.search),screen=document.querySelector('#screen-game'),menu=document.querySelector('#menu');
+const players=[{id:'local',name:'Local player'},{id:'bot1',name:'Opponent'}];
+if(p.get('scenario')==='leave'){window.gameState={status:'playing',mode:'uno',code:'rig217',family:{id:1},players,turnIndex:0};screen.classList.remove('hidden');menu.hidden=true;}
+else if(p.get('scenario')==='null')window.gameState=null;
+window.qa={
+ leave(){window.gameState=null;screen.classList.add('hidden');menu.hidden=false;},
+ pulse(){screen.classList.toggle('pulse');},
+ snap(){return {state:typeof gameState==='undefined'?'undefined':gameState===null?'null':gameState.status,screenHidden:screen.classList.contains('hidden'),menuVisible:!menu.hidden,sources:screen.querySelectorAll('[data-fg-status-source]').length,overlays:document.querySelectorAll('[data-fg-status-overlay]').length,paths:screen.querySelectorAll('[data-fg-status-path]').length,free:screen.querySelectorAll('[data-fg-status-free]').length,cardRects:[...screen.querySelectorAll('.counted-deck')].map(x=>{const r=x.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}),menuHit:(()=>{const b=menu.querySelector('button'),r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b})()};}
+};
+const script=document.createElement('script');script.src=p.get('arm')==='baseline'?'status-drag-baseline.js':'status-drag.js';document.body.append(script);
+</script></body></html>
