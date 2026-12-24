@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Native image timeline capability gate</title>
+<pre id="result"></pre><img id="probe" alt="">
+<script>
+const a=document.getElementById('probe');
+const values=['normal','running','paused','stopped'];
+const support=Object.fromEntries(values.map(v=>{
+  a.style.removeProperty('image-animation');
+  a.style.setProperty('image-animation',v);
+  return [v,{cssSupports:CSS.supports('image-animation',v),style:a.style.getPropertyValue('image-animation'),computed:getComputedStyle(a).getPropertyValue('image-animation')}];
+}));
+const methods=Object.getOwnPropertyNames(HTMLImageElement.prototype).filter(k=>typeof Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,k).value==='function');
+const r={userAgent:navigator.userAgent,support,animatedPseudoClass:CSS.supports('selector(:animated-image)'),nativePrototypeOwnMethods:methods,
+scope:'actual browser API availability only, not image playback timing or visual evidence'};
+document.getElementById('result').textContent=JSON.stringify(r);
+</script>

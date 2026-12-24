@@ -1,0 +1,45 @@
+name: Rig220 Frog stock native image CSS timeline capability HOLD
+on:
+  push:
+    branches: [rig220-frog-native-image-control-qa]
+permissions:
+  contents: read
+jobs:
+  stock-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/rig181-frog/css-support-probe.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Real stock Chrome API capability no experimental flags
+        run: |
+          set -eux
+          mkdir frog-api-evidence
+          google-chrome --version | tee frog-api-evidence/stock-browser-version.txt
+          google-chrome --headless --no-first-run --no-default-browser-check --user-data-dir=/tmp/rig220-stock-api --dump-dom "file://$PWD/qa/rig181-frog/css-support-probe.html" >frog-api-evidence/probe.html 2>frog-api-evidence/browser.log
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          import json,pathlib
+          class Parser(HTMLParser):
+            active=False
+            result=''
+            def handle_starttag(self,tag,attrs):
+              if tag=='pre' and ('id','result') in attrs: self.active=True
+            def handle_endtag(self,tag):
+              if tag=='pre': self.active=False
+            def handle_data(self,data):
+              if self.active: self.result+=data
+          p=Parser();p.feed(pathlib.Path('frog-api-evidence/probe.html').read_text())
+          r=json.loads(p.result); assert r['nativePrototypeOwnMethods'] and len(r['support'])==4
+          pathlib.Path('frog-api-evidence/capability.json').write_text(json.dumps(r,indent=2))
+          print(json.dumps(r,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rig220-Frog-stock-native-image-control-HOLD
+          path: frog-api-evidence/
