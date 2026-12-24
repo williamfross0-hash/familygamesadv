@@ -1,0 +1,61 @@
+name: Rig204 Chicken V14b landscape harness-only retry HOLD
+on:
+  push:
+    branches: [rig204-chicken-v14b-landscape-qa]
+permissions:
+  contents: read
+jobs:
+  landscape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          sparse-checkout: |
+            rig204-chicken-landscape-shell.html
+            qa/rig204-chicken-landscape-v14b.cjs
+            chicken-foot-common-fit.css
+            chicken-foot-common-fit.js
+            chicken-foot-art-ready.css
+            chicken-foot-art-ready.js
+            table-games.css
+            table-games.js
+            tile-styles.css
+            tile-styles.js
+            stable-controls.css
+            status-content-center.css
+            status-turn-hotfix.css
+            status-turn-hotfix.js
+            shop-studio.css
+            play-design.css
+            tile-art
+            mascot-art
+            table-motion.js
+            board-left-layout.css
+            display-fit.css
+            table-transparency.css
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          git show HEAD^^:chicken-foot-common-fit.css > chicken-foot-common-fit-baseline.css
+          git show HEAD^^:chicken-foot-common-fit.js > chicken-foot-common-fit-baseline.js
+          test "$(git hash-object chicken-foot-common-fit-baseline.css)" = e3033331c7c3b2af65548865c33bce81d15e41cc
+          test "$(git hash-object chicken-foot-common-fit-baseline.js)" = 8b9167395e8e02c9931f5da5f21b4c65d46cde03
+          cp rig204-chicken-landscape-shell.html rig204-chicken-landscape-candidate.html
+          sed -e 's/chicken-foot-common-fit.css/chicken-foot-common-fit-baseline.css/g' -e 's/chicken-foot-common-fit.js/chicken-foot-common-fit-baseline.js/g' rig204-chicken-landscape-shell.html > rig204-chicken-landscape-baseline.html
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8877 --bind 127.0.0.1 >/tmp/rig204-cf.log 2>&1 &
+          curl --retry 10 --retry-connrefused http://127.0.0.1:8877/rig204-chicken-landscape-candidate.html >/dev/null
+          xvfb-run -a node qa/rig204-chicken-landscape-v14b.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rig204-chicken-v14b-landscape-observed
+          path: rig204-chicken-landscape-v14b-evidence/
+          if-no-files-found: error
+          retention-days: 30
