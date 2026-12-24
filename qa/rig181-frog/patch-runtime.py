@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib,json
+import hashlib,json,os
 p=Path('living-set-motion.js');c=Path('studio-collections.js');u=Path('unlock.js');i=Path('index.html')
 def gitsha(path):
  b=path.read_bytes();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
@@ -13,7 +13,7 @@ def once(s,old,new):
 s=p.read_text()
 # Exact manifest keys change only Frog6/7. 
 start=s.index('const nativeInfo=/*NATIVE_MANIFEST*/')+len('const nativeInfo=/*NATIVE_MANIFEST*/')
-end=s.index(';',start);old=s[start:end];o=json.loads(old);n={k:v for k,v in o.items()};n['frog-6']={'game':[29,1530],'thumb':[29,2460]};n['frog-7']={'game':[30,1580],'thumb':[30,2540]};s=s[:start]+json.dumps(n,separators=(',',':'))+s[end:];assert all(n[k]==o[k] for k in o if k not in ('frog-6','frog-7'))
+end=s.index(';',start);old=s[start:end];o=json.loads(old);n={k:v for k,v in o.items()};part=os.environ.get('RIG208_FIRST_PARTITION','split');assert part in ('split','whole');extra=1 if part=='split' else 0;n['frog-6']={'game':[28+extra,1530],'thumb':[28+extra,2460]};n['frog-7']={'game':[29+extra,1580],'thumb':[29+extra,2540]};s=s[:start]+json.dumps(n,separators=(',',':'))+s[end:];assert all(n[k]==o[k] for k in o if k not in ('frog-6','frog-7'))
 # Keep every existing non-Frog source route and visibility path.
 s=once(s," img.dataset.nativeUrl=url;\n renderNative(img);"," img.dataset.nativeUrl=url;\n if(isSizedFrog(img))syncFrogRaster(img,mode);\n renderNative(img);")
 route=r'''
