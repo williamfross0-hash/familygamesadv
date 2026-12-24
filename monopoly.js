@@ -251,14 +251,15 @@
     const table=root.querySelector('.fg-board-table'),deed=center.querySelector('.estate-deed'),track=lane.querySelector('.estate-dice');
     const portrait=matchMedia('(max-width:420px) and (orientation:portrait)').matches;
     const landscape=matchMedia('(max-width:700px) and (max-height:350px) and (orientation:landscape)').matches;
-    if((!portrait&&!landscape)||root.hasAttribute('data-wide-mascots')||!table||Number(table.dataset.seatCount)<(portrait?5:7)||table.querySelector('.studio-pet:not([data-local-pet][data-team="poke-smiley"])')||!deed||!track)return;
+    const medium=matchMedia('(min-width:651px) and (max-width:1100px) and (min-height:551px)').matches;
+    if((!portrait&&!landscape&&!medium)||root.hasAttribute('data-wide-mascots')||!table||Number(table.dataset.seatCount)<(portrait?5:7)||table.querySelector('.studio-pet:not([data-local-pet])')||!deed||!track)return;
     const R=e=>e.getBoundingClientRect(), intersect=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
     if(!intersect(R(deed),R(track)))return;
     const board=R(center.parentElement),centerRect=R(center),deedRect=R(deed);
     // The tabletop wrapper uses display:contents on board games and has no
     // layout box. A zero rectangle is not a real visible clipping boundary.
     const view=R(root);
-    const obstacles=[...[...root.querySelectorAll('.fg-table-seat,#card-hand-dock,header,.fg-rail-tools,.fg-local-mascot')].map(R)].filter(r=>r.width&&r.height);
+    const obstacles=[...[...root.querySelectorAll('.fg-table-seat,#card-hand-dock,header,.fg-rail-tools'),...document.querySelectorAll('.fg-local-mascot')].map(R)].filter(r=>r.width&&r.height);
     const zoom=lane.currentCSSZoom||1;
     const edges={left:Math.max(0,view.left),top:Math.max(0,view.top),right:Math.min(innerWidth,view.right),bottom:Math.min(innerHeight,view.bottom)};
     for(let p=center;p&&p!==root;p=p.parentElement){
@@ -278,7 +279,9 @@
       lane.style.setProperty('--fg-cash-dice-left','0px');lane.style.setProperty('--fg-cash-dice-top','0px');
       const {width:w,height:h}=R(track),baseline=R(track);
       const bx=centerRect.left+(centerRect.width-w)/2;
+      const rail=root.querySelector('.fg-seats-right'),rr=rail?R(rail):null;
       const positions=[
+        ...(rr?[[rr.right-w-4,rr.top+4,false],[rr.right-w-4,rr.top+28,false],[rr.left+4,rr.top+4,false]]:[]),
         [board.right-w,board.top-h-4,false],
         [board.left-w-4,board.top+8,false],
         [board.right+4,board.top+8,false],
@@ -286,7 +289,13 @@
         [bx,deedRect.bottom+1,true],
         [bx,deedRect.top-h-1,true],
         [deedRect.left-w-1,centerRect.top+4,true],
-        [deedRect.right+1,centerRect.top+4,true]
+        [deedRect.right+1,centerRect.top+4,true],
+        [centerRect.left+4,centerRect.top+4,true],
+        [centerRect.right-w-4,centerRect.top+4,true],
+        [centerRect.left+4,centerRect.bottom-h-4,true],
+        [centerRect.right-w-4,centerRect.bottom-h-4,true],
+        [centerRect.left+4,deedRect.top-h-4,true],
+        [centerRect.right-w-4,deedRect.top-h-4,true]
       ];
       for(const [x,y,inside]of positions){
         const a={left:x,top:y,right:x+w,bottom:y+h};if(!fits(a,inside))continue;
