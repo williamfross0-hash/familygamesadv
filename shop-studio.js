@@ -80,13 +80,11 @@
   function myStudio(){
     const pets=myPets();
     return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,
-      ...(compactMascotsOff?{compactNoReceive:true}:{}),
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
     const pets=withDefault(seatPets(s?.pets,s?.pet));
     return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,
-      ...(s?.compactNoReceive===true?{compactNoReceive:true}:{}),
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
   function sync(){
@@ -104,7 +102,6 @@
   function seat(id){return gameState?.players.find(p=>p.id===id && p.connected && !p.isBot);}
   function route(from,to,packet){
     if(!seat(from)||!seat(to)||from===to)return;
-    if(packet?.kind==='poke'&&(to===myPlayerId?compactMascotsOff:seat(to).studio?.compactNoReceive===true))return;
     if(to===myPlayerId)receive(from,packet);
     else if(isHost)sendPeerMessage(guestConns[to],{type:'studio_delivery',from,packet});
     else sendPeerMessage(hostConn,{type:'studio_send',to,packet});
@@ -241,41 +238,6 @@
   // opponents packed at the far edge. Visual rank never changes player IDs,
   // the rules engine's seat indexes, or the underlying DOM order.
   let seatOrderGroups;
-  let compactMascotsOff=false,compactLease='';
-  // Existing compact breakpoint limits this exception; real physical overlap decides.
-  function compactMascotKey(screen){
-    if(!gameState||!['playing','round_end'].includes(gameState.status)||!visibleScreen(screen)
-      ||!matchMedia('(max-width:600px), (max-height:500px) and (max-width:1023px)').matches)return '';
-    if(!['life','monopoly','thirtyone','ninetynine'].includes(screen.dataset.pieceType))return '';
-    return JSON.stringify([gameState.code,gameState.mode,innerWidth,innerHeight,
-      gameState.players.map(p=>[p.id,equippedPets(p)])]);
-  }
-  function compactMascotCollision(screen){
-    const art=[...document.querySelectorAll('.fg-local-mascots>.fg-local-mascot'),
-      ...screen.querySelectorAll('.studio-pet:not([data-local-pet])>.seat-portrait')];
-    const targets=screen.querySelectorAll('.nn-name,.nn-stats,.fg-seat-name,.fg-cash-total,.fg-seat-detail,.fg-bill-tray,.player-name,.player-status-header strong,.special-seat strong,.extra-seat strong,.table-seat strong,.fg-board-table .estate-board,.fg-board-table .life-board,.num-card,.counted-deck,.castle-action,button:not(.social-button)');
-    const rects=[...targets].filter(e=>!e.closest('.studio-pet,.fg-local-mascots')).map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
-    return art.some(e=>{
-      const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;
-      return rects.some(t=>Math.min(r.right,t.right)-Math.max(r.left,t.left)>1&&Math.min(r.bottom,t.bottom)-Math.max(r.top,t.top)>1);
-    });
-  }
-  function markCompactMascots(screen,off){
-    if(compactMascotsOff===off)return;
-    compactMascotsOff=off;
-    screen.toggleAttribute('data-compact-mascots-off',off);
-    // Device-only policy: never persist or overwrite Block Popups.
-    if(off){activePoke?.stop();clearReactions();dismiss();}
-    queueMicrotask(()=>{sync();refreshPoke();});
-  }
-  function removeMascotBadges(screen){
-    for(const seat of screen.querySelectorAll('.studio-seat')){
-      seat.querySelector(':scope > .studio-pet')?.remove();
-      seat.classList.remove('studio-seat');seat.style.removeProperty('--seat-pet-count');delete seat.dataset.seatPets;
-    }
-    screen.style.setProperty('--roster-pet-count','1');
-    screen.removeAttribute('data-wide-mascots');
-  }
   function orderPlayerSeats(seatsByOwner){
     const screen=$('screen-game');
     for(const previous of screen.querySelectorAll('[data-fg-seat-anchor]')){
@@ -365,12 +327,9 @@
     }
   }
   function decorate(){
-    const screen=$('screen-game');
-    const key=compactMascotKey(screen);
-    if(compactLease!==key){compactLease=key;markCompactMascots(screen,false);}
     if(!gameState){syncLocalMascots();return;}
     const lobby=gameState.status==='lobby';
-    const maxPets=compactMascotsOff?1:Math.max(1,...gameState.players.map(p=>equippedPets(p).length));
+    const maxPets=Math.max(1,...gameState.players.map(p=>equippedPets(p).length));
     $('screen-game').style.setProperty('--roster-pet-count',String(maxPets));
     $('screen-game').toggleAttribute('data-wide-mascots',maxPets>1);
     const seatsByOwner=new Map();
@@ -387,7 +346,7 @@
     }
     for(const [i,p] of gameState.players.entries()){
       const s=p.id===myPlayerId?{pets:myPets(),still:wallet.stillMascot}:p.studio;
-      const pets=lobby||compactMascotsOff?[]:displayedPets(equippedPets(p),p.id);
+      const pets=lobby?[]:displayedPets(equippedPets(p),p.id);
       const containers=lobby?[$('lobby-players-list').children[i]]:seatsByOwner.get(String(p.id)) || [];
       for(const el of containers){
         if(!el)continue;
@@ -419,12 +378,6 @@
     seatOrderGroups=lobby?null:seatsByOwner;
     if(seatOrderGroups)orderPlayerSeats(seatOrderGroups);
     syncLocalMascots();
-    if(key&&!compactMascotsOff&&compactMascotCollision(screen)){
-      markCompactMascots(screen,true);
-      removeMascotBadges(screen);
-      if(seatOrderGroups)orderPlayerSeats(seatOrderGroups);
-      syncLocalMascots();
-    }
   }
   const pokeTools=node('span',null,'poke-tools');
   const target=node('select');
@@ -451,9 +404,8 @@
   for(const [key,title] of [['receivePokes','Block incoming Pokes'],['receiveReactions','Block incoming Peeks']]){
     const label=node('label'),box=node('input');box.type='checkbox';
     label.append(box,document.createTextNode(title));incoming.append(label);
-    incoming.addEventListener('beforetoggle',e=>{if(e.newState==='open'){box.disabled=compactMascotsOff;box.checked=compactMascotsOff||wallet[key]===false;}});
+    incoming.addEventListener('beforetoggle',e=>{if(e.newState==='open')box.checked=wallet[key]===false;});
     box.onchange=()=>{
-      if(compactMascotsOff)return;
       wallet=loadWallet();wallet[key]=!box.checked;saveWallet();
       if(!box.checked)return;
       if(key==='receivePokes')activePoke?.stop();
@@ -464,7 +416,7 @@
 
   const reviewMode=window.practiceStore && new URLSearchParams(location.search).get('mascotReview');
   function opponents(){
-    return socialOpponents(myPlayerId).filter(p=>p.studio?.compactNoReceive!==true);
+    return socialOpponents(myPlayerId);
   }
   function refreshPoke(){
     if(!gameState || gameState.status!=='playing'){
@@ -520,7 +472,7 @@
   }
   function syncLocalMascots(){
     const table=mascotTable();
-    if(!table||(table.id==='screen-game'&&typeof compactMascotsOff!=='undefined'&&compactMascotsOff)){
+    if(!table){
       floatingLayer?.remove();floatingLayer=null;localPortraits.clear();
       for(const original of document.querySelectorAll('.fg-local-placeholder'))original.classList.remove('fg-local-placeholder');
       return;
@@ -564,12 +516,10 @@
     }
   }
   window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots));
-  window.addEventListener('resize',()=>requestAnimationFrame(decorate));
   function localPortrait(pet){return localPortraits.get(pet)||[...localPortraits.values()][0]||localBadge()?.firstElementChild;}
   let reactions=[],reactionVisit=null,reactionRoom=null;
   function clearReactions(){reactions.length=0;reactionRoom=null;const old=reactionVisit;reactionVisit=null;old?.stop();}
   function nextReaction(){
-    if(compactMascotsOff){clearReactions();return;}
     const item=reactions.shift();if(!item)return;
     const target=onePet(myPets());
     reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
@@ -579,22 +529,15 @@
     pick(player){return onePet(equippedPets(player));},
     equipped(){return myPets();},
     react(player,phrase,selected){
-      if(compactMascotsOff||document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
+      if(document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
       if(reactionRoom!==gameState.code)clearReactions();reactionRoom=gameState.code;
       const pets=equippedPets(player),pet=pets.includes(selected)?selected:pets[0];if(!pet)return;
       reactions.push({name:player.name,pet,phrase,still:!!player.studio?.still});
       if(!reactionVisit)nextReaction();
     }
   };
-  if(typeof window.showRoomReaction==='function'){
-    const showRoomReaction=window.showRoomReaction;
-    window.showRoomReaction=function(senderId,...args){
-      if(compactMascotsOff&&senderId!==myPlayerId)return;
-      return showRoomReaction.call(this,senderId,...args);
-    };
-  }
   function showPoke(name,id,effectId,senderId){
-    if(compactMascotsOff||wallet.receivePokes===false||document.hidden||gameState?.status!=='playing')return;
+    if(wallet.receivePokes===false||document.hidden||gameState?.status!=='playing')return;
     activePoke?.stop();
     incomingPokeFocus={target:onePet(myPets()),sender:senderId,visitor:id,room:gameState.code,round:gameState.roundNumber};
     const selected=incomingPokeFocus.target;decorate();
@@ -678,7 +621,6 @@
     return line;
   }
   function displayCheer(event){
-    if(compactMascotsOff)return;
     const line=cheerLine(event);
     if(!line)return;
     dismiss();
@@ -723,11 +665,7 @@
   document.addEventListener('visibilitychange',scheduleCheer);
   window.addEventListener('resize',()=>{positionCheer();if(seatOrderGroups)orderPlayerSeats(seatOrderGroups);});
   window.addEventListener('DOMContentLoaded',()=>{
-    const screens=new MutationObserver(()=>{
-      const key=compactMascotKey($('screen-game'));
-      if(key!==compactLease)decorate();
-      scheduleCheer();syncLocalMascots();
-    });
+    const screens=new MutationObserver(()=>{scheduleCheer();syncLocalMascots();});
     for(const id of ['screen-game','screen-solitaire','screen-home','screen-lobby','modal-shop']){
       if($(id))screens.observe($(id),{attributes:true,attributeFilter:['class','hidden','style']});
     }
