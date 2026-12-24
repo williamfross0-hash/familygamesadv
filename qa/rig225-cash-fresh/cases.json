@@ -1,0 +1,30 @@
+[
+  {
+    "id": "320x568-monopoly-5-early",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 5,
+      "mode": "monopoly",
+      "scenario": "early",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 6650
+  },
+  {
+    "id": "320x568-monopoly-8-debt",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "debt",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 1136
+  }
+]
