@@ -1,0 +1,342 @@
+[
+  {
+    "id": "320x568-monopoly-8-crowded-deed-39-vacant",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-39-vacant",
+      "realShell": true,
+      "inspectLot": 39,
+      "ownership": "vacant"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 4598
+  },
+  {
+    "id": "320x568-monopoly-8-crowded-deed-34-mortgaged",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-34-mortgaged",
+      "realShell": true,
+      "inspectLot": 34,
+      "ownership": "mortgaged"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 4
+  },
+  {
+    "id": "320x568-monopoly-8-crowded-deed-35-owned",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-35-owned",
+      "realShell": true,
+      "inspectLot": 35,
+      "ownership": "owned"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 2407
+  },
+  {
+    "id": "320x568-monopoly-8-crowded-deed-10-vacant",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-10-vacant",
+      "realShell": true,
+      "inspectLot": 10,
+      "ownership": "vacant"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 2416
+  },
+  {
+    "id": "568x320-monopoly-7-crowded-deed-39-vacant",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 7,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-39-vacant",
+      "realShell": true,
+      "inspectLot": 39,
+      "ownership": "vacant"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 4983
+  },
+  {
+    "id": "568x320-monopoly-7-crowded-deed-31-hotel",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 7,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-31-hotel",
+      "realShell": true,
+      "inspectLot": 31,
+      "ownership": "hotel"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1909
+  },
+  {
+    "id": "568x320-monopoly-7-crowded-deed-34-mortgaged",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 7,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-34-mortgaged",
+      "realShell": true,
+      "inspectLot": 34,
+      "ownership": "mortgaged"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1914
+  },
+  {
+    "id": "568x320-monopoly-7-crowded-deed-35-owned",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 7,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-35-owned",
+      "realShell": true,
+      "inspectLot": 35,
+      "ownership": "owned"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1909
+  },
+  {
+    "id": "568x320-monopoly-7-crowded-deed-12-owned",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 7,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-12-owned",
+      "realShell": true,
+      "inspectLot": 12,
+      "ownership": "owned"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1913
+  },
+  {
+    "id": "568x320-monopoly-7-crowded-deed-10-vacant",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 7,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-10-vacant",
+      "realShell": true,
+      "inspectLot": 10,
+      "ownership": "vacant"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1913
+  },
+  {
+    "id": "568x320-monopoly-8-crowded-deed-39-vacant",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-39-vacant",
+      "realShell": true,
+      "inspectLot": 39,
+      "ownership": "vacant"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1909
+  },
+  {
+    "id": "568x320-monopoly-8-crowded-deed-31-hotel",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-31-hotel",
+      "realShell": true,
+      "inspectLot": 31,
+      "ownership": "hotel"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1909
+  },
+  {
+    "id": "568x320-monopoly-8-crowded-deed-34-mortgaged",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-34-mortgaged",
+      "realShell": true,
+      "inspectLot": 34,
+      "ownership": "mortgaged"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1914
+  },
+  {
+    "id": "568x320-monopoly-8-crowded-deed-35-owned",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-35-owned",
+      "realShell": true,
+      "inspectLot": 35,
+      "ownership": "owned"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1917
+  },
+  {
+    "id": "568x320-monopoly-8-crowded-deed-12-owned",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-12-owned",
+      "realShell": true,
+      "inspectLot": 12,
+      "ownership": "owned"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1909
+  },
+  {
+    "id": "568x320-monopoly-8-crowded-deed-10-vacant",
+    "c": {
+      "w": 568,
+      "h": 320,
+      "header": 94,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "crowded-deed-10-vacant",
+      "realShell": true,
+      "inspectLot": 10,
+      "ownership": "vacant"
+    },
+    "study": "deeds-target",
+    "priorPixelDiff": 1909
+  },
+  {
+    "id": "320x568-monopoly-5-early",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 5,
+      "mode": "monopoly",
+      "scenario": "early",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 6650
+  },
+  {
+    "id": "320x568-monopoly-8-early",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "early",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 2407
+  },
+  {
+    "id": "320x568-monopoly-8-manage",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "manage",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 9333
+  },
+  {
+    "id": "320x568-monopoly-8-debt",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "debt",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 1136
+  },
+  {
+    "id": "320x568-monopoly-5-highcash",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 5,
+      "mode": "monopoly",
+      "scenario": "highcash",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 7023
+  },
+  {
+    "id": "320x568-monopoly-8-highcash",
+    "c": {
+      "w": 320,
+      "h": 568,
+      "header": 148,
+      "count": 8,
+      "mode": "monopoly",
+      "scenario": "highcash",
+      "realShell": true
+    },
+    "study": "shell-target",
+    "priorPixelDiff": 2413
+  }
+]
