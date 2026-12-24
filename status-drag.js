@@ -7,8 +7,11 @@
   const nameSelector='.table-seat-name,.fg-seat-name,.castle-seat-header h3,.player-status-header strong,h3,strong,small,.fg-seat-detail,.fg-cash-total,.nn-stats';
   const inactiveSelector='button,input,select,textarea,a,summary,[role="button"],[role="img"],.counted-deck,.counted-pile,.studio-pet,.seat-portrait,[data-fg-drag],.castle-card,.rummy-tile,.fg-bill-tray,.word-rack-backs,.domino-count,.status-deck,.skipbo-pile,.skipbo-discards,.skipbo-stock-stack,.table-seat-card,.table-pile-back,.tile-deck,.skipbo-card,.uno-card';
   const positions=new Map(),floating=new Map();
-  let scope='',gesture=null,frame=0,blocked=null;
-  const desktop=()=>innerWidth>=1024&&matchMedia('(pointer:fine)').matches;
+  let scope='',gesture=null,frame=0,blocked=null,lastNumberTap=null;
+  // Number's status text is independently draggable at its compact/tablet
+  // breakpoints too. Other games retain the existing desktop-only gate.
+  const numberMode=()=>typeof gameState!=='undefined'&&['ninetynine','thirtyone'].includes(gameState?.mode)&&['ninetynine','thirtyone'].includes(screen.dataset.pieceType);
+  const desktop=()=>numberMode()||(innerWidth>=1024&&matchMedia('(pointer:fine)').matches);
   const alive=()=>!screen.hidden&&!screen.classList.contains('hidden')&&screen.getBoundingClientRect().width>0&&typeof gameState!=='undefined'&&!!gameState&&gameState.status==='playing';
   const style=document.createElement('style');
   style.textContent=`
@@ -21,6 +24,15 @@
     }
     #screen-game#screen-game .at-seats > [data-fg-status-current]{
       color:#fff33c!important;font-weight:700!important;text-shadow:0 1px 2px #000,0 0 3px #000!important;
+    }
+    #screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) [data-fg-status-handle]{
+      cursor:grab;user-select:none;touch-action:none
+    }
+    #screen-game:is([data-piece-type="thirtyone"],[data-piece-type="ninetynine"]) [data-fg-status-source]{
+      opacity:0!important;pointer-events:none!important
+    }
+    [data-fg-status-number] [data-fg-status-ghost]{
+      cursor:grab;user-select:none;touch-action:none
     }
     @media(min-width:1024px) and (pointer:fine) {
       #screen-game [data-fg-status-handle]{cursor:grab;user-select:none;touch-action:none}
@@ -155,7 +167,7 @@
     if(entry&&(!entry.parts.every((source,i)=>source===parts[i])))removeFloating(id),entry=null;
     if(!entry){
       const layer=document.createElement('div');
-      layer.setAttribute('data-fg-status-overlay',id);layer.setAttribute('aria-hidden','true');
+      layer.setAttribute('data-fg-status-overlay',id);layer.setAttribute('aria-hidden','true');if(numberMode())layer.setAttribute('data-fg-status-number','');
       layer.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:65;pointer-events:none;margin:0;padding:0;border:0;overflow:visible';
       for(const source of parts){
         const box=source.getBoundingClientRect();if(!box.width||!box.height)continue;
@@ -248,7 +260,7 @@
   }
   function refreshScope(){
     const next=alive()?[gameState.code,gameState.mode,gameState.family?.id].join('/'):'';
-    if(next!==scope){for(const id of [...floating.keys()])removeFloating(id);positions.clear();scope=next;gesture=null;}
+    if(next!==scope){for(const id of [...floating.keys()])removeFloating(id);positions.clear();scope=next;gesture=null;lastNumberTap=null;}
     return !!next;
   }
   function apply(node,point,b){
@@ -354,7 +366,13 @@
   },{capture:true,passive:false});
   document.addEventListener('pointerup',e=>{
     const g=gesture;if(!g||g.id!==e.pointerId)return;
-    if(g.moved){e.preventDefault();blocked={x:e.clientX,y:e.clientY,until:performance.now()+400};}
+    if(g.moved){e.preventDefault();blocked={x:e.clientX,y:e.clientY,until:performance.now()+400};lastNumberTap=null;}
+    else if(numberMode()&&e.pointerType==='touch'&&positions.has(g.key)){
+      const now=performance.now(),prior=lastNumberTap;
+      if(prior&&prior.key===g.key&&now-prior.at<=400&&Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=24){
+        positions.delete(g.key);lastNumberTap=null;e.preventDefault();schedule();
+      }else lastNumberTap={key:g.key,at:now,x:e.clientX,y:e.clientY};
+    }
     gesture=null;
   },true);
   function cancel(){

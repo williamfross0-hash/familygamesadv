@@ -470,9 +470,164 @@
     if(visibleScreen($('screen-solitaire')))return $('screen-solitaire');
     return ['playing','round_end'].includes(gameState?.status)&&visibleScreen($('screen-game'))?$('screen-game'):null;
   }
+  // Number seats have a small scaled placeholder but the floating mascot is
+  // always physical 40/42 (free) or 80/84 (paid). Avoid covering actual ink,
+  // card artwork and interactive hit targets when returning to the seat.
+  // User-dragged normalized positions remain independent and are never moved.
+  function numberMascotAnchor(table,startX,startY,size,step,columns,rows){
+    if(table.id!=='screen-game'||gameState?.status!=='playing'||!['thirtyone','ninetynine'].includes(table.dataset.pieceType))return [startX,startY];
+    const half=size/2,w=size+(columns-1)*step,h=size+(rows-1)*step;
+    const minX=half,maxX=innerWidth-w+half,minY=half,maxY=innerHeight-h+half;
+    if(maxX<minX||maxY<minY)return [startX,startY];
+    const rects=[],clipCache=new Map(),scrollbars=new Set();
+    const clipping=v=>['hidden','clip','auto','scroll','overlay'].includes(v);
+    function visible(e){
+      if(!e||e.closest('[hidden],.hidden,.fg-local-placeholder,script,style'))return false;
+      const s=getComputedStyle(e);
+      return s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse';
+    }
+    // Client scroll boxes cut off descendant ink/objects; their unseen
+    // bounding rectangles must not consume visible physical free space.
+    function clippedBy(e){
+      if(!e)return [0,0,innerWidth,innerHeight];
+      if(clipCache.has(e))return clipCache.get(e);
+      let [l,t,r,b]=clippedBy(e.parentElement);
+      const s=getComputedStyle(e);
+      if(e.offsetWidth>0&&e.offsetHeight>0&&(clipping(s.overflowX)||clipping(s.overflowY))){
+        const box=e.getBoundingClientRect(),sx=box.width/e.offsetWidth,sy=box.height/e.offsetHeight;
+        const x1=box.left+e.clientLeft*sx,x2=x1+e.clientWidth*sx,y1=box.top+e.clientTop*sy,y2=y1+e.clientHeight*sy;
+        if(clipping(s.overflowX)){l=Math.max(l,x1);r=Math.min(r,x2);}
+        if(clipping(s.overflowY)){t=Math.max(t,y1);b=Math.min(b,y2);}
+        if(s.overflowY==='auto'||s.overflowY==='scroll'||s.overflowY==='overlay'||s.overflowX==='auto'||s.overflowX==='scroll'||s.overflowX==='overlay')scrollbars.add(e);
+      }
+      const clip=[l,t,r,b];clipCache.set(e,clip);return clip;
+    }
+    function reserve(r,e,includeSelf=false){
+      if(r.width<=0||r.height<=0)return;
+      const [l0,t0,r0,b0]=clippedBy(includeSelf?e:e?.parentElement);
+      const l=Math.max(l0,r.left),t=Math.max(t0,r.top),right=Math.min(r0,r.right),bottom=Math.min(b0,r.bottom);
+      if(right<=l||bottom<=t)return;
+      rects.push([l,t,right,bottom]);
+    }
+    for(const e of table.querySelectorAll('header,button,input,select,textarea,[role="button"],.counted-deck,.castle-card,.studio-pet:not([data-local-pet]),img,canvas,svg,[data-fg-status-ghost]'))
+      if(visible(e)&&!e.closest('.studio-pet[data-local-pet]'))reserve(e.getBoundingClientRect(),e);
+    // Text range rectangles, not the full-width transparent status boxes.
+    const walker=document.createTreeWalker(table,NodeFilter.SHOW_TEXT),range=document.createRange();
+    let text;
+    while((text=walker.nextNode())){
+      if(!text.textContent.trim()||!visible(text.parentElement))continue;
+      range.selectNodeContents(text);
+      for(const r of range.getClientRects())reserve(r,text.parentElement,true);
+    }
+    for(const e of document.querySelectorAll('[data-fg-status-ghost]'))if(visible(e))reserve(e.getBoundingClientRect(),e);
+    // Reserve actual rendered scrollbar strips, not the complete scroll area.
+    for(const e of scrollbars){
+      const s=getComputedStyle(e),box=e.getBoundingClientRect(),sx=box.width/e.offsetWidth,sy=box.height/e.offsetHeight;
+      const xr=box.left+(e.clientLeft+e.clientWidth)*sx,yb=box.top+(e.clientTop+e.clientHeight)*sy;
+      const edgeR=box.right-(parseFloat(s.borderRightWidth)||0)*sx,edgeB=box.bottom-(parseFloat(s.borderBottomWidth)||0)*sy;
+      const edgeL=box.left+(parseFloat(s.borderLeftWidth)||0)*sx,edgeT=box.top+(parseFloat(s.borderTopWidth)||0)*sy;
+      const xl=box.left+e.clientLeft*sx;
+      if(edgeR-xr>1)reserve({left:xr,right:edgeR,top:edgeT,bottom:edgeB,width:edgeR-xr,height:edgeB-edgeT},e);
+      if(xl-edgeL>1)reserve({left:edgeL,right:xl,top:edgeT,bottom:edgeB,width:xl-edgeL,height:edgeB-edgeT},e);
+      if(edgeB-yb>1)reserve({left:edgeL,right:edgeR,top:yb,bottom:edgeB,width:edgeR-edgeL,height:edgeB-yb},e);
+    }
+    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    const local=table.querySelector('.studio-pet[data-local-pet]')?.closest('.extra-seat'),seat=local?.getBoundingClientRect();
+    const seatGap=(x,y)=>seat?Math.hypot(Math.max(0,seat.left-(x-half+w),x-half-seat.right),Math.max(0,seat.top-(y-half+h),y-half-seat.bottom)):0;
+    // Keep the preferred 4px separation where there is a nearby slot. On
+    // extremely compact tables, a full physical square with smaller safe
+    // separation is preferable to an obstructed or distant default.
+    let best=null;
+    for(const pad of [4,2,1,.125]){
+      const occupied=rects.map(([l,t,r,b])=>[Math.max(0,l-pad),Math.max(0,t-pad),Math.min(innerWidth,r+pad),Math.min(innerHeight,b+pad)]);
+      const fits=(x,y)=>occupied.every(([l,t,r,b])=>x-half+w<=l+1e-7||x-half>=r-1e-7||y-half+h<=t+1e-7||y-half>=b-1e-7);
+      if(pad===4&&fits(startX,startY))return [startX,startY];
+      const xs=new Set([minX,maxX,startX]),ys=new Set([minY,maxY,startY]);
+      for(const [l,t,r,b] of occupied){
+        xs.add(clamp(l-w+half,minX,maxX));xs.add(clamp(r+half,minX,maxX));
+        ys.add(clamp(t-h+half,minY,maxY));ys.add(clamp(b+half,minY,maxY));
+      }
+      let nearest=null,nearestScore=Infinity;
+      for(const x of xs)for(const y of ys){
+        const gap=seatGap(x,y),score=(x-startX)**2+(y-startY)**2+16*gap*gap;
+        if(score<nearestScore&&fits(x,y)){nearest={x,y,gap,score,pad};nearestScore=score;}
+      }
+      if(nearest&&(!best||nearest.gap<best.gap-.125||Math.abs(nearest.gap-best.gap)<=.125&&nearest.score<best.score-1))best=nearest;
+      if(best&&best.gap<=size)return [best.x,best.y];
+    }
+    // A full physical collision-free box is mandatory. Do not shrink art,
+    // cover another control on purpose, or claim an impossible placement.
+    return best?[best.x,best.y]:[startX,startY];
+  }
+  // Structural physical lane inside Number's compact roster. The lane is
+  // reserved only for a single paid local mascot and eight seats without
+  // opponent mascots. Reclaim the unused placeholder height, never any art.
+  // Preserve one exact physical card size and equal-width/equal-height seats.
+  let numberLane=null;
+  function clearNumberLane(){
+    if(!numberLane)return;
+    for(const [e,p,v,priority] of numberLane.saved){if(v)e.style.setProperty(p,v,priority);else e.style.removeProperty(p);}
+    delete numberLane.roster.dataset.fgNumberMascotLane;
+    numberLane=null;
+  }
+  function numberRosterLane(table,size,pets){
+    const roster=table?.querySelector('.fg-stable-extra-seats'),area=table?.querySelector('#tabletop-area');
+    const seat=roster?.querySelector('.studio-pet[data-local-pet]')?.closest('.extra-seat');
+    const wanted=table?.id==='screen-game'&&gameState?.status==='playing'&&
+      ['thirtyone','ninetynine'].includes(table.dataset.pieceType)&&
+      (innerWidth<=600||(innerHeight<=500&&innerWidth<=1023))&&pets.length===1&&pets[0]!==defaultPet&&
+      roster?.dataset.seatCount==='8'&&seat&&area&&!roster.querySelector('.studio-pet:not([data-local-pet])');
+    if(!wanted){clearNumberLane();return null;}
+    if(numberLane?.roster!==roster)clearNumberLane();
+    const signature=roster.textContent,viewport=innerWidth+'x'+innerHeight;
+    if(numberLane&&(numberLane.signature!==signature||numberLane.viewport!==viewport||!numberLane.saved.every(([e])=>e.isConnected)))clearNumberLane();
+    const scale=e=>{let z=1;for(let n=e;n;n=n.parentElement){const v=parseFloat(getComputedStyle(n).zoom);if(Number.isFinite(v)&&v>0)z*=v;}return z};
+    const r=roster.getBoundingClientRect(),portrait=innerWidth<innerHeight,cols=portrait?3:4,rows=Math.ceil(8/cols);
+    if(r.width<size+6+cols*40){clearNumberLane();return null;}
+    if(!numberLane){
+      const saved=[],set=(e,p,v)=>{saved.push([e,p,e.style.getPropertyValue(p),e.style.getPropertyPriority(p)]);e.style.setProperty(p,v,'important')},
+        physical=(e,p,v)=>set(e,p,(v/scale(e))+'px');
+      const children=[...roster.children].filter(e=>e.matches('.extra-seat'));
+      if(children.length!==8)return null;
+      const art=[...table.querySelectorAll('.counted-deck,.castle-card')],dims=()=>art.map(e=>{const a=e.getBoundingClientRect();return [a.width,a.height]});
+      const before=dims(),scroll=()=>[area.scrollWidth-area.clientWidth,area.scrollHeight-area.clientHeight],prior=scroll();
+      const oldPad=parseFloat(getComputedStyle(roster).paddingInlineStart)||0;
+      set(roster,'padding-inline-start',(oldPad+(size+8)/scale(roster))+'px');
+      set(roster,'grid-template-columns','repeat('+cols+',minmax(0,1fr))');
+      set(roster,'grid-template-rows','repeat('+rows+',1fr)');
+      set(roster,'grid-auto-rows','1fr');
+      physical(roster,'column-gap',2);physical(roster,'row-gap',2);
+      set(roster,'justify-content','stretch');set(roster,'justify-items','stretch');
+      // Number's actual local seat is lower-left, with opponents right inward.
+      const ordered=[seat,...children.filter(e=>e!==seat)];
+      ordered.forEach((e,i)=>{
+        const row=rows-Math.floor(i/cols),column=i===0?1:row===rows?cols-(i%cols)+1:cols-(i%cols);
+        set(e,'grid-row',String(row));set(e,'grid-column',String(column));
+        set(e,'width','100%');set(e,'height','auto');set(e,'min-height','0');set(e,'block-size','auto');
+        set(e,'padding-block-start','1px');set(e,'align-content','center');
+        if(portrait)set(e,'grid-template-rows','auto auto auto auto');
+      });
+      // Freeze the existing actual physical dimensions of roster card backs;
+      // their width container queries otherwise change with column reflow.
+      art.forEach((e,i)=>{if(!roster.contains(e)||before[i].some(n=>n<=0))return;physical(e,'width',before[i][0]);physical(e,'height',before[i][1]);});
+      const after=dims(),next=scroll(),slots=children.map(e=>e.getBoundingClientRect());
+      numberLane={roster,saved,signature,viewport};
+      const sameArt=before.every((p,i)=>p.every((n,j)=>Math.abs(n-after[i][j])<=.25));
+      const equal=slots.every(q=>Math.abs(q.width-slots[0].width)<=.5&&Math.abs(q.height-slots[0].height)<=.5);
+      const bounds=roster.getBoundingClientRect(),left=Math.min(...slots.map(q=>q.left));
+      const free=left-bounds.left>=size+4;
+      const overlaps=slots.some((q,i)=>slots.some((a,j)=>j>i&&Math.min(q.right,a.right)-Math.max(q.left,a.left)>.5&&Math.min(q.bottom,a.bottom)-Math.max(q.top,a.top)>.5));
+      if(!sameArt||!equal||!free||overlaps||next.some((n,i)=>n>prior[i]+1)){clearNumberLane();return null;}
+      roster.dataset.fgNumberMascotLane='left';
+    }
+    const rr=roster.getBoundingClientRect(),sr=seat.getBoundingClientRect();
+    const y=Math.max(size/2,Math.min(innerHeight-size/2,sr.top+sr.height/2));
+    return [rr.left+4+size/2,y];
+  }
   function syncLocalMascots(){
     const table=mascotTable();
     if(!table){
+      clearNumberLane();
       floatingLayer?.remove();floatingLayer=null;localPortraits.clear();
       for(const original of document.querySelectorAll('.fg-local-placeholder'))original.classList.remove('fg-local-placeholder');
       return;
@@ -489,8 +644,12 @@
     const gap=6,step=size+gap,columns=Math.max(1,Math.min(pets.length,Math.floor((innerWidth+gap)/step))),rows=Math.ceil(pets.length/columns);
     const seatRect=seated[0]?.getBoundingClientRect(),anchorX=seatRect?.width?seatRect.left+seatRect.width/2:size/2+12;
     const anchorY=seatRect?.height?seatRect.top+seatRect.height/2:(table.querySelector('header')?.getBoundingClientRect().bottom||0)+size/2+12;
-    const startX=Math.max(size/2,Math.min(innerWidth-size/2-(columns-1)*step,anchorX));
-    const startY=Math.max(size/2,Math.min(innerHeight-size/2-(rows-1)*step,anchorY));
+    let startX=Math.max(size/2,Math.min(innerWidth-size/2-(columns-1)*step,anchorX));
+    let startY=Math.max(size/2,Math.min(innerHeight-size/2-(rows-1)*step,anchorY));
+    const lane=numberRosterLane(table,size,pets);
+    // A collision scan remains authoritative even with a reserved lane.
+    if(lane)[startX,startY]=lane;
+    [startX,startY]=numberMascotAnchor(table,startX,startY,size,step,columns,rows);
     for(const [pet,p] of localPortraits)if(!pets.includes(pet)){p.remove();localPortraits.delete(pet);}
     for(const [index,pet] of pets.entries()){
       const original=seated.find(e=>e.dataset.pet===pet);
@@ -516,6 +675,12 @@
     }
   }
   window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots));
+  let numberScrollFrame=0;
+  document.addEventListener('scroll',e=>{
+    const table=$('screen-game');
+    if(gameState?.status!=='playing'||!['thirtyone','ninetynine'].includes(table?.dataset.pieceType)||!table.contains(e.target)||!visibleScreen(table)||numberScrollFrame)return;
+    numberScrollFrame=requestAnimationFrame(()=>{numberScrollFrame=0;syncLocalMascots();});
+  },true);
   function localPortrait(pet){return localPortraits.get(pet)||[...localPortraits.values()][0]||localBadge()?.firstElementChild;}
   let reactions=[],reactionVisit=null,reactionRoom=null;
   function clearReactions(){reactions.length=0;reactionRoom=null;const old=reactionVisit;reactionVisit=null;old?.stop();}
