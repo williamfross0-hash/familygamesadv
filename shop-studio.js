@@ -511,7 +511,11 @@
       }
       item.style.width=item.style.height=size+'px';
       item.dataset.motion=badge?.dataset.motion||(wallet.stillMascot?'still':gameState?.status==='round_end'?'cheer':'wait');
-      const pos=mascotPositions[pet],x=pos&&Number.isFinite(pos[0])?pos[0]*innerWidth:startX+(index%columns)*step,y=pos&&Number.isFinite(pos[1])?pos[1]*innerHeight:startY+Math.floor(index/columns)*step;
+      // Yahtzee V25's physical lane has one reserved grid cell per pet.
+      // Preserve each saved drag position; only unplaced/reset pets use their own cell.
+      const reserved=table.dataset?.pieceType==='yahtzee'&&pets.length>1&&innerWidth<=740&&original?.getBoundingClientRect();
+      const useCell=reserved&&Math.abs(reserved.width-size)<.5&&Math.abs(reserved.height-size)<.5;
+      const pos=mascotPositions[pet],x=pos&&Number.isFinite(pos[0])?pos[0]*innerWidth:useCell?reserved.left+reserved.width/2:startX+(index%columns)*step,y=pos&&Number.isFinite(pos[1])?pos[1]*innerHeight:useCell?reserved.top+reserved.height/2:startY+Math.floor(index/columns)*step;
       item.style.transform=visitPose(Math.max(size/2,Math.min(innerWidth-size/2,x)),Math.max(size/2,Math.min(innerHeight-size/2,y)));
     }
   }
@@ -765,3 +769,4 @@
   });
   updateInbox();lobbyGift.hidden=true;giftButton.hidden=true;
 })();
+
