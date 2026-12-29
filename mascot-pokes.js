@@ -2,6 +2,295 @@
 // Flight: 5 seconds. Perform the action, then show the speech bubble for 2 seconds.
 const pokeImpactMs=5000, peekHoldMs=2000, pokeEndMs=8200;
 const mascotPokes=makeVisitRegistry(),mascotPeeks=makeVisitRegistry();
+// One shuffled deck of friendly, game-only Poke speech lines per page session.
+// Each mounted visit keeps its one line for its whole display; Peeks are untouched.
+const pokeBanterLines=Object.freeze([
+  "That strategy needs a snack break.",
+  "Your dice are asking for directions.",
+  "Big plans, little results!",
+  "Did your game plan take a nap?",
+  "Nice try, champion of almost!",
+  "Your comeback is buffering.",
+  "That move came with training wheels.",
+  "Oops! The board disagreed.",
+  "Your game plan is on vacation.",
+  "Even the pieces looked surprised.",
+  "That was beautifully questionable.",
+  "Your plan has plot holes.",
+  "Bold move. Wrong universe!",
+  "The board called. It wants a rematch.",
+  "Your strategy is a work in progress.",
+  "Oops, that square was a trap!",
+  "Your next move owes you an apology.",
+  "Not your finest game-board thought.",
+  "That move needs a second opinion.",
+  "Someone tickle those lucky dice!",
+  "Your cards are filing a complaint.",
+  "That was a very scenic detour.",
+  "Great confidence. Interesting outcome.",
+  "Your move took the long way home.",
+  "Even my mascot saw that coming.",
+  "Your luck is doing cartwheels.",
+  "Your plan rolled a natural oops.",
+  "Oops! Strategy has left the chat.",
+  "Your game face deserves a trophy.",
+  "Did your pieces switch teams?",
+  "That was a legendary almost.",
+  "The scoreboard is feeling spicy.",
+  "Nice bluff, suspiciously obvious!",
+  "Your tactics need a software update.",
+  "The dice said not today!",
+  "Your pieces need a motivational talk.",
+  "Your plan is wonderfully wobbly.",
+  "That move belongs in the blooper reel.",
+  "Your luck went sightseeing.",
+  "That was a high-quality oops!",
+  "Board games: one. Your plan: zero.",
+  "Your shortcut was a scenic route.",
+  "Your cards are playing hard to get.",
+  "That move needs a tiny helmet.",
+  "Your strategy is making jazz hands.",
+  "Guess the board has other ideas!",
+  "Your lucky charm needs batteries.",
+  "Your tactics are still warming up.",
+  "That was a spectacular detour.",
+  "Your plan has a surprise ending.",
+  "Nice try, fearless button presser!",
+  "Your victory speech might have to wait.",
+  "The dice are being dramatic again.",
+  "Your move just invented a new sport.",
+  "Your plan tripped over its shoelaces.",
+  "Oops! The board has receipts.",
+  "Your strategy is currently loading.",
+  "Your cards forgot their lines.",
+  "That move did not read the manual.",
+  "Your lucky streak took a coffee break.",
+  "Your game plan needs a compass.",
+  "Your tactics are a little too creative.",
+  "That move gets points for style!",
+  "Your grand plan has gone rogue.",
+  "Your dice are in their rebellious era.",
+  "Almost brilliant, almost!",
+  "Your board is practicing mischief.",
+  "That was a daring little disaster.",
+  "Your luck needs a tune-up.",
+  "Your victory parade missed a turn.",
+  "Your mascot is trying not to giggle.",
+  "That plan had excellent enthusiasm.",
+  "Someone teach those pieces teamwork!",
+  "Your cards are keeping big secrets.",
+  "Your strategy took a wrong exit.",
+  "That move needs a map.",
+  "Your game plan went off-script.",
+  "Your dice just pulled a prank.",
+  "That was a masterclass in almost.",
+  "Your comeback is stuck in traffic.",
+  "Your lucky socks need recharging.",
+  "The board says try again, superstar!",
+  "Your next move better wear a cape.",
+  "Your plan has a hilarious twist.",
+  "Your tactics need a pep talk.",
+  "Those pieces are having a party.",
+  "That move had very big feelings.",
+  "Your score needs some cheering up.",
+  "That was a sneaky little stumble!",
+  "Your strategy has sprouted wheels.",
+  "Your cards chose comedy today.",
+  "The board is roasting your plan.",
+  "Your move almost fooled my mascot.",
+  "Your next trick better be good!",
+  "Fortune has a wicked sense of humor.",
+  "Now that was a creative misfire.",
+  "Your game plan needs a reboot.",
+  "Your lucky dice are on a break.",
+  "That was impressive in reverse!",
+  "The dice deserve their own sitcom.",
+  "Your strategy went into airplane mode.",
+  "Your pieces need a team meeting.",
+  "Your opening move had star energy.",
+  "Your victory lap hit a speed bump.",
+  "That move was all sparkle, no magic.",
+  "Your comeback has stage fright.",
+  "The board keeps stealing your thunder.",
+  "Your tactics just missed the bus.",
+  "Your plans are playing hide-and-seek.",
+  "Tell the score it is your turn!",
+  "Your game plan needs a GPS.",
+  "Nice try, grandmaster of maybes!",
+  "Your lucky turn is fashionably late.",
+  "Your cards are keeping the suspense alive.",
+  "The dice just auditioned for a sitcom.",
+  "That move just took a comedy bow.",
+  "Your pieces have a flair for the dramatic.",
+  "That was a triumph of confidence!",
+  "Your plan got booped by the board.",
+  "Your tactics have wandered off."
+]);
+let pokeBanterBag=[],lastPokeBanter=null;
+let pokeBanterSeed=(Date.now()^Math.floor((globalThis.performance?.now?.()||0)*1000))>>>0;
+function pokeBanterRandom(){
+  // Independent randomness: never consume the movement/entry Math.random stream.
+  if(typeof globalThis.crypto?.getRandomValues==='function')return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+  pokeBanterSeed=(Math.imul(pokeBanterSeed,1664525)+1013904223)>>>0;
+  return pokeBanterSeed/4294967296;
+}
+function nextPokeBanter(random=pokeBanterRandom){
+  if(!pokeBanterBag.length){
+    pokeBanterBag=[...pokeBanterLines];
+    for(let i=pokeBanterBag.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [pokeBanterBag[i],pokeBanterBag[j]]=[pokeBanterBag[j],pokeBanterBag[i]];
+    }
+    // Avoid an immediate repetition even across two fully consumed decks.
+    const n=pokeBanterBag.length-1;
+    if(n>0&&pokeBanterBag[n]===lastPokeBanter)[pokeBanterBag[0],pokeBanterBag[n]]=[pokeBanterBag[n],pokeBanterBag[0]];
+  }
+  lastPokeBanter=pokeBanterBag.pop();return lastPokeBanter;
+}
+// Separate encouragement deck for Peeks. Never consume or reset the Poke deck.
+const peekEncouragementLines=Object.freeze([
+  "You've got this!",
+  "Keep going, superstar!",
+  "Every move is a fresh chance.",
+  "Great effort, keep it up!",
+  "Believe in your next move!",
+  "Look at you go!",
+  "One step closer!",
+  "You're finding your rhythm.",
+  "Keep shining!",
+  "Your turn to sparkle!",
+  "Wonderful teamwork!",
+  "Trust your game plan.",
+  "Play on, champion!",
+  "You're getting better every turn.",
+  "What a fantastic try!",
+  "Keep that brave game face!",
+  "Small steps, big progress!",
+  "You're building momentum.",
+  "Good thinking!",
+  "Your hard work shows.",
+  "Keep reaching for that win!",
+  "Way to stay curious!",
+  "Keep the good vibes going!",
+  "You're a joy to play with.",
+  "Bring on the next challenge!",
+  "Stay positive, play proud!",
+  "You're making magic happen.",
+  "Your focus is impressive.",
+  "Go for it, game buddy!",
+  "Make that next move count!",
+  "You can bounce back!",
+  "Enjoy every turn.",
+  "Keep those ideas coming!",
+  "Your determination inspires.",
+  "That was a clever idea!",
+  "You've got great game spirit.",
+  "Take it one turn at a time.",
+  "Your best is worth celebrating.",
+  "Well done, keep exploring!",
+  "Keep trying new strategies.",
+  "You're on the right track.",
+  "A little progress is still progress.",
+  "I'm cheering you on!",
+  "You've got plenty of possibilities.",
+  "Keep believing in yourself.",
+  "Nice thinking ahead!",
+  "Wonderful sportsmanship!",
+  "Way to roll with it!",
+  "You're a wonderfully creative player.",
+  "Your courage is showing.",
+  "Keep that friendly spirit!",
+  "Every try teaches something.",
+  "You've got more moves in you.",
+  "Go, go, game hero!",
+  "That was a spirited effort!",
+  "Keep your head high.",
+  "Your next chance awaits!",
+  "A fresh turn, a fresh smile.",
+  "The fun is just beginning.",
+  "Keep up the great energy!",
+  "You've made this game brighter.",
+  "Your patience is paying off.",
+  "You're playing with heart.",
+  "Keep aiming high!",
+  "Great ideas are brewing.",
+  "Your effort deserves applause.",
+  "You're growing stronger.",
+  "Keep making your own path.",
+  "You're part of the fun!",
+  "Be proud of how you play.",
+  "That was a brave choice.",
+  "Keep the momentum!",
+  "You're ready for another round.",
+  "Every player has their moment.",
+  "You've got a brilliant opportunity.",
+  "Keep exploring your options.",
+  "Your creativity is showing.",
+  "That's the spirit!",
+  "Stay focused, have fun!",
+  "You're making this memorable.",
+  "Keep enjoying the challenge.",
+  "You bring such good energy.",
+  "Every game is a new adventure.",
+  "Keep giving it your all.",
+  "You've got a winning attitude.",
+  "You're a terrific teammate!",
+  "What a fun move!",
+  "Keep carrying that confidence.",
+  "You're doing wonderfully.",
+  "Your persistence is admirable.",
+  "You've got the spirit of a champion.",
+  "Keep your smile and play on!",
+  "You're learning with every move.",
+  "Trust your instincts.",
+  "Keep that spark alive!",
+  "I'm rooting for you!",
+  "Your cleverness is growing.",
+  "That was a lovely effort.",
+  "You're ready to shine.",
+  "Keep the adventure rolling!",
+  "Your ideas make a difference.",
+  "Every turn brings possibility.",
+  "You're making great strides.",
+  "Keep moving forward!",
+  "Nice move, game friend!",
+  "You can turn things around.",
+  "Your effort is something to celebrate.",
+  "Let's keep the fun rolling!",
+  "Your kindness makes the game better.",
+  "You're a star at the table.",
+  "Keep discovering new tricks.",
+  "Look how far you've come!",
+  "You've got amazing potential.",
+  "What a positive player!",
+  "Celebrate your progress!",
+  "Keep playing with joy.",
+  "You've got a bright game ahead.",
+  "Your resilience is awesome.",
+  "Make this turn yours!",
+  "Keep being your awesome self!"
+]);
+let peekEncouragementBag=[],lastPeekEncouragement=null;
+let peekEncouragementSeed=(Date.now()^Math.floor((globalThis.performance?.now?.()||0)*1000)^0x9e3779b9)>>>0;
+function peekEncouragementRandom(){
+  // Keep the Poke and movement random streams independent.
+  if(typeof globalThis.crypto?.getRandomValues==='function')return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+  peekEncouragementSeed=(Math.imul(peekEncouragementSeed,1664525)+1013904223)>>>0;
+  return peekEncouragementSeed/4294967296;
+}
+function nextPeekEncouragement(random=peekEncouragementRandom){
+  if(!peekEncouragementBag.length){
+    peekEncouragementBag=[...peekEncouragementLines];
+    for(let i=peekEncouragementBag.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [peekEncouragementBag[i],peekEncouragementBag[j]]=[peekEncouragementBag[j],peekEncouragementBag[i]];
+    }
+    const n=peekEncouragementBag.length-1;
+    if(n>0&&peekEncouragementBag[n]===lastPeekEncouragement)[peekEncouragementBag[0],peekEncouragementBag[n]]=[peekEncouragementBag[n],peekEncouragementBag[0]];
+  }
+  lastPeekEncouragement=peekEncouragementBag.pop();return lastPeekEncouragement;
+}
+function visitSpeechCaption(effect){return effect.kind==='poke'?nextPokeBanter():effect.kind==='peek'?nextPeekEncouragement():effect.caption;}
 function makeVisitRegistry(){
   const entries=new Map();
   return {register(id,e){if(entries.has(id)||!e.label||!e.caption||typeof e.play!=='function')throw Error('Invalid or duplicate visit '+id);
@@ -456,7 +745,7 @@ function stuntFrame(effect,b,dest,t,w,h,shot){
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{}}){
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit';
   const visitor=visitElement(layer,'poke-visitor');paint(visitor,pet);
-  const balloon=document.createElement('div');balloon.className='poke-balloon';balloon.hidden=true;balloon.setAttribute('role','status');balloon.textContent=effect.caption;
+  const balloon=document.createElement('div');balloon.className='poke-balloon';balloon.hidden=true;balloon.setAttribute('role','status');balloon.textContent=visitSpeechCaption(effect);
   const who=document.createElement('strong');who.textContent=name;balloon.append(who);layer.append(balloon);document.body.append(layer);
   const timers=[],hiddenTargets=new Set();let stopped=false,frame,target=null;
   const after=(ms,fn)=>timers.push(setTimeout(()=>{if(!stopped)fn();},ms));
@@ -517,6 +806,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
     // Clear effect-only decorations, so the replacement pose remains crisp and still.
     layer.className='poke-layer fg-mascot-visit fg-visit-hold';
     if(isPoke)for(const prop of layer.querySelectorAll('.fg-visit-prop'))prop.remove();
+    if(isPoke)layer.dataset.pokeHold='1';
     balloon.hidden=false;
     const holdFrame=()=>{if(stopped)return;const b=bounds(),dest=location(b);
       if(isPoke)hide(b.el);
@@ -525,6 +815,18 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,onDone=()=>{
       const bw=balloon.offsetWidth,bh=balloon.offsetHeight,up=y-b.size*.6-bh;
       balloon.style.left=Math.max(4,Math.min(innerWidth-bw-4,x-bw/2))+'px';
       balloon.style.top=Math.max(4,Math.min(innerHeight-bh-4,up>=4?up:y+b.size*.6))+'px';
+      if(!isPoke){
+        const other=document.body.querySelector('.fg-visit-hold[data-poke-hold] .poke-balloon');
+        if(other){
+          const a=other.getBoundingClientRect(),r=balloon.getBoundingClientRect();
+          if(r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top){
+            const low=Math.max(a.bottom+6,y+b.size*.6,b.y+b.size*.6);
+            const high=Math.min(a.top-6,y-b.size*.6,b.y-b.size*.6)-bh;
+            if(low+bh<=innerHeight-4)balloon.style.top=low+'px';
+            else if(high>=4)balloon.style.top=high+'px';
+          }
+        }
+      }
       frame=requestAnimationFrame(holdFrame);
     };
     holdFrame();after(peekHoldMs,stop);
