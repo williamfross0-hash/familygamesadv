@@ -273,7 +273,14 @@ function direct(panel,t,s,v){
     if(![...map.values()].some(ix=>ix.length===1))return;
     FGDrag.bind(src,el=>{for(const [to,ix] of map)if(ix.length===1&&el&&to.contains(el))return to;return null;},to=>submit(map.get(to)[0]),()=>[src],id==="azul"?clear:null);
     src.tabIndex=0;src.setAttribute("role","button");
-    src.addEventListener("click",e=>{e.stopPropagation();const ix=groups.get(selected)?.get(src);if(ix?.length===1){submit(ix[0]);return;}select(src);});
+    src.addEventListener("click",e=>{e.stopPropagation();const ix=groups.get(selected)?.get(src);if(ix?.length===1){submit(ix[0]);return;}
+      // A backward four can slide back onto its own track square. The
+      // pawn covers that target on touch screens. Use the same offered move.
+      if(id==="sorry"&&selected===src&&t.card===4){
+        const same=map.get(src.closest("[data-ed-track]"));
+        if(same?.length===1){submit(same[0]);return;}
+      }
+      select(src);});
     src.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();src.click();}});
   });
   targets.forEach(to=>{
