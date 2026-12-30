@@ -653,3 +653,12 @@
  >:is(.fg-hand-sorts,.dock-details)>.castle-action{width:100%!important;min-width:0!important;min-height:45px!important;zoom:calc(1 / var(--layout-zoom,1))!important;white-space:normal!important;font-size:12px!important;padding:2px!important;line-height:1.1!important}
  }
 }
+
+@media(min-width:390px) and (max-width:450px) and (orientation:portrait),(min-width:720px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game:not([data-piece-type="tile"])[data-piece-type="sleepingqueens"]:has(>header #btn-voice-hud:disabled):has(.special-seats>.special-seat:nth-child(5)){
+  .special-seats>.special-seat,.special-seat-status{grid-template-columns:minmax(0,1fr)!important}
+  .special-seat-status strong{min-width:0!important;overflow-wrap:anywhere!important}
+  .special-rack .special-face{padding-inline:0!important}
+  .special-face .special-label{letter-spacing:-.04em}
+ }
+}
