@@ -190,7 +190,7 @@
  }
 }
 @media(min-width:390px) and (max-width:450px) and (orientation:portrait),(min-width:720px) and (max-height:550px) and (orientation:landscape){
- #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="codenames"],[data-piece-type="azul"],[data-piece-type="qwirkle"],[data-piece-type="sorry"])>header:has(.poke-tools select:disabled):has(#btn-voice-hud[title^="Host or join"]):has(#btn-voice-hud:disabled):has(#btn-mute-hud:disabled):has(#game-timer-pill.hidden){
+ #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="codenames"],[data-piece-type="azul"],[data-piece-type="qwirkle"],[data-piece-type="sorry"],[data-piece-type="battleship"])>header:has(.poke-tools select:disabled):has(#btn-voice-hud[title^="Host or join"]):has(#btn-voice-hud:disabled):has(#btn-mute-hud:disabled):has(#game-timer-pill.hidden){
  padding-block:4px 0!important;row-gap:0!important;column-gap:2px!important;
  #game-room-code,#game-mode-badge{padding-block:0!important}
  >div:last-child{display:contents!important}
@@ -249,5 +249,11 @@
  @media(orientation:portrait){--fg-board-action-size:calc(var(--fg-rail-height) - 70px)!important}
  #card-hand-dock{padding:3px!important;scrollbar-gutter:auto}
  #card-hand-dock :is(.castle-panel,h3,small,.action-prompt){padding:2px!important;margin:0!important;line-height:1.2!important;font-size:13px!important;min-height:0!important;gap:2px!important}
+ }
+}
+@media(min-width:720px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game#screen-game:not([data-piece-type="tile"])[data-piece-type="battleship"]>header:has(.poke-tools select:disabled):has(#btn-voice-hud[title^="Host or join"]:disabled):has(#btn-mute-hud:disabled):has(#game-timer-pill.hidden){
+ #chat-unread-badge{top:0!important;right:0!important}
+ #btn-voice-hud,#btn-mute-hud{height:24px!important;min-height:24px!important}
  }
 }
