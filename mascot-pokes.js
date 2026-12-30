@@ -1051,6 +1051,48 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
 
 const boopVisit={...mascotPokes.get('bump'),flightMs:2000,actionMs:0,stillDuration:4000,play:()=>{}};
 function pokeChoice(id){return id==='bump'?boopVisit:id==='yoyo'?wheelVisit:id===rocketVisit.id?rocketVisit:mascotPokes.get(id);}
+// A full-size caller cannot fit above every resident. Keep one approach
+// throughout the visit, coming in from the open side at a crowded top edge.
+function dropStation(b,s,w,h,side,lateral){
+  const half=s/2,space=(s+b.size)/2,run=b.size*.25;
+  const seat=pokeHoldCenter(b.x,b.y,b.size,s,w,h,true);
+  if(lateral){
+    const x=b.x+side*(space+run);
+    if(x<half||x>w-half)return null;
+    return {side,vx:x,vy:Math.max(half,seat.y-run),seat};
+  }
+  if(b.y-space<half)return null;
+  return {side,vx:seat.x,vy:Math.max(half,b.y-space-run),seat};
+}
+function dropInkGap(body,resident,b,s,station,lateral){
+  const img=resident?.querySelector('img'),limit=(s+b.size)/2;
+  if(lateral)return boopContactDistance(body,img,s,b.size,station.side,station.seat.y-b.y).distance;
+  // Compare the lowest occupied visitor row with the highest resident
+  // row at each shared horizontal coordinate, in quarter CSS pixels.
+  try{
+    const rows=boopInkRows(body,s),other=boopInkRows(img,b.size);
+    if(!rows||!other)return limit;
+    const dx=station.seat.x-b.x;
+    let gap=0;
+    for(const [i,[left,right]] of rows){
+      for(const [j,[lo,hi]] of other){
+        if(left+dx<hi&&right+dx>lo){gap=Math.max(gap,(i-j+1)/4);break;}
+      }
+    }
+    if(gap>0)return Math.min(limit,gap+.5);
+  }catch(e){} // Without readable art use conservative box contact.
+  return limit;
+}
+function rigidDropPose(b,s,d,t,w,h,lateral,gap){
+  const ease=u=>u*u*(3-2*u),arrival=phase(t,0,.29),release=ease(phase(t,.69,1));
+  const k=lateral?d.side:0;
+  const room=lateral?(k>0?b.x:w-b.x)-b.size/2:h-b.y-b.size/2;
+  const kick=Math.min(b.size*.10,Math.max(0,room))*Math.sin(Math.PI*phase(t,.29,.58));
+  const tx=b.x-k*kick,ty=b.y+(lateral?0:kick);
+  const cx=lateral?tx+k*gap:d.seat.x,cy=lateral?d.seat.y:ty-gap;
+  const x=mix(d.vx,cx,arrival*arrival),y=mix(d.vy,cy,arrival*arrival);
+  return {vx:mix(x,d.seat.x,release),vy:mix(y,d.seat.y,release),va:0,vs:1,tx,ty,ta:0,tsx:1,tsy:1,opacity:1-phase(t,.58,.69),prop:1-phase(t,.60,.84)};
+}
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
   if(effect===boopVisit)return startBoopCoinPoke({name,pet,effect,anchor,paint,still,senderSize,onDone});
   if(effect===winnerVisit)return startWinnerPeek({name,pet,effect,anchor,paint,still,senderSize,onDone});
@@ -1075,6 +1117,8 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const movingBubble=effect.id==='bubble'&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   let dropReady=false;
   const canDrop=b=>effect.id==='drop'&&pet==='penguin'&&b.el?.dataset.pet==='penguin'&&visitSize(b)===b.size&&b.y>=1.5*b.size;
+  const rigidDrop=effect.id==='drop'&&!canDrop(initial)&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lateralDrop=rigidDrop&&initial.y<size+initial.size/2;
   let wheelLane=null;
   const wheel=effect===wheelVisit;
   const wheelBody=b=>({...b,resident:b.size,size:visitSize(b)});
@@ -1083,6 +1127,11 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     return penguinPhotoStation({...b,size:visitSize(b)},innerWidth,innerHeight,side);
   }
   const location=b=>{
+    if(rigidDrop){
+      const station=dropStation(b,visitSize(b),innerWidth,innerHeight,side,lateralDrop);
+      if(station)return station;
+      stop();return {vx:b.x,vy:b.y};
+    }
     if(wheel){
       const station=wheelStation(wheelBody(b),innerWidth,innerHeight,side);
       if(wheelLane!==null&&wheelLane!==yoyoAngle(station))stop();
@@ -1242,11 +1291,13 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       effect.play(scene);
       if(isPoke&&physical){
         const squish=sidePose&&dropReady&&canDrop(b)&&target?attachPenguinReaction(target):null;
+        const dropGap=rigidDrop?dropInkGap(body,b.el,b,visitSize(b),location(b),lateralDrop):0;
         const bubble=effect.id==='bubble'&&target?visitElement(target,'fg-target-bubble'):null;
         if(!wheel&&effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);if(stopped)return;hide(live.el);
-          let q=plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+          if(rigidDrop&&(live.el!==b.el||Math.abs(live.size-b.size)>1))return stop();
+          let q=rigidDrop?rigidDropPose(live,visitSize(live),dest,t,innerWidth,innerHeight,lateralDrop,dropGap):plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
           if(bubble){
             const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
             const slide=phase(t,.89,1);
