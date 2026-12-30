@@ -875,6 +875,9 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial,null,Math.random,cannonObstacles(layer,innerWidth,innerHeight)):null;
   const ranged=isPoke&&(effect.id==='lightning'||effect.id==='gem-grenade');
   const route={side},movingTrick=ranged&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const movingBubble=effect.id==='bubble'&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dropReady=false;
+  const canDrop=b=>effect.id==='drop'&&pet==='penguin'&&b.el?.dataset.pet==='penguin'&&visitSize(b)===b.size&&b.y>=1.5*b.size;
   let photoGrip=null,photoActor=null;
   function photoStation(b){
     return penguinPhotoStation({...b,size:visitSize(b)},innerWidth,innerHeight,side);
@@ -885,6 +888,12 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       if(station?.side===side)return station;
       // A drag can remove this lane. Never teleport across the recipient.
       stop();return {vx:b.x,vy:b.y};
+    }
+    if(movingBubble){
+      // Leave room for the full drifting shell and the negotiated visitor.
+      const sz=visitSize(b),vx=b.x+side*(sz*.56+b.size*1.04);
+      if(vx<sz/2||vx>innerWidth-sz/2)stop();
+      return {side,vx,vy:Math.max(sz/2,Math.min(b.y,innerHeight-sz/2))};
     }
     if(movingTrick)return trickStation(b,innerWidth,innerHeight,route.side,visitSize(b),route);
     const dest=shot?cannonImpact(b,shot.direction):visitDestination(effect,b,innerWidth,innerHeight,side);
@@ -897,6 +906,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
   let end=path.at(-1);let walkingX=path[0].x,walkingY=path[0].y,walkingDistance=0;
   let reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced&&canDrop(initial))penguinReactionAssetReady().then(ok=>{if(!stopped)dropReady=ok;});
   const body=visitor.querySelector('img');
   if(body)body.style.scale=String(visitArtScale(pet));
   const restoreArt=motionPortrait(visitor,pet,!reduced&&!selfPropelledVisit(effect));
@@ -991,7 +1001,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     after(pokeImpactMs,impact);
   }
   function impact(){
-    sidePose=!!(!reduced&&locomotion&&travelGaits[pet]&&(movingTrick||(!isPoke&&peekStepGain[effect.id])));
+    sidePose=!!(!reduced&&locomotion&&travelGaits[pet]&&(movingBubble||(dropReady&&canDrop(bounds()))||movingTrick||(!isPoke&&peekStepGain[effect.id])));
     cancelAnimationFrame(frame);if(!sidePose)locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);if(stopped)return;setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
@@ -1008,11 +1018,39 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       };
       effect.play(scene);
       if(isPoke&&physical){
+        const squish=sidePose&&dropReady&&canDrop(b)&&target?attachPenguinReaction(target):null;
         const bubble=effect.id==='bubble'&&target?visitElement(target,'fg-target-bubble'):null;
         if(effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);if(stopped)return;hide(live.el);
           let q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+          if(bubble){
+            const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
+            const slide=phase(t,.89,1);
+            q.vx=mix(dest.vx,seat.x,slide);q.vy=mix(dest.vy,seat.y,slide);
+            if(sidePose&&slide>0){
+              const walked=Math.hypot(q.vx-dest.vx,q.vy-dest.vy);
+              locomotion.step(walkingDistance+walked,visitSize(live),live.x-dest.vx,0);
+            }else if(sidePose)locomotion.sidePose(live.x-dest.vx);
+          }
+          if(squish){
+            if(!canDrop(live)||!penguinDropReactionEligible(live,dest))return stop();
+            const cell=penguinReactionCel('drop',t);
+            squish.show(cell);
+            const {x,y,size}=live,h=innerHeight,hit=.29,impact=phase(t,0,hit);
+            let {ty,vy,opacity,prop}=q;
+            const contact=phase(t,hit-.1,.58);
+            ty=y+Math.min(size*.10,Math.max(0,h-y-size/2))*Math.sin(Math.PI*contact);
+            opacity=1-phase(t,.58,.69);
+            // Keep the painted reaction at its original proportions and keep
+            // bounds touching during recoil, then settle only after the original fade.
+            if(y-size>=Math.max(size/2,dest.vy)&&dest.vy>=size/2){
+              vy=mix(dest.vy,ty-size,impact);
+              vy=mix(vy,y,phase(t,.69,1));
+            }else vy=mix(vy,y,phase(t,.62,1));
+            prop=1-phase(t,.60,.84);
+            q=penguinDropContact({...q,ty,vy,opacity,prop,vs:1,tsx:1,tsy:1},live,t,cell,visitor.querySelector('.fg-locomotion-sprite').style.transform.includes('scaleX(-1)')?-1:1);
+          }
           if(photoActor){
             scene.x=live.x;scene.y=live.y;scene.size=live.size;
             const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
@@ -1441,3 +1479,53 @@ function penguinPhotoPose(q,b,dest,t){
   return {...q,vx:mix(dest.vx,b.x,slide),vy:mix(dest.vy,b.y,slide)};
 }
 function penguinPhotoCell(t){return t<.11?0:t<.40?2:3;}
+
+const penguinReactionAtlas='mascot-art/penguin-reaction-atlas.webp';
+const penguinReactionBounds=Object.freeze([
+  [46,79,382,409],[46,152,390,408],[32,232,403,408],[43,119,395,409],
+  [83,41,372,416],[60,34,383,416],[34,26,394,417],[17,16,422,416]
+]);
+function penguinReactionAssetReady(){
+  const img=new Image();img.src=penguinReactionAtlas;
+  return !img.decode?Promise.resolve(false):img.decode().then(()=>img.naturalWidth===1774&&img.naturalHeight===887,()=>false);
+}
+function penguinReactionCel(id,t){
+  if(id==='drop')return t<.24?null:t<.31?0:t<.40?1:t<.60?2:3;
+
+  return null;
+}
+function attachPenguinReaction(target){
+  const portrait=target.querySelector('img');if(!portrait)return null;
+  const sprite=visitElement(target,'fg-penguin-target-reaction');
+  // Nominal square 443.5px source cells. One fixed isotropic pixel scale
+  // across every cel; opaque feet aligned to the stationary portrait baseline.
+  Object.assign(sprite.style,{position:'absolute',display:'block',width:(443.5/417*100)+'%',height:(443.5/417*100)+'%',
+    backgroundImage:'url("'+penguinReactionAtlas+'")',backgroundSize:'400% 200%',backgroundRepeat:'no-repeat',
+    pointerEvents:'none',visibility:'hidden'});
+  return {show(cell){
+    if(cell===null){portrait.style.visibility='';sprite.style.visibility='hidden';delete sprite.dataset.reactionCell;return;}
+    const [l,t,r,b]=penguinReactionBounds[cell];
+    portrait.style.visibility='hidden';sprite.style.visibility='visible';sprite.dataset.reactionCell=String(cell);
+    sprite.style.left=(50-(l+r)/2/417*100)+'%';sprite.style.top=(99.5-b/417*100)+'%';
+    sprite.style.backgroundPosition=(cell%4*100/3)+'% '+(Math.floor(cell/4)*100)+'%';
+  }};
+}
+// When a penguin sender has ordinary top clearance, follow the painted
+// recipient's measured top as it compresses. No art-specific correction is
+// claimed for unsupported senders or constrained top-edge layouts.
+function penguinDropReactionEligible(b,dest){
+  return b.y-b.size>=Math.max(b.size/2,dest.vy)&&dest.vy>=b.size/2;
+}
+// Matched alpha>=128 ink-column silhouettes from the exact upright gait cel3
+// and the original reaction cels. Normalized vertical gaps preserve rigid art.
+const penguinDropInkSeparation=Object.freeze({"-1":[0.74267,0.55322,0.3755,0.64914],"1":[0.76325,0.58067,0.38762,0.6694]});
+function penguinDropContact(q,b,t,cell,face=1){
+  if(cell===null||t>=.87)return q;
+  const sep=penguinDropInkSeparation[String(face<0?-1:1)][cell];
+  if(!Number.isFinite(sep))return q;
+  const contact=q.ty-b.size*sep;
+  // Do not enter the recipient's visible ink during recoil or while it fades.
+  // Return to the ordinary seat position only after full recipient fade.
+  const vy=t<.69?Math.min(mix(q.vy,contact,phase(t,.24,.29)),contact):mix(contact,q.vy,phase(t,.69,.87));
+  return {...q,vy};
+}
