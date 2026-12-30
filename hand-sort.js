@@ -42,7 +42,7 @@
     }
     if(mode==='qwirkle')return [table?.querySelector('.at-q-rack'),'.at-gem'];
     if(mode==='ticket'){
-      const tray=[...(table?.querySelectorAll('.at-side .ed-tray')||[])].find(el=>el.querySelector('strong')?.textContent==='Your hand');
+      const tray=[...(dock?.querySelectorAll('.at-side .ed-tray')||[]),...(table?.querySelectorAll('.at-side .ed-tray')||[])].find(el=>el.querySelector('strong')?.textContent==='Your hand');
       return [tray,'.ed-token'];
     }
     const selector = mode==='uno'?'.uno-card':mode==='skipbo'?'.skipbo-card':
