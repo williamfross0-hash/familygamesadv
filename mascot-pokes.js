@@ -853,7 +853,11 @@ function pokeHoldCenter(x,y,receiverSize,holdSize,width,height,isPoke){
   return {x:width>=holdSize?Math.max(half,Math.min(width-half,x)):width/2,
           y:height>=holdSize?Math.max(half,Math.min(height-half,y)):height/2};
 }
+// Separate short choreography from the standard five-second flight registry.
+const rocketVisit={id:'rocket-launcher',kind:'poke',label:'Rocket Launcher',caption:'Rocket Launcher',above:false,flightMs:1350,actionMs:1000,stillDuration:4350};
+function pokeChoice(id){return id===rocketVisit.id?rocketVisit:mascotPokes.get(id);}
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
+  if(effect===rocketVisit)return startRocketPoke({name,pet,effect,anchor,paint,still,senderSize,onDone});
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit';
   const visitor=visitElement(layer,'poke-visitor');paint(visitor,pet);
   const balloon=document.createElement('div');balloon.className='poke-balloon';balloon.hidden=true;balloon.setAttribute('role','status');balloon.textContent=visitSpeechCaption(effect);
@@ -1058,4 +1062,305 @@ function bindMascotDrag(el,onMove){
   el.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const r=el.getBoundingClientRect(),half=r.width/2;
     const x=Math.max(half,Math.min(innerWidth-half,e.clientX-drag.dx)),y=Math.max(half,Math.min(innerHeight-half,e.clientY-drag.dy));onMove(x,y);});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,()=>{drag=null;});
+}
+
+function specialVisitPortraitSize(receiverSize,senderSize,w,h,isPoke){
+  const size=isPoke?pokeHoldPortraitSize(receiverSize,senderSize,true):peekHoldPortraitSize(receiverSize,senderSize,false);
+  if(size<=receiverSize)return receiverSize;
+  return Math.max(receiverSize,Math.min(size,w-8,h-8));
+}
+function winnerAssetReady(src){
+  return new Promise(resolve=>{
+    const im=new Image(),done=()=>{if(!im.naturalWidth)return resolve(false);
+      if(im.decode)im.decode().then(()=>resolve(true),()=>resolve(false));else resolve(true);};
+    im.addEventListener('load',done,{once:true});im.addEventListener('error',()=>resolve(false),{once:true});
+    im.src=src;if(im.complete)done();
+  });
+}
+function attachStrictVisitGait(visitor,pet){
+  const body=visitor.querySelector('img');if(!body||!travelGaits[pet])return null;
+  const sprite=visitElement(visitor,'fg-locomotion-sprite'),url='mascot-art/gait/'+pet+'.webp';
+  sprite.style.backgroundImage='url("'+url+'")';sprite.style.scale=String(visitArtScale(pet,1));sprite.style.opacity='1';body.style.visibility='hidden';
+  let face=1;
+  const orient=(angle=0)=>(angle?'rotate('+(-angle)+'deg) ':'')+'scaleX('+face+')';
+  return {step(distance,size,dx,angle=0){if(Math.abs(dx)>.08)face=dx>0?1:-1;const p=gaitPhase(pet,distance*64/Math.max(1,size),64);
+    sprite.style.backgroundPosition=(p.frame*20)+'% 50%';sprite.style.transform=orient(angle);},
+    faceTarget(dx,angle=0){if(Math.abs(dx)>.08)face=dx>0?1:-1;
+      // Hold the original right-facing articulated still frame; mirror only to face the receiver.
+      sprite.style.backgroundPosition='60% 50%';sprite.style.transform=orient(angle);},
+    restore(){sprite.remove();body.style.visibility='';body.style.transform='';}};
+}
+const specialPenguinGripAtlas='mascot-art/penguin-action-atlas.png';
+const specialGripArt=Object.freeze({
+  width:1247,height:1261,columns:4,rows:3,
+  // Read-only alpha-bound normalization to the existing 144px gait foot baseline.
+  rowGeometry:[[146,-34.2],[144,-20.2],[136,-7.8]],
+  // Orange/gold region measurements in original image cells (pixel coordinates).
+  medal:[240.6,230.7],
+  // Measured high-alpha gold connected-component widths in the authored
+  // release cel and separate medal atlas (same segmentation thresholds).
+  heldGoldWidth:35,awardGoldWidth:152,awardCellWidth:313.5,
+  muzzleFrames:[{cell:9,px:285,py:55.5,heading:-24.2},{cell:10,px:274,py:90.4,heading:-6.8},{cell:11,px:278,py:105.5,heading:-2.6}]
+});
+function specialPenguinGripAssetReady(pet,reduced){
+  if(pet!=='penguin'||reduced)return Promise.resolve(false);
+  const img=new Image();img.src=specialPenguinGripAtlas;
+  // Optional art may not delay or fail the ordinary visit; if late, fallback.
+  return new Promise(resolve=>{
+    let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timeout);resolve(ok);};
+    const timeout=setTimeout(()=>finish(false),350);
+    Promise.resolve().then(()=>img.decode()).then(()=>finish(img.naturalWidth===specialGripArt.width&&img.naturalHeight===specialGripArt.height),()=>finish(false));
+  });
+}
+function specialGripPoint(p,size,face,row,px,py){
+  const [height,top]=specialGripArt.rowGeometry[row],cw=specialGripArt.width/specialGripArt.columns,ch=specialGripArt.height/specialGripArt.rows;
+  return {x:p.x+face*size*(px-cw/2)*height/100/ch,y:p.y+size*(top/100-.5+py*height/100/ch)};
+}
+function penguinRocketGripAim(p,b,size){
+  if(Math.abs(b.x-p.x)<size*.5)return null;
+  const face=b.x>p.x?1:-1;
+  let best=null;
+  for(const f of specialGripArt.muzzleFrames){
+    const pos=specialGripPoint(p,size,face,2,f.px,f.py),dx=b.x-pos.x,dy=b.y-pos.y;
+    if(dx*face<=0)continue;
+    const heading=Math.atan2(dy,Math.abs(dx))*180/Math.PI,error=Math.abs(heading-f.heading);
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+    if(error<=12&&(!best||error<best.error))best={...pos,angle,cell:f.cell,error};
+  }
+  return best;
+}
+function attachSpecialPenguinGrip(sprite){
+  if(!sprite)return null;
+  const keys=['backgroundImage','backgroundSize','backgroundPosition','scale','inset','width','height','left','top','right','bottom'];
+  const original=Object.fromEntries(keys.map(k=>[k,sprite.style[k]]));
+  sprite.style.backgroundImage='url("'+specialPenguinGripAtlas+'")';sprite.style.backgroundSize='400% 300%';sprite.style.scale='1';sprite.style.inset='auto';
+  return {
+    show(cell){
+      if(!Number.isInteger(cell)||cell<0||cell>=12)throw Error('Invalid penguin grip cell');
+      const row=Math.floor(cell/4),[height,top]=specialGripArt.rowGeometry[row],width=height*specialGripArt.width*3/(specialGripArt.height*4);
+      Object.assign(sprite.style,{width:width+'%',height:height+'%',left:(100-width)/2+'%',top:top+'%',right:'auto',bottom:'auto'});
+      sprite.style.backgroundPosition=(cell%4*100/3)+'% '+(row*100/2)+'%';sprite.dataset.gripCell=String(cell);
+    },
+    restore(){Object.assign(sprite.style,original);delete sprite.dataset.gripCell;}
+  };
+}
+const rocketAtlas='mascot-art/rocket-peek-props.webp';
+const rocketTiming=Object.freeze({entry:1050,aim:300,flight:1000,hidden:2000});
+function rocketStation(w,h,b,size,p){
+  const inset=size>b.size?size*(.625*Math.SQRT2+.25+.09)+4:size/2+4;
+  if(w<2*inset||h<2*inset)return null;
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  return {x:clamp(p.x,inset,w-inset),y:clamp(p.y,inset,h-inset)};
+}
+function rocketEntry(w,h,b,random=Math.random,size=b.size){
+  const corner=farthestVisitCorner(w,h,b.x,b.y,0,random),dx=b.x-corner.x,dy=b.y-corner.y,
+    len=Math.max(1,Math.hypot(dx,dy));
+  const distance=Math.max(size*.9,Math.min(size*2.25,Math.min(w,h)*.24));
+  const end=rocketStation(w,h,b,size,{x:corner.x+dx/len*distance,y:corner.y+dy/len*distance});
+  if(!end||Math.hypot(end.x-b.x,end.y-b.y)<size*1.5)return null;
+  return {corner,start:{x:corner.x+(corner.x===0?-size:size),y:corner.y+(corner.y===0?-size:size)},end};
+}
+function rocketStage(age,impactAge=null){
+  const t=rocketTiming,a=t.entry,b=a+t.aim,c=b+t.flight;
+  return age<a?{phase:'entry',u:age/a}:age<b?{phase:'aim',u:(age-a)/t.aim}:age<c?{phase:'missile',u:(age-b)/t.flight}:
+    impactAge===null||age-impactAge<t.hidden?{phase:'bubbles',u:impactAge===null?0:(age-impactAge)/t.hidden}:{phase:'done',u:1};
+}
+function rocketArtFrame(el,frame){
+  if(frame!==2&&frame!==3)throw Error('Rocket prop frame');
+  el.style.backgroundPosition=(frame%2*100)+'% '+(Math.floor(frame/2)*100)+'%';el.dataset.frame=String(frame);
+}
+const penguinRocketAtlas='mascot-art/penguin-rocket-atlas.webp';
+const penguinRocketArt=Object.freeze({width:1774,height:887,columns:4,rows:2,cellHeight:114.5,rowTop:[-11.4,-13.2],
+  // Measured blue tube principal axis and orange toy tip centroid from the actual exported atlas.
+  // These are 45, 29 and 9 degree poses, not the nominal prompt angles.
+  aim:[{cell:2,empty:3,px:328.63,py:65.13,heading:-45.27},{cell:4,empty:5,px:340.94,py:122.21,heading:-28.88},{cell:6,empty:7,px:349.23,py:181.14,heading:-8.92}]});
+const penguinRocketSteepAtlas='mascot-art/penguin-rocket-steep.webp';
+const penguinRocketSteepArt=Object.freeze({width:1774,height:887,cellHeight:105.5,top:-7.25,px:588.22068,py:61.45856,heading:-71.91077,cell:8,empty:9});
+function penguinRocketAtlasReady(pet,reduced,url=penguinRocketAtlas,art=penguinRocketArt){
+  if(pet!=='penguin'||reduced)return Promise.resolve(false);
+  const img=new Image();img.src=url;
+  return new Promise(resolve=>{
+    let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timeout);resolve(ok);};
+    const timeout=setTimeout(()=>finish(false),350);
+    Promise.resolve().then(()=>img.decode()).then(()=>finish(img.naturalWidth===art.width&&img.naturalHeight===art.height),()=>finish(false));
+  });
+}
+function supplementalRocketAim(p,b,size,steepReady=false){
+  if(Math.abs(b.x-p.x)<size*.5)return null;
+  const face=b.x>p.x?1:-1,a=penguinRocketArt,cw=a.width/a.columns,ch=a.height/a.rows;
+  let best=null;
+  for(const f of a.aim){
+    const row=Math.floor(f.cell/4),pos={x:p.x+face*size*(f.px-cw/2)*a.cellHeight/100/ch,y:p.y+size*(a.rowTop[row]/100-.5+f.py*a.cellHeight/100/ch)};
+    const dx=b.x-pos.x,dy=b.y-pos.y;
+    if(dx*face<=0)continue;
+    const heading=Math.atan2(dy,Math.abs(dx))*180/Math.PI,error=Math.abs(heading-f.heading);
+    if(error<=12&&(!best||error<best.error))best={...pos,angle:Math.atan2(dy,dx)*180/Math.PI,cell:f.cell,empty:f.empty,error};
+  }
+  // Steep poses are only used where previous cels cannot fit the trajectory.
+  if(!best&&steepReady){
+    const f=penguinRocketSteepArt,ch=f.height,cw=f.width/2,
+      pos={x:p.x+face*size*(f.px-cw/2)*f.cellHeight/100/ch,y:p.y+size*(f.top/100-.5+f.py*f.cellHeight/100/ch)};
+    const dx=b.x-pos.x,dy=b.y-pos.y,heading=Math.atan2(dy,Math.abs(dx))*180/Math.PI,error=Math.abs(heading-f.heading);
+    if(dx*face>0&&error<=12)best={...pos,angle:Math.atan2(dy,dx)*180/Math.PI,cell:f.cell,empty:f.empty,error,authoredAngle:face===1?f.heading:180-f.heading};
+  }
+  return best;
+}
+function attachSupplementalRocketGrip(sprite){
+  if(!sprite)return null;
+  const keys=['backgroundImage','backgroundSize','backgroundPosition','scale','inset','width','height','left','top','right','bottom'];
+  const original=Object.fromEntries(keys.map(k=>[k,sprite.style[k]]));
+  const a=penguinRocketArt,height=a.cellHeight,width=height*(a.width/a.columns)/(a.height/a.rows);
+  sprite.style.backgroundImage='url("'+penguinRocketAtlas+'")';sprite.style.backgroundSize='400% 200%';sprite.style.scale='1';sprite.style.inset='auto';
+  return {show(cell){
+    if(!Number.isInteger(cell)||cell<0||cell>=10)throw Error('Invalid supplemental Rocket cell');
+    if(cell>=8){
+      const f=penguinRocketSteepArt,h=f.cellHeight,w=h*(f.width/2)/f.height;
+      Object.assign(sprite.style,{backgroundImage:'url("'+penguinRocketSteepAtlas+'")',backgroundSize:'200% 100%',width:w+'%',height:h+'%',left:(100-w)/2+'%',top:f.top+'%',right:'auto',bottom:'auto',backgroundPosition:((cell-8)*100)+'% 0%'});
+    }else{
+      const row=Math.floor(cell/4);
+      Object.assign(sprite.style,{backgroundImage:'url("'+penguinRocketAtlas+'")',backgroundSize:'400% 200%',width:width+'%',height:height+'%',left:(100-width)/2+'%',top:a.rowTop[row]+'%',right:'auto',bottom:'auto',backgroundPosition:(cell%4*100/3)+'% '+(row*100)+'%'});
+    }
+    sprite.dataset.rocketGripCell=String(cell);
+  },restore(){Object.assign(sprite.style,original);delete sprite.dataset.rocketGripCell;}};
+}
+function rocketAimGripCell(aim,u){
+  if(aim.cell!==8)return aim.cell;
+  const aimMs=rocketTiming.aim;
+  return u<55/aimMs?6:u<120/aimMs?4:u<195/aimMs?2:8;
+}
+function rocketMissilePose(m,b,u){
+  if(m.cell!==8||!Number.isFinite(m.authoredAngle))return {x:m.x+(b.x-m.x)*u,y:m.y+(b.y-m.y)*u,angle:m.angle};
+  const rad=m.authoredAngle*Math.PI/180,d=Math.hypot(b.x-m.x,b.y-m.y),span=d*.30;
+  const c={x:m.x+Math.cos(rad)*span,y:m.y+Math.sin(rad)*span};
+  const v=1-u,x=v*v*m.x+2*v*u*c.x+u*u*b.x,y=v*v*m.y+2*v*u*c.y+u*u*b.y;
+  const dx=2*(v*(c.x-m.x)+u*(b.x-c.x)),dy=2*(v*(c.y-m.y)+u*(b.y-c.y));
+  return {x,y,angle:Math.atan2(dy,dx)*180/Math.PI};
+}
+function rocketSteepRecoilPose(p,size,face,u){
+  const ms=u*rocketTiming.flight;
+  if(ms<=20||ms>=240)return null;
+  const rise=ms<75?(.5-.5*Math.cos(Math.PI*(ms-20)/55)):(.5+.5*Math.cos(Math.PI*(ms-75)/165));
+  const angle=-face*6*rise,rad=angle*Math.PI/180,a=penguinRocketSteepArt;
+  const px=face*size*(350-a.width/4)*a.cellHeight/100/a.height;
+  const py=size*(a.top/100-.5+855*a.cellHeight/100/a.height);
+  // Compensate rotation about the visitor center to keep the sole contact fixed.
+  return {x:p.x+px-(Math.cos(rad)*px-Math.sin(rad)*py),y:p.y+py-(Math.sin(rad)*px+Math.cos(rad)*py),angle};
+}
+function startRocketPoke({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
+  const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit fg-rocket-poke';layer.dataset.phase='loading';
+  const visitor=visitElement(layer,'poke-visitor');paint(visitor,pet);visitor.hidden=true;
+  const body=visitor.querySelector('img');if(body)body.style.scale=String(visitArtScale(pet));
+  const launcher=visitElement(layer,'fg-rocket-art fg-rocket-launcher');rocketArtFrame(launcher,2);launcher.hidden=true;
+  const missile=visitElement(layer,'fg-rocket-art fg-rocket-missile');rocketArtFrame(missile,3);missile.hidden=true;
+  const bubbles=Array.from({length:12},()=>{const e=visitElement(layer,'fg-rocket-bubble');e.hidden=true;return e;});
+  const balloon=visitElement(layer,'poke-balloon',visitSpeechCaption(effect));balloon.hidden=true;balloon.setAttribute('role','status');visitElement(balloon,'fg-winner-name',name);
+  document.body.append(layer);
+  const hiddenTargets=new Set();
+  let stopped=false,frame=0,loadTimer=0,start=null,route=null,impactAge=null,impact=null,last=null,distance=0,roll=0,face=1,locomotion=null,
+      reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches,ready=false,gripReady=false,supplementReady=false,steepReady=false,grip=null,supplement=false;
+  function stop(){
+    if(stopped)return;stopped=true;clearTimeout(loadTimer);cancelAnimationFrame(frame);locomotion?.restore();
+    layer.remove();for(const el of hiddenTargets)el.classList.remove('fg-visit-hidden');hiddenTargets.clear();onDone();
+  }
+  function bounds(){
+    const el=anchor?.(),r=el?.getBoundingClientRect();
+    return el?.isConnected&&r?.width&&r?.height?{el,x:r.x+r.width/2,y:r.y+r.height/2,size:r.width}:null;
+  }
+  function hide(el){if(!el.classList.contains('fg-visit-hidden')){hiddenTargets.add(el);el.classList.add('fg-visit-hidden');}}
+  function pose(el,x,y,size,angle=0){el.style.width=el.style.height=size+'px';el.style.transform=visitPose(x,y,angle);}
+  function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+  function unit(a,b){const dx=b.x-a.x,dy=b.y-a.y,l=Math.max(1,Math.hypot(dx,dy));return {x:dx/l,y:dy/l,angle:Math.atan2(dy,dx)*180/Math.PI};}
+  function showProp(p,b,size){
+    const v=unit(p,b);
+    // The separate toy rests on the near flipper, clear of the portrait.
+    const prop=pet==='penguin'
+      ?{x:p.x+(v.x<0?-1:1)*size*.38,y:p.y+size*.08}
+      :{x:p.x+v.x*size*.25,y:p.y+v.y*size*.25+size*.09};
+    launcher.hidden=!ready;pose(launcher,prop.x,prop.y,size*1.25,v.angle);return {x:prop.x+v.x*size*.35,y:prop.y+v.y*size*.35,angle:v.angle};
+  }
+  function setup(gait){
+    if(stopped||route)return;const b=bounds();if(!b){stop();return;}
+    route=rocketEntry(innerWidth,innerHeight,b,Math.random,specialVisitPortraitSize(b.size,senderSize,innerWidth,innerHeight,true));if(!route){stop();return;}
+    if(gait&&travelGaits[pet])locomotion=attachStrictVisitGait(visitor,pet);
+    const size=specialVisitPortraitSize(b.size,senderSize,innerWidth,innerHeight,true);
+    if(!reduced&&ready&&locomotion){
+      const sprite=visitor.querySelector('.fg-locomotion-sprite');
+      if(supplementReady&&supplementalRocketAim(route.end,b,size,steepReady)){grip=attachSupplementalRocketGrip(sprite);supplement=!!grip;}
+      else if(gripReady&&penguinRocketGripAim(route.end,b,size))grip=attachSpecialPenguinGrip(sprite);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function tick(now){
+    if(stopped)return;if(start===null)start=now;
+    const b=bounds();if(!b){stop();return;}
+    const age=now-start,s=rocketStage(age,impactAge);layer.dataset.phase=s.phase;
+    if(s.phase==='done'){stop();return;}
+    // Stable short entrance endpoint rather than crossing the board.
+    const size=specialVisitPortraitSize(b.size,senderSize,innerWidth,innerHeight,true),p=rocketStation(innerWidth,innerHeight,b,size,route.end);
+    if(!p){stop();return;}
+    const u=s.u;
+    // Art contains only three actual launcher angles. Never force an angled
+    // body or point the baked launcher away from the receiver. A changed
+    // target/viewport may disable this optional grip for the remainder.
+    const gripAim=grip?(supplement?supplementalRocketAim(p,b,size,steepReady):penguinRocketGripAim(p,b,size)):null;
+    if(grip&&!gripAim){grip.restore();grip=null;}
+    if(s.phase==='entry'){
+      if(!reduced&&ready){
+        const v={x:route.start.x+(p.x-route.start.x)*u,y:route.start.y+(p.y-route.start.y)*u};
+        if(last){const dx=v.x-last.x,dy=v.y-last.y,delta=Math.hypot(dx,dy);distance+=delta;if(Math.abs(dx)>.08)face=dx>0?1:-1;
+          if(pet==='poke-smiley'&&body){roll+=delta/Math.max(1,size*.49)*180/Math.PI*face;body.style.transform='rotate('+roll+'deg)';}
+          else locomotion?.step(distance,size,b.x-v.x);
+        }
+        if(!last)locomotion?.faceTarget(b.x-v.x);
+        last=v;visitor.hidden=false;pose(visitor,v.x,v.y,size);
+        if(grip){grip.show(supplement?Math.floor(distance/Math.max(1,size*.32))%2:8);launcher.hidden=true;}else showProp(v,b,size);
+      }
+    }else{
+      // Retain the original side-facing gait art through aim, missile and bubble hold.
+      // Never restore the front-facing portrait before the visitor disappears.
+      if(locomotion)locomotion.faceTarget(b.x-p.x);else if(body)body.style.transform='';
+      if(!reduced||s.phase==='bubbles'){visitor.hidden=false;pose(visitor,p.x,p.y,size);}
+      let muzzle;
+      if(grip){grip.show(supplement?(s.phase==='aim'?rocketAimGripCell(gripAim,u):gripAim.empty):gripAim.cell);launcher.hidden=true;muzzle=gripAim;}
+      else muzzle=showProp(p,b,size);
+      if(s.phase==='aim'){if(reduced)launcher.hidden=true;}
+      if(s.phase==='missile'){
+        launcher.hidden=reduced||!ready||!!grip;missile.hidden=reduced||!ready;
+        // Pure screen-space visual trajectory: no weapon/fire simulation.
+        const trajectory=rocketMissilePose(muzzle,b,u);
+        pose(missile,trajectory.x,trajectory.y,size*.64,trajectory.angle);
+        // Sole-anchored micro-recoil is only the post-release steep authored lane.
+        // Other grip, reduced-motion, fallback, projectile and hold paths stay exact.
+        if(supplement&&gripAim?.cell===8&&!reduced){
+          const rock=rocketSteepRecoilPose(p,size,b.x>=p.x?1:-1,u);
+          if(rock)pose(visitor,rock.x,rock.y,size,rock.angle);
+        }
+      }else if(s.phase==='bubbles'){
+        if(impactAge===null){impactAge=age;impact={x:b.x,y:b.y};}
+        const elapsed=age-impactAge,t=clamp(elapsed/rocketTiming.hidden,0,1);
+        if(!ready){holdCaptionOnly(p,size);frame=requestAnimationFrame(tick);return;}
+        hide(b.el);missile.hidden=true;launcher.hidden=!!grip;
+        bubbles.forEach((el,i)=>{
+          const a=i*Math.PI*2/bubbles.length,sz=b.size*(.27+(i%4)*.07),spread=reduced?.35:(.25+1.55*(1-(1-t)**2));
+          const bx=clamp(impact.x+Math.cos(a)*b.size*spread,sz/2,innerWidth-sz/2),
+            by=clamp(impact.y+Math.sin(a)*b.size*spread-b.size*(reduced?0:t)*.9,sz/2,innerHeight-sz/2);
+          pose(el,bx,by,sz);el.hidden=false;el.style.opacity=String(reduced?1:1-Math.max(0,(t-.62)/.38));
+        });
+        holdCaptionOnly(p,size);
+      }
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  function holdCaptionOnly(p,size){
+    layer.classList.add('fg-visit-hold');layer.dataset.pokeHold='1';
+    balloon.hidden=false;const w=balloon.offsetWidth,h=balloon.offsetHeight,up=p.y-size/2-h-5;
+    balloon.style.left=clamp(p.x-w/2,4,Math.max(4,innerWidth-w-4))+'px';
+    balloon.style.top=clamp(up>=4?up:p.y+size/2+5,4,Math.max(4,innerHeight-h-4))+'px';
+  }
+  loadTimer=setTimeout(()=>{if(!stopped&&!route){reduced=true;setup(false);}},2000);
+  Promise.all([winnerAssetReady(rocketAtlas),winnerAssetReady('mascot-art/rocket-bubble-clean.png'),travelGaits[pet]?winnerAssetReady('mascot-art/gait/'+pet+'.webp'):Promise.resolve(pet==='poke-smiley'),specialPenguinGripAssetReady(pet,reduced),penguinRocketAtlasReady(pet,reduced),penguinRocketAtlasReady(pet,reduced,penguinRocketSteepAtlas,penguinRocketSteepArt)])
+    .then(([a,b,g,c,d,e])=>{if(stopped||route)return;clearTimeout(loadTimer);ready=a&&b;gripReady=c;supplementReady=d;steepReady=e;if(!ready||!g)reduced=true;setup(g);});
+  return {stop,layer};
 }

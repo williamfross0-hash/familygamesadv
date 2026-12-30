@@ -79,13 +79,13 @@
   function owned(item){return wallet[item.key]?.includes(item.id);}
   function myStudio(){
     const pets=myPets();
-    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,peekSizeV1:1,
+    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,peekSizeV1:1,rocketV1:1,
       ...(compactMascotsOff?{compactNoReceive:true}:{}),
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
     const pets=withDefault(seatPets(s?.pets,s?.pet));
-    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,...(s?.peekSizeV1===1?{peekSizeV1:1}:{}),
+    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,...(s?.rocketV1===1?{rocketV1:1}:{}),...(s?.peekSizeV1===1?{peekSizeV1:1}:{}),
       ...(s?.compactNoReceive===true?{compactNoReceive:true}:{}),
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
@@ -245,7 +245,7 @@
     clearTimeout(outgoingPokeTimer);
     outgoingPokeFocus={pet,room:gameState.code,round:gameState.roundNumber};
     decorate();
-    const effect=mascotPokes.get(effectId);
+    const effect=pokeChoice(effectId);
     // Keep the sender focus through flight, action, and speech hold.
     const duration=effect.stillDuration||pokeEndMs;
     outgoingPokeTimer=setTimeout(clearOutgoingPoke,duration);
@@ -446,6 +446,13 @@
   const animation=node('select');
   animation.setAttribute('aria-label','Poke animation');
   for(const id of mascotPokes.ids())animation.add(new Option(mascotPokes.get(id).label,id));
+  const rocketOption=new Option(rocketVisit.label,rocketVisit.id);
+  animation.add(rocketOption);rocketOption.disabled=true;
+  const supportsRocket=players=>players.length>0&&players.every(p=>p.studio?.rocketV1===1);
+  function refreshRocket(){
+    rocketOption.disabled=!supportsRocket(opponents().filter(p=>!target.value||target.value===p.id));
+  }
+  target.addEventListener('change',refreshRocket);
   animation.value='bump';
   poke.disabled=animation.disabled=target.disabled=true;
   pokeTools.append(poke,animation,target);
@@ -498,6 +505,7 @@
       rosterKey=key;
     }
     poke.disabled=animation.disabled=target.disabled=!players.length || isHostDisconnected;
+    refreshRocket();
     poke.title='Send a mascot to another player';
   }
   function sendPoke(){
@@ -507,6 +515,7 @@
     const pet=onePet(myPets());
     const senderSize=localPokeSenderSize(pet);
     const effect=animation.value;
+    if(effect===rocketVisit.id&&!supportsRocket(players)){showToast('Select players with Rocket support.','info');return;}
     focusOutgoingPoke(pet,effect);
     const packet={kind:'poke',id:crypto.randomUUID(),pet,effect,round:gameState.roundNumber,mode:gameState.mode,...(senderSize===null?{}:{senderSize})};
     for(const player of players)route(myPlayerId,player.id,packet);
@@ -655,7 +664,7 @@
     incomingPokeFocus={target:onePet(myPets()),sender:senderId,visitor:id,room:gameState.code,round:gameState.roundNumber};
     const selected=incomingPokeFocus.target;decorate();
     if(compactMascotsOff){incomingPokeFocus=null;return;}
-    activePoke=startMascotVisit({name,pet:id,effect:mascotPokes.get(effectId),anchor:()=>localPortrait(selected),paint:paintMascot,still:wallet.stillMascot,senderSize:validPokeSenderSize(id,senderSize),onDone(){activePoke=null;incomingPokeFocus=null;decorate();}});
+    activePoke=startMascotVisit({name,pet:id,effect:pokeChoice(effectId),anchor:()=>localPortrait(selected),paint:paintMascot,still:wallet.stillMascot,senderSize:validPokeSenderSize(id,senderSize),onDone(){activePoke=null;incomingPokeFocus=null;decorate();}});
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden){activePoke?.stop();clearOutgoingPoke();clearReactions();}});
   // Each device cheers for its own player. Table redraws never restart the clock.
