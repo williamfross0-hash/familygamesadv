@@ -1093,6 +1093,25 @@ function rigidDropPose(b,s,d,t,w,h,lateral,gap){
   const x=mix(d.vx,cx,arrival*arrival),y=mix(d.vy,cy,arrival*arrival);
   return {vx:mix(x,d.seat.x,release),vy:mix(y,d.seat.y,release),va:0,vs:1,tx,ty,ta:0,tsx:1,tsy:1,opacity:1-phase(t,.58,.69),prop:1-phase(t,.60,.84)};
 }
+// Use the same emitter and receiver coordinates across flight and lift.
+function saucerStation(b,s,w,h,side,across){
+  const seat=pokeHoldCenter(b.x,b.y,b.size,s,w,h,true);
+  const vx=across?b.x+side*(1.32*s+b.size/2):seat.x;
+  const vy=across?Math.max(s/2,b.y-.94*s):(b.y-(1.82*s+b.size/2))+s/2;
+  if(vx<s/2||vx>w-s/2||vy<s/2||vy>h-1.04*s)return null;
+  return {vx,vy,seat,side};
+}
+function saucerLift(b,s,d,t){
+  const lift=phase(t,.08,.72),slide=phase(t,.76,1);
+  return {tx:mix(b.x,d.vx,lift),ty:mix(b.y,d.vy+.66*s,lift),
+    vx:mix(d.vx,d.seat.x,slide),vy:mix(d.vy,d.seat.y,slide),
+    vs:1,va:0,ta:0,tsx:1,tsy:1,opacity:1-phase(t,.66,.76),prop:1-phase(t,.73,.93)};
+}
+function saucerBeam(el,x,y,s,tx,ty,r,power){
+  const origin=y+s*.66,dx=tx-x,dy=ty-origin,len=Math.hypot(dx,dy);
+  const reach=r*.5/Math.max(len,r*.5);
+  positionUfoBeam(el,x,origin,tx+dx*reach,ty+dy*reach,r,power*Math.min(1,len/(r*.5)));
+}
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
   if(effect===boopVisit)return startBoopCoinPoke({name,pet,effect,anchor,paint,still,senderSize,onDone});
   if(effect===winnerVisit)return startWinnerPeek({name,pet,effect,anchor,paint,still,senderSize,onDone});
@@ -1119,6 +1138,8 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const canDrop=b=>effect.id==='drop'&&pet==='penguin'&&b.el?.dataset.pet==='penguin'&&visitSize(b)===b.size&&b.y>=1.5*b.size;
   const rigidDrop=effect.id==='drop'&&!canDrop(initial)&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lateralDrop=rigidDrop&&initial.y<size+initial.size/2;
+  const saucer=effect.id==='ufo'&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const across=saucer&&initial.y<1.82*size+initial.size/2;
   let wheelLane=null;
   const wheel=effect===wheelVisit;
   const wheelBody=b=>({...b,resident:b.size,size:visitSize(b)});
@@ -1127,6 +1148,11 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     return penguinPhotoStation({...b,size:visitSize(b)},innerWidth,innerHeight,side);
   }
   const location=b=>{
+    if(saucer){
+      const dest=saucerStation(b,visitSize(b),innerWidth,innerHeight,side,across);
+      if(dest)return dest;
+      stop();return {vx:b.x,vy:b.y};
+    }
     if(rigidDrop){
       const station=dropStation(b,visitSize(b),innerWidth,innerHeight,side,lateralDrop);
       if(station)return station;
@@ -1216,7 +1242,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;
         // Roll the free Smiley with travel. Side-view actors look at the live recipient.
         locomotion.step(walkingDistance,visitSize(anchorNow),travelGaits[pet]?anchorNow.x-x:dx,dy);}
-      if(beam){const intensity=phase(t,.73,1);positionUfoBeam(beam,x,y+size*.66,anchorNow.x,anchorNow.y+size*.5,size,intensity);}
+      if(beam){const intensity=phase(t,.73,1);saucerBeam(beam,x,y,visitSize(anchorNow),anchorNow.x,anchorNow.y,anchorNow.size,intensity);}
     }
     if(body&&!locomotion)body.style.transform=shot||effect.id==='bump'?'':'rotate('+pose.lean+'deg)';
     if(t<1)frame=requestAnimationFrame(fly);
@@ -1297,7 +1323,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);if(stopped)return;hide(live.el);
           if(rigidDrop&&(live.el!==b.el||Math.abs(live.size-b.size)>1))return stop();
-          let q=rigidDrop?rigidDropPose(live,visitSize(live),dest,t,innerWidth,innerHeight,lateralDrop,dropGap):plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+          let q=saucer?saucerLift(live,visitSize(live),dest,t):rigidDrop?rigidDropPose(live,visitSize(live),dest,t,innerWidth,innerHeight,lateralDrop,dropGap):plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
           if(bubble){
             const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
             const slide=phase(t,.89,1);
@@ -1334,7 +1360,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
           }
           setVisitorSize(visitSize(live));visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
           if(rig)rig.style.opacity=String(q.prop);
-          if(beam)positionUfoBeam(beam,q.vx,q.vy+live.size*.66,q.tx,q.ty+live.size*.5,live.size,q.prop);
+          if(beam)saucerBeam(beam,q.vx,q.vy,visitSize(live),q.tx,q.ty,live.size,q.prop);
           if(target){target.style.width=target.style.height=live.size+'px';target.style.transform=visitPose(q.tx,q.ty,q.ta)+' scale('+q.tsx+','+q.tsy+')';target.style.opacity=String(q.opacity);}
           if(bubble){bubble.style.opacity=String(q.prop);bubble.style.transform='scale('+(.75+.25*q.prop)+')';}
           if(plan)wheelPose(q,live);
