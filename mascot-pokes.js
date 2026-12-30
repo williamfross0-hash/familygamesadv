@@ -806,7 +806,7 @@ function stuntFrame(effect,b,dest,t,w,h,shot){
     const direction=shot?.direction??(x<w/2?-1:1),u=Math.max(0,Math.min(1,t/.84));
     const exit=direction<0?-size*1.5:w+size*1.5;
     tx=mix(x,exit,u);ty=y-size*.85*4*u*(1-u)+size*.55*u*u;
-    ta=direction*540*u;tsx=1+.18*Math.sin(Math.PI*Math.min(1,t/.16));tsy=1-.32*Math.sin(Math.PI*Math.min(1,t/.16));
+    ta=direction*540*u;
     const settle=phase(t,0,.52);vx=mix(dest.vx,x,settle);vy=mix(dest.vy,y,settle);
     va=shot?shotBank(ballisticPoint(shot.arc,1),direction)*(1-settle):0;
   }else if(id==='twirl'){
@@ -814,7 +814,6 @@ function stuntFrame(effect,b,dest,t,w,h,shot){
     const push=phase(t,hit,.88),direction=x<w/2?-1:1;
     tx=mix(x,direction<0?-size*1.5:w+size*1.5,push);
     ty=y-Math.sin(push*Math.PI)*size*1.6;ta=direction*(spin?1080:540)*push;
-    const crush=phase(t,hit-.08,hit);tsx=1+.20*crush*(1-push);tsy=1-.38*crush*(1-push);
     vy=mix(vy,y,phase(t,.63,1));va=spin?360*phase(t,hit,.65):0;prop=1-phase(t,.60,.82);
   }else if(id==='yoyo'){
     const down=t<=hit?impact:t<.54?1-phase(t,hit,.54):phase(t,.54,.88);
