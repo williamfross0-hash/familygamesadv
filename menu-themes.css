@@ -528,3 +528,10 @@ body[data-fg-menu-theme] :is(dialog.studio,#design-preview,.fg-menu-preview,.boa
  body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>section[data-shop-section="overview"]{font-size:12px!important;line-height:1.15!important;padding:5px!important}
  body[data-fg-menu-theme] #modal-shop[data-section="overview"] #shop-content>section[data-shop-section="overview"] li{margin:0 0 3px!important}
 }
+
+/* Home finder and tutorial touch targets. */
+@media (orientation:portrait) and (max-width:580px), (orientation:landscape) and (max-height:450px){
+ body[data-fg-menu-theme] #screen-home>div:first-child>div[class*="border-t"] button.family-tool-link{
+  min-height:44px;margin-inline:0!important;border-radius:4px!important;
+ }
+}
