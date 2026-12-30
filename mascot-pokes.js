@@ -859,6 +859,7 @@ const rocketVisit={id:'rocket-launcher',kind:'poke',label:'Rocket Launcher',capt
 const wheelVisit={...mascotPokes.get('yoyo'),flightMs:1100,actionMs:900,stillDuration:4000,play:s=>visitBurst(s,['💧','💫'],9,300)};
 function pokeChoice(id){return id==='yoyo'?wheelVisit:id===rocketVisit.id?rocketVisit:mascotPokes.get(id);}
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
+  if(effect===winnerVisit)return startWinnerPeek({name,pet,effect,anchor,paint,still,senderSize,onDone});
   if(effect===rocketVisit)return startRocketPoke({name,pet,effect,anchor,paint,still,senderSize,onDone});
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit';
   const visitor=visitElement(layer,'poke-visitor');paint(visitor,pet);
@@ -1698,3 +1699,1084 @@ function yoyoActionPose(b,dest,t,w,h){
   return {vx,vy,va,vs:1,prop,tx,ty,ta:0,tsx:1,tsy:1,opacity:1-yoyoPhase(t,.38,.60),bubble:false};
 }
 
+
+const winnerVisit={kind:"peek",id:"Winner",label:"Winner",caption:"Winner",actionMs:1400,flightMs:5000,exitMs:840,stillDuration:9240};
+const winnerAtlas='mascot-art/winner-peek-atlas-clean.webp';
+const winnerTiming=Object.freeze({walk:5000,handoff:1400,hold:2000,smoke:840});
+function winnerPlacement(w,h,b,prefer=1,sender=b.size){
+  const size=b.size,gap=Math.max(6,size*.08),half=sender/2,offset=(size+sender)/2+gap,m=4;
+  if(!Number.isFinite(size)||size<=0||!Number.isFinite(sender)||sender<=0)return null;
+  const fits=(x,y)=>x-half>=m&&y-half>=m&&x+half<=w-m&&y+half<=h-m;
+  const x=Math.max(m+half,Math.min(w-m-half,b.x)),y=Math.max(m+half,Math.min(h-m-half,b.y));
+  const choices=[{x:b.x+prefer*offset,y,face:-prefer},{x:b.x-prefer*offset,y,face:prefer},
+    {x,y:b.y-offset,face:prefer},{x,y:b.y+offset,face:prefer}];
+  return choices.find(q=>fits(q.x,q.y))||null;
+}
+function winnerAtlasFrame(el,frame){
+  if(!Number.isInteger(frame)||frame<0||frame>=16)throw Error('Winner atlas frame');
+  el.style.backgroundPosition=(frame%4*100/3)+'% '+(Math.floor(frame/4)*100/3)+'%';
+  el.dataset.frame=String(frame);
+}
+function winnerStage(age){
+  const t=winnerTiming,a=t.walk,b=a+t.handoff,c=b+t.hold,d=c+t.smoke;
+  return age<a?{phase:'walk',u:age/a}:age<b?{phase:'handoff',u:(age-a)/t.handoff}:
+    age<c?{phase:'hold',u:(age-b)/t.hold}:age<d?{phase:'smoke',u:(age-c)/t.smoke}:{phase:'done',u:1};
+}
+function winnerSmokeFrame(u){return 2+Math.min(13,Math.max(0,Math.floor(u*14)));}
+function winnerGripMedalReleaseSize(sender){
+  const [height]=specialGripArt.rowGeometry[1],ch=specialGripArt.height/specialGripArt.rows;
+  return sender*height/100/ch*specialGripArt.heldGoldWidth*specialGripArt.awardCellWidth/specialGripArt.awardGoldWidth;
+}
+function penguinWinnerGripAllowed(p,b,size){return Math.abs(p.x-b.x)>=(b.size+size)*.48&&Math.abs(p.y-b.y)<=size*.35;}
+const kangarooWinnerPaws=Object.freeze([[102,98],[101,85],[101,69],[110,67],[105,84],[105,98]]);
+function kangarooWinnerCarrier(p,b,size){return Math.abs(p.x-b.x)>=(b.size+size)*.48&&Math.abs(p.y-b.y)<=size*.35;}
+function kangarooWinnerCarry(p,size,dir,cell,medalSize){
+  const [px,py]=kangarooWinnerPaws[cell],scale=visitArtScale('kangaroo',1);
+  const x=p.x+dir*size*scale*(px/144-.5),y=p.y+size*scale*(py/144-.5);
+  const draw=Math.min(medalSize,size*.34);
+  return {x:x-draw*.068,y:y+draw*.373,size:draw,px:x,py:y};
+}
+// Original 864x144 fox gait: six measured visible lower muzzle points.
+// Keep the ribbon at the actual mouth as the unwarped authored fox walks.
+// A planted foreleg cel holds for the free medal handoff.
+const foxWinnerMuzzle=Object.freeze([[129,68],[129,68],[129,68],[129,67],[127,65],[130,65]]);
+const foxWinnerGroundCell=2;
+function foxWinnerCarry(p,size,dir,cell,medalSize){
+  const [px,py]=foxWinnerMuzzle[cell],scale=visitArtScale('fox',1);
+  const x=p.x+dir*size*scale*(px/144-.5),y=p.y+size*scale*(py/144-.5);
+  const draw=Math.min(medalSize,size*.34);
+  return {x:x-draw*.068,y:y+draw*.373,size:draw,px:x,py:y};
+}
+// Matched, independently authored reach intermediates, rigidly registered on
+// each species' original grounded gait coordinate frame. Reuse EXACT original
+// gait raster for handoff entry/return; no redrawn endpoint or anatomy warp.
+const winnerReachAtlas='mascot-art/winner-reach-';
+const winnerReachArt=Object.freeze({
+  fox:{ground:foxWinnerGroundCell,points:[[129,68],[132.902,64.205],[134.035,71.852],[132.336,65.338],[129,68]]},
+  kangaroo:{ground:0,points:[[102,98],[102.432,101.761],[121.297,126.729],[99.658,102.039],[102,98]]},
+});
+// A single per-visit gait Image serves the legacy loaded-asset test, exact
+// specialized carrier decode, and stable raster preparation. Keep the
+// previous 350ms decode deadline and exact image dimensions; generic
+// load-success fallback remains independent of the exact decode result.
+function winnerSharedVisitAssets(pet,reduced){
+  if(reduced||!winnerReachArt[pet])return null;
+  const gait=new Image(),reach=new Image();
+
+
+  const loaded=new Promise(resolve=>{
+    let settled=false;
+    const done=ok=>{if(settled)return;settled=true;resolve(ok);};
+    gait.addEventListener('load',()=>done(!!gait.naturalWidth),{once:true});
+    gait.addEventListener('error',()=>done(false),{once:true});
+    gait.src='mascot-art/gait/'+pet+'.webp';
+    if(gait.complete)done(!!gait.naturalWidth);
+  });
+  reach.src=winnerReachAtlas+pet+'498.webp';
+  function exactDecode(im,w,h){
+
+    return new Promise(resolve=>{
+      let settled=false;
+      const done=(status,reason=null)=>{
+
+
+        if(settled)return;
+        settled=true;clearTimeout(timer);resolve(status==='decoded');
+      };
+      const timer=setTimeout(()=>done('timeout'),350);
+
+      Promise.resolve().then(()=>im.decode()).then(()=>done(im.naturalWidth===w&&im.naturalHeight===h?'decoded':'dimension-mismatch'),
+        err=>done('decode-rejected',String(err?.name||'Error')));
+    });
+  }
+  const gaitExact=exactDecode(gait,864,144),
+    reachExact=exactDecode(reach,864,288);
+  return {loaded,gaitExact,reachReady:Promise.all([gaitExact,reachExact]).then(([g,r])=>g&&r?{gait,reach}:null)};
+}
+function winnerReachGeometry(pet,size,dir,cell){
+  const [x,y]=winnerReachArt[pet].points[cell],g=visitArtScale(pet,1)*size;
+  return {left:-g/2,top:-g/2,w:g,h:g,x:dir*(x/144-.5)*g,y:(y/144-.5)*g};
+}
+function winnerReachPlan(w,h,b,d,size,dir,pet){
+  if(!winnerReachArt[pet]||!kangarooWinnerCarrier(d,b,size))return null;
+  // This is a near-edge award display, not a face-overlapping necklace.
+  // Restrict to an ample horizontal unequal-size fixture. Edge fallback
+  // retains the historical behavior rather than clipping a new award.
+  if(size/b.size<1.8||size/b.size>2.2)return null;
+  const rr=b.size*.62,p={x:b.x-dir*b.size*.30,y:b.y+b.size*.40},
+    target={x:p.x-rr*.068,y:p.y+rr*.373},
+    rel=winnerReachGeometry(pet,size,dir,2),
+    station={x:p.x-rel.x,y:p.y-rel.y};
+  const reach=winnerReachGeometry(pet,size,dir,0);
+  const fits=q=>q.x-size/2>=4&&q.x+size/2<=w-4&&q.y+reach.top>=4&&q.y+reach.top+reach.h<=h-4;
+  if(!fits(station)||!fits(d)||Math.abs(station.x-d.x)>size*.35||Math.abs(station.y-d.y)>size*.25||
+    target.x-rr/2<4||target.x+rr/2>w-4||target.y-rr/2<4||target.y+rr/2>h-4)return null;
+  return {p,target,station,rr};
+}
+// Optional stable raster renderer. Precompose all exact
+// gait/reach cels into a common transparent coordinate system before the first
+// visible frame. The live canvas never swaps CSS assets or changes its bounds;
+// existing rigid actor geometry and registration remain unchanged. Not proof
+// of paint continuity: capture and inspect the actual result.
+function attachWinnerRenderer(sprite,pet,images){
+
+
+  if(!sprite||!images||!winnerReachArt[pet]){return null;}
+
+  const side=320,span=1.25,k=side/span,center=side/2,scale=visitArtScale(pet,1);
+  const previousVisibility=sprite.style.visibility;
+  const prepared={gait:[],reach:[]};
+  const panel=document.createElement('canvas');panel.width=panel.height=side;
+  panel.className='fg-winner-renderer';
+  Object.assign(panel.style,{position:'absolute',display:'block',width:(span*100)+'%',height:(span*100)+'%',
+    left:((1-span)*50)+'%',top:((1-span)*50)+'%',pointerEvents:'none',transformOrigin:'50% 50%',zIndex:'0'});
+  const dst=panel.getContext('2d');if(!dst){return null;}
+  function prepare(mode,cell){
+
+    const raster=document.createElement('canvas');raster.width=raster.height=side;
+    const ctx=raster.getContext('2d');if(!ctx)throw Error('no Winner raster context');
+    const reach=mode==='reach',g=reach?winnerReachGeometry(pet,1,1,cell):{left:-scale/2,top:-scale/2,w:scale,h:scale},
+      img=images[mode],cw=img.naturalWidth/(reach?3:6),ch=img.naturalHeight;
+    ctx.drawImage(img,cw*(reach?cell-1:cell),0,cw,ch,center+g.left*k,center+g.top*k,g.w*k,g.h*k);
+    // Each source cel must produce visible pixels in the common raster; never
+    // switch a live actor to unchecked blank artwork.
+    const pixels=ctx.getImageData(0,0,side,side).data;
+    let occupied=false;for(let j=3;j<pixels.length;j+=4){if(pixels[j]>128){occupied=true;break;}}
+    if(!occupied)throw Error('blank Winner source cel');
+    prepared[mode][cell]=raster;
+  }
+  let current='',face=0;
+  function draw(mode,cell,dir){
+    const key=mode+':'+cell,art=prepared[mode]?.[cell];
+    if(!art)throw Error('unprepared Winner cel');
+    if(key!==current){
+      // Replacing the entire canvas with the already composed raster is one
+      // synchronous draw; there is no clear-before-source-change window.
+      dst.globalCompositeOperation='copy';dst.drawImage(art,0,0);current=key;
+      panel.dataset.winnerRendererMode=mode;panel.dataset.winnerRendererCell=String(cell);
+    }
+    if(dir!==face){panel.style.transform='scaleX('+dir+')';face=dir;}
+  }
+  try{
+    for(let i=0;i<6;i++)prepare('gait',i);
+    for(let i=1;i<=3;i++)prepare('reach',i);
+    const ground=prepared.gait[winnerReachArt[pet].ground];
+    prepared.reach[0]=prepared.reach[4]=ground;
+    draw('gait',0,1);
+  }catch(err){return null;}
+  sprite.parentElement.append(panel);sprite.style.visibility='hidden';
+
+  return {gait(cell,dir){draw('gait',cell,dir);},reach(cell,dir){draw('reach',cell,dir);},
+    restore(){panel.remove();sprite.style.visibility=previousVisibility;}};
+}
+// Smoke must cover the visitor while being visually behind the real receiver.
+// Subtract the existing, loaded transparent receiver image alpha from the
+// smoke's full mask. This is silhouette compositing, not rectangle clipping,
+// not cloning/reparenting the receiver, and not redrawing any smoke cel.
+// Restrict this first correction to the exact known Smiley receiver under
+// static simple image layout; all unsupported paths retain legacy smoke.
+const winnerSmokeMaskKeys=['maskImage','maskComposite','maskSize','maskPosition','maskRepeat','maskMode','maskOrigin','maskClip'];
+function clearWinnerSmokeReceiverMask(smoke){
+  for(const k of winnerSmokeMaskKeys)smoke.style[k]='';
+}
+function winnerSmokeReceiverMask(smoke,receiver){
+  const fail=reason=>({status:'fallback',reason});
+  if(!receiver?.isConnected||receiver.dataset.pet!=='poke-smiley')return fail('unsupported-receiver');
+  if(typeof CSS==='undefined'||!CSS.supports('mask-composite','subtract'))return fail('mask-unsupported');
+  const im=receiver.querySelector('img');
+  if(!im?.complete||im.naturalWidth!==256||im.naturalHeight!==256)return fail('receiver-image-not-exact-ready');
+  const src=im.currentSrc||im.src;
+  let url;try{url=new URL(src,location.href);}catch{return fail('image-url-invalid');}
+  if(url.origin!==location.origin||!url.pathname.endsWith('/poke-smiley.webp'))return fail('unsupported-image');
+  const css=getComputedStyle(im);
+  if(css.visibility!=='visible'||Number(css.opacity)!==1||css.transform!=='none'||css.clipPath!=='none'||
+    (css.scale&&css.scale!=='none')||(css.rotate&&css.rotate!=='none')||(css.translate&&css.translate!=='none')||
+    !['contain','fill'].includes(css.objectFit)||css.objectPosition!=='50% 50%')return fail('unsupported-image-layout');
+  const ib=im.getBoundingClientRect(),rb=receiver.getBoundingClientRect(),sb=smoke.getBoundingClientRect();
+  if(!ib.width||!ib.height||!sb.width||!sb.height||Math.abs(ib.x-rb.x)>.5||Math.abs(ib.y-rb.y)>.5||
+    Math.abs(ib.width-rb.width)>.5||Math.abs(ib.height-rb.height)>.5)return fail('unsupported-image-rect');
+  const w=css.objectFit==='contain'?Math.min(ib.width,ib.height):ib.width,
+    h=css.objectFit==='contain'?w:ib.height,x=ib.x+(ib.width-w)/2-sb.x,y=ib.y+(ib.height-h)/2-sb.y;
+  Object.assign(smoke.style,{maskImage:'linear-gradient(#000,#000), url('+JSON.stringify(url.href)+')',
+    maskComposite:'subtract',maskSize:'100% 100%, '+w+'px '+h+'px',maskPosition:'0px 0px, '+x+'px '+y+'px',
+    maskRepeat:'no-repeat,no-repeat',maskMode:'alpha,alpha',maskOrigin:'border-box,border-box',maskClip:'border-box,border-box'});
+  const applied=getComputedStyle(smoke);
+  if(!applied.maskComposite.startsWith('subtract')||!applied.maskImage.includes('poke-smiley.webp')){
+    clearWinnerSmokeReceiverMask(smoke);return fail('computed-mask-rejected');
+  }
+  return {status:'applied',composite:applied.maskComposite,receiver:[ib.x,ib.y,ib.width,ib.height],smoke:[sb.x,sb.y,sb.width,sb.height],
+    imagePath:url.pathname,maskRect:[x,y,w,h],computedMaskPosition:applied.maskPosition,computedMaskSize:applied.maskSize};
+}
+// Narrow extension for the ordinary floating Smiley wait/breathe animation.
+// Preserve the separate static504 path. Reject rotated/skewed, scaled parent,
+// unsupported poses, changed image/URL/animation or ambiguous local geometry.
+function winnerSmokeScaleMatrix(value){
+  if(value==='none')return [1,0,0,1,0,0];
+  const hit=/^matrix\(([^)]+)\)$/.exec(value);
+  if(!hit)return null;
+  const parts=hit[1].split(',').map(s=>s.trim());
+  if(parts.length!==6||parts.some(s=>!s||!Number.isFinite(Number(s))))return null;
+  return parts.map(Number);
+}
+function winnerSmokePureTranslation(css){
+  const m=winnerSmokeScaleMatrix(css.transform);
+  return !!m&&Math.abs(m[0]-1)<1e-6&&Math.abs(m[3]-1)<1e-6&&Math.abs(m[1])+Math.abs(m[2])<1e-6&&
+    (!css.scale||css.scale==='none')&&(!css.rotate||css.rotate==='none')&&(!css.translate||css.translate==='none');
+}
+function winnerSmokeWaitCandidate(receiver){
+  return receiver?.classList.contains('fg-local-mascot')&&receiver.dataset.motion==='wait';
+}
+function winnerSmokeWantsDynamic(receiver){
+  if(!winnerSmokeWaitCandidate(receiver))return false;
+  const im=receiver.querySelector('img');if(!im)return false;
+  const css=getComputedStyle(im);
+  return css.animationName==='studio-breathe'&&css.animationPlayState==='running';
+}
+function winnerSmokeDynamicScaleMask(smoke,receiver,state){
+  const fail=reason=>{
+    clearWinnerSmokeReceiverMask(smoke);
+    return {status:state.samples?'invalidated':'fallback',mode:'dynamic-scale-only',reason,samples:state.samples,writes:state.writes};
+  };
+  if(!winnerSmokeWaitCandidate(receiver)||!receiver.isConnected||receiver.dataset.pet!=='poke-smiley')return fail('unsupported-dynamic-receiver');
+  if(typeof CSS==='undefined'||!CSS.supports('mask-composite','subtract'))return fail('mask-unsupported');
+  const holder=receiver.parentElement,im=receiver.querySelector('img');
+  if(!holder?.classList.contains('fg-local-mascots')||holder.parentElement!==document.body||im?.parentElement!==receiver)return fail('unsupported-dynamic-hierarchy');
+  if(!im.complete||im.naturalWidth!==256||im.naturalHeight!==256)return fail('receiver-image-not-exact-ready');
+  let url;try{url=new URL(im.currentSrc||im.src,location.href);}catch{return fail('image-url-invalid');}
+  if(url.origin!==location.origin||!url.pathname.endsWith('/poke-smiley.webp'))return fail('unsupported-image');
+  const css=getComputedStyle(im),parent=getComputedStyle(receiver),sc=getComputedStyle(smoke);
+  if(css.visibility!=='visible'||Number(css.opacity)!==1||css.clipPath!=='none'||
+    (css.scale&&css.scale!=='none')||(css.rotate&&css.rotate!=='none')||(css.translate&&css.translate!=='none')||
+    !['contain','fill'].includes(css.objectFit)||css.objectPosition!=='50% 50%'||
+    css.animationName!=='studio-breathe'||css.animationPlayState!=='running')return fail('unsupported-dynamic-image-layout');
+  if(!winnerSmokePureTranslation(parent)||!winnerSmokePureTranslation(getComputedStyle(holder))||
+    !winnerSmokePureTranslation(getComputedStyle(document.body))||!winnerSmokePureTranslation(getComputedStyle(document.documentElement))||
+    !winnerSmokePureTranslation(sc))return fail('unsupported-dynamic-ancestor-or-smoke');
+  const animations=im.getAnimations(),animation=animations[0];
+  if(animations.length!==1||animation?.animationName!=='studio-breathe'||animation.playState!=='running')return fail('unsupported-dynamic-animation');
+  if(state.samples&&(receiver!==state.receiver||im!==state.image||url.href!==state.url||animation!==state.animation))return fail('dynamic-target-changed');
+  const m=winnerSmokeScaleMatrix(css.transform);
+  if(!m||css.transform==='none'||m[0]<.90||m[0]>1.001||Math.abs(m[0]-m[3])>1e-6||
+    Math.abs(m[1])+Math.abs(m[2])+Math.abs(m[4])+Math.abs(m[5])>1e-6)return fail('unsupported-dynamic-transform');
+  const ib=im.getBoundingClientRect(),rb=receiver.getBoundingClientRect(),sb=smoke.getBoundingClientRect(),s=m[0];
+  const close=(a,b,t=.55)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  const origin=css.transformOrigin.match(/^([0-9.]+)px ([0-9.]+)px(?: 0px)?$/);
+  if(!origin||!ib.width||!ib.height||!rb.width||!rb.height||!sb.width||!sb.height||
+    !close(+origin[1],rb.width/2)||!close(+origin[2],rb.height/2)||
+    !close(im.offsetWidth,rb.width)||!close(im.offsetHeight,rb.height)||
+    !close(sb.width,smoke.offsetWidth)||!close(sb.height,smoke.offsetHeight)||
+    !close(ib.width,rb.width*s)||!close(ib.height,rb.height*s)||
+    !close(ib.x+ib.width/2,rb.x+rb.width/2)||!close(ib.y+ib.height/2,rb.y+rb.height/2))return fail('unsupported-dynamic-image-rect');
+  const w=css.objectFit==='contain'?Math.min(ib.width,ib.height):ib.width;
+  const h=css.objectFit==='contain'?w:ib.height,x=ib.x+(ib.width-w)/2-sb.x,y=ib.y+(ib.height-h)/2-sb.y;
+  const size='100% 100%, '+w+'px '+h+'px',position='0px 0px, '+x+'px '+y+'px';
+  if(!state.samples){
+    Object.assign(smoke.style,{maskImage:'linear-gradient(#000,#000), url('+JSON.stringify(url.href)+')',
+      maskComposite:'subtract',maskRepeat:'no-repeat,no-repeat',maskMode:'alpha,alpha',maskOrigin:'border-box,border-box',maskClip:'border-box,border-box'});
+    Object.assign(state,{receiver,image:im,url:url.href,animation});
+  }
+  if(!state.samples||state.size!==size||state.position!==position){
+    Object.assign(smoke.style,{maskSize:size,maskPosition:position});
+    Object.assign(state,{size,position});state.writes++;
+  }
+  const applied=getComputedStyle(smoke);
+  if(!applied.maskComposite.startsWith('subtract')||!applied.maskImage.includes('poke-smiley.webp'))return fail('computed-mask-rejected');
+  state.samples++;
+  return {status:'applied',mode:'dynamic-scale-only',samples:state.samples,writes:state.writes,scale:s,composite:applied.maskComposite,
+    receiver:[ib.x,ib.y,ib.width,ib.height],smoke:[sb.x,sb.y,sb.width,sb.height],imagePath:url.pathname,maskRect:[x,y,w,h],
+    computedMaskPosition:applied.maskPosition,computedMaskSize:applied.maskSize};
+}
+
+// Exact existing ordinary active Smiley studio-nod rotation only. The original
+// transparent image is a luminance knockout inside a local SVG mask; black
+// filtered pixels preserve its exact alpha. Smoke art/geometry never changes.
+let winnerNodMaskSerial=0;
+function winnerSmokeWantsNod(receiver){
+  const im=receiver?.querySelector('img');
+  return receiver?.classList.contains('fg-local-mascot')&&receiver.dataset.motion==='active'&&receiver.dataset.pet==='poke-smiley'&&
+    im&&getComputedStyle(im).animationName==='studio-nod'&&getComputedStyle(im).animationPlayState==='running';
+}
+// Same document timeline, exact source timing; no per-frame angle writes.
+function winnerSmokeNodTimeline(image,group,state){
+  const anim=image.getAnimations()[0];
+  if(!anim||anim!==state.animation||anim.timeline!==document.timeline||anim.playbackRate!==1||anim.playState!=='running'||!Number.isFinite(anim.startTime)||!anim.effect?.getKeyframes||!group.animate)return false;
+  const t=anim.effect.getTiming(),raw=anim.effect.getKeyframes();
+  if(t.duration!==1800||t.delay!==0||t.endDelay!==0||t.iterations!==Infinity||t.iterationStart!==0||t.direction!=='normal'||!['none','auto'].includes(t.fill)||t.easing!=='linear'||raw.length!==3)return false;
+  const frames=[0,.5,1].map((offset,i)=>{
+    const k=raw[i],v=k.transform;
+    const valid=i===1?v==='rotate(-14deg)':(v==='none'||v==='rotate(0deg)');
+    return valid&&k.computedOffset===offset&&(k.easing==='ease-in-out'||(i===2&&k.easing==='linear'))&&Object.keys(k).every(key=>['offset','computedOffset','easing','composite','transform'].includes(key))&&['auto','replace'].includes(k.composite||'auto')?{offset,transform:v,easing:k.easing}:null;
+  });
+  if(frames.some(x=>!x))return false;
+  Object.assign(group.style,{transformOrigin:'0px 0px',transformBox:'view-box'});
+  const copy=group.animate(frames,{duration:1800,delay:0,endDelay:0,iterations:Infinity,iterationStart:0,direction:'normal',fill:'none',easing:'linear'});
+  copy.startTime=anim.startTime;
+  if(copy.timeline!==anim.timeline||copy.playbackRate!==1||copy.startTime!==anim.startTime){copy.cancel();return false;}
+  state.maskAnimation=copy;state.startTime=anim.startTime;
+  return true;
+}
+function winnerSmokePrepareNod(layer,receiver){
+  if(!winnerSmokeWantsNod(receiver))return null;
+  const im=receiver.querySelector('img');let url;
+  try{url=new URL(im.currentSrc||im.src,location.href);}catch{return null;}
+  if(!im.complete||im.naturalWidth!==256||im.naturalHeight!==256||url.origin!==location.origin||!url.pathname.endsWith('/poke-smiley.webp'))return null;
+  const id='fg-winner-nod-mask-'+(++winnerNodMaskSerial);
+  const create=(tag,attrs,parent)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(parent)parent.append(el);return el;};
+  const svg=create('svg',{'aria-hidden':'true',class:'fg-winner-nod-mask-resource',width:'0',height:'0'},layer);
+  Object.assign(svg.style,{position:'absolute',width:'0px',height:'0px',pointerEvents:'none'});
+  const defs=create('defs',{},svg);
+  const filter=create('filter',{id:id+'-black',x:'0%',y:'0%',width:'100%',height:'100%'},defs);
+  create('feColorMatrix',{type:'matrix',values:'0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'},filter);
+  const mask=create('mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse','mask-type':'luminance',x:'0',y:'0'},defs);
+  const rect=create('rect',{x:'0',y:'0',fill:'white'},mask);
+  // Filter operates in unrotated image coordinates before the group transform.
+  const group=create('g',{},mask);
+  const turn=create('g',{},group);
+  const img=create('image',{x:'0',y:'0',width:'256',height:'256',preserveAspectRatio:'xMidYMid meet',filter:'url(#'+id+'-black)'},turn);
+  const state={id,svg,mask,rect,group,turn,img,receiver,image:im,url:url.href,samples:0,writes:0,ready:false,animation:im.getAnimations()[0]};
+  img.addEventListener('load',()=>{state.ready=true;},{once:true});
+  img.addEventListener('error',()=>{state.ready=false;},{once:true});
+  img.setAttribute('href',url.href);
+  if(!winnerSmokeNodTimeline(im,turn,state)){svg.remove();return null;}
+  return state;
+}
+function winnerSmokeNodMask(smoke,receiver,state){
+  const fail=reason=>{
+    clearWinnerSmokeReceiverMask(smoke);state?.maskAnimation?.cancel();state?.svg.remove();
+    return {status:state?.samples?'invalidated':'fallback',mode:'dynamic-nod-timeline',reason,samples:state?.samples||0,writes:state?.writes||0};
+  };
+  if(!winnerSmokeWantsNod(receiver)||!receiver.isConnected||!state||!state.ready||!state.svg.isConnected)return fail('unsupported-nod-or-unready-mask');
+  const holder=receiver.parentElement,im=receiver.querySelector('img');
+  if(receiver!==state.receiver||im!==state.image||!holder?.classList.contains('fg-local-mascots')||holder.parentElement!==document.body||im?.parentElement!==receiver)return fail('unsupported-nod-hierarchy');
+  if(!im.complete||im.naturalWidth!==256||im.naturalHeight!==256)return fail('receiver-image-not-exact-ready');
+  let url;try{url=new URL(im.currentSrc||im.src,location.href);}catch{return fail('image-url-invalid');}
+  if(url.href!==state.url)return fail('nod-target-changed');
+  const css=getComputedStyle(im),sc=getComputedStyle(smoke);
+  if(css.visibility!=='visible'||Number(css.opacity)!==1||css.clipPath!=='none'||
+     (css.scale&&css.scale!=='none')||(css.rotate&&css.rotate!=='none')||(css.translate&&css.translate!=='none')||
+     !['contain','fill'].includes(css.objectFit)||css.objectPosition!=='50% 50%')return fail('unsupported-nod-image-layout');
+  if(![receiver,holder,document.body,document.documentElement].every(e=>winnerSmokePureTranslation(getComputedStyle(e)))||
+     !winnerSmokePureTranslation(sc))return fail('unsupported-nod-ancestor-or-smoke');
+  const animations=im.getAnimations(),animation=animations[0];
+  if(animations.length!==1||animation?.animationName!=='studio-nod'||animation.playState!=='running'||animation!==state.animation||animation.startTime!==state.startTime||animation.playbackRate!==1||state.maskAnimation?.startTime!==state.startTime||state.maskAnimation?.playState!=='running'||state.maskAnimation?.timeline!==animation.timeline||state.maskAnimation?.playbackRate!==1)return fail('unsupported-nod-animation');
+  const m=winnerSmokeScaleMatrix(css.transform);
+  if(!m||css.transform==='none'||Math.abs(m[0]-m[3])>2e-6||Math.abs(m[1]+m[2])>2e-6||
+    Math.abs(m[0]*m[0]+m[1]*m[1]-1)>2e-6||Math.abs(m[4])+Math.abs(m[5])>1e-6)return fail('unsupported-nod-transform');
+  const angle=Math.atan2(m[1],m[0])*180/Math.PI;
+  if(angle< -14.001||angle>.001)return fail('unsupported-nod-angle');
+  const ib=im.getBoundingClientRect(),rb=receiver.getBoundingClientRect(),sb=smoke.getBoundingClientRect();
+  const close=(a,b,t=.55)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  const origin=css.transformOrigin.match(/^([0-9.]+)px ([0-9.]+)px(?: 0px)?$/);
+  if(!origin||!ib.width||!ib.height||!rb.width||!rb.height||!sb.width||!sb.height||
+    !close(+origin[1],rb.width/2)||!close(+origin[2],rb.height/2)||!close(rb.width,rb.height,.1)||
+    !close(im.offsetWidth,rb.width)||!close(im.offsetHeight,rb.height)||
+    !close(sb.width,smoke.offsetWidth)||!close(sb.height,smoke.offsetHeight)||
+    !close(ib.width,Math.abs(m[0])*rb.width+Math.abs(m[2])*rb.height)||
+    !close(ib.height,Math.abs(m[1])*rb.width+Math.abs(m[3])*rb.height)||
+    !close(ib.x+ib.width/2,rb.x+rb.width/2)||!close(ib.y+ib.height/2,rb.y+rb.height/2))return fail('unsupported-nod-image-rect');
+  const w=rb.width,h=rb.height,cx=rb.x+w/2-sb.x,cy=rb.y+h/2-sb.y;
+  const a=[m[0],m[1],m[2],m[3],cx-m[0]*w/2-m[2]*h/2,cy-m[1]*w/2-m[3]*h/2];
+  const synced=winnerSmokeScaleMatrix(getComputedStyle(state.turn).transform);
+  if(!synced||synced.some((v,i)=>Math.abs(v-m[i])>2e-6))return fail('unsupported-nod-timeline-alignment');
+  const transform='translate('+cx+' '+cy+')',signature=[sb.width,sb.height,w,h,transform].join('|');
+  if(!state.samples){
+    Object.assign(smoke.style,{maskImage:'url("#'+state.id+'")',maskMode:'match-source'});
+    state.animation=animation;
+  }
+  if(!state.samples||state.signature!==signature){
+    for(const el of [state.mask,state.rect]){el.setAttribute('width',sb.width);el.setAttribute('height',sb.height);}
+    state.img.setAttribute('x',-w/2);state.img.setAttribute('y',-h/2);state.img.setAttribute('width',w);state.img.setAttribute('height',h);state.group.setAttribute('transform',transform);
+    state.signature=signature;state.writes++;
+  }
+  const applied=getComputedStyle(smoke);
+  if(!applied.maskImage.includes('#'+state.id))return fail('computed-nod-mask-rejected');
+  state.samples++;
+  return {status:'applied',mode:'dynamic-nod-timeline',samples:state.samples,writes:state.writes,angle,matrix:a,timelineStart:state.startTime,
+    receiver:[ib.x,ib.y,ib.width,ib.height],smoke:[sb.x,sb.y,sb.width,sb.height],imagePath:url.pathname};
+}
+
+// Fox-only award presentation. Keep the original released medal geometry and
+// smoke untouched; a successful static Smiley mask may layer the award above
+// smoke only when the entire medal box is below the calibrated face features.
+// The source eye/smile mask's last occupied row is 188 of 256; 190/256 is
+// conservative and the additional 3 CSS px is a safety margin, not a new pose.
+function winnerFoxMedalLayer(medal,pet,groundedStatic,mask,target,size){
+  const rr=mask?.receiver;
+  const supported=pet==='fox'&&groundedStatic&&mask?.status==='applied'&&mask.mode===undefined&&
+    typeof mask.imagePath==='string'&&mask.imagePath.endsWith('/poke-smiley.webp')&&
+    Array.isArray(rr)&&rr.length===4&&rr.every(Number.isFinite)&&rr[2]>0&&rr[3]>0&&Math.abs(rr[2]-rr[3])<=.001&&
+    Number.isFinite(target?.x)&&Number.isFinite(target?.y)&&Number.isFinite(size)&&size>0&&
+    target.y-size/2-(rr[1]+rr[3]*190/256)>=3;
+  const z=supported?'8':'';
+  if(medal.style.zIndex!==z)medal.style.zIndex=z;
+  return !!supported;
+}
+// Exact ordinary active Smiley40 full-range facial support. Bound 62.85/256
+// covers all calibrated eye/smile source pixel corners at every allowed
+// nod angle [-14.001,+.001], expanded by one source pixel radial margin.
+// Reserve .01 CSS px for numerical geometry; retain >=3 CSS px whole
+// medal-box separation. A whole-range envelope avoids angle-driven z flips.
+function winnerFoxActiveMedalLayer(medal,pet,grounded,mask,receiver,target,size){
+  const close=(a,b,t=.005)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  const finiteArray=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+  const finish=supported=>{const z=supported?'8':'';if(medal.style.zIndex!==z)medal.style.zIndex=z;return supported;};
+  if(pet!=='fox'||!grounded||mask?.status!=='applied'||mask.mode!=='dynamic-nod-timeline'||
+     typeof mask.imagePath!=='string'||!mask.imagePath.endsWith('/poke-smiley.webp')||
+     !finiteArray(mask.receiver,4)||!finiteArray(mask.matrix,6)||!Number.isFinite(mask.timelineStart)||
+     !receiver?.isConnected||receiver.dataset.pet!=='poke-smiley'||receiver.dataset.motion!=='active'||
+     !Number.isFinite(target?.x)||!Number.isFinite(target?.y)||!Number.isFinite(size)||size<=0)return finish(false);
+  const im=receiver.querySelector('img');
+  if(!im?.complete||im.naturalWidth!==256||im.naturalHeight!==256||im.offsetWidth!==40||im.offsetHeight!==40)return finish(false);
+  const css=getComputedStyle(im),a=winnerSmokeScaleMatrix(css.transform);
+  if(!a||css.transformOrigin!=='20px 20px'||css.objectFit!=='contain'||!a.every((v,i)=>i<4?Math.abs(v-mask.matrix[i])<=2e-6:Math.abs(v)<=1e-6))return finish(false);
+  const rb=receiver.getBoundingClientRect(),ib=im.getBoundingClientRect(),mb=medal.getBoundingClientRect(),r=mask.receiver;
+  if(!close(rb.width,40)||!close(rb.height,40)||!close(ib.x,r[0])||!close(ib.y,r[1])||!close(ib.width,r[2])||!close(ib.height,r[3])||
+     !close(ib.x+ib.width/2,rb.x+20)||!close(ib.y+ib.height/2,rb.y+20)||
+     !close(ib.width,40*(Math.abs(a[0])+Math.abs(a[2])))||!close(ib.height,40*(Math.abs(a[1])+Math.abs(a[3])))||
+     !close(mb.width,size,.05)||!close(mb.height,size,.05)||!close(mb.x+mb.width/2,target.x,.05)||!close(mb.y+mb.height/2,target.y,.05))return finish(false);
+  const angle=Math.atan2(a[1],a[0])*180/Math.PI;
+  if(angle< -14.001||angle>.001||Math.abs(a[0]-a[3])>2e-6||Math.abs(a[1]+a[2])>2e-6||Math.abs(a[0]*a[0]+a[1]*a[1]-1)>2e-6)return finish(false);
+  const animation=im.getAnimations()[0];
+  if(!animation||animation.animationName!=='studio-nod'||animation.playState!=='running'||animation.startTime!==mask.timelineStart)return finish(false);
+  const guardBottom=ib.y+ib.height/2+40*62.85/256+.01;
+  return finish(Math.min(mb.y,target.y-size/2)-guardBottom>=3);
+}
+// Exact ordinary WAIT/breathe Smiley40 (same original static facial cutoff)
+// full-scale envelope, including the existing mask's supported [0.90,1.001].
+// No per-angle/scale z flip: full unscaled image support bounds the entire
+// effect. Preserve >=3px whole medal-box clearance plus .01px reserve.
+function winnerFoxBreatheMedalLayer(medal,pet,grounded,mask,receiver,state,target,size){
+  const close=(a,b,t=.005)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  const finiteArray=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+  const finish=supported=>{const z=supported?'8':'';if(medal.style.zIndex!==z)medal.style.zIndex=z;return supported;};
+  if(pet!=='fox'||!grounded||mask?.status!=='applied'||mask.mode!=='dynamic-scale-only'||
+     typeof mask.imagePath!=='string'||!mask.imagePath.endsWith('/poke-smiley.webp')||
+     typeof mask.composite!=='string'||!mask.composite.startsWith('subtract')||
+     !finiteArray(mask.receiver,4)||!Number.isFinite(mask.scale)||mask.scale<.90||mask.scale>1.001||
+     !receiver?.isConnected||receiver.dataset.pet!=='poke-smiley'||receiver.dataset.motion!=='wait'||
+     !state||state.receiver!==receiver||!Number.isFinite(state.samples)||state.samples<1||
+     !Number.isFinite(target?.x)||!Number.isFinite(target?.y)||!Number.isFinite(size)||size<=0)return finish(false);
+  const im=receiver.querySelector('img');
+  if(!im?.complete||im!==state.image||im.naturalWidth!==256||im.naturalHeight!==256||im.offsetWidth!==40||im.offsetHeight!==40)return finish(false);
+  const css=getComputedStyle(im),a=winnerSmokeScaleMatrix(css.transform);
+  if(!a||css.transformOrigin!=='20px 20px'||css.objectFit!=='contain'||!close(a[0],mask.scale,2e-6)||
+     !close(a[3],a[0],2e-6)||Math.abs(a[1])+Math.abs(a[2])+Math.abs(a[4])+Math.abs(a[5])>1e-6)return finish(false);
+  const rb=receiver.getBoundingClientRect(),ib=im.getBoundingClientRect(),mb=medal.getBoundingClientRect(),r=mask.receiver;
+  if(!close(rb.width,40)||!close(rb.height,40)||!close(ib.x,r[0])||!close(ib.y,r[1])||!close(ib.width,r[2])||!close(ib.height,r[3])||
+     !close(ib.x+ib.width/2,rb.x+20)||!close(ib.y+ib.height/2,rb.y+20)||
+     !close(ib.width,40*a[0])||!close(ib.height,40*a[0])||
+     !close(mb.width,size,.05)||!close(mb.height,size,.05)||!close(mb.x+mb.width/2,target.x,.05)||!close(mb.y+mb.height/2,target.y,.05))return finish(false);
+  const anim=im.getAnimations();
+  if(anim.length!==1||anim[0]!==state.animation||anim[0]?.animationName!=='studio-breathe'||anim[0].playState!=='running'||anim[0].playbackRate!==1)return finish(false);
+  const guardBottom=ib.y+ib.height/2+40*62*1.001/256+.01;
+  return finish(Math.min(mb.y,target.y-size/2)-guardBottom>=3);
+}
+// Exact ordinary cheer/studio-jump Smiley40 only; synchronized transform
+// includes the authored upward movement and positive rotation, no sampled writes.
+function winnerSmokeJumpPoseMatrix(m){
+  if(!m||Math.abs(m[0]-m[3])>2e-6||Math.abs(m[1]+m[2])>2e-6||
+     Math.abs(m[0]*m[0]+m[1]*m[1]-1)>2e-6||Math.abs(m[4])>1e-6||m[5]< -5.001||m[5]>.001)return false;
+  const angle=Math.atan2(m[1],m[0])*180/Math.PI;
+  return angle>=-.001&&angle<=12.001&&Math.abs(m[5]+5*angle/12)<=.002;
+}
+let winnerJumpMaskSerial=0;
+function winnerSmokeWantsJump(receiver){
+  const im=receiver?.querySelector('img');
+  return receiver?.classList.contains('fg-local-mascot')&&receiver.dataset.motion==='cheer'&&receiver.dataset.pet==='poke-smiley'&&
+    im&&getComputedStyle(im).animationName==='studio-jump'&&getComputedStyle(im).animationPlayState==='running';
+}
+// Same document timeline, exact source timing; no per-frame angle writes.
+function winnerSmokeJumpTimeline(image,group,state){
+  const anim=image.getAnimations()[0];
+  if(!anim||anim!==state.animation||anim.timeline!==document.timeline||anim.playbackRate!==1||anim.playState!=='running'||!Number.isFinite(anim.startTime)||!anim.effect?.getKeyframes||!group.animate)return false;
+  const t=anim.effect.getTiming(),raw=anim.effect.getKeyframes();
+  if(t.duration!==1500||t.delay!==0||t.endDelay!==0||t.iterations!==Infinity||t.iterationStart!==0||t.direction!=='normal'||!['none','auto'].includes(t.fill)||t.easing!=='linear'||raw.length!==3)return false;
+  const frames=[0,.5,1].map((offset,i)=>{
+    const k=raw[i],v=k.transform;
+    const valid=i===1?['translateY(-5px) rotate(12deg)','translate(0px, -5px) rotate(12deg)'].includes(v):(v==='none'||v==='translateY(0px) rotate(0deg)');
+    return valid&&k.computedOffset===offset&&(k.easing==='ease-in-out'||(i===2&&k.easing==='linear'))&&Object.keys(k).every(key=>['offset','computedOffset','easing','composite','transform'].includes(key))&&['auto','replace'].includes(k.composite||'auto')?{offset,transform:v,easing:k.easing}:null;
+  });
+  if(frames.some(x=>!x))return false;
+  Object.assign(group.style,{transformOrigin:'0px 0px',transformBox:'view-box'});
+  const copy=group.animate(frames,{duration:1500,delay:0,endDelay:0,iterations:Infinity,iterationStart:0,direction:'normal',fill:'none',easing:'linear'});
+  copy.startTime=anim.startTime;
+  if(copy.timeline!==anim.timeline||copy.playbackRate!==1||copy.startTime!==anim.startTime){copy.cancel();return false;}
+  state.maskAnimation=copy;state.startTime=anim.startTime;
+  return true;
+}
+function winnerSmokePrepareJump(layer,receiver){
+  if(!winnerSmokeWantsJump(receiver))return null;
+  const im=receiver.querySelector('img');let url;
+  try{url=new URL(im.currentSrc||im.src,location.href);}catch{return null;}
+  if(!im.complete||im.naturalWidth!==256||im.naturalHeight!==256||url.origin!==location.origin||!url.pathname.endsWith('/poke-smiley.webp'))return null;
+  const id='fg-winner-jump-mask-'+(++winnerJumpMaskSerial);
+  const create=(tag,attrs,parent)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(parent)parent.append(el);return el;};
+  const svg=create('svg',{'aria-hidden':'true',class:'fg-winner-jump-mask-resource',width:'0',height:'0'},layer);
+  Object.assign(svg.style,{position:'absolute',width:'0px',height:'0px',pointerEvents:'none'});
+  const defs=create('defs',{},svg);
+  const filter=create('filter',{id:id+'-black',x:'0%',y:'0%',width:'100%',height:'100%'},defs);
+  create('feColorMatrix',{type:'matrix',values:'0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'},filter);
+  const mask=create('mask',{id,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse','mask-type':'luminance',x:'0',y:'0'},defs);
+  const rect=create('rect',{x:'0',y:'0',fill:'white'},mask);
+  // Filter operates in unrotated image coordinates before the group transform.
+  const group=create('g',{},mask);
+  const turn=create('g',{},group);
+  const img=create('image',{x:'0',y:'0',width:'256',height:'256',preserveAspectRatio:'xMidYMid meet',filter:'url(#'+id+'-black)'},turn);
+  const state={id,svg,mask,rect,group,turn,img,receiver,image:im,url:url.href,samples:0,writes:0,ready:false,animation:im.getAnimations()[0]};
+  img.addEventListener('load',()=>{state.ready=true;},{once:true});
+  img.addEventListener('error',()=>{state.ready=false;},{once:true});
+  img.setAttribute('href',url.href);
+  if(!winnerSmokeJumpTimeline(im,turn,state)){svg.remove();return null;}
+  return state;
+}
+function winnerSmokeJumpMask(smoke,receiver,state){
+  const fail=reason=>{
+    clearWinnerSmokeReceiverMask(smoke);state?.maskAnimation?.cancel();state?.svg.remove();
+    return {status:state?.samples?'invalidated':'fallback',mode:'dynamic-jump-timeline',reason,samples:state?.samples||0,writes:state?.writes||0};
+  };
+  if(!winnerSmokeWantsJump(receiver)||!receiver.isConnected||!state||!state.ready||!state.svg.isConnected)return fail('unsupported-jump-or-unready-mask');
+  const holder=receiver.parentElement,im=receiver.querySelector('img');
+  if(receiver!==state.receiver||im!==state.image||!holder?.classList.contains('fg-local-mascots')||holder.parentElement!==document.body||im?.parentElement!==receiver)return fail('unsupported-jump-hierarchy');
+  if(!im.complete||im.naturalWidth!==256||im.naturalHeight!==256)return fail('receiver-image-not-exact-ready');
+  let url;try{url=new URL(im.currentSrc||im.src,location.href);}catch{return fail('image-url-invalid');}
+  if(url.href!==state.url)return fail('jump-target-changed');
+  const css=getComputedStyle(im),sc=getComputedStyle(smoke);
+  if(css.visibility!=='visible'||Number(css.opacity)!==1||css.clipPath!=='none'||
+     (css.scale&&css.scale!=='none')||(css.rotate&&css.rotate!=='none')||(css.translate&&css.translate!=='none')||
+     !['contain','fill'].includes(css.objectFit)||css.objectPosition!=='50% 50%')return fail('unsupported-jump-image-layout');
+  if(![receiver,holder,document.body,document.documentElement].every(e=>winnerSmokePureTranslation(getComputedStyle(e)))||
+     !winnerSmokePureTranslation(sc))return fail('unsupported-jump-ancestor-or-smoke');
+  const animations=im.getAnimations(),animation=animations[0];
+  if(animations.length!==1||animation?.animationName!=='studio-jump'||animation.playState!=='running'||animation!==state.animation||animation.startTime!==state.startTime||animation.playbackRate!==1||state.maskAnimation?.startTime!==state.startTime||state.maskAnimation?.playState!=='running'||state.maskAnimation?.timeline!==animation.timeline||state.maskAnimation?.playbackRate!==1)return fail('unsupported-jump-animation');
+  const m=winnerSmokeScaleMatrix(css.transform);
+  if(!winnerSmokeJumpPoseMatrix(m)||css.transform==='none')return fail('unsupported-jump-transform');
+  const angle=Math.atan2(m[1],m[0])*180/Math.PI;
+  const ib=im.getBoundingClientRect(),rb=receiver.getBoundingClientRect(),sb=smoke.getBoundingClientRect();
+  const close=(a,b,t=.005)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  const origin=css.transformOrigin.match(/^([0-9.]+)px ([0-9.]+)px(?: 0px)?$/);
+  if(!origin||!ib.width||!ib.height||!rb.width||!rb.height||!sb.width||!sb.height||
+    !close(+origin[1],rb.width/2)||!close(+origin[2],rb.height/2)||!close(rb.width,40)||!close(rb.height,40)||
+    !close(im.offsetWidth,rb.width)||!close(im.offsetHeight,rb.height)||
+    !close(sb.width,smoke.offsetWidth,.55)||!close(sb.height,smoke.offsetHeight,.55)||
+    !close(ib.width,Math.abs(m[0])*rb.width+Math.abs(m[2])*rb.height)||
+    !close(ib.height,Math.abs(m[1])*rb.width+Math.abs(m[3])*rb.height)||
+    !close(ib.x+ib.width/2,rb.x+rb.width/2+m[4])||!close(ib.y+ib.height/2,rb.y+rb.height/2+m[5]))return fail('unsupported-jump-image-rect');
+  const w=rb.width,h=rb.height,cx=rb.x+w/2-sb.x,cy=rb.y+h/2-sb.y;
+  const a=[m[0],m[1],m[2],m[3],cx+m[4]-m[0]*w/2-m[2]*h/2,cy+m[5]-m[1]*w/2-m[3]*h/2];
+  const synced=winnerSmokeScaleMatrix(getComputedStyle(state.turn).transform);
+  if(!synced||synced.some((v,i)=>Math.abs(v-m[i])>2e-6))return fail('unsupported-jump-timeline-alignment');
+  const transform='translate('+cx+' '+cy+')',signature=[sb.width,sb.height,w,h,transform].join('|');
+  if(!state.samples){
+    Object.assign(smoke.style,{maskImage:'url("#'+state.id+'")',maskMode:'match-source'});
+    state.animation=animation;
+  }
+  if(!state.samples||state.signature!==signature){
+    for(const el of [state.mask,state.rect]){el.setAttribute('width',sb.width);el.setAttribute('height',sb.height);}
+    state.img.setAttribute('x',-w/2);state.img.setAttribute('y',-h/2);state.img.setAttribute('width',w);state.img.setAttribute('height',h);state.group.setAttribute('transform',transform);
+    state.signature=signature;state.writes++;
+  }
+  const applied=getComputedStyle(smoke);
+  if(!applied.maskImage.includes('#'+state.id))return fail('computed-jump-mask-rejected');
+  state.samples++;
+  return {status:'applied',mode:'dynamic-jump-timeline',samples:state.samples,writes:state.writes,angle,matrix:a,localMatrix:m,timelineStart:state.startTime,
+    receiver:[ib.x,ib.y,ib.width,ib.height],smoke:[sb.x,sb.y,sb.width,sb.height],imagePath:url.pathname};
+}
+
+// Full positive-angle face envelope, ignoring helpful upward translation.
+// Rounded calibrated source support 62.73 + .01 CSS px reserve, unchanged >=3px.
+function winnerFoxJumpMedalLayer(medal,pet,grounded,mask,receiver,target,size){
+  const close=(a,b,t=.005)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  const finiteArray=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+  const finish=supported=>{const z=supported?'8':'';if(medal.style.zIndex!==z)medal.style.zIndex=z;return supported;};
+  if(pet!=='fox'||!grounded||mask?.status!=='applied'||mask.mode!=='dynamic-jump-timeline'||
+     typeof mask.imagePath!=='string'||!mask.imagePath.endsWith('/poke-smiley.webp')||
+     !finiteArray(mask.receiver,4)||!finiteArray(mask.localMatrix,6)||!Number.isFinite(mask.timelineStart)||
+     !receiver?.isConnected||receiver.dataset.pet!=='poke-smiley'||receiver.dataset.motion!=='cheer'||
+     !Number.isFinite(target?.x)||!Number.isFinite(target?.y)||!Number.isFinite(size)||size<=0)return finish(false);
+  const im=receiver.querySelector('img');
+  if(!im?.complete||im.naturalWidth!==256||im.naturalHeight!==256||im.offsetWidth!==40||im.offsetHeight!==40)return finish(false);
+  const css=getComputedStyle(im),a=winnerSmokeScaleMatrix(css.transform);
+  if(!a||css.transformOrigin!=='20px 20px'||css.objectFit!=='contain'||!a.every((v,i)=>Math.abs(v-mask.localMatrix[i])<=2e-6))return finish(false);
+  const rb=receiver.getBoundingClientRect(),ib=im.getBoundingClientRect(),mb=medal.getBoundingClientRect(),r=mask.receiver;
+  if(!close(rb.width,40)||!close(rb.height,40)||!close(ib.x,r[0])||!close(ib.y,r[1])||!close(ib.width,r[2])||!close(ib.height,r[3])||
+     !close(ib.x+ib.width/2,rb.x+20+a[4])||!close(ib.y+ib.height/2,rb.y+20+a[5])||
+     !close(ib.width,40*(Math.abs(a[0])+Math.abs(a[2])))||!close(ib.height,40*(Math.abs(a[1])+Math.abs(a[3])))||
+     !close(mb.width,size,.05)||!close(mb.height,size,.05)||!close(mb.x+mb.width/2,target.x,.05)||!close(mb.y+mb.height/2,target.y,.05))return finish(false);
+  if(!winnerSmokeJumpPoseMatrix(a))return finish(false);
+  const animation=im.getAnimations()[0];
+  if(!animation||animation.animationName!=='studio-jump'||animation.playState!=='running'||animation.startTime!==mask.timelineStart)return finish(false);
+  const guardBottom=rb.y+20+40*62.73/256+.01;
+  return finish(Math.min(mb.y,target.y-size/2)-guardBottom>=3);
+}
+// Exact original non-square Penguin portrait, static ordinary 40px receiver.
+// Render actual contain aspect ratio centered; subtract original alpha from
+// smoke only. Preserve all existing Smiley-specific mask paths.
+function winnerSmokeWantsPenguinStatic(receiver){
+  const im=receiver?.querySelector('img');
+  return receiver?.classList.contains('fg-local-mascot')&&receiver.dataset.pet==='penguin'&&receiver.dataset.motion==='still'&&
+    im&&getComputedStyle(im).animationName==='none'&&im.getAnimations().length===0;
+}
+function winnerSmokePenguinStaticMask(smoke,receiver,state,geometryOnly=false){
+  const fail=reason=>{if(!geometryOnly)clearWinnerSmokeReceiverMask(smoke);return {status:state?.samples?'invalidated':'fallback',mode:'static-penguin-contain',reason,samples:state?.samples||0,writes:state?.writes||0};};
+  if(!state||!winnerSmokeWantsPenguinStatic(receiver)||!receiver.isConnected||typeof CSS==='undefined'||!CSS.supports('mask-composite','subtract'))return fail('unsupported-penguin-receiver');
+  const im=receiver.querySelector('img'),holder=receiver.parentElement;
+  if(!im?.complete||im.naturalWidth!==150||im.naturalHeight!==210||im.parentElement!==receiver||!holder?.classList.contains('fg-local-mascots')||holder.parentElement!==document.body)return fail('unsupported-penguin-image-or-hierarchy');
+  let url;try{url=new URL(im.currentSrc||im.src,location.href);}catch{return fail('image-url-invalid');}
+  if(url.origin!==location.origin||!url.pathname.endsWith('/mascot-art/animals/penguin.webp'))return fail('unsupported-penguin-url');
+  const css=getComputedStyle(im),sc=getComputedStyle(smoke);
+  if(css.visibility!=='visible'||Number(css.opacity)!==1||css.transform!=='none'||css.clipPath!=='none'||
+    (css.scale&&css.scale!=='none')||(css.rotate&&css.rotate!=='none')||(css.translate&&css.translate!=='none')||
+    css.objectFit!=='contain'||css.objectPosition!=='50% 50%'||
+    ![receiver,holder,document.body,document.documentElement].every(e=>winnerSmokePureTranslation(getComputedStyle(e)))||!winnerSmokePureTranslation(sc))return fail('unsupported-penguin-layout');
+  if(state.samples&&(receiver!==state.receiver||im!==state.image||url.href!==state.url))return fail('penguin-target-changed');
+  const ir=im.getBoundingClientRect(),rr=receiver.getBoundingClientRect(),sr=smoke.getBoundingClientRect(),close=(a,b,t=.01)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=t;
+  if(!close(rr.width,40)||!close(rr.height,40)||!close(im.offsetWidth,40)||!close(im.offsetHeight,40)||
+    !close(ir.x,rr.x)||!close(ir.y,rr.y)||!close(ir.width,40)||!close(ir.height,40)||
+    !sr.width||!sr.height||!close(sr.width,smoke.offsetWidth,.55)||!close(sr.height,smoke.offsetHeight,.55))return fail('unsupported-penguin-rect');
+  const w=Math.min(ir.width,ir.height*150/210),h=w*210/150,cx=ir.x+(ir.width-w)/2,cy=ir.y+(ir.height-h)/2,x=cx-sr.x,y=cy-sr.y;
+  const geometry=[rr.x,rr.y,rr.width,rr.height,sr.x,sr.y,sr.width,sr.height,cx,cy,w,h];
+  if(state.samples&&!geometry.every((v,i)=>close(v,state.geometry[i])))return fail('penguin-static-geometry-changed');
+  if(geometryOnly){
+    if(!state.samples)Object.assign(state,{receiver,image:im,url:url.href,geometry});
+    state.samples++;
+    return {status:'applied',mode:'static-penguin-contain',imagePath:url.pathname,contentRect:[cx,cy,w,h]};
+  }
+  const size='100% 100%, '+w+'px '+h+'px',position='0px 0px, '+x+'px '+y+'px';
+  if(!state.samples){
+    Object.assign(smoke.style,{maskImage:'linear-gradient(#000,#000), url('+JSON.stringify(url.href)+')',maskComposite:'subtract',
+      maskSize:size,maskPosition:position,maskRepeat:'no-repeat,no-repeat',maskMode:'alpha,alpha',maskOrigin:'border-box,border-box',maskClip:'border-box,border-box'});
+    Object.assign(state,{receiver,image:im,url:url.href,geometry});state.writes++;
+  }
+  const applied=getComputedStyle(smoke);
+  if(!applied.maskComposite.startsWith('subtract')||!applied.maskImage.includes('mascot-art/animals/penguin.webp'))return fail('computed-penguin-mask-rejected');
+  state.samples++;
+  return {status:'applied',mode:'static-penguin-contain',samples:state.samples,writes:state.writes,imagePath:url.pathname,
+    receiver:[rr.x,rr.y,rr.width,rr.height],contentRect:[cx,cy,w,h],maskRect:[x,y,w,h],smoke:[sr.x,sr.y,sr.width,sr.height],
+    computedMaskSize:applied.maskSize,computedMaskPosition:applied.maskPosition};
+}
+// The exact source head/beak/neck are wholly in its conservative upper half.
+// Require the entire settled medal box below that full half + 3px margin;
+// not a head attachment claim or a generalized different-species award rule.
+function winnerFoxPenguinMedalLayer(medal,pet,grounded,mask,target,size){
+  const finish=supported=>{const z=supported?'8':'';if(medal.style.zIndex!==z)medal.style.zIndex=z;return supported;};
+  const b=mask?.contentRect;
+  if(pet!=='fox'||!grounded||mask?.status!=='applied'||mask.mode!=='static-penguin-contain'||
+    typeof mask.imagePath!=='string'||!mask.imagePath.endsWith('/mascot-art/animals/penguin.webp')||
+    !Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||Math.abs(b[2]-40*150/210)>.01||Math.abs(b[3]-40)>.01||
+    !Number.isFinite(target?.x)||!Number.isFinite(target?.y)||!Number.isFinite(size)||size<=0)return finish(false);
+  const m=medal.getBoundingClientRect(),close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=.05;
+  if(!close(m.width,size)||!close(m.height,size)||!close(m.x+m.width/2,target.x)||!close(m.y+m.height/2,target.y))return finish(false);
+  return finish(Math.min(m.y,target.y-size/2)-(b[1]+b[3]/2+.01)>=3);
+}
+// Detached Fox80 to static Penguin40, post-release through smoke.
+function winnerPenguinLink(medal,mask,accepted){
+  const old=medal._penguinLink;
+  const clear=()=>{if(old){old.remove();delete medal._penguinLink;}return false;};
+  if(!accepted||medal.hidden||!medal.isConnected||mask?.mode!=='static-penguin-contain'||mask.status!=='applied'||medal.style.zIndex!=='8')return clear();
+  const [x,y,w,h]=mask.contentRect,m=medal.getBoundingClientRect();
+  const ax=m.x+.568*m.width,ay=m.y+.127*m.height;
+  if(![ax,ay,x,y,w,h,m.width,m.height].every(Number.isFinite)||
+    Math.abs(m.width-24.8)>.05||Math.abs(m.height-24.8)>.05||
+    Math.abs(ax-x-16/7)>.05||Math.abs(ay-y-36)>.05)return clear();
+  const dx=x+w*54.5/150-ax,dy=y+h*150.5/210-ay;
+  if(Math.min(ay,ay+dy)-1-y-h/2-.01<3)return clear();
+  const value='position:absolute;left:0;top:0;pointer-events:none;z-index:8;height:2px;border-radius:1px;background:linear-gradient(#ffdc77,#b52724 45%,#761715);transform-origin:0 50%;width:'+Math.hypot(dx,dy)+'px;transform:translate('+ax+'px,'+(ay-1)+'px) rotate('+Math.atan2(dy,dx)+'rad)';
+  if(old)return old._geometry===value||clear();
+  const link=document.createElement('span');
+  link.setAttribute('aria-hidden','true');link.style.cssText=value;link._geometry=value;
+  medal.parentNode.insertBefore(link,medal);medal._penguinLink=link;return true;
+}
+function medalEyelet(m,a,returned,mask,now){
+  const clear=()=>{a.eye?.remove();a.eye=null;};
+  if(!returned||!a.invalidated||!a.planted||m._penguinLink||m.hidden||!m.isConnected||
+     mask?.status!=='applied'||mask.mode!=='static-penguin-contain'||!mask.contentRect)return clear();
+  const [x,y,w,h]=mask.contentRect,b=m.getBoundingClientRect(),ax=b.x+b.width*.568,ay=b.y+b.height*.127;
+  if(![x,y,w,h,ax,ay].every(Number.isFinite)||Math.abs(w-200/7)>.01||Math.abs(h-40)>.01||
+     Math.abs(b.width-24.8)>.05||Math.abs(b.height-24.8)>.05||
+     Math.abs(ax-x-16/7)>.05||Math.abs(ay-y-36)>.05||ay-6<y+h/2+3.01)return clear();
+  if(!a.eye){
+    const e=document.createElement('span');e.setAttribute('aria-hidden','true');
+    e.className='fg-award-eyelet';
+    e.style.cssText='position:absolute;pointer-events:none;box-sizing:border-box;width:8px;height:4px;border:1.25px solid #edb447;border-bottom-color:#9b5821;border-radius:50%;z-index:8;transform-origin:1px 2px;transform:rotate(-25deg);left:'+(ax-1)+'px;top:'+(ay-2)+'px';
+    m.parentNode.insertBefore(e,m);a.eye=e;a.eyeStart=now;
+  }
+  a.eye.style.opacity=String(Math.min(1,(now-a.eyeStart)/120));
+}
+function winnerFallbackStation(a,plan,lock,released,size,dir,d){
+  if(plan){
+    if(lock&&a.award&&!a.planted)a.planted={x:lock.station.x,y:lock.station.y,size,dir};
+    return lock?.station||plan.station;
+  }
+  const p=a.planted;
+  if(!released||!p||p.size!==size||p.dir!==dir){
+    a.planted=null;
+    return d;
+  }
+  return p;
+}
+function releasedPenguin(a,receiver,size){
+  const t=a.award,g=a.geometry;
+  if(!t||size!==t.size||innerWidth!==t.width||innerHeight!==t.height||
+     !receiver?.isConnected||receiver!==a.receiver||!winnerSmokeWantsPenguinStatic(receiver)||
+     receiver.querySelector('img')!==a.image)return null;
+  try{if(new URL(a.image.currentSrc||a.image.src,location.href).href!==a.url)return null;}catch{return null;}
+  const r=receiver.getBoundingClientRect();
+  if(r.width!==g[2]||r.height!==g[3]||r.y!==g[1]||!(Math.abs(r.x-g[0])<=2))return null;
+  return {award:t,returned:r.x===g[0]};
+}
+function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
+  const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit fg-winner-peek';
+  layer.dataset.phase='loading';
+  const readiness={smokeMask:null};
+  let smokeDynamicState=null,smokePenguinState=null;
+  const attachment={samples:0};
+  function attachAward(progress,pet,plan,foxCarry,target,medalSize){
+    if(!plan||!foxCarry||pet!=='fox'||medal.hidden){
+      if(medal._penguinLink){winnerPenguinLink(medal,null,false);medal.style.zIndex='';}
+      return;
+    }
+    const receiver=anchor?.();
+    if(attachment.invalidated||(!attachment.samples&&!winnerSmokeWantsPenguinStatic(receiver)))return;
+    const layout=winnerSmokePenguinStaticMask(receiver,receiver,attachment,true);
+    const ok=winnerFoxPenguinMedalLayer(medal,pet,true,layout,target,medalSize);
+    if(!winnerPenguinLink(medal,layout,ok)){
+      // A restored anchor cannot restart the reveal halfway through this visit.
+      if(attachment.samples)attachment.invalidated=true;
+      return;
+    }
+    attachment.award??={x:target.x,y:target.y,size:medalSize,width:innerWidth,height:innerHeight};
+    const link=medal._penguinLink;
+    if(link.hidden&&attachment.restart==null){winnerPenguinLink(medal,null,false);attachment.invalidated=true;return;}
+    if(attachment.restart!=null){
+      progress=progress===1?1:(progress-attachment.restart)/(1-attachment.restart);
+      link.hidden=false;
+    }
+    const q=Math.min(1,Math.max(0,progress)),v=q*q*(3-2*q);
+    if(link._fraction!==v){
+      link.style.clipPath=v===1?'none':'inset(0 '+(100-100*v)+'% 0 0)';
+      link._fraction=v;
+    }
+  }
+
+  const visitor=visitElement(layer,'poke-visitor');paint(visitor,pet);visitor.hidden=true;
+  const body=visitor.querySelector('img');if(body)body.style.scale=String(visitArtScale(pet));
+  const medal=visitElement(layer,'fg-winner-art fg-winner-medal');winnerAtlasFrame(medal,0);medal.hidden=true;
+  const smoke=visitElement(layer,'fg-winner-art fg-winner-smoke');smoke.hidden=true;
+  const stars=Array.from({length:9},()=>{const a=visitElement(layer,'fg-winner-art fg-winner-star');winnerAtlasFrame(a,1);a.hidden=true;return a;});
+  const balloon=visitElement(layer,'poke-balloon',visitSpeechCaption(effect));balloon.hidden=true;balloon.setAttribute('role','status');
+  const who=visitElement(balloon,'fg-winner-name',name);who.className='fg-winner-name';
+  document.body.append(layer);
+  const smokeNodState=winnerSmokePrepareNod(layer,anchor?.());
+  const smokeJumpState=winnerSmokePrepareJump(layer,anchor?.());
+  let frame=0,loadTimer=0,stopped=false,start=null,route=null,initial=null,initialDest=null,initialWalkDest=null,groundLock=null,preferred=1,last=null,walkDistance=0,roll=0,face=1,locomotion=null,
+      reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches,artReady=false,gaitReady=false,gripReady=false,grip=null,kangarooReady=false,kangarooCarry=false,foxReady=false,foxCarry=false,reachReady=null,reachRenderer=null;
+  function stop(){
+    if(stopped)return;stopped=true;clearTimeout(loadTimer);cancelAnimationFrame(frame);reachRenderer?.restore();locomotion?.restore();smokeJumpState?.maskAnimation?.cancel();layer.remove();onDone();
+  }
+  function getBounds(){
+    const el=anchor?.(),r=el?.getBoundingClientRect();
+    if(!el?.isConnected||!r||!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return null;
+    return {x:r.left+r.width/2,y:r.top+r.height/2,size:r.width};
+  }
+  function sizeAt(el,size){el.style.width=el.style.height=size+'px';}
+  function pose(el,x,y,size,angle=0){sizeAt(el,size);el.style.transform=visitPose(x,y,angle);}
+  function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+  function ease(u){u=clamp(u,0,1);return u*u*(3-2*u);}
+  function carry(p,size,dir){return {x:p.x+dir*size*.22,y:p.y+size*.11};}
+  function award(b){return {x:b.x,y:b.y+b.size*.06};}
+  function holdCaption(p,size){
+    balloon.hidden=false;
+    const bw=balloon.offsetWidth,bh=balloon.offsetHeight;
+    const up=p.y-size/2-bh-5;
+    balloon.style.left=clamp(p.x-bw/2,4,Math.max(4,innerWidth-bw-4))+'px';
+    balloon.style.top=clamp(up>=4?up:p.y+size/2+5,4,Math.max(4,innerHeight-bh-4))+'px';
+  }
+  function setup(){
+    if(stopped)return;
+    initial=getBounds();
+    if(!initial){stop();return;}
+    preferred=initial.x<innerWidth/2?1:-1;
+    const size=specialVisitPortraitSize(initial.size,senderSize,innerWidth,innerHeight,false);
+    initialDest=winnerPlacement(innerWidth,innerHeight,initial,preferred,size);
+    if(!initialDest){stop();return;}
+    preferred=initialDest.x>=initial.x?1:-1;
+    // Real 6-frame gait assets only for species with authored strips; no fallback portrait wobble.
+    // The round default Smiley has no legs and rolls naturally instead.
+    if(gaitReady&&travelGaits[pet])locomotion=attachStrictVisitGait(visitor,pet);
+    if(!reduced&&artReady&&gripReady&&locomotion&&penguinWinnerGripAllowed(initialDest,initial,size))
+      grip=attachSpecialPenguinGrip(visitor.querySelector('.fg-locomotion-sprite'));
+    kangarooCarry=!reduced&&artReady&&kangarooReady&&!!locomotion&&kangarooWinnerCarrier(initialDest,initial,size);
+    foxCarry=!reduced&&artReady&&foxReady&&!!locomotion&&kangarooWinnerCarrier(initialDest,initial,size);
+    const dir=initialDest.x>initial.x?-1:initialDest.x<initial.x?1:initialDest.face;
+    const firstPlan=(foxCarry||kangarooCarry)&&reachReady?winnerReachPlan(innerWidth,innerHeight,initial,initialDest,size,dir,pet):null;
+
+
+
+    if(firstPlan)reachRenderer=attachWinnerRenderer(visitor.querySelector('.fg-locomotion-sprite'),pet,reachReady);
+
+    // Reach the exact award station with the existing authored gait BEFORE
+    // grounding. Never translate a fixed planted-paw reach raster toward a
+    // recipient or away again. Keep non-reach routes exactly as previously.
+    initialWalkDest=reachRenderer?firstPlan.station:initialDest;
+    route=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,false,Math.random,{end:initialWalkDest});
+    face=initialDest.face;
+    frame=requestAnimationFrame(tick);
+  }
+  function tick(now){
+    if(stopped)return;
+    if(start===null)start=now;
+    const b=getBounds(),size=b&&specialVisitPortraitSize(b.size,senderSize,innerWidth,innerHeight,false),
+      d=b&&winnerPlacement(innerWidth,innerHeight,b,preferred,size);
+    if(!d){stop();return;}
+    const age=now-start,stage=winnerStage(age);
+    layer.dataset.phase=stage.phase;
+    if(stage.phase==='done'||(reduced&&stage.phase==='smoke')){stop();return;}
+    const u=stage.u,medalSize=b.size*.62;
+    const reachDir=d.x>b.x?-1:d.x<b.x?1:d.face;
+    let plan=reachRenderer&&(foxCarry||kangarooCarry)?winnerReachPlan(innerWidth,innerHeight,b,d,size,reachDir,pet):null;
+
+
+    // A moving/resized recipient must not silently drag a planted sender.
+    // Before the final settlement, recompute the walk destination as usual.
+    // Afterward, invalidate the specialized reach and restore legacy fallback
+    // if bounds, size, facing or receiver position no longer match the lock.
+    const sameGround=plan&&groundLock&&groundLock.size===size&&groundLock.dir===reachDir&&
+      Math.hypot(plan.station.x-groundLock.station.x,plan.station.y-groundLock.station.y)<.001;
+    // After release only, suspend updates briefly during a small horizontal
+    // shift. Never redraw the planted reach against an invalid ground lock.
+    if(attachment.samples&&stage.phase==='handoff'&&u>=.44&&u<.62&&foxCarry&&plan&&groundLock&&
+       groundLock.size===size&&groundLock.dir===reachDir&&medal._penguinLink){
+      const receiver=anchor?.(),r=receiver?.getBoundingClientRect(),g=attachment.geometry;
+      if(receiver===attachment.receiver&&receiver.isConnected&&winnerSmokeWantsPenguinStatic(receiver)&&
+         receiver.querySelector('img')===attachment.image&&r.width===g[2]&&r.height===g[3]&&r.y===g[1]&&
+         r.x!==g[0]&&Math.abs(r.x-g[0])<=2&&!sameGround){
+        attachment.pause??=now;
+        if(now-attachment.pause<80){
+          medal._penguinLink.hidden=true;
+          frame=requestAnimationFrame(tick);return;
+        }
+      }
+      if(attachment.pause!=null&&sameGround&&r?.x===g[0]&&r.y===g[1]&&now-attachment.pause<=80){
+        attachment.restart=(u-.44)/.24;attachment.pause=null;
+      }
+    }
+    if(attachment.pause!=null){
+      // This shift missed its own return window. Discard any earlier reveal.
+      attachment.pause=null;attachment.restart=null;attachment.invalidated=true;
+      winnerPenguinLink(medal,null,false);medal.style.zIndex='';
+    }
+    if(reachRenderer&&(!plan||(groundLock&&!sameGround)||(stage.phase!=='walk'&&!groundLock))){
+
+      reachRenderer.restore();reachRenderer=null;plan=null;groundLock=null;
+    }
+    if(plan&&stage.phase==='walk'&&u>=.96&&!groundLock){
+      groundLock={station:{...plan.station},size,dir:reachDir};
+
+    }
+
+    // An accepted, released medal is independent of the planted reach.
+    const released=!plan&&foxCarry&&pet==='fox'&&attachment.award?
+      releasedPenguin(attachment,anchor?.(),medalSize):null;
+    // Retain only the planted coordinates, never the expired renderer.
+    const station=winnerFallbackStation(attachment,plan,groundLock,released,size,reachDir,d);
+    const target=plan?plan.target:released?.award||award(b);
+    // If dragging removes a physically valid horizontal handoff, restore
+    // the exact original gait/prop and stay on that fallback for this visit.
+    if(grip&&!penguinWinnerGripAllowed(d,b,size)){grip.restore();grip=null;}
+    if(kangarooCarry&&!kangarooWinnerCarrier(d,b,size))kangarooCarry=false;
+    if(foxCarry&&!kangarooWinnerCarrier(d,b,size))foxCarry=false;
+    if(stage.phase==='walk'){
+      if(!reduced&&artReady){
+        // End authored locomotion at the station by the last 4% of the
+        // walk. The terminal 200ms are an exact still planted pose. At the
+        // arrival use the exact station (avoid float/end-frame rounding).
+        const progress=plan?Math.min(1,u/.96):u,base=flightPoint(route,progress),
+          p=plan&&groundLock?groundLock.station:{x:base.x+(station.x-initialWalkDest.x)*progress**3,y:base.y+(station.y-initialWalkDest.y)*progress**3};
+        if(last){const dx=p.x-last.x,dy=p.y-last.y,delta=Math.hypot(dx,dy);walkDistance+=delta;if(Math.abs(dx)>.08)face=dx>0?1:-1;
+          if(pet==='poke-smiley'&&body){roll+=delta/Math.max(1,size*.49)*180/Math.PI*face;body.style.transform='rotate('+roll+'deg)';}
+          else locomotion?.step(walkDistance,size,b.x-p.x);
+        }
+        if(!last)locomotion?.faceTarget(b.x-p.x);
+        last=p;visitor.hidden=false;pose(visitor,p.x,p.y,size);
+        if(reachRenderer){
+          const spr=visitor.querySelector('.fg-locomotion-sprite');
+          // End the last step on the same planted gait raster used at handoff.
+          if(groundLock){locomotion.faceTarget(b.x-p.x);spr.style.backgroundPosition=(winnerReachArt[pet].ground*20)+'% 50%';}
+          const cell=Math.round(parseFloat(spr.style.backgroundPosition)/20),dir=spr.style.transform.includes('scaleX(-1)')?-1:1;
+          reachRenderer.gait(cell,dir);
+        }
+        if(grip){
+          // Two genuinely authored carry poses, never duplicate a separate
+          // medal while it is still painted into the penguin's flipper.
+          grip.show(4+Math.floor(walkDistance/Math.max(1,size*.39))%2);medal.hidden=true;
+        }else{
+          medal.hidden=false;
+          const carryDir=size>b.size&&Math.abs(b.x-p.x)>.08?Math.sign(b.x-p.x):face;
+          if(kangarooCarry||foxCarry){
+            const spr=visitor.querySelector('.fg-locomotion-sprite'),cell=Math.round(parseFloat(spr.style.backgroundPosition)/20),dir=spr.style.transform.includes('scaleX(-1)')?-1:1;
+            const c=foxCarry?foxWinnerCarry(p,size,dir,cell,medalSize):kangarooWinnerCarry(p,size,dir,cell,medalSize);pose(medal,c.x,c.y,c.size);
+          }else{const c=carry(p,size,carryDir);pose(medal,c.x,c.y,medalSize,Math.sin(walkDistance/Math.max(1,size)*Math.PI*2)*7);}
+        }
+      }
+    }else{
+      const dir=d.x>b.x?-1:d.x<b.x?1:d.face;
+      if(locomotion)locomotion.faceTarget(b.x-d.x);else if(body)body.style.transform='';
+      if(kangarooCarry)visitor.querySelector('.fg-locomotion-sprite').style.backgroundPosition='0% 50%';
+      if(foxCarry)visitor.querySelector('.fg-locomotion-sprite').style.backgroundPosition=(foxWinnerGroundCell*20)+'% 50%';
+      pose(visitor,station.x,station.y,size);visitor.hidden=false;
+      if(reachRenderer&&!(stage.phase==='handoff'&&plan))reachRenderer.gait(winnerReachArt[pet].ground,dir);
+      if(stage.phase==='handoff'){
+        let c=carry(d,size,dir),transfer=reduced?1:ease(u/.56),drawSize=medalSize;
+        if(plan&&!grip){
+          // Independent localized head/forepaw articulation at the fixed
+          // ground station. The load-bearing raster stays in world position;
+          // only the authored muzzle/forepaw contact point moves.
+          const release=.44,cell=u<.12?0:u<.30?1:u<.54?2:u<.74?3:4;
+          reachRenderer.reach(cell,dir);
+          const near=ease(Math.min(1,u/release));
+          const rel=winnerReachGeometry(pet,size,dir,cell),held=u<release;
+          drawSize=Math.min(medalSize,size*.34)+(medalSize-Math.min(medalSize,size*.34))*near;
+          c=held?{x:station.x+rel.x-drawSize*.068,y:station.y+rel.y+drawSize*.373}:target;
+          transfer=0;medal.hidden=!artReady;
+          layer.dataset.winnerReach=held?'hold':'release';
+        }else if(grip){
+          const release=.18;
+          c=specialGripPoint(d,size,dir,1,...specialGripArt.medal);
+          // Align the existing receiver-sized award's measured gold region
+          // rather than its transparent cell center to the release point.
+          const releaseSize=winnerGripMedalReleaseSize(size);
+          c={x:c.x-releaseSize*.041,y:c.y-releaseSize*.234};
+          transfer=ease((u-release)/(.56-release));
+          drawSize=releaseSize+(medalSize-releaseSize)*transfer;
+          grip.show(u<release?6:7);medal.hidden=!artReady||u<release;
+        }else{
+          medal.hidden=!artReady;
+          if(kangarooCarry){c=kangarooWinnerCarry(d,size,dir,0,medalSize);drawSize=c.size+(medalSize-c.size)*transfer;}
+          if(foxCarry){c=foxWinnerCarry(d,size,dir,foxWinnerGroundCell,medalSize);drawSize=c.size+(medalSize-c.size)*transfer;}
+        }
+        if(released)pose(medal,target.x,target.y,medalSize);
+        else pose(medal,c.x+(target.x-c.x)*transfer,c.y+(target.y-c.y)*transfer,drawSize);
+        if(u>=.44&&!grip)attachAward((u-.44)/.24,pet,plan,foxCarry,target,medalSize);
+        const starAge=(u-.46)/.54;
+        stars.forEach((el,i)=>{
+          el.hidden=reduced||!artReady||starAge<0||starAge>=1;
+          if(el.hidden)return;
+          const angle=i*Math.PI*2/stars.length,rad=b.size*(.28+1.03*starAge),ss=b.size*(.18+.06*(i%3));
+          const sx=clamp(target.x+Math.cos(angle)*rad,ss/2,innerWidth-ss/2);
+          const sy=clamp(target.y+Math.sin(angle)*rad+b.size*.22*starAge**2,ss/2,innerHeight-ss/2);
+          pose(el,sx,sy,ss,i*40+starAge*72);el.style.opacity=String(1-ease(Math.max(0,(starAge-.50)/.50)));
+        });
+      }else if(stage.phase==='hold'){
+        stars.forEach(el=>el.hidden=true);if(grip)grip.show(0);medal.hidden=!artReady;pose(medal,target.x,target.y,medalSize);holdCaption(station,size);
+        if(!grip)attachAward(1,pet,plan,foxCarry,target,medalSize);
+      }else{
+        // Smoke is 14 independently authored cel images, never a scaled or stretched cloud.
+        balloon.hidden=true;if(grip)grip.show(0);medal.hidden=!artReady;pose(medal,target.x,target.y,medalSize);
+        if(!artReady){stop();return;}
+        smoke.hidden=false;winnerAtlasFrame(smoke,winnerSmokeFrame(u));const ss=Math.min(size*1.55,innerWidth-8,innerHeight-8);pose(smoke,clamp(station.x,ss/2+4,innerWidth-ss/2-4),clamp(station.y,ss/2+4,innerHeight-ss/2-4),ss);
+        // Preserve static504 once-only mask; ordinary wait/breathe scale-only
+        // receiver uses live measured silhouette alignment on this same RAF.
+        if(attachment.liveSmoke){
+          clearWinnerSmokeReceiverMask(smoke);
+          attachment.liveSmoke=false;
+        }
+        const maskEligible=!!plan||!!released?.returned;
+        // Only an observed displacement of this same released recipient can rearm.
+        if(!released||!attachment.planted)attachment.maskPaused=false;
+        if(!plan&&released?.returned&&attachment.maskPaused&&readiness.smokeMask?.status==='invalidated'){
+          attachment.maskPaused=false;
+          readiness.displacedMask=readiness.smokeMask;
+          readiness.smokeMask=null;
+        }
+        if(!plan&&released?.returned&&!readiness.smokeMask){
+          smokePenguinState={samples:0,writes:0};
+          readiness.smokeMask=winnerSmokePenguinStaticMask(smoke,attachment.receiver,smokePenguinState);
+        }else if(plan&&!readiness.smokeMask){
+          const receiver=anchor?.();
+          if(winnerSmokeWantsDynamic(receiver)){
+            smokeDynamicState={samples:0,writes:0};
+            readiness.smokeMask=winnerSmokeDynamicScaleMask(smoke,receiver,smokeDynamicState);
+          }else if(winnerSmokeWantsNod(receiver)){
+            readiness.smokeMask=winnerSmokeNodMask(smoke,receiver,smokeNodState);
+          }else if(winnerSmokeWantsJump(receiver)){
+            readiness.smokeMask=winnerSmokeJumpMask(smoke,receiver,smokeJumpState);
+          }else if(winnerSmokeWantsPenguinStatic(receiver)){
+            smokePenguinState={samples:0,writes:0};
+            readiness.smokeMask=winnerSmokePenguinStaticMask(smoke,receiver,smokePenguinState);
+          }else readiness.smokeMask=winnerSmokeReceiverMask(smoke,receiver);
+        }else if(plan&&smokeDynamicState&&readiness.smokeMask?.status==='applied'){
+          readiness.smokeMask=winnerSmokeDynamicScaleMask(smoke,anchor?.(),smokeDynamicState);
+        }
+        if(plan&&smokeNodState&&readiness.smokeMask?.mode==='dynamic-nod-timeline'&&readiness.smokeMask.status==='applied'&&readiness.smokeMask.samples>0){
+          // Initial sample is created above. Subsequent RAFs use exact current transform.
+          if(smokeNodState.lastPlanSample===smokeNodState.samples)readiness.smokeMask=winnerSmokeNodMask(smoke,anchor?.(),smokeNodState);
+          smokeNodState.lastPlanSample=smokeNodState.samples;
+        }
+        if(plan&&smokeJumpState&&readiness.smokeMask?.mode==='dynamic-jump-timeline'&&readiness.smokeMask.status==='applied'&&readiness.smokeMask.samples>0){
+          if(smokeJumpState.lastPlanSample===smokeJumpState.samples)readiness.smokeMask=winnerSmokeJumpMask(smoke,anchor?.(),smokeJumpState);
+          smokeJumpState.lastPlanSample=smokeJumpState.samples;
+        }
+        if(maskEligible&&smokePenguinState&&readiness.smokeMask?.mode==='static-penguin-contain'&&readiness.smokeMask.status==='applied'&&readiness.smokeMask.samples>0){
+          if(smokePenguinState.lastPlanSample===smokePenguinState.samples)readiness.smokeMask=winnerSmokePenguinStaticMask(smoke,anchor?.(),smokePenguinState);
+          smokePenguinState.lastPlanSample=smokePenguinState.samples;
+        }
+        if(!maskEligible&&readiness.smokeMask?.status==='applied'){
+          attachment.maskPaused=!!released&&!!attachment.planted&&attachment.invalidated&&
+            readiness.smokeMask.mode==='static-penguin-contain'&&smokePenguinState?.image===attachment.image&&
+            smokePenguinState.receiver===attachment.receiver;
+          clearWinnerSmokeReceiverMask(smoke);smokeNodState?.maskAnimation?.cancel();smokeNodState?.svg.remove();smokeJumpState?.maskAnimation?.cancel();smokeJumpState?.svg.remove();readiness.smokeMask.status='invalidated';
+        }
+        if(medal._penguinLink&&readiness.smokeMask?.mode!=='static-penguin-contain')winnerPenguinLink(medal,null,false);
+        if(readiness.smokeMask?.mode==='static-penguin-contain'){
+          const supported=winnerFoxPenguinMedalLayer(medal,pet,!!(maskEligible&&foxCarry&&smokePenguinState),readiness.smokeMask,target,medalSize);
+          const same=attachment.samples&&attachment.receiver===smokePenguinState?.receiver&&attachment.image===smokePenguinState?.image;
+          if(!same||!medal._penguinLink||medal._penguinLink._fraction!==1)winnerPenguinLink(medal,null,false);
+          else winnerPenguinLink(medal,readiness.smokeMask,supported);
+        }else if(readiness.smokeMask?.mode==='dynamic-jump-timeline'){
+          winnerFoxJumpMedalLayer(medal,pet,!!(plan&&foxCarry&&!smokeDynamicState),readiness.smokeMask,anchor?.(),target,medalSize);
+        }else if(readiness.smokeMask?.mode==='dynamic-nod-timeline'){
+          winnerFoxActiveMedalLayer(medal,pet,!!(plan&&foxCarry&&!smokeDynamicState),readiness.smokeMask,anchor?.(),target,medalSize);
+        }else if(readiness.smokeMask?.mode==='dynamic-scale-only'){
+          winnerFoxBreatheMedalLayer(medal,pet,!!(plan&&foxCarry&&smokeDynamicState),readiness.smokeMask,anchor?.(),smokeDynamicState,target,medalSize);
+        }else{
+        winnerFoxMedalLayer(medal,pet,!!(plan&&foxCarry&&!smokeDynamicState),readiness.smokeMask,target,medalSize);
+        }
+        // Separate current-frame alpha only. Keep static invalidation and connector suppression.
+        if(attachment.maskPaused&&released&&!released.returned&&!plan&&attachment.planted&&
+           attachment.invalidated&&foxCarry&&pet==='fox'&&readiness.smokeMask?.status==='invalidated'){
+          const live=winnerSmokePenguinStaticMask(smoke,attachment.receiver,{samples:0,writes:0});
+          const g=attachment.geometry,b=live.receiver;
+          if(live.status==='applied'&&b&&b[1]===g[1]&&b[2]===g[2]&&b[3]===g[3]&&
+             Math.abs(b[0]-g[0])<=2&&b[0]!==g[0]&&target===released.award&&
+             winnerFoxPenguinMedalLayer(medal,pet,true,live,target,medalSize)){
+            attachment.liveSmoke=true;
+
+          }else clearWinnerSmokeReceiverMask(smoke);
+        }
+        // Cover the visitor before removal. Only the visitor disappears.
+        visitor.hidden=u>=.42;
+      }
+    }
+    if(attachment.eye||released?.returned){
+      const mask=stage.phase==='smoke'?readiness.smokeMask:
+        released?.returned?winnerSmokePenguinStaticMask(attachment.receiver,attachment.receiver,attachment,true):null;
+      medalEyelet(medal,attachment,released?.returned,mask,now);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  // Abort cleanly on no decode rather than display fake or distorted movement.
+  // The static accessibility path still provides the Winner caption if art is unavailable.
+  loadTimer=setTimeout(()=>{if(!stopped&&start===null){reduced=true;setup();}},2000);
+  const shared=winnerSharedVisitAssets(pet,reduced);
+  const gaitLoad=shared?shared.loaded:(travelGaits[pet]?winnerAssetReady('mascot-art/gait/'+pet+'.webp'):Promise.resolve(pet==='poke-smiley'));
+  Promise.all([winnerAssetReady(winnerAtlas),gaitLoad,specialPenguinGripAssetReady(pet,reduced),
+    shared?shared.gaitExact:Promise.resolve(false),shared?shared.reachReady:Promise.resolve(null)])
+    .then(([a,g,c,exact,r])=>{
+
+      if(stopped||route)return;
+      clearTimeout(loadTimer);artReady=a;gaitReady=g;gripReady=c;
+      kangarooReady=pet==='kangaroo'&&exact;foxReady=pet==='fox'&&exact;reachReady=r;
+      if(!a||!g)reduced=true;setup();
+    });
+  return {stop,layer};
+}

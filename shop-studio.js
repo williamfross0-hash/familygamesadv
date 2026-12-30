@@ -79,13 +79,13 @@
   function owned(item){return wallet[item.key]?.includes(item.id);}
   function myStudio(){
     const pets=myPets();
-    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,peekSizeV1:1,rocketV1:1,
+    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,peekSizeV1:1,rocketV1:1,winnerV1:1,
       ...(compactMascotsOff?{compactNoReceive:true}:{}),
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
     const pets=withDefault(seatPets(s?.pets,s?.pet));
-    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,...(s?.rocketV1===1?{rocketV1:1}:{}),...(s?.peekSizeV1===1?{peekSizeV1:1}:{}),
+    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,...(s?.winnerV1===1?{winnerV1:1}:{}),...(s?.rocketV1===1?{rocketV1:1}:{}),...(s?.peekSizeV1===1?{peekSizeV1:1}:{}),
       ...(s?.compactNoReceive===true?{compactNoReceive:true}:{}),
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
@@ -130,6 +130,11 @@
       if(gameState.status!=='playing'||p.mode!==gameState.mode||p.round!==gameState.roundNumber||from===myPlayerId)return;
       if(!sender||sender.isBot||!Number.isInteger(p.reaction)||p.reaction<0||p.reaction>=13)return;
       if(p.pet!==defaultPet&&!knownPet(p.pet))return;
+      if(p.winnerV1===1){
+        if(p.reaction!==7||sender.studio?.winnerV1!==1||!equippedPets(sender).includes(p.pet))return;
+        if(p.senderSize!==null&&validPeekSenderSize(p.pet,p.senderSize)===null)return;
+        window.showRoomReaction?.(from,7,p.pet,p.senderSize,true);return;
+      }
       if(validPeekSenderSize(p.pet,p.senderSize)===null)return;
       window.showRoomReaction?.(from,p.reaction,p.pet,p.senderSize);
       return;
@@ -630,19 +635,26 @@
     route(from,to,{kind:'peek',id:crypto.randomUUID(),pet:qualified.pet,reaction:index,senderSize:qualified.senderSize,round:gameState.roundNumber,mode:gameState.mode});
     return true;
   }
+  function forwardWinner(from,to,pet,senderSize){
+    const sender=seat(from),target=seat(to);
+    if(!isHost||gameState?.status!=='playing'||from===to||to===myPlayerId||!guestConns[to]?.open||
+       sender?.studio?.winnerV1!==1||target?.studio?.winnerV1!==1||target.studio.compactNoReceive===true||
+       !equippedPets(sender).includes(pet)||(senderSize!==null&&validPeekSenderSize(pet,senderSize)===null))return;
+    route(from,to,{kind:'peek',winnerV1:1,id:crypto.randomUUID(),pet,reaction:7,senderSize,round:gameState.roundNumber,mode:gameState.mode});
+  }
   let reactions=[],reactionVisit=null,reactionRoom=null;
   function clearReactions(){reactions.length=0;reactionRoom=null;const old=reactionVisit;reactionVisit=null;old?.stop();}
   function nextReaction(){
     if(compactMascotsOff){clearReactions();return;}
     const item=reactions.shift();if(!item)return;
     const target=onePet(myPets());
-    reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,senderSize:validPeekSenderSize(item.pet,item.senderSize),onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
+    reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:item.phrase==='Winner'?winnerVisit:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,senderSize:validPeekSenderSize(item.pet,item.senderSize),onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
   }
   window.mascotVisits={
     clearReactions,
     pick(player){return onePet(equippedPets(player));},
     equipped(){return myPets();},
-    localPeekSender,validatePeekSender,forwardSizedPeek,
+    localPeekSender,validatePeekSender,forwardSizedPeek,forwardWinner,
     react(player,phrase,selected,senderSize=null){
       if(compactMascotsOff||document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
       if(reactionRoom!==gameState.code)clearReactions();reactionRoom=gameState.code;
