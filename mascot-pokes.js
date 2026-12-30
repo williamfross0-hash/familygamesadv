@@ -875,7 +875,17 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial,null,Math.random,cannonObstacles(layer,innerWidth,innerHeight)):null;
   const ranged=isPoke&&(effect.id==='lightning'||effect.id==='gem-grenade');
   const route={side},movingTrick=ranged&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let photoGrip=null,photoActor=null;
+  function photoStation(b){
+    return penguinPhotoStation({...b,size:visitSize(b)},innerWidth,innerHeight,side);
+  }
   const location=b=>{
+    if(photoGrip){
+      const station=photoStation(b);
+      if(station?.side===side)return station;
+      // A drag can remove this lane. Never teleport across the recipient.
+      stop();return {vx:b.x,vy:b.y};
+    }
     if(movingTrick)return trickStation(b,innerWidth,innerHeight,route.side,visitSize(b),route);
     const dest=shot?cannonImpact(b,shot.direction):visitDestination(effect,b,innerWidth,innerHeight,side);
     if(isPoke||visitSize(b)<=b.size)return dest;
@@ -883,9 +893,9 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     return {...dest,vx:point.x,vy:point.y};
   };
   const first=location(initial);
-  const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
+  let path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
     {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
-  const end=path.at(-1);let walkingX=path[0].x,walkingY=path[0].y,walkingDistance=0;
+  let end=path.at(-1);let walkingX=path[0].x,walkingY=path[0].y,walkingDistance=0;
   let reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body=visitor.querySelector('img');
   if(body)body.style.scale=String(visitArtScale(pet));
@@ -906,6 +916,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     const anchorNow=bounds(),follow=.24+.76*t**12;
     setVisitorSize(visitSize(anchorNow));lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
     const dest=location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
+    if(stopped)return;
     if(shot){
       const point=ballisticPoint(shot.arc,distanceTime(shot.distance,travel)),track=travel*travel*travel;
       // Drag tracking is a smooth late correction; ordinary flights retain
@@ -917,7 +928,12 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       if(cannon){cannon.style.transform=cannonPose(shot,kick);cannon.style.opacity='1';}
     }else{
       const x=pointOnPath.x+(dest.vx-end.x)*weight,y=pointOnPath.y+(dest.vy-end.y)*weight;
-      visitor.style.transform=visitPose(x,y,effect.id==='bump'?rollDirection*360*rollTurns*p:locomotion?0:pose.angle);
+      visitor.style.transform=visitPose(x,y,effect.id==='bump'?rollDirection*360*rollTurns*p:locomotion||photoActor?0:pose.angle);
+      if(photoActor){
+        walkingDistance+=Math.hypot(x-walkingX,y-walkingY);walkingX=x;walkingY=y;
+        photoActor.faceTarget(anchorNow.x-x);
+        photoGrip.show(Math.floor(walkingDistance/(visitSize(anchorNow)*.32))%2);
+      }
       if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;
         // Roll the free Smiley with travel. Side-view actors look at the live recipient.
         locomotion.step(walkingDistance,visitSize(anchorNow),travelGaits[pet]?anchorNow.x-x:dx,dy);}
@@ -928,6 +944,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   }
   let sidePose=false;
   function settleHold(){
+    photoGrip?.restore();photoActor?.restore();photoGrip=photoActor=null;
     target?.remove();rig?.remove();string?.remove();beam?.remove();locomotion?.restore();restoreArt?.();visitor.classList.remove('poke-prop');
     const faceStill=sidePose&&!isPoke?locomotion.stillPose():null;
     visitor.style.opacity='1';body?.getAnimations?.().forEach(a=>a.cancel());if(body)body.style.transform='';
@@ -976,11 +993,12 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   function impact(){
     sidePose=!!(!reduced&&locomotion&&travelGaits[pet]&&(movingTrick||(!isPoke&&peekStepGain[effect.id])));
     cancelAnimationFrame(frame);if(!sidePose)locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
-    const b=bounds(),{vx,vy}=location(b);setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
+    const b=bounds(),{vx,vy}=location(b);if(stopped)return;setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
       hide(b.el);
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
     }
+    if(photoActor){photoActor.faceTarget(b.x-vx);photoGrip.show(0);}
     if(sidePose)locomotion.sidePose(b.x-vx);
     const scene={penguin:pet==="penguin",actorSize:visitSize(b),sidePose,layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size:b.size,actionMs:effect.actionMs,after,paint,targetPet:b.el?.dataset.pet};
     if(!reduced){
@@ -993,8 +1011,15 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
         const bubble=effect.id==='bubble'&&target?visitElement(target,'fg-target-bubble'):null;
         if(effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
         const actionStart=performance.now();
-        const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);hide(live.el);
-          const q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+        const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);if(stopped)return;hide(live.el);
+          let q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+          if(photoActor){
+            scene.x=live.x;scene.y=live.y;scene.size=live.size;
+            const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
+            q=penguinPhotoPose(q,seat,dest,t);
+            photoActor.faceTarget(live.x-dest.vx);
+            photoGrip.show(penguinPhotoCell(t));
+          }
           setVisitorSize(visitSize(live));visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
           if(rig)rig.style.opacity=String(q.prop);
           if(beam)positionUfoBeam(beam,q.vx,q.vy+live.size*.66,q.tx,q.ty+live.size*.5,live.size,q.prop);
@@ -1039,7 +1064,22 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     }
     after(effect.actionMs,()=>{cancelAnimationFrame(frame);settleHold();});
   }
-  if(locomotion?.pending){
+  if(effect.id==='photo'&&pet==='penguin'&&!reduced&&body&&photoStation(initial)){
+    visitor.hidden=true;
+    penguinPhotoGripReady().then(ok=>{
+      if(stopped)return;
+      const station=photoStation(initial);
+      if(ok&&station){
+        restoreArt?.();
+        photoActor=attachStrictVisitGait(visitor,pet);
+        photoGrip=penguinPhotoGrip(visitor.querySelector('.fg-locomotion-sprite'));
+        path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,false,Math.random,{end:{x:station.vx,y:station.vy}});
+        end=path.at(-1);walkingX=path[0].x;walkingY=path[0].y;
+        rig?.remove();photoActor.faceTarget(initial.x-walkingX);photoGrip.show(0);
+      }
+      visitor.hidden=false;begin();
+    });
+  }else if(locomotion?.pending){
     // Keep the first pose offstage until decoded. Never shorten the five-second approach.
     visitor.hidden=true;
     let begun=false;
@@ -1364,3 +1404,40 @@ function startRocketPoke({name,pet,effect,anchor,paint,still=false,senderSize=nu
     .then(([a,b,g,c,d,e])=>{if(stopped||route)return;clearTimeout(loadTimer);ready=a&&b;gripReady=c;supplementReady=d;steepReady=e;if(!ready||!g)reduced=true;setup(g);});
   return {stop,layer};
 }
+
+// Original authored, held-camera penguin cels. Do not stretch body or props.
+const penguinPhotoAtlas='mascot-art/penguin-photo-atlas.webp';
+const penguinPhotoArt=Object.freeze({"width":1254,"height":1254,"bounds":[[167,34,491,563],[142,33,457,563],[177,45,499,575],[153,34,456,577]],"edgeAlphaMax":[1,1,1,1],"fitWidth":114.51699,"fitHeight":114.51699,"fitTop":-5.98913});
+function penguinPhotoGripReady(){
+  const img=new Image();if(!img.decode)return Promise.resolve(false);img.src=penguinPhotoAtlas;
+  return new Promise(resolve=>{
+    let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);resolve(ok);};
+    const timer=setTimeout(()=>finish(false),350);
+    img.decode().then(()=>finish(img.naturalWidth===penguinPhotoArt.width&&img.naturalHeight===penguinPhotoArt.height),()=>finish(false));
+  });
+}
+function penguinPhotoStation(b,w,h,prefer){
+  const size=b.size,margin=size*.72,offset=size*1.63;
+  if(!(size>0)||w<margin*2||h<margin*2)return null;
+  const y=b.y+size*.30;
+  if(y<margin||y>h-margin)return null;
+  for(const side of [prefer,-prefer]){
+    const x=b.x+side*offset;
+    if(x>=margin&&x<=w-margin)return {side,vx:x,vy:y,penguinPhoto:true};
+  }
+  return null;
+}
+function penguinPhotoGrip(sprite){
+  if(!sprite)return null;
+  const keys=['backgroundImage','backgroundSize','backgroundPosition','scale','inset','width','height','left','top','right','bottom'];
+  const prev=Object.fromEntries(keys.map(k=>[k,sprite.style[k]]));
+  const a=penguinPhotoArt;
+  Object.assign(sprite.style,{backgroundImage:'url("'+penguinPhotoAtlas+'")',backgroundSize:'200% 200%',scale:'1',inset:'auto',width:a.fitWidth+'%',height:a.fitHeight+'%',left:(100-a.fitWidth)/2+'%',top:a.fitTop+'%',right:'auto',bottom:'auto'});
+  return {show(i){if(i<0||i>3||!Number.isInteger(i))throw Error('Photo cel');sprite.style.backgroundPosition=(i%2*100)+'% '+Math.floor(i/2)*100+'%';sprite.dataset.photoCell=String(i);},restore(){Object.assign(sprite.style,prev);delete sprite.dataset.photoCell;}};
+}
+function penguinPhotoPose(q,b,dest,t){
+  if(!dest?.penguinPhoto)return q;
+  const slide=phase(t,.70,1);
+  return {...q,vx:mix(dest.vx,b.x,slide),vy:mix(dest.vy,b.y,slide)};
+}
+function penguinPhotoCell(t){return t<.11?0:t<.40?2:3;}
