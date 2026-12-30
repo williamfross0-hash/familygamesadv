@@ -79,13 +79,13 @@
   function owned(item){return wallet[item.key]?.includes(item.id);}
   function myStudio(){
     const pets=myPets();
-    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,
+    return {design:design(wallet.monogram),pets,pet:pets[0]||'',still:!!wallet.stillMascot,peekSizeV1:1,
       ...(compactMascotsOff?{compactNoReceive:true}:{}),
       owned:Array.from(catalog).filter(([,item])=>owned(item)).map(([key])=>key)};
   }
   function clean(s){
     const pets=withDefault(seatPets(s?.pets,s?.pet));
-    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,
+    return {design:design(s?.design),pets,pet:pets[0]||'',still:!!s?.still,...(s?.peekSizeV1===1?{peekSizeV1:1}:{}),
       ...(s?.compactNoReceive===true?{compactNoReceive:true}:{}),
       owned:Array.from(new Set(Array.isArray(s?.owned)?s.owned.filter(k=>catalog.has(k)):[])).sort()};
   }
@@ -104,7 +104,7 @@
   function seat(id){return gameState?.players.find(p=>p.id===id && p.connected && !p.isBot);}
   function route(from,to,packet){
     if(!seat(from)||!seat(to)||from===to)return;
-    if(packet?.kind==='poke'&&(to===myPlayerId?compactMascotsOff:seat(to).studio?.compactNoReceive===true))return;
+    if((packet?.kind==='poke'||packet?.kind==='peek')&&(to===myPlayerId?compactMascotsOff:seat(to).studio?.compactNoReceive===true))return;
     if(to===myPlayerId)receive(from,packet);
     else if(isHost)sendPeerMessage(guestConns[to],{type:'studio_delivery',from,packet});
     else sendPeerMessage(hostConn,{type:'studio_send',to,packet});
@@ -114,7 +114,7 @@
     if(!['studio_profile','studio_send'].includes(msg?.type))return beforeMessage(conn,msg);
     const id=conn._playerId;
     if(!isHost||guestConns[id]!==conn||!seat(id))return;
-    if(msg.type==='studio_send'){route(id,msg.to,msg.packet);return;}
+    if(msg.type==='studio_send'){if(msg.packet?.kind==='peek')return;route(id,msg.to,msg.packet);return;}
     const value=clean(msg.studio);
     if(JSON.stringify(value)!==JSON.stringify(seat(id).studio)){seat(id).studio=value;broadcastState();}
   };
@@ -123,14 +123,27 @@
   const inbox=()=>wallet.giftReceipts||[];
   async function receive(from,p){
     if(!seat(from)||!p||typeof p.id!=='string'||!/^[0-9a-f-]{36}$/i.test(p.id))return;
+    // Only the existing authenticated studio delivery endpoint may reach this branch.
+    // New kind forwarding by the locked dispatcher is an explicit live gate, not assumed.
+    if(p.kind==='peek'){
+      const sender=seat(from);
+      if(gameState.status!=='playing'||p.mode!==gameState.mode||p.round!==gameState.roundNumber||from===myPlayerId)return;
+      if(!sender||sender.isBot||!Number.isInteger(p.reaction)||p.reaction<0||p.reaction>=13)return;
+      if(p.pet!==defaultPet&&!knownPet(p.pet))return;
+      if(validPeekSenderSize(p.pet,p.senderSize)===null)return;
+      window.showRoomReaction?.(from,p.reaction,p.pet,p.senderSize);
+      return;
+    }
     if(p.kind==='poke'){
       const sender=seat(from);
       if(p.mode!==gameState.mode || p.round!==gameState.roundNumber || from===myPlayerId)return;
       const pets=equippedPets(sender);
       // Snapshot updates may arrive just before or after a visit. Use the
       // current seat's mascot if the packet refers to an outdated selection.
-      if(p.pet===defaultPet||knownPet(p.pet))
-        showPoke(sender.name,pets.includes(p.pet)?p.pet:pets[0],p.effect,from);
+      if(p.pet===defaultPet||knownPet(p.pet)){
+        const pet=pets.includes(p.pet)?p.pet:pets[0];
+        showPoke(sender.name,pet,p.effect,from,validPokeSenderSize(pet,p.senderSize));
+      }
       return;
     }
     const item=catalog.get(p.key);if(!item)return;
@@ -492,9 +505,10 @@
     const players=opponents().filter(p=>!target.value||p.id===target.value);
     if(!players.length)return;
     const pet=onePet(myPets());
+    const senderSize=localPokeSenderSize(pet);
     const effect=animation.value;
     focusOutgoingPoke(pet,effect);
-    const packet={kind:'poke',id:crypto.randomUUID(),pet,effect,round:gameState.roundNumber,mode:gameState.mode};
+    const packet={kind:'poke',id:crypto.randomUUID(),pet,effect,round:gameState.roundNumber,mode:gameState.mode,...(senderSize===null?{}:{senderSize})};
     for(const player of players)route(myPlayerId,player.id,packet);
     showToast('Poke sent to '+(target.value?players[0].name:'all opponents')+'.','info');
   }
@@ -566,23 +580,65 @@
   window.addEventListener('resize',()=>requestAnimationFrame(syncLocalMascots));
   window.addEventListener('resize',()=>requestAnimationFrame(decorate));
   function localPortrait(pet){return localPortraits.get(pet)||[...localPortraits.values()][0]||localBadge()?.firstElementChild;}
+  // Only the authored local floating portrait can establish the actual sender size.
+  // Optional transport metadata is constrained to the four exact authored CSS sizes,
+  // with free/paid validation against the receiver's authenticated resolved pet.
+  function validPokeSenderSize(pet,size){
+    const allowed=pet===defaultPet?[40,42]:knownPet(pet)?[80,84]:[];
+    return allowed.includes(size)?size:null;
+  }
+  function localPokeSenderSize(pet){
+    const item=localPortraits.get(pet);
+    if(!item?.isConnected||!item.getClientRects().length||getComputedStyle(item).visibility!=='visible')return null;
+    const r=item.getBoundingClientRect();
+    const n=Math.round(r.width);
+    return Math.abs(r.width-n)<=.25&&Math.abs(r.height-n)<=.25?validPokeSenderSize(pet,n):null;
+  }
+  // Only exact authored local floating portrait geometry; metadata can never prove more
+  // than its bounded size/type. Missing, stale or invalid metadata uses the old render.
+  function validPeekSenderSize(pet,size){
+    const allowed=pet===defaultPet?[40,42]:knownPet(pet)?[80,84]:[];
+    return allowed.includes(size)?size:null;
+  }
+  function localPeekSender(){
+    const pet=onePet(myPets()),item=localPortraits.get(pet);
+    if(!item?.isConnected||!item.getClientRects().length||getComputedStyle(item).visibility!=='visible')return null;
+    const r=item.getBoundingClientRect(),n=Math.round(r.width);
+    const senderSize=Math.abs(r.width-n)<=.25&&Math.abs(r.height-n)<=.25?validPeekSenderSize(pet,n):null;
+    return senderSize===null?null:{pet,senderSize};
+  }
+  function validatePeekSender(player,meta){
+    if(!player||!meta||!equippedPets(player).includes(meta.pet))return null;
+    const senderSize=validPeekSenderSize(meta.pet,meta.senderSize);
+    return senderSize===null?null:{pet:meta.pet,senderSize};
+  }
+  function forwardSizedPeek(from,to,index,meta){
+    // Original host relay retains its 900ms rate limit and audience filtering.
+    // A capable target receives exactly one route; false means original seat_reaction.
+    const sender=seat(from),target=seat(to);
+    const qualified=validatePeekSender(sender,meta);
+    if(!isHost||gameState?.status!=='playing'||!sender||!target||from===to||to===myPlayerId||target.studio?.compactNoReceive===true||target.studio?.peekSizeV1!==1||!guestConns[to]?.open||!qualified||!Number.isInteger(index)||index<0||index>=13)return false;
+    route(from,to,{kind:'peek',id:crypto.randomUUID(),pet:qualified.pet,reaction:index,senderSize:qualified.senderSize,round:gameState.roundNumber,mode:gameState.mode});
+    return true;
+  }
   let reactions=[],reactionVisit=null,reactionRoom=null;
   function clearReactions(){reactions.length=0;reactionRoom=null;const old=reactionVisit;reactionVisit=null;old?.stop();}
   function nextReaction(){
     if(compactMascotsOff){clearReactions();return;}
     const item=reactions.shift();if(!item)return;
     const target=onePet(myPets());
-    reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
+    reactionVisit=startMascotVisit({name:item.name,pet:item.pet,effect:mascotPeeks.get(item.phrase),anchor:()=>localPortrait(target),paint:paintMascot,still:item.still||wallet.stillMascot,senderSize:validPeekSenderSize(item.pet,item.senderSize),onDone(){reactionVisit=null;if(reactions.length)nextReaction();}});
   }
   window.mascotVisits={
     clearReactions,
     pick(player){return onePet(equippedPets(player));},
     equipped(){return myPets();},
-    react(player,phrase,selected){
+    localPeekSender,validatePeekSender,forwardSizedPeek,
+    react(player,phrase,selected,senderSize=null){
       if(compactMascotsOff||document.hidden||gameState?.status!=='playing'||player.id===myPlayerId||wallet.receiveReactions===false)return;
       if(reactionRoom!==gameState.code)clearReactions();reactionRoom=gameState.code;
       const pets=equippedPets(player),pet=pets.includes(selected)?selected:pets[0];if(!pet)return;
-      reactions.push({name:player.name,pet,phrase,still:!!player.studio?.still});
+      reactions.push({name:player.name,pet,phrase,still:!!player.studio?.still,senderSize:pet===selected?validPeekSenderSize(pet,senderSize):null});
       if(!reactionVisit)nextReaction();
     }
   };
@@ -593,13 +649,13 @@
       return showRoomReaction.call(this,senderId,...args);
     };
   }
-  function showPoke(name,id,effectId,senderId){
+  function showPoke(name,id,effectId,senderId,senderSize=null){
     if(compactMascotsOff||wallet.receivePokes===false||document.hidden||gameState?.status!=='playing')return;
     activePoke?.stop();
     incomingPokeFocus={target:onePet(myPets()),sender:senderId,visitor:id,room:gameState.code,round:gameState.roundNumber};
     const selected=incomingPokeFocus.target;decorate();
     if(compactMascotsOff){incomingPokeFocus=null;return;}
-    activePoke=startMascotVisit({name,pet:id,effect:mascotPokes.get(effectId),anchor:()=>localPortrait(selected),paint:paintMascot,still:wallet.stillMascot,onDone(){activePoke=null;incomingPokeFocus=null;decorate();}});
+    activePoke=startMascotVisit({name,pet:id,effect:mascotPokes.get(effectId),anchor:()=>localPortrait(selected),paint:paintMascot,still:wallet.stillMascot,senderSize:validPokeSenderSize(id,senderSize),onDone(){activePoke=null;incomingPokeFocus=null;decorate();}});
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden){activePoke?.stop();clearOutgoingPoke();clearReactions();}});
   // Each device cheers for its own player. Table redraws never restart the clock.
