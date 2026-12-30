@@ -355,7 +355,20 @@ function visitBurst(s,icons,count=14,delay=0){
       {transform:visitPose(endX,endY,180,1),opacity:0}],Math.max(150,s.actionMs-delay));
   }});
 }
-function visitorMotion(s,frames){visitBody(s.visitor,frames,s.actionMs);}
+function visitorMotion(s,frames){
+  if(!s.sidePose)visitBody(s.visitor,frames,s.actionMs);
+}
+// Ordinary reaction steps only. The original twist and gift actions keep their own timing and poses.
+const peekStepGain=Object.freeze({
+  'Nice play!':.30,'So close!':.24,'👏 Applause':.34,'Good game!':.36,'I’m thrilled!':.35,
+  'What a relief!':.24,'Oh no!':.28,'I’m on the edge of my seat!':.26,'You got me laughing!':.32,'That made my day!':.34
+});
+function peekStepPoint(b,dest,size,gain,t,width,artScale){
+  const sign=dest.vx>=b.x?1:-1;
+  const room=Math.max(0,(sign>0?width-dest.vx:dest.vx)-size*artScale/2);
+  const back=Math.min(gain*size,room)*Math.sin(Math.PI*phase(t,0,1))**2;
+  return {x:dest.vx+sign*back,y:dest.vy,back};
+}
 function targetMotion(s,frames){if(s.target)visitBody(s.target,frames,s.actionMs);}
 function toss(s,cls,txt,lob=false,retain=false){
   const p=visitProp(s,cls,txt);const d=s.actionMs*.56;
@@ -563,6 +576,24 @@ function attachLocomotion(visitor,pet,effect,reduced){
   }
   return {
     pending,
+    sidePose(dx,retreat=0,size=1){
+      if(Math.abs(dx)>.08)face=dx>0?1:-1;
+      const stride=size*spec.stride;
+      const cell=(3-Math.round(retreat*6/Math.max(1,stride))%6+6)%6;
+      sprite.style.backgroundPosition=(cell*20)+'% 50%';
+      sprite.style.transform='scaleX('+face+')';
+    },
+    stillPose(){
+      // Drop the moving sprite. Keep only the standing cel of the same decoded strip.
+      const still=visitElement(visitor,'fg-peek-standing');
+      Object.assign(still.style,{position:'absolute',inset:'0',backgroundImage:sprite.style.backgroundImage,
+        backgroundSize:'600% 100%',backgroundPosition:'60% 50%',backgroundRepeat:'no-repeat',scale:sprite.style.scale});
+      body.style.visibility='hidden';
+      return dx=>{
+        if(Math.abs(dx)>.08)face=dx>0?1:-1;
+        still.style.transform='scaleX('+face+')';
+      };
+    },
     step(distance,size,dx,dy){
       // The phase advances by path distance, preserving the gait even when
       // device scale or the randomized curve changes. Turning mirrors the art.
@@ -843,8 +874,10 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     if(body&&!locomotion)body.style.transform=shot||effect.id==='bump'?'':'rotate('+pose.lean+'deg)';
     if(t<1)frame=requestAnimationFrame(fly);
   }
+  let sidePose=false;
   function settleHold(){
     target?.remove();rig?.remove();string?.remove();beam?.remove();locomotion?.restore();restoreArt?.();visitor.classList.remove('poke-prop');
+    const faceStill=sidePose?locomotion.stillPose():null;
     visitor.style.opacity='1';body?.getAnimations?.().forEach(a=>a.cancel());if(body)body.style.transform='';
     // Clear effect-only decorations, so the replacement pose remains crisp and still.
     layer.className='poke-layer fg-mascot-visit fg-visit-hold';
@@ -855,7 +888,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       if(isPoke)hide(b.el);
       const holdSize=visitSize(b);
       const {x,y}=isPoke?pokeHoldCenter(b.x,b.y,b.size,holdSize,innerWidth,innerHeight,isPoke):peekHoldCenter(b,dest,holdSize,innerWidth,innerHeight,isPoke);
-      setVisitorSize(holdSize);visitor.style.transform=visitPose(x,y);
+      setVisitorSize(holdSize);visitor.style.transform=visitPose(x,y);faceStill?.(b.x-x);
       const bw=balloon.offsetWidth,bh=balloon.offsetHeight,up=y-holdSize*.6-bh;
       balloon.style.left=Math.max(4,Math.min(innerWidth-bw-4,x-bw/2))+'px';
       balloon.style.top=Math.max(4,Math.min(innerHeight-bh-4,up>=4?up:y+holdSize*.6))+'px';
@@ -889,13 +922,15 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     after(pokeImpactMs,impact);
   }
   function impact(){
-    cancelAnimationFrame(frame);locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
+    sidePose=!!(!reduced&&!isPoke&&locomotion&&travelGaits[pet]&&peekStepGain[effect.id]);
+    cancelAnimationFrame(frame);if(!sidePose)locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
       hide(b.el);
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
     }
-    const scene={layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size:b.size,actionMs:effect.actionMs,after,paint,targetPet:b.el?.dataset.pet};
+    if(sidePose)locomotion.sidePose(b.x-vx);
+    const scene={sidePose,layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size:b.size,actionMs:effect.actionMs,after,paint,targetPet:b.el?.dataset.pet};
     if(!reduced){
       effect.play(scene);
       if(isPoke&&physical){
@@ -923,8 +958,14 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
           if(t<1)frame=requestAnimationFrame(moveIntoSeat);
         };frame=requestAnimationFrame(moveIntoSeat);
       }else{
-        const followPeek=()=>{if(stopped)return;const live=bounds(),dest=location(live);
-          setVisitorSize(visitSize(live));visitor.style.transform=visitPose(dest.vx,dest.vy);
+        const actionStart=performance.now();
+        const followPeek=now=>{if(stopped)return;const live=bounds(),dest=location(live),sz=visitSize(live);
+          setVisitorSize(sz);
+          if(sidePose){
+            const step=peekStepPoint(live,dest,sz,peekStepGain[effect.id],(now-actionStart)/effect.actionMs,innerWidth,visitArtScale(pet,1));
+            visitor.style.transform=visitPose(step.x,step.y);
+            locomotion.sidePose(live.x-step.x,step.back,sz);
+          }else visitor.style.transform=visitPose(dest.vx,dest.vy);
           frame=requestAnimationFrame(followPeek);
         };frame=requestAnimationFrame(followPeek);
       }
