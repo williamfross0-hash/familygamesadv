@@ -190,7 +190,7 @@
  }
 }
 @media(min-width:390px) and (max-width:450px) and (orientation:portrait),(min-width:720px) and (max-height:550px) and (orientation:landscape){
- #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="codenames"],[data-piece-type="azul"],[data-piece-type="qwirkle"],[data-piece-type="sorry"],[data-piece-type="battleship"],[data-piece-type="blokus"],[data-piece-type="carcassonne"],[data-piece-type="spades"],[data-piece-type="rummy500"],[data-piece-type="chutes"])>header:has(.poke-tools select:disabled):has(#btn-voice-hud[title^="Host or join"]):has(#btn-voice-hud:disabled):has(#btn-mute-hud:disabled):has(#game-timer-pill.hidden){
+ #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="codenames"],[data-piece-type="azul"],[data-piece-type="qwirkle"],[data-piece-type="sorry"],[data-piece-type="battleship"],[data-piece-type="blokus"],[data-piece-type="carcassonne"],[data-piece-type="pinochle"],[data-piece-type="spades"],[data-piece-type="rummy500"],[data-piece-type="chutes"])>header:has(.poke-tools select:disabled):has(#btn-voice-hud[title^="Host or join"]):has(#btn-voice-hud:disabled):has(#btn-mute-hud:disabled):has(#game-timer-pill.hidden){
  padding-block:4px 0!important;row-gap:0!important;column-gap:2px!important;
  #game-room-code,#game-mode-badge{padding-block:0!important}
  >div:last-child{display:contents!important}
@@ -342,11 +342,15 @@
  }
 }
 @media(min-width:390px) and (max-width:450px) and (orientation:portrait),(min-width:720px) and (max-height:550px) and (orientation:landscape){
- #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="spades"],[data-piece-type="rummy500"]) #card-hand-dock .fg-hand-sorts{
+ #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="pinochle"],[data-piece-type="spades"],[data-piece-type="rummy500"]) #card-hand-dock .fg-hand-sorts{
  display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px!important;margin:2px 0!important;
  button{zoom:calc(1 / var(--layout-zoom,1))!important;min-height:45px!important;min-width:44px!important;width:100%!important;box-sizing:border-box;margin:0!important;font:600 12px/1.1 sans-serif!important;padding:1px!important;white-space:normal!important}
  }
 }
 @media(min-width:720px) and (max-height:550px) and (orientation:landscape){
- #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="spades"],[data-piece-type="rummy500"]){--fg-dock-height:100%}
+ #screen-game#screen-game:not([data-piece-type="tile"]):is([data-piece-type="pinochle"],[data-piece-type="spades"],[data-piece-type="rummy500"]){--fg-dock-height:100%}
+}
+@media(min-width:390px) and (max-width:450px) and (orientation:portrait){
+ #screen-game#screen-game[data-piece-type="pinochle"]:not([data-piece-type="tile"]) #card-hand-dock .stable-card-panel>h3{min-block-size:2.35rem!important;margin-block:0!important;line-height:1.12!important}
+ #screen-game#screen-game[data-piece-type="pinochle"]:not([data-piece-type="tile"]) #card-hand-dock .fg-hand-sorts{margin-block:0!important}
 }
