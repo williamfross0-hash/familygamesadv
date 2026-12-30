@@ -548,15 +548,21 @@ function attachLocomotion(visitor,pet,effect,reduced){
   if(reduced||!selfPropelledVisit(effect))return null;
   const body=visitor.querySelector('img');if(!body)return null;
   const spec=travelGaits[pet],rolling=pet==='poke-smiley';
-  let sprite=null,ready=false,ended=false,face=1,lastDistance=0,roll=0,normalizedDistance=0;
+  let pending=null,sprite=null,ready=false,ended=false,face=1,lastDistance=0,roll=0,normalizedDistance=0;
   if(spec){
     sprite=visitElement(visitor,'fg-locomotion-sprite');
     sprite.style.scale=String(visitArtScale(pet,1));
     const image=new Image(),url='mascot-art/gait/'+pet+'.webp';
     image.src=url;const show=()=>{if(ended||!sprite.isConnected)return;sprite.style.backgroundImage='url("'+url+'")';sprite.style.opacity='1';body.style.visibility='hidden';ready=true;};
-    if(image.complete&&image.naturalWidth)show();else image.addEventListener('load',show,{once:true});
+    if(image.decode)pending=image.decode().then(()=>{show();return ready;},()=>false);
+    else if(image.complete&&image.naturalWidth)show();
+    else pending=new Promise(resolve=>{
+      image.addEventListener('load',()=>{show();resolve(ready);},{once:true});
+      image.addEventListener('error',()=>resolve(false),{once:true});
+    });
   }
   return {
+    pending,
     step(distance,size,dx,dy){
       // The phase advances by path distance, preserving the gait even when
       // device scale or the randomized curve changes. Turning mirrors the art.
@@ -565,8 +571,8 @@ function attachLocomotion(visitor,pet,effect,reduced){
       if(rolling){roll+=delta/Math.max(1,size*.49)*180/Math.PI*face;body.style.transform='rotate('+roll+'deg)';return;}
       normalizedDistance+=delta*64/Math.max(1,size);
       const p=gaitPhase(pet,normalizedDistance,64);
-      if(ready){sprite.style.backgroundPosition=(p.frame*20)+'% 50%';sprite.style.transform='scaleX('+face+')';}
-      else{
+      if(sprite){sprite.style.backgroundPosition=(p.frame*20)+'% 50%';sprite.style.transform='scaleX('+face+')';}
+      if(!ready){
         // An undecoded asset may briefly show the original portrait moving
         // with the correct distance-based gait cadence; no frozen first frame.
         const wave=Math.sin(p.phase*Math.PI*2),lift=Math.abs(Math.sin(p.phase*Math.PI))*3;
@@ -797,7 +803,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const path=mascotFlight(innerWidth,innerHeight,initial.x,initial.y,size,effect.above,Math.random,
     {end:{x:first.vx,y:first.vy},start:shot?.start,control:shot?.control});
   const end=path.at(-1);let walkingX=path[0].x,walkingY=path[0].y,walkingDistance=0;
-  const reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body=visitor.querySelector('img');
   if(body)body.style.scale=String(visitArtScale(pet));
   const restoreArt=motionPortrait(visitor,pet,!reduced&&!selfPropelledVisit(effect));
@@ -829,7 +835,9 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     }else{
       const x=pointOnPath.x+(dest.vx-end.x)*weight,y=pointOnPath.y+(dest.vy-end.y)*weight;
       visitor.style.transform=visitPose(x,y,effect.id==='bump'?rollDirection*360*rollTurns*p:locomotion?0:pose.angle);
-      if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;locomotion.step(walkingDistance,visitSize(anchorNow),dx,dy);}
+      if(locomotion){const dx=x-walkingX,dy=y-walkingY;walkingDistance+=Math.hypot(dx,dy);walkingX=x;walkingY=y;
+        // Roll the free Smiley with travel. Side-view actors look at the live recipient.
+        locomotion.step(walkingDistance,visitSize(anchorNow),travelGaits[pet]?anchorNow.x-x:dx,dy);}
       if(beam){const intensity=phase(t,.73,1);positionUfoBeam(beam,x,y+size*.66,anchorNow.x,anchorNow.y+size*.5,size,intensity);}
     }
     if(body&&!locomotion)body.style.transform=shot||effect.id==='bump'?'':'rotate('+pose.lean+'deg)';
@@ -867,9 +875,20 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     };
     holdFrame();after(peekHoldMs,stop);
   }
-  const start=performance.now();
-  if(reduced)visitor.hidden=true;else frame=requestAnimationFrame(fly);
-  after(pokeImpactMs,()=>{
+  // Establish the native pose before first paint, including a cached strip.
+  if(locomotion&&travelGaits[pet]){
+    visitor.style.transform=visitPose(walkingX,walkingY);
+    locomotion.step(0,size,initial.x-walkingX,0);
+  }
+  let start;
+  function begin(){
+    if(stopped)return;
+    start=performance.now();
+    visitor.hidden=reduced;
+    if(!reduced)frame=requestAnimationFrame(fly);
+    after(pokeImpactMs,impact);
+  }
+  function impact(){
     cancelAnimationFrame(frame);locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
@@ -911,7 +930,21 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       }
     }
     after(effect.actionMs,()=>{cancelAnimationFrame(frame);settleHold();});
-  });
+  }
+  if(locomotion?.pending){
+    // Keep the first pose offstage until decoded. Never shorten the five-second approach.
+    visitor.hidden=true;
+    let begun=false;
+    const launch=ok=>{
+      if(stopped||begun)return;
+      begun=true;
+      if(!ok){locomotion.restore();reduced=true;}
+      else locomotion.step(0,size,bounds().x-walkingX,0);
+      begin();
+    };
+    locomotion.pending.then(launch);
+    after(1800,()=>launch(false));
+  }else begin();
   return {stop,layer};
 }
 // Position persistence is device local. Each mascot holds its own screen-relative point.
