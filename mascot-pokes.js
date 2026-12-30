@@ -1112,6 +1112,27 @@ function saucerBeam(el,x,y,s,tx,ty,r,power){
   const reach=r*.5/Math.max(len,r*.5);
   positionUfoBeam(el,x,origin,tx+dx*reach,ty+dy*reach,r,power*Math.min(1,len/(r*.5)));
 }
+// Reserve the turning portrait's diagonal and orbit, or the popcorn hop.
+// Keep the original side throughout a visit, even during a drag.
+function stageStation(b,s,w,h,side,across,spin){
+  const seat=pokeHoldCenter(b.x,b.y,b.size,s,w,h,true);
+  const extent=b.size*(spin?1.05:.8);
+  const vx=across?b.x+side*(.56*s+extent):seat.x;
+  const vy=across?Math.max(s/2,b.y-.65*s):s/2+(b.y-(1.6*s+extent));
+  if(vx<s/2||vx>w-s/2||vy<s/2||vy>h-1.04*s)return null;
+  return {vx,vy,seat};
+}
+function stagePose(effect,b,d,t,w,h){
+  const q=stuntFrame(effect,b,d,t,w,h),spin=effect.id==='tada';
+  const a=q.ta*Math.PI/180,r=b.size*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)))/2;
+  const slide=phase(t,spin?.85:.60,1);
+  q.tx=Math.min(w-r,Math.max(r,q.tx));
+  q.ty=Math.min(h-r,Math.max(r,q.ty));
+  q.tsx=q.tsy=1;
+  q.vx=mix(d.vx,d.seat.x,slide);
+  q.vy=mix(d.vy,d.seat.y,slide);
+  return q;
+}
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
   if(effect===boopVisit)return startBoopCoinPoke({name,pet,effect,anchor,paint,still,senderSize,onDone});
   if(effect===winnerVisit)return startWinnerPeek({name,pet,effect,anchor,paint,still,senderSize,onDone});
@@ -1140,6 +1161,8 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const lateralDrop=rigidDrop&&initial.y<size+initial.size/2;
   const saucer=effect.id==='ufo'&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const across=saucer&&initial.y<1.82*size+initial.size/2;
+  const staged=(effect.id==='tada'||effect.id==='popcorn')&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stageSide=staged&&initial.y<1.6*size+initial.size*(effect.id==='tada'?1.05:.8);
   let wheelLane=null;
   const wheel=effect===wheelVisit;
   const wheelBody=b=>({...b,resident:b.size,size:visitSize(b)});
@@ -1148,6 +1171,11 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     return penguinPhotoStation({...b,size:visitSize(b)},innerWidth,innerHeight,side);
   }
   const location=b=>{
+    if(staged){
+      const dest=stageStation(b,visitSize(b),innerWidth,innerHeight,side,stageSide,effect.id==='tada');
+      if(dest)return dest;
+      stop();return {vx:b.x,vy:b.y};
+    }
     if(saucer){
       const dest=saucerStation(b,visitSize(b),innerWidth,innerHeight,side,across);
       if(dest)return dest;
@@ -1323,7 +1351,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);if(stopped)return;hide(live.el);
           if(rigidDrop&&(live.el!==b.el||Math.abs(live.size-b.size)>1))return stop();
-          let q=saucer?saucerLift(live,visitSize(live),dest,t):rigidDrop?rigidDropPose(live,visitSize(live),dest,t,innerWidth,innerHeight,lateralDrop,dropGap):plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+          let q=staged?stagePose(effect,live,dest,t,innerWidth,innerHeight):saucer?saucerLift(live,visitSize(live),dest,t):rigidDrop?rigidDropPose(live,visitSize(live),dest,t,innerWidth,innerHeight,lateralDrop,dropGap):plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
           if(bubble){
             const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
             const slide=phase(t,.89,1);
