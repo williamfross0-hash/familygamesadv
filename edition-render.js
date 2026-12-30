@@ -1,5 +1,5 @@
 function installFamilyEdition(id,cfg,{hues,glyph,target,track,goods,roads,vertices,land}){
-const A=atelier,range=n=>Array.from({length:n},(_,i)=>i), title=cfg.name;let shownRoll="";
+const A=atelier,range=n=>Array.from({length:n},(_,i)=>i), title=cfg.name;
 const {current,skin}=editionLooks.get(id);
   function boardMap(panel, id, t, seat) {
     const board = A.el(panel, "div", "", "classic-map map-" + id);
@@ -349,13 +349,12 @@ Object.assign(tableGames.get(id),{
             "Resources · " +
               goods.map((n, i) => n + " " + t.hands[s][i]).join(" / "),
           );
-        if (t.roll) {
+        let diceLocked=false;
+        if (id==='catan'&&t.roll) {
           A.text(panel, "Dice · " + t.roll.join(" + "));
-          const key = v.id + "/" + t.rollNumber;
-          if (key !== shownRoll) {
-            shownRoll = key;
-            FGDice.overlay(panel, t.roll, [false, false], "#f8ead0", "#24352b");
-          }
+          const lane=A.el(panel,'div','','catan-physical-dice');lane.style.cssText='display:flex;justify-content:center;gap:.2rem';
+          const slots=t.roll.map(()=>{const slot=A.el(lane,'span');slot.style.cssText='width:2.4rem;max-width:45%;aspect-ratio:1';return slot;});
+          diceLocked=FGDice.mount('catan',v.id,t.rollNumber,slots,t.roll,[],"#f8ead0","#24352b");
         }
         if (t.boards && id!=="azul") {
           const b = t.boards[s];
@@ -389,8 +388,8 @@ Object.assign(tableGames.get(id),{
                 .join(" / "),
           );
         }
-        const handled=direct(panel,t,s,v);
-        if (v.choices.some((_,i)=>!handled.has(i))) {
+        const handled=direct(panel,t,s,diceLocked?{...v,choices:[]}:v);
+        if (!diceLocked&&v.choices.some((_,i)=>!handled.has(i))) {
           const form = A.el(panel, "div", "", "classic-actions"),
             sel = A.el(form, "select");
           sel.setAttribute("aria-label", v.phase);
