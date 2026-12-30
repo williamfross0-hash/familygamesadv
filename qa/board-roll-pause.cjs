@@ -45,4 +45,23 @@ assert.match(read('edition-rules/catan.js'),/t\.rollActor = s;\s*t\.rollPhase = 
 assert.match(read('classics.js'),/edition-rules\/catan\.js'\?'\?v=turn-handoff1'/);
 assert.match(read('turn-results.js'),/FGBoardRoll\?\.pending\(mode,gameState\.family\?\.id\)\) return status/);
 assert.match(read('yahtzee.js'),/motion\.pending\?\[\]:v\.choices/);
-assert.match(read('craps.js'),/\},3250\);/);
+// Craps keeps the result for four seconds after the animation, plus one render allowance.
+{
+  const code=read('craps.js');
+  const scheduleSource=code.slice(code.indexOf('const ROLL_ANIMATION_MS='),code.indexOf('applyCasinoAction=function'));
+  for(const replaced of [false,true]){
+    const round={phase:'Rolling'},gameState={family:round,status:'playing'};
+    const timers=[],calls=[];
+    const ctx=vm.createContext({isHost:true,gameState,round,
+      setTimeout(fn,ms){timers.push({fn,ms})},
+      resolve(g){assert.equal(g,round);calls.push('resolve')},
+      publish(g){assert.equal(g,round);calls.push('publish')}});
+    vm.runInContext(scheduleSource+'\nschedule(round); schedule(round);',ctx);
+    assert.equal(timers.length,1);
+    assert.equal(timers[0].ms,1920+4000+80);
+    assert.deepEqual(calls,[]);
+    if(replaced)gameState.family={};
+    timers[0].fn();
+    assert.deepEqual(calls,replaced?[]:['resolve','publish']);
+  }
+}
