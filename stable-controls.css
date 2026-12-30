@@ -643,3 +643,13 @@
 @media(min-width:390px) and (max-width:450px) and (orientation:portrait),(min-width:720px) and (max-height:550px) and (orientation:landscape){
 #screen-game#screen-game:not([data-piece-type="tile"])[data-piece-type="craps"]:has(>header #btn-voice-hud:disabled) .cp-buttons:has([data-action="fund"]) :is(input,button){min-height:calc(45px / var(--layout-zoom,1))!important}
 }
+
+@media(min-width:390px) and (max-width:450px) and (orientation:portrait),(min-width:720px) and (max-height:550px) and (orientation:landscape){
+ #screen-game#screen-game:not([data-piece-type="tile"])[data-piece-type="sushigo"]:has(>header #btn-voice-hud:disabled) #card-hand-dock .stable-card-panel:has(>.fg-hand-sorts):has(>.dock-details>.castle-action:first-child){
+ display:grid!important;grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;grid-template-rows:auto auto auto!important;align-content:start!important;gap:0 3px!important;
+ >h3,>.special-rack{grid-column:1/-1!important}
+ >.fg-hand-sorts,>.dock-details{grid-row:2!important;width:100%!important;min-width:0!important;margin:0!important}
+ >.dock-details{grid-column:2!important}
+ >:is(.fg-hand-sorts,.dock-details)>.castle-action{width:100%!important;min-width:0!important;min-height:45px!important;zoom:calc(1 / var(--layout-zoom,1))!important;white-space:normal!important;font-size:12px!important;padding:2px!important;line-height:1.1!important}
+ }
+}
