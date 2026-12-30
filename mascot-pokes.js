@@ -638,6 +638,13 @@ function attachLocomotion(visitor,pet,effect,reduced){
     restore(){ended=true;sprite?.remove();body.style.visibility='';body.style.transform='';}
   };
 }
+// Mounted props use an original square atlas cell. Match its height (.94
+// portrait sizes) without changing its existing vertical footprint or center.
+function fitMountedProp(rig){
+  if(!rig)return;
+  rig.classList.add('fg-mounted-prop');
+  rig.style.left=rig.style.right='3%';
+}
 function attachFlightRig(visitor,effect){
   const r=flightRig[effect.id];if(!r?.sprite)return null;
   const prop=visitElement(visitor,'fg-flight-attachment flight-'+effect.id.replace(/[^a-z0-9-]/gi,'-'));
@@ -1113,7 +1120,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const rollTurns=Math.max(1,Math.round(pathLength(path)/Math.max(1,Math.PI*size)));
   const rollDirection=first.vx>=path[0].x?1:-1;
   const rig=reduced?null:attachFlightRig(visitor,effect);
-  if(mountedPokes.has(effect.id))rig?.classList.add('fg-mounted-prop');
+  if(mountedPokes.has(effect.id))fitMountedProp(rig);
   const cannon=!reduced&&shot?.cannon.clear?visitElement(layer,'fg-launch-cannon'):null;
   const beam=!reduced&&effect.id==='ufo'?visitElement(layer,'fg-ufo-beam'):null;
   if(shot)visitor.style.opacity='0';
