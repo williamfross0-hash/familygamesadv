@@ -195,3 +195,10 @@ body:is([data-tile-motion="illustrated"],[data-tile-motion="static-gradient"]) .
    min-height:0!important;gap:2px!important;margin:0!important;
  }
 }
+
+/* Rig413: remove only the verified passive positive Classic/shared tile-set
+   validity check visually. Keep authored node/title, accessible semantics,
+   dimensions, insertion controls, tile selection/drag and invalid warning. */
+#screen-game[data-piece-type="tile"] #board-sets-container > div > span[class~="bg-emerald-500/30"][class~="text-emerald-200"][class~="rounded-full"][title^="Valid set ("]:not([role],[tabindex],[data-fg-drag],[contenteditable]) {
+  opacity:0!important;
+}
