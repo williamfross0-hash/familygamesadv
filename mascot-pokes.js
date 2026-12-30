@@ -356,7 +356,8 @@ function visitBurst(s,icons,count=14,delay=0){
   }});
 }
 function visitorMotion(s,frames){
-  if(!s.sidePose)visitBody(s.visitor,frames,s.actionMs);
+  if(s.sidePose&&s.gesture)s.gesture(frames);
+  else if(!s.sidePose)visitBody(s.visitor,frames,s.actionMs);
 }
 // Ordinary reaction steps only. The original twist and gift actions keep their own timing and poses.
 const peekStepGain=Object.freeze({
@@ -372,6 +373,18 @@ function peekStepPoint(b,dest,size,gain,t,width,artScale){
 function targetMotion(s,frames){if(s.target)visitBody(s.target,frames,s.actionMs);}
 function toss(s,cls,txt,lob=false,retain=false){
   const p=visitProp(s,cls,txt);const d=s.actionMs*.56;
+  if(cls==='poke-grenade'){
+    s.trackGem=(b,dest,t)=>{
+      const dx=b.x-dest.vx,dy=b.y-dest.vy;
+      const offset=s.penguin?s.actorSize*.34/Math.max(1,Math.hypot(dx,dy)):0;
+      const x=dest.vx+offset*dx,y=dest.vy+offset*dy;
+      const rise=Math.min(1.2*b.size,Math.max(0,Math.min(y,b.y)-b.size*.4));
+      const arc=distanceFrames(u=>({x:(b.x-x)*u,y:(b.y-y)*u-4*rise*u*(1-u)}),60);
+      const f=distanceTime(arc,t/.56);
+      p.style.transform=visitPose(x+(b.x-x)*f,y+(b.y-y)*f-4*rise*f*(1-f),360*f,.65);
+    };
+    s.trackGem(s,s,0);s.after(d,()=>p.remove());return;
+  }
   const points=distanceFrames(t=>({x:s.vx+(s.x-s.vx)*t,y:s.vy+(s.y-s.vy)*t-(lob?4*s.size*1.2*t*(1-t):0)}),60);
   const frames=points.map(p=>({transform:visitPose(p.x,p.y,lob?360*p.t:0,.65),offset:p.offset}));
   animateVisit(p,frames,d);s.after(d,()=>{if(!retain)p.remove();});
@@ -416,7 +429,19 @@ function drawVisitLightning(s){
     stroke(points,'rgba(65,148,255,.55)',7,10);stroke(points,'#80dfff',3.8,4);stroke(points,'#f8ffff',1.5,1);
     for(let i=2;i<n;i+=3){const p=points[i],q={x:Math.min(width,p.x+width*.15),y:p.y+(i%2?1:-1)*height*.34};stroke([p,{x:(p.x+q.x)/2,y:q.y*.75+p.y*.25},q],'#93dcff',1.2,3);}
   }
-  bolt();for(const ms of [105,210,315,420])s.after(ms,bolt);
+  // Keep the original painted bolt and flicker clock, tracking the two live endpoints.
+  s.trackBolt=(b,dest)=>{
+    if(!canvas.isConnected)return;
+    const dx=b.x-dest.vx,dy=b.y-dest.vy,len=Math.hypot(dx,dy)||1;
+    const start=s.actorSize*(s.penguin ? .27 : .40),end=b.size*(s.targetPet==='penguin' ? .21 : .40);
+    canvas.style.transformOrigin='0 50%';
+    canvas.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    canvas.style.left=(dest.vx+start*dx/len)+'px';
+    canvas.style.width=Math.max(6,len-start-end)+'px';
+    canvas.style.top=(dest.vy+start*dy/len-b.size*.4)+'px';
+    canvas.style.height=b.size*.8+'px';
+  };
+  s.trackBolt(s,s);bolt();for(const ms of [105,210,315,420])s.after(ms,bolt);
   s.after(510,()=>animateVisit(canvas,[{opacity:1},{opacity:0}],150));s.after(680,()=>canvas.remove());
 }
 function positionUfoBeam(beam,x,y,tx,ty,size,intensity){
@@ -620,6 +645,26 @@ function attachFlightRig(visitor,effect){
   return prop;
 }
 // Prop contact is computed in screen coordinates rather than by fading a stationary target.
+// Follow a continuous route around the receiver when the original side runs out of room.
+function trickStation(b,w,h,side,size,route){
+  const pad=size/2+3, clear=pad+b.size/2+4;
+  const room=(side>0?w-b.x:b.x)-pad;
+  const reach=Math.min(Math.max(clear+10,b.size*2.5),(w-2*pad)/2);
+  const corridor=Math.min(reach+clear,w/2-pad);
+  let u=Math.max(0,Math.min(1,(corridor-room)/corridor));
+  // Choose the clear half only on the flat, never midway around a recipient.
+  if(!route.vertical||!u)route.vertical=b.y<h/2?1:-1;
+  const vertical=route.vertical;
+  const spare=(vertical>0?h-b.y:b.y)-pad-clear;
+  if(u>0){
+    u=Math.max(u,Math.min(1,1-spare/Math.max(1,Math.min(2*reach,h/2-pad-clear))));
+    if(u===1)route.side=-side;
+  }
+  const dx=reach*(1-2*u);
+  const lift=clear*Math.min(1,Math.max(0,(reach-Math.abs(dx))/Math.max(1,reach-clear)));
+  return {side,vx:Math.min(w-pad,Math.max(pad,b.x+side*dx)),
+    vy:Math.min(h-pad,Math.max(pad,b.y+vertical*lift))};
+}
 function visitDestination(effect,b,w,h,side){
   if(effect.id==='bump')return {side,vx:b.x+side*b.size*.84,vy:b.y};
   if(effect.id==='yoyo')return {side,vx:b.x,vy:b.size*.53};
@@ -824,7 +869,10 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const initial=bounds(),size=visitSize(initial);setVisitorSize(size);
   let lastX=initial.x,lastY=initial.y,side=initial.x<innerWidth/2?1:-1;
   const shot=effect.id==='cannon'?shotRoute(innerWidth,innerHeight,initial,null,Math.random,cannonObstacles(layer,innerWidth,innerHeight)):null;
+  const ranged=isPoke&&(effect.id==='lightning'||effect.id==='gem-grenade');
+  const route={side},movingTrick=ranged&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const location=b=>{
+    if(movingTrick)return trickStation(b,innerWidth,innerHeight,route.side,visitSize(b),route);
     const dest=shot?cannonImpact(b,shot.direction):visitDestination(effect,b,innerWidth,innerHeight,side);
     if(isPoke||visitSize(b)<=b.size)return dest;
     const point=peekHoldCenter(b,dest,visitSize(b),innerWidth,innerHeight,false);
@@ -877,7 +925,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   let sidePose=false;
   function settleHold(){
     target?.remove();rig?.remove();string?.remove();beam?.remove();locomotion?.restore();restoreArt?.();visitor.classList.remove('poke-prop');
-    const faceStill=sidePose?locomotion.stillPose():null;
+    const faceStill=sidePose&&!isPoke?locomotion.stillPose():null;
     visitor.style.opacity='1';body?.getAnimations?.().forEach(a=>a.cancel());if(body)body.style.transform='';
     // Clear effect-only decorations, so the replacement pose remains crisp and still.
     layer.className='poke-layer fg-mascot-visit fg-visit-hold';
@@ -922,7 +970,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     after(pokeImpactMs,impact);
   }
   function impact(){
-    sidePose=!!(!reduced&&!isPoke&&locomotion&&travelGaits[pet]&&peekStepGain[effect.id]);
+    sidePose=!!(!reduced&&locomotion&&travelGaits[pet]&&(movingTrick||(!isPoke&&peekStepGain[effect.id])));
     cancelAnimationFrame(frame);if(!sidePose)locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
     if(isPoke&&b.el){
@@ -930,8 +978,12 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
     }
     if(sidePose)locomotion.sidePose(b.x-vx);
-    const scene={sidePose,layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size:b.size,actionMs:effect.actionMs,after,paint,targetPet:b.el?.dataset.pet};
+    const scene={penguin:pet==="penguin",actorSize:visitSize(b),sidePose,layer,visitor,target,x:b.x,y:b.y,vx,vy,side,size:b.size,actionMs:effect.actionMs,after,paint,targetPet:b.el?.dataset.pet};
     if(!reduced){
+      if(movingTrick&&sidePose)scene.gesture=frames=>{
+        const strip=visitor.querySelector('.fg-locomotion-sprite');
+        animateVisit(strip,frames.map(v=>({rotate:v.match(/rotate\(([-.0-9]+deg)\)/)?.[1]||'0deg'})),effect.actionMs);
+      };
       effect.play(scene);
       if(isPoke&&physical){
         const bubble=effect.id==='bubble'&&target?visitElement(target,'fg-target-bubble'):null;
@@ -952,8 +1004,19 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
         if(target)target.animate([{opacity:1,offset:0},{opacity:1,offset:.57},{opacity:0,offset:.82},{opacity:0,offset:1}],{duration:effect.actionMs,fill:'both',easing:'linear'});
         const actionStart=performance.now();
         const moveIntoSeat=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);hide(live.el);
+          if(ranged){
+            Object.assign(scene,{x:live.x,y:live.y,size:live.size,actorSize:visitSize(live)});
+            if(sidePose)locomotion.sidePose(live.x-dest.vx);
+            scene.trackBolt?.(live,dest);
+            scene.trackGem?.(live,dest,t);
+            if(target){
+              target.style.width=target.style.height=live.size+'px';
+              target.style.transform=visitPose(live.x,live.y);
+            }
+          }
           const q=flightProgress((t-.62)/.38);
-          visitor.style.transform=visitPose(dest.vx+(live.x-dest.vx)*q,dest.vy+(live.y-dest.vy)*q);
+          const seat=ranged?pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true):live;
+          visitor.style.transform=visitPose(dest.vx+(seat.x-dest.vx)*q,dest.vy+(seat.y-dest.vy)*q);
           setVisitorSize(visitSize(live));
           if(t<1)frame=requestAnimationFrame(moveIntoSeat);
         };frame=requestAnimationFrame(moveIntoSeat);
