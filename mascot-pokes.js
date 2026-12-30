@@ -855,7 +855,9 @@ function pokeHoldCenter(x,y,receiverSize,holdSize,width,height,isPoke){
 }
 // Separate short choreography from the standard five-second flight registry.
 const rocketVisit={id:'rocket-launcher',kind:'poke',label:'Rocket Launcher',caption:'Rocket Launcher',above:false,flightMs:1350,actionMs:1000,stillDuration:4350};
-function pokeChoice(id){return id===rocketVisit.id?rocketVisit:mascotPokes.get(id);}
+// The live selector uses the shorter choreography. Legacy registry clients retain their timing.
+const wheelVisit={...mascotPokes.get('yoyo'),flightMs:1100,actionMs:900,stillDuration:4000,play:s=>visitBurst(s,['💧','💫'],9,300)};
+function pokeChoice(id){return id==='yoyo'?wheelVisit:id===rocketVisit.id?rocketVisit:mascotPokes.get(id);}
 function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=null,onDone=()=>{}}){
   if(effect===rocketVisit)return startRocketPoke({name,pet,effect,anchor,paint,still,senderSize,onDone});
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit';
@@ -878,11 +880,19 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const movingBubble=effect.id==='bubble'&&!still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   let dropReady=false;
   const canDrop=b=>effect.id==='drop'&&pet==='penguin'&&b.el?.dataset.pet==='penguin'&&visitSize(b)===b.size&&b.y>=1.5*b.size;
+  let wheelLane=null;
+  const wheel=effect===wheelVisit;
+  const wheelBody=b=>({...b,resident:b.size,size:visitSize(b)});
   let photoGrip=null,photoActor=null;
   function photoStation(b){
     return penguinPhotoStation({...b,size:visitSize(b)},innerWidth,innerHeight,side);
   }
   const location=b=>{
+    if(wheel){
+      const station=wheelStation(wheelBody(b),innerWidth,innerHeight,side);
+      if(wheelLane!==null&&wheelLane!==yoyoAngle(station))stop();
+      return station;
+    }
     if(photoGrip){
       const station=photoStation(b);
       if(station?.side===side)return station;
@@ -919,14 +929,29 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   const beam=!reduced&&effect.id==='ufo'?visitElement(layer,'fg-ufo-beam'):null;
   if(shot)visitor.style.opacity='0';
   if(cannon){cannon.style.width=cannon.style.height=shot.cannon.width+'px';cannon.style.transform=cannonPose(shot);}
-  let string=null;
+  const entry=wheel&&!reduced?Object.freeze(yoyoEntryAnchor(path[0],innerWidth,innerHeight)):null;
+  const plan=entry?yoyoFlightPlan(innerWidth,innerHeight,size,entry,first):null;
+  let string=plan?visitElement(layer,'fg-yoyo-string'):null,wheelActor=null;
+  if(plan)wheelLane=yoyoAngle(first);
+  function wheelPose(q,b){
+    visitor.style.transform=visitPose(q.vx,q.vy,q.va,q.vs);
+    wheelActor?.faceTarget(b.x-q.vx,q.va);
+    if(!wheelActor&&body)body.style.transform='rotate('+(-q.va)+'deg)';
+    positionYoyoString(string,q,wheelBody(b),entry);
+  }
   function fly(now){
     if(stopped)return;
-    const t=Math.min(1,(now-start)/pokeImpactMs),launch=shot ? .13 : 0,travel=Math.max(0,(t-launch)/(1-launch)),p=flightProgress(travel),pointOnPath=flightPoint(path,p);
+    const t=Math.min(1,(now-start)/(wheel?effect.flightMs:pokeImpactMs)),launch=shot ? .13 : 0,travel=Math.max(0,(t-launch)/(1-launch)),p=flightProgress(travel),pointOnPath=flightPoint(path,p);
     const anchorNow=bounds(),follow=.24+.76*t**12;
     setVisitorSize(visitSize(anchorNow));lastX+=(anchorNow.x-lastX)*follow;lastY+=(anchorNow.y-lastY)*follow;
-    const dest=location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
+    const dest=plan?first:location({x:lastX,y:lastY,size:anchorNow.size}),weight=p*p*p,pose=flightBody(effect,t);
     if(stopped)return;
+    if(plan){
+      const station=location(anchorNow);if(stopped)return;
+      wheelPose(yoyoFlightAt(plan,t,wheelBody(anchorNow),station,innerWidth,innerHeight),anchorNow);
+      if(t<1)frame=requestAnimationFrame(fly);
+      return;
+    }
     if(shot){
       const point=ballisticPoint(shot.arc,distanceTime(shot.distance,travel)),track=travel*travel*travel;
       // Drag tracking is a smooth late correction; ordinary flights retain
@@ -954,6 +979,7 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
   }
   let sidePose=false;
   function settleHold(){
+    wheelLane=null;wheelActor?.restore();
     photoGrip?.restore();photoActor?.restore();photoGrip=photoActor=null;
     target?.remove();rig?.remove();string?.remove();beam?.remove();locomotion?.restore();restoreArt?.();visitor.classList.remove('poke-prop');
     const faceStill=sidePose&&!isPoke?locomotion.stillPose():null;
@@ -997,13 +1023,15 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     if(stopped)return;
     start=performance.now();
     visitor.hidden=reduced;
+    if(plan&&!reduced)wheelPose(yoyoFlightAt(plan,0,wheelBody(initial),first,innerWidth,innerHeight),initial);
     if(!reduced)frame=requestAnimationFrame(fly);
-    after(pokeImpactMs,impact);
+    after(wheel?effect.flightMs:pokeImpactMs,impact);
   }
   function impact(){
     sidePose=!!(!reduced&&locomotion&&travelGaits[pet]&&(movingBubble||(dropReady&&canDrop(bounds()))||movingTrick||(!isPoke&&peekStepGain[effect.id])));
     cancelAnimationFrame(frame);if(!sidePose)locomotion?.restore();if(!physical)rig?.remove();if(cannon)cannon.style.transform=cannonPose(shot);if(body)body.style.transform='';visitor.hidden=false;visitor.style.opacity='1';
     const b=bounds(),{vx,vy}=location(b);if(stopped)return;setVisitorSize(visitSize(b));visitor.style.transform=visitPose(vx,vy,shot?shotBank(ballisticPoint(shot.arc,1),shot.direction):0);
+    if(plan&&!reduced)wheelPose(yoyoActionPose(wheelBody(b),location(b),0,innerWidth,innerHeight),b);
     if(isPoke&&b.el){
       hide(b.el);
       if(!reduced){target=visitElement(layer,'poke-roller');layer.prepend(target);paint(target,b.el.dataset.pet);target.style.width=target.style.height=b.size+'px';target.style.transform=visitPose(b.x,b.y);}
@@ -1020,10 +1048,10 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
       if(isPoke&&physical){
         const squish=sidePose&&dropReady&&canDrop(b)&&target?attachPenguinReaction(target):null;
         const bubble=effect.id==='bubble'&&target?visitElement(target,'fg-target-bubble'):null;
-        if(effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
+        if(!wheel&&effect.id==='yoyo')string=visitElement(layer,'fg-yoyo-string');
         const actionStart=performance.now();
         const perform=now=>{if(stopped)return;const t=Math.min(1,(now-actionStart)/effect.actionMs),live=bounds(),dest=location(live);if(stopped)return;hide(live.el);
-          let q=stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
+          let q=plan?yoyoActionPose(wheelBody(live),dest,t,innerWidth,innerHeight):stuntFrame(effect,live,dest,t,innerWidth,innerHeight,shot);
           if(bubble){
             const seat=pokeHoldCenter(live.x,live.y,live.size,visitSize(live),innerWidth,innerHeight,true);
             const slide=phase(t,.89,1);
@@ -1063,7 +1091,8 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
           if(beam)positionUfoBeam(beam,q.vx,q.vy+live.size*.66,q.tx,q.ty+live.size*.5,live.size,q.prop);
           if(target){target.style.width=target.style.height=live.size+'px';target.style.transform=visitPose(q.tx,q.ty,q.ta)+' scale('+q.tsx+','+q.tsy+')';target.style.opacity=String(q.opacity);}
           if(bubble){bubble.style.opacity=String(q.prop);bubble.style.transform='scale('+(.75+.25*q.prop)+')';}
-          if(string){string.style.left=live.x+'px';string.style.top='0';string.style.height=Math.max(0,q.vy+live.size*.4)+'px';string.style.opacity=String(q.prop);}
+          if(plan)wheelPose(q,live);
+          else if(string){string.style.left=live.x+'px';string.style.top='0';string.style.height=Math.max(0,q.vy+live.size*.4)+'px';string.style.opacity=String(q.prop);}
           if(t<1)frame=requestAnimationFrame(perform);
         };frame=requestAnimationFrame(perform);
       }else if(isPoke){
@@ -1102,7 +1131,19 @@ function startMascotVisit({name,pet,effect,anchor,paint,still=false,senderSize=n
     }
     after(effect.actionMs,()=>{cancelAnimationFrame(frame);settleHold();});
   }
-  if(effect.id==='photo'&&pet==='penguin'&&!reduced&&body&&photoStation(initial)){
+  if(plan){
+    visitor.hidden=true;
+    let ready=false;
+    const launch=ok=>{
+      if(stopped||ready)return;
+      ready=true;
+      if(!ok){wheelLane=null;reduced=true;string.remove();rig?.remove();}
+      else if(travelGaits[pet]){restoreArt?.();wheelActor=attachStrictVisitGait(visitor,pet);}
+      begin();
+    };
+    Promise.all([winnerAssetReady('mascot-art/social-props.webp'),travelGaits[pet]?winnerAssetReady('mascot-art/gait/'+pet+'.webp'):Promise.resolve(true)]).then(v=>launch(v.every(Boolean)));
+    after(1800,()=>launch(false));
+  }else if(effect.id==='photo'&&pet==='penguin'&&!reduced&&body&&photoStation(initial)){
     visitor.hidden=true;
     penguinPhotoGripReady().then(ok=>{
       if(stopped)return;
@@ -1529,3 +1570,131 @@ function penguinDropContact(q,b,t,cell,face=1){
   const vy=t<.69?Math.min(mix(q.vy,contact,phase(t,.24,.29)),contact):mix(contact,q.vy,phase(t,.69,.87));
   return {...q,vy};
 }
+
+function wheelStation(b,w,h,side){
+  {
+    // When there is no vertical contact corridor above a high-edge mascot,
+    // swing the rigid wheel in from the wider side. The directional animal
+    // cel stays upright through the parent's quarter turn; no pose stretching.
+    const size=b.size,top=size*.53;
+    if(b.y-size*1.47<Math.max(size/2,top)){
+      const swingSide=b.x<=w/2?1:-1,room=(swingSide>0?w-b.x:b.x)-size*.5;
+      if(room>=size*1.65){
+        const reach=Math.min(size*2.35,room);
+        return {side:swingSide,vx:b.x+swingSide*reach,vy:Math.max(b.y,size*.71),
+          yoyoLateral:true,va:swingSide*90};
+      }
+      // A wide portrait at the high center can have neither side corridor.
+      // Swing up from the free bottom with the same rigid wheel and upright body.
+      const below=h-b.y-size*.5;
+      if(below>=size*1.65&&b.x>=size*.6&&b.x<=w-size*.6){
+        return {side,vx:b.x,vy:b.y+Math.min(size*2.35,below),
+          yoyoBelow:true,va:180};
+      }
+    }
+    return {side,vx:b.x,vy:top};
+  }
+
+}
+function yoyoEntryAnchor(first,w,h){
+  return {x:Math.max(0,Math.min(w,first.x)),y:Math.max(0,Math.min(h,first.y))};
+}
+// The original wheel atlas groove is (.65,.30) within its square cell.
+// Apply the live wheel-parent rotation and uniform scale to that point.
+function yoyoStringGeometry(q,live,entry){
+  const size=live.size*(q.vs??1),r=q.va*Math.PI/180;
+  const ox=size*(.05+.90*.65-.5),oy=size*(.57+.90*.30-.5);
+  const gx=q.vx+ox*Math.cos(r)-oy*Math.sin(r),gy=q.vy+ox*Math.sin(r)+oy*Math.cos(r);
+  const dx=gx-entry.x,dy=gy-entry.y,height=Math.hypot(dx,dy);
+  return {x:entry.x,y:entry.y,height,angle:height>0?-Math.atan2(dx,dy)*180/Math.PI:0,opacity:height>0?q.prop:0,gx,gy};
+}
+function positionYoyoString(string,q,live,entry){
+  const g=yoyoStringGeometry(q,live,entry);
+  string.style.left=g.x+'px';string.style.top=g.y+'px';string.style.height=g.height+'px';
+  string.style.transformOrigin='50% 0';
+  string.style.transform='translateX(-50%) rotate('+g.angle+'deg)';
+  string.style.opacity=String(g.opacity);
+}
+// Yo-Yo only: fast smooth corner entry, rigid wheel envelope, and a continuous
+// eased action. No other visit route, duration, body or effect is changed.
+
+function yoyoEase(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+function yoyoPhase(t,a,b){return yoyoEase((t-a)/(b-a));}
+// Exact full-size body and square wheel cell; rotate all corners of the
+// union. This is a CSS envelope, not an art-alpha/optical claim.
+function yoyoEnvelope(size,angle,w,h,wheel=true){
+  const r=angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r),pts=[];
+  const box=(x0,y0,x1,y1)=>{for(const x of [x0,x1])for(const y of [y0,y1])pts.push([size*(x*c-y*s),size*(x*s+y*c)]);};
+  box(-.5,-.5,.5,.5);if(wheel)box(-.45,.07,.45,.97);
+  const loX=-Math.min(...pts.map(p=>p[0])),hiX=w-Math.max(...pts.map(p=>p[0]));
+  const loY=-Math.min(...pts.map(p=>p[1])),hiY=h-Math.max(...pts.map(p=>p[1]));
+  return {loX,hiX,loY,hiY};
+}
+function yoyoBound(vx,vy,size,angle,w,h,wheel=true){
+  const e=yoyoEnvelope(size,angle,w,h,wheel),clamp=(x,a,b)=>b>=a?Math.max(a,Math.min(b,x)):(a+b)/2;
+  return {vx:clamp(vx,e.loX,e.hiX),vy:clamp(vy,e.loY,e.hiY)};
+}
+function yoyoAngle(dest){return dest.yoyoLateral||dest.yoyoBelow?dest.va:0;}
+// The opening diagonal crosses the exact corner, and the interior cubic
+// starts tangent to that diagonal. Use normalized coordinates inside the
+// live angle's safe rectangle to avoid riding along/clipping a screen edge.
+function yoyoFlightPlan(w,h,size,entry,dest){
+  const ix=entry.x===0?1:-1,iy=entry.y===0?1:-1,a=yoyoAngle(dest);
+  const e0=yoyoEnvelope(size,0,w,h),e1=yoyoEnvelope(size,a,w,h);
+  const n=(x,lo,hi)=>hi>lo?Math.max(0,Math.min(1,(x-lo)/(hi-lo))):.5;
+  const origin={x:entry.x-ix*size,y:entry.y-iy*size};
+  const inset=Math.min(size*1.04,w/2,h/2),safe=yoyoBound(entry.x+ix*inset,entry.y+iy*inset,size,0,w,h);
+  const P0=[n(safe.vx,e0.loX,e0.hiX),n(safe.vy,e0.loY,e0.hiY)];
+  const Q=yoyoBound(dest.vx,dest.vy,size,a,w,h),P3=[n(Q.vx,e1.loX,e1.hiX),n(Q.vy,e1.loY,e1.hiY)];
+  const roomX=ix>0?e0.hiX-safe.vx:safe.vx-e0.loX,roomY=iy>0?e0.hiY-safe.vy:safe.vy-e0.loY;
+  const tangent=Math.max(0,Math.min(size*1.25,roomX,roomY));
+  const P1=[n(safe.vx+ix*tangent,e0.loX,e0.hiX),n(safe.vy+iy*tangent,e0.loY,e0.hiY)];
+  // Pull the last control a little toward the screen interior. The cubic
+  // is convex in normalized space, so it remains inside at every angle.
+  const P2=P3.map(v=>mix(v,.5,.30));
+  const points=[];let offset=0,prev=null;
+  const add=(x,y,va,inside)=>{if(prev)offset+=Math.hypot(x-prev.x,y-prev.y);prev={x,y,va,inside,offset};points.push(prev);};
+  for(let j=0;j<=32;j++){const t=j/32;add(mix(origin.x,safe.vx,t),mix(origin.y,safe.vy,t),0,t===1);}
+  for(let j=1;j<=160;j++){
+    const t=j/160,u=1-t,angle=a*yoyoEase(t),e=yoyoEnvelope(size,angle,w,h);
+    const v=P0.map((p,i)=>u*u*u*p+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i]);
+    add(mix(e.loX,e.hiX,v[0]),mix(e.loY,e.hiY,v[1]),angle,true);
+  }
+  return {points:points.map(p=>({...p,offset:p.offset/Math.max(1e-9,offset)})),dest:{...dest},end:Q};
+}
+function yoyoFlightAt(plan,t,live,dest,w,h){
+  const p=yoyoEase(t),ps=plan.points;let lo=0,hi=ps.length-1;
+  while(hi-lo>1){const m=(hi+lo)>>1;if(ps[m].offset<p)lo=m;else hi=m;}
+  const a=ps[lo],b=ps[hi],f=phase(p,a.offset,b.offset),angle=mix(a.va,b.va,f);
+  const weight=yoyoEase(t)**3,station=yoyoBound(dest.vx,dest.vy,live.size,yoyoAngle(dest),w,h);
+  let vx=mix(a.x,b.x,f)+(station.vx-plan.end.vx)*weight,vy=mix(a.y,b.y,f)+(station.vy-plan.end.vy)*weight;
+  // Resize/drag correction preserves the fixed original entry; static paths
+  // are sampled from the continuous curve. Clamp once the lead is inside.
+  if(a.inside&&b.inside){const q=yoyoBound(vx,vy,live.size,angle,w,h);vx=q.vx;vy=q.vy;}
+  return {vx,vy,va:angle,vs:1,prop:1};
+}
+function yoyoActionPose(b,dest,t,w,h){
+  const size=b.size,x=b.x,y=b.y,a=yoyoAngle(dest),station=yoyoBound(dest.vx,dest.vy,size,a,w,h);
+  const push=yoyoPhase(t,.25,.36)*(1-yoyoPhase(t,.39,.52));
+  let tx=x,ty=y;
+  if(dest.yoyoLateral)tx=x-dest.side*Math.min(size*.12,Math.max(0,dest.side>0?x-size*.5:w-x-size*.5))*push;
+  else if(dest.yoyoBelow)ty=y-Math.min(size*.12,Math.max(0,y-size*.5))*push;
+  else ty=y+Math.min(size*.12,Math.max(0,h-y-size*.5))*push;
+  const down=t<=.37?yoyoPhase(t,0,.34):1-yoyoPhase(t,.40,.64);
+  const contact=dest.yoyoLateral?{vx:tx+dest.side*(size*.97+b.resident*.5),vy:dest.vy}:
+      dest.yoyoBelow?{vx:x,vy:ty+(size*.97+b.resident*.5)}:{vx:x,vy:ty-(size*.97+b.resident*.5)};
+  const hit=yoyoBound(contact.vx,contact.vy,size,a,w,h);
+  let va=a,vx=mix(station.vx,hit.vx,down),vy=mix(station.vy,hit.vy,down);
+  let prop=1-yoyoPhase(t,.66,.84);
+  const pre=yoyoBound(x,y,size,0,w,h),sweep=yoyoPhase(t,.64,.84);
+  if(t>=.64&&t<.84){va=a*(1-sweep);vx=mix(station.vx,pre.vx,sweep);vy=mix(station.vy,pre.vy,sweep);}
+  if(t<.84)({vx,vy}=yoyoBound(vx,vy,size,va,w,h));
+  else{
+    // Wheel has faded completely; the upright body can settle into the
+    // receiver seat without forcing the invisible cell beyond the viewport.
+    va=0;const settle=yoyoPhase(t,.84,1);
+    ({vx,vy}=yoyoBound(mix(pre.vx,x,settle),mix(pre.vy,y,settle),size,0,w,h,false));
+  }
+  return {vx,vy,va,vs:1,prop,tx,ty,ta:0,tsx:1,tsy:1,opacity:1-yoyoPhase(t,.38,.60),bubble:false};
+}
+
