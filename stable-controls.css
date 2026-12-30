@@ -92,3 +92,33 @@
 #screen-game:not([data-piece-type="tile"]):has(.estate-game,.y-game):not([data-piece-type="scrabble"]) #card-hand-dock .stable-card-panel > .dock-cards {
   min-height:0;height:auto;flex-wrap:wrap;overflow:visible;margin-block:.18rem;
 }
+/* Rig410: desktop-only correction for the three observed clipped card action
+   docks. Preserve native card sizing, renderer, game rules and controls.
+   Use a stable larger viewport-relative hand reservation and the authored
+   heading/sort shared row layout already used on Rummy 500/Spades. */
+@media(min-width:1024px) and (min-height:768px){
+ #screen-game:where(:not([data-piece-type="tile"])):is([data-piece-type="pinochle"],[data-piece-type="rummy500"],[data-piece-type="spades"]){
+  --fg-dock-height:clamp(15rem,34dvh,24rem);
+ }
+ #screen-game:where(:not([data-piece-type="tile"])):is([data-piece-type="pinochle"],[data-piece-type="rummy500"],[data-piece-type="spades"]) #card-hand-dock .stable-card-panel{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto;
+  gap:.2rem .4rem;
+  align-content:start;
+  align-items:center;
+  min-height:0!important;
+ }
+ #screen-game:where(:not([data-piece-type="tile"])):is([data-piece-type="pinochle"],[data-piece-type="rummy500"],[data-piece-type="spades"]) #card-hand-dock .stable-card-panel>h3{
+  grid-column:1;grid-row:1;min-width:0;margin:0;
+ }
+ #screen-game:where(:not([data-piece-type="tile"])):is([data-piece-type="pinochle"],[data-piece-type="rummy500"],[data-piece-type="spades"]) #card-hand-dock .stable-card-panel>.fg-hand-sorts{
+  grid-column:2;grid-row:1;margin:0;justify-self:end;align-self:center;
+ }
+ #screen-game:where(:not([data-piece-type="tile"])):is([data-piece-type="pinochle"],[data-piece-type="rummy500"],[data-piece-type="spades"]) #card-hand-dock .stable-card-panel>.dock-cards{
+  grid-column:1/-1;grid-row:2;margin-block:0!important;
+ }
+ #screen-game:where(:not([data-piece-type="tile"])):is([data-piece-type="pinochle"],[data-piece-type="rummy500"],[data-piece-type="spades"]) #card-hand-dock .stable-card-panel>.dock-controls{
+  grid-column:1/-1;grid-row:3;min-width:0;margin:0;
+ }
+}
