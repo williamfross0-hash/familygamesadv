@@ -137,3 +137,13 @@
  #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel > .dock-cards {grid-area:3/1/4/-1;margin-block:0!important}
 }
 
+/* Sleeping Queens phone dock: reserve the maximum five equations plus sort, confirm and cancel. */
+@media (min-width:720px) and (max-width:800px) and (min-height:390px) and (max-height:440px){
+ #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"]{--cols:3;--rows:3;--fg-dock-height:265px!important}
+ #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel{display:grid!important;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:auto repeat(var(--rows),calc(45px / var(--layout-zoom,1))) auto;gap:calc(2px / var(--layout-zoom,1));margin:0!important;padding:0!important;align-items:center;align-content:start}
+ #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel>h3{grid-column:1/-1;min-block-size:calc(33px / var(--layout-zoom,1))!important;margin:0!important}
+ #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel>:is(.fg-hand-sorts,.dock-controls),#screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel>.dock-controls>.castle-row{display:contents!important}
+ #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel>.dock-cards{grid-column:1/-1;grid-row:-2/-1;margin:0!important}
+ #screen-game:where(:not([data-piece-type="tile"]))[data-piece-type="sleepingqueens"] #card-hand-dock .stable-card-panel :is(.dock-controls,.fg-hand-sorts) button{zoom:calc(1 / var(--layout-zoom,1))!important;height:45px!important;min-height:45px!important;min-width:0!important;width:100%!important;box-sizing:border-box;margin:0!important;font:600 12px/1.1 sans-serif!important;padding:1px!important;white-space:normal!important}
+}
+
