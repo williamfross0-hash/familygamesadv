@@ -32,7 +32,9 @@
     node.classList.add('mj-skin');
     node.dataset.mjTheme = theme[0];
     node.style.setProperty('--mj-scene-x', (theme[2] % 4) * 100 / 3 + '%');
-    node.style.setProperty('--mj-scene-y', Math.floor(theme[2] / 4) * 50 + '%');
+    const atlasRow = Math.floor(theme[2] / 4);
+    node.style.setProperty('--mj-scene-y', ['0%','45.73%','100%'][atlasRow]);
+    node.style.setProperty('--mj-scene-zoom', atlasRow === 2 ? '268.06%' : '319.01%');
     node.style.setProperty('--estate-light','#335155');
     node.style.setProperty('--estate-dark','#182f32');
   }
@@ -190,10 +192,23 @@
       for(let i=0;i<Math.min(18,Math.ceil(table.remaining/8));i++)make(walls,'i');
       const rivers=make(stage,'section','','mj-rivers');
       table.river.forEach((tiles,i)=>{
-        const bin=make(rivers,'div','','mj-river');
+        const bin=make(rivers,'button','','mj-river');
+        bin.type='button';
         const heading=make(bin,'small',winds[(i-table.dealer+4)%4]+' · '+tiles.length);
         heading.title=gameState.players[i].name+' discards';
         row(bin,tiles.slice(-6));
+        bin.setAttribute('aria-label','See '+gameState.players[i].name+' discards ('+tiles.length+')');
+        bin.onclick=()=>{
+          const dialog=make(document.body,'dialog','','mj-river-dialog');
+          dialog.setAttribute('aria-label',gameState.players[i].name+' discards');
+          make(dialog,'h3',gameState.players[i].name+' discards');
+          if(tiles.length)row(dialog,tiles);
+          else make(dialog,'p','No discards yet');
+          const close=make(dialog,'button','Close','castle-action');
+          close.type='button';close.onclick=()=>dialog.close();
+          dialog.onclose=()=>dialog.remove();
+          dialog.showModal();
+        };
       });
       const controls=make(panel,'section','','mj-actions');
       const target=make(controls,'button',table.offer?'Offered · '+M.tileName(table.offer.tile):'Discard selected tile','mj-drop');

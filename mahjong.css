@@ -2,7 +2,7 @@
 .mj-surface,.mj-skin>.estate-swatch {
   background-color:#244245;
   background-image:linear-gradient(#10202445,#101d245e),url("mahjong-materials.png?v=1");
-  background-size:100% 100%,400% 300%;
+  background-size:100% 100%,400% var(--mj-scene-zoom);
   background-position:center,var(--mj-scene-x) var(--mj-scene-y);
   background-repeat:no-repeat;
 }
@@ -156,3 +156,47 @@ html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
 .mj-skin>.estate-swatch {position:relative;isolation:isolate;overflow:hidden}
 .mj-skin>.estate-swatch .mj-motion {width:90%;height:90%;min-width:0;top:5%;right:5%}
 .mj-motion i {animation-duration:var(--mj-duration)}
+
+/* Use the existing game header; Mahjong owns the full remaining tabletop. */
+#screen-game#screen-game:not(.hidden):has(.mj-table) {
+  display:grid!important;grid-template:"header" auto "mahjong" minmax(0,1fr)/minmax(0,1fr)!important;
+  height:100dvh;min-height:0;overflow:hidden;
+}
+#screen-game:has(.mj-table)>header {grid-area:header}
+#screen-game:has(.mj-table) :is(#tabletop-area,#castle-table,#card-hand-dock) {display:contents!important;zoom:1!important}
+#screen-game .mj-table {
+  grid-area:mahjong;align-self:stretch;justify-self:center;
+  zoom:1!important;display:flex!important;flex-direction:column;
+  width:min(100%,72rem)!important;height:100%!important;min-height:0!important;
+  max-height:none!important;margin:0!important;padding:clamp(4px,1vw,12px)!important;
+  box-sizing:border-box;
+}
+#screen-game:has(#card-hand-dock>.mj-table) #tabletop-area {display:none!important}
+.mj-table>.mj-surface {flex:1 1 auto;min-height:0}
+.mj-table .mj-center {align-self:center;min-height:5rem}
+.mj-table .mj-actions {flex:none;min-height:49px}
+.mj-table .mj-rack {flex:none;min-height:45px;flex-wrap:nowrap}
+.mj-rack .mj-tile {width:min(2.1rem,calc((100vw - 54px)/14));height:46px;flex:0 0 auto}
+.mj-rivers button.mj-river {text-align:start;color:inherit;border:1px solid #d6bb7955;min-height:44px}
+.mj-river-dialog {max-width:min(32rem,90vw);padding:1rem;border:1px solid #c3a56f;border-radius:.65rem;background:#153632;color:#fff5da}
+.mj-river-dialog .mj-tiles {justify-content:start;flex-wrap:wrap;margin:.5rem auto}
+@media (max-height:500px) and (orientation:landscape) {
+  .mj-table .mj-center {min-height:2rem;padding:0 .15rem}
+  .mj-table .mj-wall {margin:.1rem auto}
+  .mj-table .mj-wall i {height:.42rem}
+  .mj-table .mj-river {padding:0 .16rem}
+  .mj-table .mj-river .mj-tiles {font-size:.7rem}
+  .mj-table .mj-rivers {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mj-table .mj-motion {height:55%;top:7%}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  #screen-game .mj-table {
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(174px,28%);
+    grid-template-rows:auto minmax(0,1fr) auto;gap:.18rem .35rem;
+  }
+  .mj-table>h3 {grid-row:1;grid-column:1/-1}
+  .mj-table>.mj-surface {grid-area:2/1/4/2}
+  .mj-table>.mj-actions {grid-area:2/2;align-content:start;align-self:start}
+  .mj-table>.mj-rack {grid-area:3/2;flex-wrap:wrap;align-content:end;margin:0}
+  .mj-table>.mj-rack .mj-tile {width:calc((100% - 13px)/7);max-width:31px}
+}
