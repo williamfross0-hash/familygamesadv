@@ -58,6 +58,7 @@
   if(typeof module!=='undefined'&&module.exports){module.exports={actorFor,localText,opponentText,begins};return;}
   const screen=document.querySelector(SCREEN);
   if(!screen||typeof renderGameTable!=='function')return;
+  screen.setAttribute('data-fg-turn-ready','');
   const previous=renderGameTable;
   let marked=new Set(), lastStatus=null, originalText='', renderedText='';
   function participant(node,players){
@@ -165,7 +166,6 @@
     const owners=moving.map(node=>participant(node,players)?.id).filter(id=>id!=null);
     const actor=live?actorFor(state,owners,disconnected):null;
     const next=new Set();
-    screen.toggleAttribute('data-fg-turn-ready',live);
     if(actor){
       for(const seat of screen.querySelectorAll(SEAT)){
         if(!visible(seat)||participant(seat,players)!==actor)continue;

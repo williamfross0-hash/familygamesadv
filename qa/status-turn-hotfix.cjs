@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=process.env.FG_STATUS_FIXTURE_ROOT||path.resolve(__dirname,'..');
 const read=n=>fs.readFileSync(path.join(root,n),'utf8');
 const loader=read('unlock.js'),index=read('index.html');
-assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1-seat-turn2"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1-seat-turn4"><\/script><\/body>/);
+assert.match(loader,/<link rel="stylesheet" href="status-turn-hotfix\.css\?v=1-seat-turn2"><script src="status-turn-hotfix\.js\?v=3-active-visible1-heading1-seat-turn5"><\/script><\/body>/);
 assert.match(index,/unlock\.js\?v=[^"]*-status-content-center1-status-turn-hotfix1-status-active-visible1-status-board-group1-turn-heading1-status-board-compact1-status-cash-compact1-status-uno-portrait1-status-native-zoom1-cash-status-compact9-sheet5"/);
 const source=read('status-turn-hotfix.js'),css=read('status-turn-hotfix.css');
 const {actorFor,localText,opponentText,begins}=require(path.join(root,'status-turn-hotfix.js'));
@@ -170,6 +170,7 @@ assert.equal(tile.textContent,'Your turn');assert.equal(status.textContent,'Live
 activeSeats=[remote];context.gameState.turnIndex=1;basePrompt='Opponent tile hint';context.renderGameTable();
 assert.equal(tile.textContent,'');assert.equal(status.textContent,'Opponent tile hint');assert(remote.label.hasAttribute(mark));
 context.gameState=state('classic',{status:'round_end'});context.renderGameTable();assert(!remote.label.hasAttribute(mark));
+assert(screen.hasAttribute('data-fg-turn-ready'),'legacy gold must stay suppressed after the current-turn mark clears');
 console.log('PASS '+cases+' marker-resolution model checks; simultaneous/selection/Take5 row/Hearts pass guards; exact source contracts and VM turn render, text-only flash, portal handoff, tile hint, cleanup. Browser rendering is verified separately.');
 
 // Canonical actor in each supported roster shape, from both local/remote perspectives.
