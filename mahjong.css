@@ -258,3 +258,9 @@ body:has(.board-look[open]) .mj-motion:not(.board-look .mj-motion) i,
 body:has(#modal-shop:not(.hidden):not([hidden])) .mj-table .mj-motion i {
   animation-play-state:paused!important;
 }
+
+/* Leave the counted wall unobscured and keep the moving props in the open felt. */
+.mj-table .mj-motion {top:34%;height:42%}
+@media (max-height:500px) and (orientation:landscape) {
+  .mj-table .mj-motion {top:29%;height:47%}
+}
