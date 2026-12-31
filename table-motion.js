@@ -217,6 +217,26 @@
       .observe(solo.querySelector('.sol-piles'),{childList:true});
   });
 
+  // A player can grab an incoming rack tile at its destination. Complete
+  // that visual arrival without cancelling the other tiles still in flight.
+  window.FGDealMotion={
+    finishRackArrival(tile){
+      if(!tile.matches('#player-rack .rummy-tile[data-incoming]'))return false;
+      const entry=[...pending].find(([,el])=>el===tile);
+      if(!entry)return false;
+      const [key]=entry;
+      pending.delete(key);
+      tile.removeAttribute('data-incoming');
+      if(active?.key===key){
+        active.animation.onfinish=null;
+        active.animation.cancel();
+        active.flight.remove();
+        active=null;
+        next();
+      }
+      return true;
+    }
+  };
   document.addEventListener('visibilitychange',clear);
   window.addEventListener('resize',clear);
   reduced.addEventListener('change',clear);

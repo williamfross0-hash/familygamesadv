@@ -17,3 +17,7 @@ The compact startup pack and `game-playerbacks.bundle.txt` decode to the same HT
 ## Help documentation
 
 Every request to update Help or help docs includes the illustrated player guide. Keep the receiving labels in Controls, Features and the guide aligned with the game. Update the saved Family-Games-Illustrated-Player-Guide.pdf and publish its current web copy at the repository root alongside the in-game rules, Features and Controls. Keep all pages, links, bookmarks, illustrations and instructions in sync. Refresh the PDF version query on both links in unlock.js and bump the loader query in index.html. Test the Help selector, preview, open and download links on the deployed site. Include the PDF when syncing to production and check release labels and site links for the destination.
+
+## Visual acceptance
+
+Always visually test changes that affect a player-facing interface, artwork, animation or gameplay. Open the normal Family Games interface on the exact staged or deployed build. Exercise the changed path with normal inputs and inspect the visible result in the browser, or inspect screenshots or video from that session. Unit tests, computed styles, fixture-only evidence and pixel comparisons can support this inspection. Record the actual entry, viewport and visible result in the project checkpoint. A natural deal is required for reproductions reported during normal play.

@@ -43,7 +43,7 @@ Click or tap each item to select it. Tap again to remove it. Hold a highlighted 
 
 ## Table layout and overflow
 
-On your turn in Rummy Kube, drop tiles anywhere open on the tabletop to start a group where you release them. Drop on a rack slot or within a group to insert at that spot. Select and drag a tile out of a group to split it, then drop it back wherever it belongs. After your opening meld, you may temporarily hold original tabletop tiles on your rack. Return them to legal sets before ending the turn. Legal runs and groups stay in place and count when you choose **End Turn**. **Undo Turn** restores the turn-start table.
+On your turn in Rummy Kube, grab a tile from its rack slot as the tiles arrive. Drop tiles anywhere on open felt, including clear space beside the seats, to start a group where you release them. Drop on a rack slot or within a group to insert at that spot. Select and drag a tile out of a group to split it, then drop it back wherever it belongs. After your opening meld, you may temporarily hold original tabletop tiles on your rack. Return them to legal sets before ending the turn. Legal runs and groups stay in place and count when you choose **End Turn**. **Undo Turn** restores the turn-start table.
 
 Displayed card groups, domino chains and dice groups can also move on supported tables.
 

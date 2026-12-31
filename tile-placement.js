@@ -2,6 +2,19 @@
 // Group drops are a single host-authoritative transaction, never a series of
 // independent guest messages. The ordinary end-turn/timeout rules still apply.
 (() => {
+  // Keep the saved/rules color key while presenting yellow on all tile faces.
+  const makeTile=createTileElement;
+  createTileElement=function(tile,...args){
+    const element=makeTile.call(this,tile,...args);
+    if(tile?.color==='orange'&&!tile.jokerType){
+      element.dataset.tileInk='yellow';
+      for(const attribute of ['aria-label','title']){
+        const text=element.getAttribute(attribute);
+        if(text)element.setAttribute(attribute,text.replace(/\borange\b/gi,'yellow'));
+      }
+    }
+    return element;
+  };
   const modes=new Set(['classic','twist','tournament','megawrap']);
   const tileGame=()=>gameState&&modes.has(gameState.mode);
   const active=()=>tileGame()&&gameState.status==='playing'&&!gameState.tableWait&&
@@ -539,7 +552,7 @@
   // tile. Fit only the visible tile bounds into each viewer's tabletop.
   function locateSets(){
     if(!tileGame()||!board.clientWidth)return;
-    const bounds=board.getBoundingClientRect();
+    const bounds=tabletop.getBoundingClientRect();
     const sets=new Map(gameState.board.map(set=>[set.uid,set]));
     const boxes=[...board.children];
     for(const box of boxes)box.style.translate='';
@@ -638,7 +651,17 @@
   }
   document.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||!active())return;
-    const tile=e.target.closest('.rummy-tile[data-piece]'),p=payloadFrom(tile);
+    let tile=e.target.closest('.rummy-tile[data-piece]');
+    // The deal layer temporarily removes hit testing from incoming rack
+    // tiles. Honor a press in the actual rack slot and settle that tile.
+    if(!tile&&rack.contains(e.target)){
+      tile=[...rack.querySelectorAll('.rummy-tile[data-incoming]')].find(node=>{
+        const rect=node.getBoundingClientRect();
+        return e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+      });
+      if(tile&&!window.FGDealMotion?.finishRackArrival(tile))return;
+    }
+    const p=payloadFrom(tile);
     if(!p)return;
     reconcile();cleanTouch();blocked=null;blockUntil=0;
     const selected=selectionPayload(p);

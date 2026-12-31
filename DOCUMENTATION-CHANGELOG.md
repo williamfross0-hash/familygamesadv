@@ -18,3 +18,7 @@ Traveling characters match their original portrait size for their set. Any other
 ## Rummy Kube tile placement
 
 Updated the drag guide, in-game Help and PDF pages 8 and 88–90 for manual rack order, stable tabletop positions, group insertion, temporary tile holding and counting legal sets at End Turn.
+
+## Open felt and yellow tile guidance
+
+Explained the rack-slot grab during dealing, placement on open felt beside the seats and the yellow tile color.
