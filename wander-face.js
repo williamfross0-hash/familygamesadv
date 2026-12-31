@@ -72,7 +72,9 @@
         const height=a.art.mode==='float'?.031:a.art.mode==='fly'||a.art.mode==='swim'?.019:.007;
         const x=a.dir>0?p:1-p;
         const time=Math.max(0,now-a.born)+a.phase;
-        const spring=(time%580)/580;
+        // Keep the planted preparation and compressed landing at ground level.
+        // Only the authored airborne poses travel along the flight arc.
+        const spring=Math.max(0,Math.min(1,(time%580-135)/325));
         const uplift=a.art.mode==='hop'?.055*4*spring*(1-spring):0;
         const add=(id,gx)=>{if(id)output.push({id,key:a.id,x:gx,y:y+bob*height-uplift,dir:a.dir,time,art:a.art});};
         add(a.card,x);
@@ -188,7 +190,7 @@
     for(const a of items){
       const atlas=keepAtlas(a.art);
       if(!atlas.ready)continue;
-      const t=(a.time*(r.table.id==='design-preview'?.72:1))%atlas.frames.at(-1);
+      const t=(a.time*(r.table.id==='design-preview'&&a.art.mode!=='hop'?.72:1))%atlas.frames.at(-1);
       let i=0;while(atlas.frames[i+1]<=t)i++;
       context.save();
       context.translate(a.x*w,a.y*h);
