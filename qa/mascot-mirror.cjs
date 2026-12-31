@@ -52,3 +52,12 @@ assert.equal(run('validMirrorTarget({...geometry,pet:"fox"},player)',{geometry,p
 assert.deepEqual(Array.from(run('Array.from({length:12},mirrorRandom(sample))',{sample:id})),
   Array.from(run('Array.from({length:12},mirrorRandom(sample))',{sample:id})));
 console.log('Mirrored visit fanout, per-client clock alignment, validated geometry, rate/ready deduplication and seeded routing passed');
+
+const loader=fs.readFileSync(path.join(__dirname,'..','unlock.js'),'utf8');
+const entry=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const current=entry.match(/unlock\.js\?v=[^"\n]*-(mirror\d+)-/)?.[1];
+assert(current,'Missing mirroring loader cache token');
+for(const asset of ['mascot-pokes.js','shop-studio.js','shop-studio.css','table-social.js']){
+  const args=loader.split(asset+'?v=')[1]?.split('"')[0];
+  assert(args?.endsWith('-'+current),asset+' must use the same mirroring cache token');
+}
