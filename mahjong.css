@@ -1,0 +1,158 @@
+/* Table and shop share one original photographic material atlas. */
+.mj-surface,.mj-skin>.estate-swatch {
+  background-color:#244245;
+  background-image:linear-gradient(#10202445,#101d245e),url("mahjong-materials.png?v=1");
+  background-size:100% 100%,400% 300%;
+  background-position:center,var(--mj-scene-x) var(--mj-scene-y);
+  background-repeat:no-repeat;
+}
+.mj-table {width:min(100%,68rem);margin:auto;color:#fff6db}
+.mj-surface {
+  display:grid;grid-template-areas:"roster center" "roster rivers";grid-template-columns:minmax(10rem,1fr) 2.4fr;
+  position:relative;isolation:isolate;overflow:hidden;gap:.4rem;padding:.45rem;
+  border:1px solid #aa955e;border-radius:.75rem;
+}
+.mj-roster {grid-area:roster;display:grid;gap:.2rem}
+.mj-seat {
+  border:1px solid #d5c59d55;border-radius:.4rem;padding:.2rem .35rem;min-width:0;
+  background:#142426e8;display:grid;justify-items:center;line-height:1.25;
+}
+.mj-seat strong {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mj-seat[aria-current=true] {border-color:#ffd475;background:#3b422e}
+.mj-seat[aria-current=true] strong {animation:mj-active 2.4s ease-in-out infinite}
+@keyframes mj-active {50% {color:#f9cd72}}
+.mj-center {grid-area:center;text-align:center;align-self:start;padding:.25rem;background:#142426c9;border-radius:.35rem}
+.mj-wall {display:flex;gap:2px;justify-content:center;margin:.2rem auto}
+.mj-wall i {width:clamp(5px,1.7vw,20px);height:.7rem;background:linear-gradient(#1b6e59 65%,#dfc498 66%);border-radius:2px;box-shadow:0 1px 1px #111}
+.mj-rivers {grid-area:rivers;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:end;gap:.2rem}
+.mj-river {min-width:0;background:#142225d9;border-radius:.3rem;padding:.15rem .25rem}
+.mj-tiles {display:flex;gap:2px;justify-content:center;min-width:0;min-height:1.05em}
+.mj-tile {
+  box-sizing:border-box;text-align:center;color:#171f27;background:linear-gradient(145deg,#fffcef,#e1c9a5);
+  border:1px solid #af9a7d;border-radius:.23rem;box-shadow:inset 0 -.16em #25765a,0 .08em .07em #0008;
+  display:inline-grid;align-content:center;justify-items:center;flex:0 1 auto;min-width:0;line-height:1;
+  width:1.48em; height:1.9em;padding:0 .03em .13em;font-weight:700;font-family:system-ui,sans-serif;
+}
+.mj-tile[data-mj-suit="0"] {color:#9a211c}
+.mj-tile[data-mj-suit="1"] {color:#195c41}
+.mj-tile[data-mj-suit="2"] {color:#194568}
+.mj-tile small {font-size:.67em}
+.mj-tile.mj-back {background:linear-gradient(150deg,#236b56,#183c36);box-shadow:inset 0 -.15em #b7a184,0 .08em .07em #0008}
+.mj-seat .mj-tiles {width:100%;font-size:clamp(.6rem,1.3vw,.95rem)}
+.mj-river .mj-tiles {font-size:clamp(.58rem,1.9vw,1.1rem);justify-content:start}
+.mj-rack {width:100%;margin:.4rem auto .1rem;font-size:clamp(.9rem,3.4vw,1.8rem);gap:3px;flex-wrap:wrap}
+.mj-rack button.mj-tile {min-height:44px;cursor:pointer;touch-action:none}
+.mj-rack button[aria-pressed=true] {outline:2px solid #ffcc5d;translate:0 -3px}
+.mj-actions {display:flex;justify-content:center;flex-wrap:wrap;gap:.3rem;padding:.35rem .1rem 0}
+.mj-actions button {min-height:44px;padding:.25rem .55rem}
+.mj-drop {border:1px dashed #dac57e;border-radius:.4rem;background:#173437;color:#fff1c4}
+.mj-drop:disabled {opacity:.65}
+.mj-table :is(button,[tabindex]):focus-visible {outline:2px solid #fce18b;outline-offset:2px}
+.mj-preview {display:block;min-height:9rem;aspect-ratio:2.1;margin:auto}
+.fg-preview-piece-row .mj-tile {font-size:1.6rem}
+.mj-motion {
+  position:absolute;top:13%;right:5%;width:clamp(62px,20%,160px);height:45%;overflow:hidden;
+  pointer-events:none;z-index:-1;opacity:.92;
+}
+.mj-preview .mj-motion {height:65%;width:38%;max-width:none;right:10%}
+.mj-motion i {position:absolute;display:block}
+.mj-motion i::before,.mj-motion i::after {position:absolute;box-sizing:border-box}
+.mj-motion i,.mj-motion i::before,.mj-motion i::after {
+  animation-delay:var(--mj-offset,0s);animation-play-state:paused;
+}
+.mj-motion[data-mj-moving] i,.mj-motion[data-mj-moving] i::before,.mj-motion[data-mj-moving] i::after {animation-play-state:running}
+
+/* Hinged ribs open in sequence and safely settle back around a fixed pivot. */
+.mj-motion[data-mj-motion=fan] i {
+  left:48%;bottom:12%;width:18%;height:75%;border-radius:60% 60% 15% 15%;
+  transform-origin:50% 100%;--fan-angle:calc((var(--part) - 3)*18deg);
+  background:repeating-linear-gradient(90deg,#b3834c 0 1px,#eacda2 2px 6px,#9f592e 7px 8px);
+  box-shadow:inset 0 -9px #634631;animation-name:mj-fan;animation-duration:8s;animation-iteration-count:infinite;
+}
+@keyframes mj-fan {0%,16%,100% {rotate:0deg} 38%,73% {rotate:var(--fan-angle)}}
+
+/* The ferry crosses the water once, leaves a wake and re-enters after clearing shore. */
+.mj-motion[data-mj-motion=ferry] i:first-child {
+  width:40%;height:26%;left:0;top:48%;border-radius:0 0 52% 40%;background:linear-gradient(white 35%,#d74528 37% 64%,#253035 65%);
+  animation-name:mj-ferry;animation-duration:10s;animation-iteration-count:infinite;
+}
+.mj-motion[data-mj-motion=ferry] i:first-child::before {
+  content:"";left:27%;bottom:85%;width:53%;height:80%;background:repeating-linear-gradient(90deg,#edeee0 0 5px,#3e7585 5px 8px);border-top:4px solid #fff;
+}
+.mj-motion[data-mj-motion=ferry] i:nth-child(n+2) {
+  width:62%;height:3px;left:-48%;top:calc(47% + var(--part)*12%);border-radius:100%;background:#e6f7f582;
+  animation-name:mj-ferry;animation-duration:10s;animation-iteration-count:infinite;
+}
+@keyframes mj-ferry {0%,13% {transform:translateX(-150%);opacity:0} 20% {opacity:1} 78% {opacity:1} 89%,100% {transform:translateX(260%);opacity:0}}
+
+/* A carved block presses onto cloth; the impression stays after the block lifts. */
+.mj-motion[data-mj-motion=print] i:first-child {
+  width:38%;height:34%;left:31%;top:15%;border-radius:14%;background:linear-gradient(130deg,#d4a066,#59401f);
+  box-shadow:inset 0 -6px #341f16;animation-name:mj-print-block;animation-duration:7s;animation-iteration-count:infinite;
+}
+.mj-motion[data-mj-motion=print] i:first-child::before {content:"";width:46%;height:34%;bottom:92%;left:27%;border-radius:45%;background:#86552f}
+.mj-motion[data-mj-motion=print] i:nth-child(n+2) {
+  width:18%;aspect-ratio:1;top:62%;left:calc(14% + var(--part)*18%);rotate:45deg;
+  background:repeating-linear-gradient(135deg,#ffc78a 0 2px,#883923 2px 4px);
+  animation-name:mj-print-ink;animation-duration:7s;animation-iteration-count:infinite;
+}
+@keyframes mj-print-block {0%,16%,100%{transform:translate(-45%,-40%)} 32%,40%{transform:translate(0,85%)} 56%,83%{transform:translate(42%,-40%)}}
+@keyframes mj-print-ink {0%,31%{opacity:0} 40%,90%{opacity:1} 100%{opacity:0}}
+
+/* Drops leave a centered nozzle, crest, then strike and ripple the basin. */
+.mj-motion[data-mj-motion=fountain] i:first-child {
+  width:82%;height:29%;bottom:7%;left:9%;border-radius:50%;
+  background:radial-gradient(ellipse,#83b6ba 0 51%,#296b71 54% 62%,#baad80 65% 73%,#6a7062 78%);
+}
+.mj-motion[data-mj-motion=fountain] i:nth-child(n+2) {
+  left:48%;top:64%;width:4px;height:10px;border-radius:65% 45%;background:linear-gradient(#fbfffa,#7bcce2);
+  --jet:calc((var(--part) - 2.5)*29px);animation-name:mj-water;animation-duration:1.85s;animation-iteration-count:infinite;
+  animation-delay:calc(var(--mj-offset,0s) + var(--part)*-.22s);
+}
+@keyframes mj-water {0%{transform:translate(0,0);opacity:0} 12%{opacity:1} 47%{transform:translate(calc(var(--jet)*.5),-35px)} 85%{transform:translate(var(--jet),7px);opacity:1} 100%{transform:translate(var(--jet),8px) scale(2,.13);opacity:0}}
+
+/* A driven drum winds a taut cable and lifts a wooden fish crate. */
+.mj-motion[data-mj-motion=winch] i:first-child {
+  height:15%;width:78%;top:16%;left:14%;background:linear-gradient(#a78355,#58442c);border-radius:3px;
+}
+.mj-motion[data-mj-motion=winch] i:nth-child(2) {
+  width:22%;aspect-ratio:1;top:0;left:38%;border:2px solid #4b4c43;border-radius:50%;
+  background:repeating-conic-gradient(#676251 0 14deg,#b4aa87 14deg 30deg);
+  animation-name:mj-drum;animation-duration:8s;animation-iteration-count:infinite;
+}
+.mj-motion[data-mj-motion=winch] i:nth-child(3) {
+  width:3px;height:57%;top:24%;left:48%;transform-origin:50% 0;background:#cfb68a;
+  animation-name:mj-cable;animation-duration:8s;animation-iteration-count:infinite;
+}
+.mj-motion[data-mj-motion=winch] i:nth-child(4) {
+  width:38%;height:24%;top:75%;left:30%;border:2px solid #4d321d;
+  background:repeating-linear-gradient(0deg,#ac7641 0 4px,#604127 4px 6px);
+  animation-name:mj-crate;animation-duration:8s;animation-iteration-count:infinite;
+}
+@keyframes mj-drum {0%,15%,100%{rotate:0deg}44%,68%{rotate:260deg}}
+@keyframes mj-cable {0%,15%,100%{scale:1 1}44%,68%{scale:1 .37}}
+@keyframes mj-crate {0%,15%,100%{translate:0 0}44%,68%{translate:0 -153%}}
+
+@media(max-width:740px) {
+  .mj-surface {grid-template-areas:"roster" "center" "rivers";grid-template-columns:minmax(0,1fr)}
+  .mj-roster {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mj-seat {font-size:.72rem;padding:.13rem}
+  .mj-rivers {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mj-river {font-size:.73rem}
+  .mj-rack {gap:2px}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .mj-roster {grid-area:roster;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mj-surface {grid-template-areas:"roster center" "roster rivers";grid-template-columns:minmax(9rem,1.15fr) 2.3fr;gap:.22rem;padding:.25rem}
+  .mj-rack {font-size:1.2rem;margin:.15rem auto}
+  .mj-actions {padding-top:.2rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mj-motion i,.mj-seat[aria-current=true] strong {animation:none!important}
+  .mj-motion[data-mj-motion=fan] i {rotate:var(--fan-angle)}
+}
+html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
+
+.mj-skin>.estate-swatch {position:relative;isolation:isolate;overflow:hidden}
+.mj-skin>.estate-swatch .mj-motion {width:90%;height:90%;min-width:0;top:5%;right:5%}
+.mj-motion i {animation-duration:var(--mj-duration)}
