@@ -20,7 +20,7 @@ There are 13 Peek choices and 13 Poke effects. Rocket Launcher requires compatib
 
 ## Why are figures moving between cards?
 
-Supported mobile characters on face cards may walk, fly, swim, hop or float from one card to another. Several may share a card, and others may be empty. The art does not change the card rank, suit, ownership or rules. Only eligible visible faces draw the motion. Private and face-down cards remain hidden. Motion preferences are respected. Animated card backs and stationary face art keep their own designs.
+Supported mobile characters keep the size of their original portrait as they walk, fly, swim, hop or float. They may enter any other face-up card in the same set, including cards whose artwork stays still. Several may share a card, and others may be empty. The art does not change the card rank, suit, ownership or rules. Only eligible visible faces draw the motion. Private and face-down cards remain hidden. Motion preferences are respected. Animated card backs and stationary face art keep their own designs.
 
 ## How do I recover a room or profile?
 

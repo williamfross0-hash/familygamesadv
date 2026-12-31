@@ -12,6 +12,6 @@ This guide follows **Version 6.0 Development** on Family Games DEV.
 
 - **Jigsaw Puzzles** supports one to eight people. Build a scenic photo from 250 pieces. Use **Fit**, **Pan** and **Reference**. The host clicks **Finish puzzle** after all pieces join, including in Solo.
 - **Mahjong** uses four seats. Add bots to fill empty seats. See the Family rules in Help for claims, flowers, winds and scoring.
-- **Choose a card game** such as Go Fish. In **Shop → Card backs**, preview 13 animated Visual Illusion backs. Some animated face decks let characters move among visible face cards.
+- **Choose a card game** such as Go Fish. In **Shop → Card backs**, preview 13 animated Visual Illusion backs. Some animated face decks let characters move at their original portrait size onto any face-up card in the same set, including cards with still artwork.
 
 For screen layouts, use desktop or a modern phone viewport at least **390 × 720** in portrait or **720 × 390** in landscape. See the [FAQ](FAQ.md) and [illustrated guide](Family-Games-Illustrated-Player-Guide.pdf).

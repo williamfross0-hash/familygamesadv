@@ -10,3 +10,7 @@ Feature baseline `db59d4d53d95e7962ff12062d9ee5c0bd3a59dc0` and design record Ga
 - Documented the actual 81 selector entries, 13 Peek choices and 13 Poke effects, game-specific coin rules, device policy, and browser-local photo rotation.
 - Documented the exact Finish puzzle step for the Jigsaw host, including Solo.
 - Separated current DEV wandering-face behavior from production 7.0 Final.
+
+## Wandering face-card correction
+
+Traveling characters match their original portrait size for their set. Any other face-up card in the same set can receive them, even if its own artwork stays still.
