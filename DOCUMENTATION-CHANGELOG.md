@@ -22,3 +22,7 @@ Updated the drag guide, in-game Help and PDF pages 8 and 88–90 for manual rack
 ## Open felt and yellow tile guidance
 
 Explained the rack-slot grab during dealing, placement on open felt beside the seats and the yellow tile color.
+
+## Full-length tile rack
+
+Explained placing tiles in empty space anywhere along the rack, including gaps and the far end.
