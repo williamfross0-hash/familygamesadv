@@ -17,24 +17,25 @@
 .fg-jigsaw-help::backdrop{background:#0009}
 @media(max-height:500px){.fg-jigsaw{height:min(77dvh,470px);gap:.22rem}.fg-jigsaw-header,.fg-jigsaw-controls{column-gap:.3rem;row-gap:.2rem}}
 
-#screen-game:has(> .fg-jigsaw){zoom:1!important}
-#screen-game:has(> .fg-jigsaw)>#tabletop-area,
-#screen-game:has(> .fg-jigsaw)>#card-hand-dock,
-#screen-game:has(> .fg-jigsaw)>#rack-area{display:none!important}
-#screen-game > .fg-jigsaw{flex:1 1 0;min-height:0;height:auto;width:calc(100% - 16px);max-width:1450px;margin:.35rem auto .55rem;zoom:1!important}
+#screen-game.fg-jigsaw-active{zoom:1!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important}
+#screen-game.fg-jigsaw-active > #tabletop-area,
+#screen-game.fg-jigsaw-active > #card-hand-dock,
+#screen-game.fg-jigsaw-active > #rack-area,
+#screen-game.fg-jigsaw-active > #meld-status-banner{display:none!important}
+#screen-game.fg-jigsaw-active > header:first-child{position:relative!important;inset:auto!important;width:100%!important;max-width:none!important}
+body > .fg-jigsaw{
+ position:fixed;inset:var(--fg-jigsaw-top,8rem) 8px 8px;z-index:19;
+ width:auto;height:auto;min-height:0;margin:0;grid-template-columns:minmax(0,1fr)
+}
 .fg-jigsaw-header button{border:1px solid #74898c;border-radius:.4rem;background:#163034;color:#f7f0dc;padding:.35rem .55rem;font:inherit;min-height:44px}
 .fg-jigsaw-photo{max-width:min(100%,37rem);font-size:.95rem}
 @media (max-width:820px) and (max-height:500px){
  .fg-jigsaw-header,.fg-jigsaw-controls{gap:.22rem}
  .fg-jigsaw-photo{max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .fg-jigsaw-controls button,.fg-jigsaw-controls select{font-size:.83rem;padding-inline:.35rem}
 }
-#screen-game:has(> .fg-jigsaw){width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important}
-#screen-game:has(> .fg-jigsaw)>#meld-status-banner{display:none!important}
-#screen-game:has(> .fg-jigsaw){flex-direction:column!important;align-items:stretch!important}
-#screen-game > .fg-jigsaw{align-self:center;grid-template-columns:minmax(0,1fr)}
-#screen-game > .fg-jigsaw > .fg-jigsaw-area{inline-size:100%}
+body > .fg-jigsaw .fg-jigsaw-header{padding-inline-start:42px}
 @media (min-width:600px) and (max-width:820px) and (max-height:500px){
- #screen-game > .fg-jigsaw .fg-jigsaw-controls select{min-width:7.4rem}
- #screen-game > .fg-jigsaw .fg-jigsaw-controls button,
- #screen-game > .fg-jigsaw .fg-jigsaw-controls select{font-size:.83rem;padding-inline:.35rem}
+ body > .fg-jigsaw .fg-jigsaw-header{font-size:.83rem}
+ .fg-jigsaw-photo{max-width:28%}
 }

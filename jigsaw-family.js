@@ -108,8 +108,9 @@
     render(parent,me,view) {
       const round=[gameState.code,view.id,myPlayerId,isHost].join('/');
       if(currentUI?.round!==round) {
+        currentUI?.layout.disconnect();
         currentUI?.table.destroy();
-        const table=window.FGJigsawTable.mount(parent,{
+        const table=window.FGJigsawTable.mount(document.body,{
           photos:library,
           canChoose:isHost,
           choose:resetPuzzle,finish:isHost?finishPuzzle:null,
@@ -121,8 +122,16 @@
             else if(hostConn?.open)sendPeerMessage(hostConn,msg);
           }
         });
-        currentUI={round,table};
-      } else if(currentUI.table.element.parentNode!==parent)parent.append(currentUI.table.element);
+        parent.classList.add('fg-jigsaw-active');
+        const header=parent.firstElementChild;
+        const place=()=>table.element.style.setProperty('--fg-jigsaw-top',
+          Math.ceil(header.getBoundingClientRect().bottom)+6+'px');
+        const layout=new ResizeObserver(place);
+        layout.observe(parent);
+        layout.observe(header);
+        place();
+        currentUI={round,table,layout};
+      }
       currentUI.table.update(view.table.jigsaw);
     },
   };
@@ -132,7 +141,7 @@
   const previousRender=renderFamily;
   renderFamily=function(me) {
     if(gameState?.mode!==id || !me) {
-      if(currentUI){currentUI.table.destroy();currentUI=null;}
+      if(currentUI){currentUI.layout.disconnect();currentUI.table.destroy();currentUI=null;$('screen-game').classList.remove('fg-jigsaw-active');}
       return previousRender(me);
     }
     const parent=$('screen-game');
