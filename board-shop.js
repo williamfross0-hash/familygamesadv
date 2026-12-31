@@ -1,5 +1,5 @@
 // All game-set sections use the same desktop tabs and phone picker as the original shop.
-function registerBoardShop({mode,title,themes,ownedKey,selectedKey,cost,skin,token,preview,previewToken,previewCount,includeCartoons=true,decorateSwatch}){
+function registerBoardShop({mode,title,themes,ownedKey,selectedKey,cost,skin,token,preview,previewToken,previewCount,includeCartoons=true,decorateSwatch,applyOnUnlock=true}){
   if(includeCartoons&&!['craps','clue','catan','sorry','azul','labyrinth'].includes(mode))for (const {id,name,light,dark} of cartoonCollections) themes.push([id,name,light,dark,name+' board and pieces.']);
   const currentTheme=()=>themes.find(t=>t[0]===wallet[selectedKey]&&(wallet[ownedKey]||[]).includes(t[0]))||themes[0];
   if(token){(window.FGBoardShopSamples ||= new Map()).set(mode,(parent)=>{
@@ -77,9 +77,9 @@ function registerBoardShop({mode,title,themes,ownedKey,selectedKey,cost,skin,tok
       cardElement(info,'small',active?'Equipped':owned?'Owned':cost.toLocaleString('en-US')+' coins');
       const actions=cardElement(row,'div','','shop-design-actions');
       const buy=cardElement(actions,'button',active?'Active ✓':owned?'Equip':'Unlock','castle-action');buy.disabled=active||(!owned&&wallet.coins<cost);
-      buy.onclick=()=>{wallet=loadWallet();if(id!=='basic'&&!(wallet[ownedKey]||[]).includes(id)){
+      buy.onclick=()=>{wallet=loadWallet();const unlocking=id!=='basic'&&!(wallet[ownedKey]||[]).includes(id);if(unlocking){
         if(wallet.coins<cost)return paint();wallet.coins-=cost;(wallet[ownedKey]||=[]).push(id);}
-        wallet[selectedKey]=id;saveWallet();updateWalletDisplays();paint();if(gameState?.mode===mode)renderCurrentScreen();};
+        if(!unlocking||applyOnUnlock)wallet[selectedKey]=id;saveWallet();updateWalletDisplays();paint();if(gameState?.mode===mode)renderCurrentScreen();};
       const tryOn=cardElement(actions,'button','Try on table','preview-button');tryOn.setAttribute('aria-label','Try '+name+' on table');tryOn.onclick=()=>showPreview(index);
     });
   }

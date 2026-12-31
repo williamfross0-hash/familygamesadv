@@ -98,7 +98,7 @@
 
   const current = registerBoardShop({
     mode:key,title:'Mahjong sets',themes,ownedKey:'mahjongSets',selectedKey:'mahjongTheme',
-    cost:300000,skin,includeCartoons:false,
+    cost:300000,skin,includeCartoons:false,applyOnUnlock:false,
     decorateSwatch(box,theme) { addMotion(box,theme,true); },
     preview(parent,theme) { scene(parent,theme,true); },
     token(parent,theme,index) { tile(parent,[4,14,22,27,31][index]); },
