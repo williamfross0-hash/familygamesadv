@@ -868,7 +868,39 @@ const wheelVisit={...mascotPokes.get('yoyo'),flightMs:1100,actionMs:900,stillDur
 // recipient node unchanged; only an articulated-art or round-pet sender
 // rolls. A rigid offscreen clone is the displaced recipient.
 const boopCoinTiming=Object.freeze({roll:1600,contact:70,arrival:2000,hold:2000,coins:850,count:18});
-const boopTuckArt=Object.freeze({penguin:{ball:'mascot-art/boop-tuck/penguin-ball.webp',rise:'mascot-art/boop-tuck/penguin-rise.webp',ballDims:[288,288],riseDims:[340,270],ratio:.78,radius:.46}});
+const turtleBoopHull=Object.freeze([[-102,17],[-101,14],[-97,4],[-93,-4],[-89,-11],[-86,-16],[-84,-19],[-80,-24],[-73,-32],[-65,-40],[-60,-44],[-56,-47],[-53,-49],[-46,-53],[-38,-57],[-33,-59],[-27,-61],[-15,-64],[-9,-65],[10,-65],[17,-64],[22,-63],[32,-60],[38,-58],[42,-56],[53,-50],[65,-41],[82,-24],[86,-19],[95,-7],[101,2],[102,4],[102,12],[94,31],[92,34],[88,39],[85,42],[78,47],[73,50],[71,51],[64,54],[52,58],[48,59],[39,61],[33,62],[19,64],[-21,64],[-35,63],[-46,62],[-60,59],[-68,57],[-78,52],[-81,50],[-89,42],[-99,31],[-101,28],[-102,25]]);
+function turtleBoopSupport(a){
+  const sn=Math.sin(a),cs=Math.cos(a);let h=-Infinity,x=0,n=0;
+  for(const [px,py] of turtleBoopHull){
+    const v=(sn*px+cs*py)/224,u=(cs*px-sn*py)/224;
+    if(v>h+1e-10){h=v;x=u;n=1;}else if(Math.abs(v-h)<=1e-10){x+=u;n++;}
+  }
+  return {h,x:x/n};
+}
+// Projected ground travel uses d(distance)/d(angle)=support height.
+// Integrate the measured directional support with a half-degree table;
+// piecewise-linear integration and inversion retain arc length in both
+// directions. No fixed-radius approximation, no sprite warping.
+const turtleBoopArc=(()=>{
+  const n=720,step=2*Math.PI/n,h=new Float64Array(n+1),sum=new Float64Array(n+1);
+  for(let i=0;i<=n;i++){h[i]=turtleBoopSupport(i*step).h;if(i)sum[i]=sum[i-1]+step*(h[i-1]+h[i])/2;}
+  return {n,step,h,sum,period:sum[n]};
+})();
+function turtleBoopAngle(distance){
+  const {n,step,h,sum,period}=turtleBoopArc,k=Math.floor(distance/period),r=distance-k*period;
+  let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1;if(sum[m]<=r)lo=m;else hi=m;}
+  const wanted=(r-sum[lo])/step,delta=h[lo+1]-h[lo];
+  let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;if(h[lo]*m+delta*m*m/2<wanted)a=m;else b=m;}
+  return distance===0?0:k*2*Math.PI+(lo+(a+b)/2)*step;
+}
+function turtleBoopRoll(d,total,side,size,base){
+  const a=turtleBoopAngle(-side*(d-total)/size),s=turtleBoopSupport(a),h0=turtleBoopSupport(0).h;
+  // Shift the rigid center only as much as the changing support height;
+  // the contact shadow tracks the actual bottom point, and at collision
+  // the original center and unrotated alpha-ink contact are exact.
+  return {x:base.x,y:base.y+(h0-s.h)*size,angle:a*180/Math.PI,support:s.h,contactX:s.x};
+}
+const boopTuckArt=Object.freeze({cat:{"ball":"mascot-art/boop-tuck/cat-ball.webp","uncurl":"mascot-art/boop-tuck/cat-uncurl.webp","rise":"mascot-art/boop-tuck/cat-rise.webp","ballDims":[224,224],"uncurlDims":[224,224],"riseDims":[224,224],"ratio":0.88571,"radius":0.43916},turtle:{"ball":"mascot-art/boop-tuck/turtle-ball.webp","uncurl":"mascot-art/boop-tuck/turtle-uncurl.webp","rise":"mascot-art/boop-tuck/turtle-rise.webp","ballDims":[224,224],"uncurlDims":[224,224],"riseDims":[224,224],"ratio":0.91123,"variableSupport":true},penguin:{ball:'mascot-art/boop-tuck/penguin-ball.webp',rise:'mascot-art/boop-tuck/penguin-rise.webp',ballDims:[288,288],riseDims:[340,270],ratio:.78,radius:.46}});
 // Measure still portraits' actual decoded silhouettes at a common physical
 // raster, matching object-fit:contain and the image's CSS uniform scale.
 function boopInkRows(img,size){
@@ -904,18 +936,21 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
   const reduced=still||matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=t=>1-(1-t)*(1-t);
   const art=Object.hasOwn(boopTuckArt,pet)&&!reduced?boopTuckArt[pet]:null;
   function part(src,kind){const im=new Image();im.alt='';im.className='fg-boop-'+kind;im.src=src;Object.assign(im.style,{display:'none',scale:'1',transform:'none',animation:'none'});visitor.append(im);return im;}
-  const ball=art?part(art.ball,'tuck'):null,rise=art?part(art.rise,'rise'):null;
+  const ball=art?part(art.ball,'tuck'):null,rise=art?part(art.rise,'rise'):null,uncurl=art?.uncurl?part(art.uncurl,'uncurl'):null;
   function restore(){if(hiddenTarget){hiddenTarget.classList.remove('fg-visit-hidden');hiddenTarget=null;}clone?.remove();clone=null;}
   function clearCoins(){coins.forEach(({e})=>e.remove());coins=[];}
   function stop(){if(stopped)return;stopped=true;clearTimeout(timer);cancelAnimationFrame(frame);window.removeEventListener('resize',onResize,true);window.visualViewport?.removeEventListener('resize',onResize,true);restore();clearCoins();layer.remove();onDone();}
   function bounds(){const el=anchor?.(),r=el?.getBoundingClientRect();return el?.isConnected&&r?.width&&r?.height?{el,x:r.x+r.width/2,y:r.y+r.height/2,size:r.width}:null;}
   function pose(el,x,y,size,angle=0){el.style.width=el.style.height=size+'px';el.style.transform=visitPose(x,y,angle);}
   function show(kind,x,y,size,angle=0){
-    const im=kind==='tuck'?ball:kind==='rise'?rise:body;
-    for(const p of [body,ball,rise])if(p)p.style.display=p===im?'block':'none';
+    const im=kind==='tuck'?ball:kind==='rise'?rise:kind==='uncurl'?uncurl:body;
+    for(const p of [body,ball,rise,uncurl])if(p)p.style.display=p===im?'block':'none';
+    // Turtle alpha support on 224px cells and contained 210x135 portrait.
+    const shell=art?.variableSupport&&artReady&&pet==='turtle';
+    const foot=shell?({tuck:64/224,uncurl:67/224,rise:83/224,upright:67.5/210}[kind]??.46):.46;
     visitor.dataset.boopPose=kind;visitor.hidden=false;pose(visitor,x,y,size,angle);
     const factor=kind==='tuck'?.74:.64;
-    shadow.style.display='block';shadow.style.width=(size*factor)+'px';shadow.style.height=(size*.17)+'px';shadow.style.transform=visitPose(x,y+size*.46,0);
+    shadow.style.display='block';shadow.style.width=(size*factor)+'px';shadow.style.height=(size*.17)+'px';shadow.style.transform=visitPose(x,y+size*foot,0);
   }
   function hideVisitor(){visitor.hidden=true;shadow.style.display='none';}
   function makeRoute(b,corner){
@@ -925,7 +960,8 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
     const movingSize=size,half=movingSize/2,prefer=corner.x>innerWidth/2?1:-1;
     const moving=mode==='tucked'?ball:body,rs=b.el.querySelector('img');let best=null;
     for(const side of [prefer,-prefer]){
-      const y=clamp(b.y,half,innerHeight-half);
+      const edge=mode==='tucked'&&uncurl ? (art.variableSupport ? .629813 : .509)*size+1 : half;
+      const y=clamp(b.y,edge,innerHeight-(art?.variableSupport ? half : edge));
       const contact=boopContactDistance(moving,rs,movingSize,b.size,side,y-b.y),end={x:b.x+side*contact.distance,y};
       const required=Math.max(contact.distance,(movingSize+b.size)*Math.SQRT2/2)+2;
       if(end.x<half||end.x>innerWidth-half)continue;
@@ -936,7 +972,7 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
     if(!best)return null;
     const {side,outer}=best,ix=corner.x===0?1:-1,iy=corner.y===0?1:-1;
     const path=mascotFlight(innerWidth,innerHeight,b.x,b.y,movingSize,false,()=>.42,{start:{x:corner.x-ix*movingSize,y:corner.y-iy*movingSize},control:{x:corner.x+ix*Math.min(innerWidth,innerHeight)*.35,y:corner.y+iy*Math.min(innerWidth,innerHeight)*.35},end:outer,endControl:{x:outer.x+side*movingSize*.62,y:outer.y}});
-    const len=pathLength(path),total=len+Math.abs(outer.x-best.end.x),radius=movingSize*(mode==='tucked'?art.radius:.46);
+    const len=pathLength(path),total=len+Math.abs(outer.x-best.end.x),radius=movingSize*(mode==='tucked'&&!art.variableSupport?art.radius:.46);
     const exitX=side>0?-b.size*Math.SQRT2/2-8:innerWidth+b.size*Math.SQRT2/2+8;
     return {...best,path,len,total,radius,corner:corner.corner,exitX};
   }
@@ -957,6 +993,7 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
     const img=b.el.querySelector('img');if(img){const copy=img.cloneNode(true);copy.style.transform='none';copy.style.animation='none';copy.style.scale=getComputedStyle(img).scale;clone.append(copy);}else paint(clone,b.el.dataset.pet);
     pose(clone,b.x,b.y,b.size);hiddenTarget=b.el;b.el.classList.add('fg-visit-hidden');impactStarted=true;
     const coinSize=clamp(route.size*.24,12,23);
+    if((pet==='turtle'||pet==='cat')&&route.mode==='tucked'&&Math.min(b.x,innerWidth-b.x)<route.size&&Math.min(b.y,innerHeight-b.y)<route.size)visitor.style.zIndex='4';
     coins=Array.from({length:boopCoinTiming.count},(_,i)=>{
       const e=visitElement(layer,'fg-visit-prop fg-boop-coin','✦');e.setAttribute('aria-hidden','true');
       Object.assign(e.style,{position:'absolute',left:'0',top:'0',display:'grid',placeItems:'center',boxSizing:'border-box',width:coinSize+'px',height:coinSize+'px',border:'2px solid #e8a31a',borderRadius:'50%',background:'radial-gradient(circle at 33% 28%,#fff7ae 0%,#ffe26b 24%,#eeb536 56%,#d58b11 100%)',boxShadow:'inset 0 0 0 1px #fff2a1,0 2px 3px #5a390d80',color:'#ab7417',fontSize:(coinSize*.59)+'px',lineHeight:'1',textShadow:'0 1px #fff0a0',zIndex:'3',pointerEvents:'none'});
@@ -986,6 +1023,12 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
     // No arbitrary upright-pet rotation. Rotation of a true curled cell (or
     // naturally round Smile) is derived from arc length/radius and ends at
     // zero angle before unrolling, so no final snap or fake stretching.
+    if(route.mode==='tucked'&&art?.variableSupport){
+      const r=turtleBoopRoll(d,route.total,route.side,route.movingSize,p);
+      show('tuck',r.x,r.y,route.movingSize,r.angle);
+      shadow.style.transform=visitPose(r.x+r.contactX*route.movingSize,r.y+r.support*route.movingSize,0);
+      return;
+    }
     const a=route.mode==='upright-fallback'?0:-route.side*(d-route.total)/route.radius*180/Math.PI;
     show(route.mode==='tucked'?'tuck':route.mode==='round'?'round':'upright-fallback',p.x,p.y,route.movingSize,a);
   }
@@ -1021,7 +1064,16 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
           const u=phase(age,impact,arrival);exitReceiver(b,u);
           const size=route.size,hold=pokeHoldCenter(b.x,b.y,b.size,size,innerWidth,innerHeight,true);
           const x=mix(route.end.x,hold.x,ease(u)),y=mix(route.end.y,hold.y,ease(u));
-          if(route.mode==='tucked'&&u<.32)show('tuck',x,y,size,0);
+          if(route.mode==='tucked'&&art?.variableSupport&&pet==='turtle'){
+            const kind=u<.32?'tuck':u<.55?'uncurl':u<.78?'rise':'upright';
+            const foot={tuck:64/224,uncurl:67/224,rise:83/224,upright:67.5/210}[kind];
+            const support=mix(64/224,67.5/210,ease(u));
+            show(kind,x,y+size*(support-foot),size,0);
+          }else if(route.mode==='tucked'&&u<.32)show('tuck',x,y,size,0);
+          else if(route.mode==='tucked'&&uncurl&&u<.78){
+            const lift=size*.06*Math.sin(Math.PI*phase(u,.32,.78))**2;
+            show(u<.55?'uncurl':'rise',x,clamp(y+lift,size/2,innerHeight-size/2),size,0);
+          }
           else if(route.mode==='tucked'&&u<.78)show('rise',x,clamp(y+size*.06*(1-phase(u,.32,.78)),size/2,innerHeight-size/2),size,0);
           else show('upright',x,y,mix(route.movingSize,size,ease(u)),0);
         }
@@ -1042,8 +1094,8 @@ function startBoopCoinPoke({name,pet,effect,anchor,paint,still=false,senderSize=
   window.visualViewport?.addEventListener('resize',onResize,{capture:true,passive:true});
   timer=setTimeout(setup,450);
   const decode=im=>im?.decode?.().then(()=>true,()=>false)||Promise.resolve(false),targetImg=anchor?.()?.querySelector('img');
-  Promise.all([decode(body),decode(targetImg),decode(ball),decode(rise)]).then(([, ,a,b])=>{
-    if(!setupDone&&art&&a&&b&&ball.naturalWidth===art.ballDims[0]&&ball.naturalHeight===art.ballDims[1]&&rise.naturalWidth===art.riseDims[0]&&rise.naturalHeight===art.riseDims[1])artReady=true;
+  Promise.all([decode(body),decode(targetImg),decode(ball),decode(rise),...(uncurl?[decode(uncurl)]:[])]).then(([, ,a,b,c])=>{
+    if(!setupDone&&art&&a&&b&&ball.naturalWidth===art.ballDims[0]&&ball.naturalHeight===art.ballDims[1]&&rise.naturalWidth===art.riseDims[0]&&rise.naturalHeight===art.riseDims[1]&&(!uncurl||(c&&uncurl.naturalWidth===art.uncurlDims[0]&&uncurl.naturalHeight===art.uncurlDims[1])))artReady=true;
     setup();
   });
   return {stop,layer};
@@ -2236,13 +2288,15 @@ function winnerSmokeDynamicScaleMask(smoke,receiver,state){
     clearWinnerSmokeReceiverMask(smoke);
     return {status:state.samples?'invalidated':'fallback',mode:'dynamic-scale-only',reason,samples:state.samples,writes:state.writes};
   };
-  if(!winnerSmokeWaitCandidate(receiver)||!receiver.isConnected||receiver.dataset.pet!=='poke-smiley')return fail('unsupported-dynamic-receiver');
+  const orbit=state.orbit===true,daisy=state.daisy===true;
+  const side=orbit?300:daisy?180:256;
+  if(!winnerSmokeWaitCandidate(receiver)||!receiver.isConnected||receiver.dataset.pet!==(orbit?'cartoon-orbit':daisy?'troll-daisy':'poke-smiley'))return fail('unsupported-dynamic-receiver');
   if(typeof CSS==='undefined'||!CSS.supports('mask-composite','subtract'))return fail('mask-unsupported');
   const holder=receiver.parentElement,im=receiver.querySelector('img');
   if(!holder?.classList.contains('fg-local-mascots')||holder.parentElement!==document.body||im?.parentElement!==receiver)return fail('unsupported-dynamic-hierarchy');
-  if(!im.complete||im.naturalWidth!==256||im.naturalHeight!==256)return fail('receiver-image-not-exact-ready');
+  if(!im.complete||im.naturalWidth!==side||im.naturalHeight!==side)return fail('receiver-image-not-exact-ready');
   let url;try{url=new URL(im.currentSrc||im.src,location.href);}catch{return fail('image-url-invalid');}
-  if(url.origin!==location.origin||!url.pathname.endsWith('/poke-smiley.webp'))return fail('unsupported-image');
+  if(url.origin!==location.origin||!url.pathname.endsWith(orbit?'/cartoon-art/orbit/face-1.webp':daisy?'/mascot-art/daisy.webp':'/poke-smiley.webp'))return fail('unsupported-image');
   const css=getComputedStyle(im),parent=getComputedStyle(receiver),sc=getComputedStyle(smoke);
   if(css.visibility!=='visible'||Number(css.opacity)!==1||css.clipPath!=='none'||
     (css.scale&&css.scale!=='none')||(css.rotate&&css.rotate!=='none')||(css.translate&&css.translate!=='none')||
@@ -2279,7 +2333,7 @@ function winnerSmokeDynamicScaleMask(smoke,receiver,state){
     Object.assign(state,{size,position});state.writes++;
   }
   const applied=getComputedStyle(smoke);
-  if(!applied.maskComposite.startsWith('subtract')||!applied.maskImage.includes('poke-smiley.webp'))return fail('computed-mask-rejected');
+  if(!applied.maskComposite.startsWith('subtract')||!applied.maskImage.includes((orbit||daisy)?url.href:'poke-smiley.webp'))return fail('computed-mask-rejected');
   state.samples++;
   return {status:'applied',mode:'dynamic-scale-only',samples:state.samples,writes:state.writes,scale:s,composite:applied.maskComposite,
     receiver:[ib.x,ib.y,ib.width,ib.height],smoke:[sb.x,sb.y,sb.width,sb.height],imagePath:url.pathname,maskRect:[x,y,w,h],
@@ -2727,7 +2781,7 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
   const layer=document.createElement('div');layer.className='poke-layer fg-mascot-visit fg-winner-peek';
   layer.dataset.phase='loading';
   const readiness={smokeMask:null};
-  let smokeDynamicState=null,smokePenguinState=null;
+  let orbitHold=null,daisySmoke=null,smokeDynamicState=null,smokePenguinState=null;
   const attachment={samples:0};
   function attachAward(progress,pet,plan,foxCarry,target,medalSize){
     if(!plan||!foxCarry||pet!=='fox'||medal.hidden){
@@ -2772,10 +2826,10 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
   function stop(){
     if(stopped)return;stopped=true;clearTimeout(loadTimer);cancelAnimationFrame(frame);reachRenderer?.restore();locomotion?.restore();smokeJumpState?.maskAnimation?.cancel();layer.remove();onDone();
   }
-  function getBounds(){
-    const el=anchor?.(),r=el?.getBoundingClientRect();
+  function getBounds(el){
+    const r=el?.getBoundingClientRect();
     if(!el?.isConnected||!r||!r.width||!r.height||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return null;
-    return {x:r.left+r.width/2,y:r.top+r.height/2,size:r.width};
+    return {x:r.left+r.width/2,y:r.top+r.height/2,size:r.width,daisy:pet==="kangaroo"&&el.dataset.pet==="troll-daisy"?el:null};
   }
   function sizeAt(el,size){el.style.width=el.style.height=size+'px';}
   function pose(el,x,y,size,angle=0){sizeAt(el,size);el.style.transform=visitPose(x,y,angle);}
@@ -2792,10 +2846,12 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
   }
   function setup(){
     if(stopped)return;
-    initial=getBounds();
+    initial=getBounds(anchor?.());
     if(!initial){stop();return;}
     preferred=initial.x<innerWidth/2?1:-1;
     const size=specialVisitPortraitSize(initial.size,senderSize,innerWidth,innerHeight,false);
+    // A late gait must not discard a decoded award on this static fallback.
+    if(reduced&&initial.daisy&&initial.size===size&&atlasDecoded)artReady=true;
     initialDest=winnerPlacement(innerWidth,innerHeight,initial,preferred,size);
     if(!initialDest){stop();return;}
     preferred=initialDest.x>=initial.x?1:-1;
@@ -2824,7 +2880,7 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
   function tick(now){
     if(stopped)return;
     if(start===null)start=now;
-    const b=getBounds(),size=b&&specialVisitPortraitSize(b.size,senderSize,innerWidth,innerHeight,false),
+    const frameReceiver=anchor?.(),b=getBounds(frameReceiver),size=b&&specialVisitPortraitSize(b.size,senderSize,innerWidth,innerHeight,false),
       d=b&&winnerPlacement(innerWidth,innerHeight,b,preferred,size);
     if(!d){stop();return;}
     const age=now-start,stage=winnerStage(age);
@@ -2877,8 +2933,21 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
     const released=!plan&&foxCarry&&pet==='fox'&&attachment.award?
       releasedPenguin(attachment,anchor?.(),medalSize):null;
     // Retain only the planted coordinates, never the expired renderer.
-    const station=winnerFallbackStation(attachment,plan,groundLock,released,size,reachDir,d);
-    const target=plan?plan.target:released?.award||award(b);
+    let station=winnerFallbackStation(attachment,plan,groundLock,released,size,reachDir,d);
+    // Keep the final planted pose through small receiver drift at the placement cutoff.
+    if(pet==='kangaroo'&&!plan&&frameReceiver.dataset.pet==='cartoon-orbit'&&(winnerSmokeWaitCandidate(frameReceiver)||orbitHold?.receiver===frameReceiver)){
+      if(stage.phase==='hold')orbitHold={receiver:frameReceiver,station,size,width:b.size};
+      if(stage.phase==='smoke'&&orbitHold){
+        const h=orbitHold.station;
+        if(orbitHold.receiver===frameReceiver&&size===orbitHold.size&&b.size===orbitHold.width&&
+          h.x>=4+size/2&&h.x<=innerWidth-4-size/2&&h.y>=4+size/2&&h.y<=innerHeight-4-size/2&&
+          Math.abs(h.y-b.y)<=6&&Math.abs(h.x-b.x)>=(b.size+size)/2&&Math.abs(h.x-b.x)<=(b.size+size)/2+14)station=h;
+        else orbitHold=null;
+      }
+    }else orbitHold=null;
+    const daisy=b.daisy&&!plan&&size===b.size;
+    const worn=daisy?b.size*.45:medalSize;
+    const target=plan?plan.target:released?.award||(daisy?{x:b.x,y:b.y+b.size*.23}:award(b));
     // If dragging removes a physically valid horizontal handoff, restore
     // the exact original gait/prop and stay on that fallback for this visit.
     if(grip&&!penguinWinnerGripAllowed(d,b,size)){grip.restore();grip=null;}
@@ -2954,7 +3023,7 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
           if(foxCarry){c=foxWinnerCarry(d,size,dir,foxWinnerGroundCell,medalSize);drawSize=c.size+(medalSize-c.size)*transfer;}
         }
         if(released)pose(medal,target.x,target.y,medalSize);
-        else pose(medal,c.x+(target.x-c.x)*transfer,c.y+(target.y-c.y)*transfer,drawSize);
+        else pose(medal,c.x+(target.x-c.x)*transfer,c.y+(target.y-c.y)*transfer,drawSize+(worn-medalSize)*transfer);
         if(u>=.44&&!grip)attachAward((u-.44)/.24,pet,plan,foxCarry,target,medalSize);
         const starAge=(u-.46)/.54;
         stars.forEach((el,i)=>{
@@ -2966,11 +3035,11 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
           pose(el,sx,sy,ss,i*40+starAge*72);el.style.opacity=String(1-ease(Math.max(0,(starAge-.50)/.50)));
         });
       }else if(stage.phase==='hold'){
-        stars.forEach(el=>el.hidden=true);if(grip)grip.show(0);medal.hidden=!artReady;pose(medal,target.x,target.y,medalSize);holdCaption(station,size);
+        stars.forEach(el=>el.hidden=true);if(grip)grip.show(0);medal.hidden=!artReady;pose(medal,target.x,target.y,worn);holdCaption(station,size);
         if(!grip)attachAward(1,pet,plan,foxCarry,target,medalSize);
       }else{
         // Smoke is 14 independently authored cel images, never a scaled or stretched cloud.
-        balloon.hidden=true;if(grip)grip.show(0);medal.hidden=!artReady;pose(medal,target.x,target.y,medalSize);
+        balloon.hidden=true;if(grip)grip.show(0);medal.hidden=!artReady;pose(medal,target.x,target.y,worn);
         if(!artReady){stop();return;}
         smoke.hidden=false;winnerAtlasFrame(smoke,winnerSmokeFrame(u));const ss=Math.min(size*1.55,innerWidth-8,innerHeight-8);pose(smoke,clamp(station.x,ss/2+4,innerWidth-ss/2-4),clamp(station.y,ss/2+4,innerHeight-ss/2-4),ss);
         // Preserve static504 once-only mask; ordinary wait/breathe scale-only
@@ -2979,7 +3048,8 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
           clearWinnerSmokeReceiverMask(smoke);
           attachment.liveSmoke=false;
         }
-        const maskEligible=!!plan||!!released?.returned;
+        const orbitWait=pet==='kangaroo'&&!plan&&!released&&frameReceiver?.dataset.pet==='cartoon-orbit'&&winnerSmokeWaitCandidate(frameReceiver);
+        const maskEligible=!!plan||!!released?.returned||orbitWait;
         // Only an observed displacement of this same released recipient can rearm.
         if(!released||!attachment.planted)attachment.maskPaused=false;
         if(!plan&&released?.returned&&attachment.maskPaused&&readiness.smokeMask?.status==='invalidated'){
@@ -2987,7 +3057,10 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
           readiness.displacedMask=readiness.smokeMask;
           readiness.smokeMask=null;
         }
-        if(!plan&&released?.returned&&!readiness.smokeMask){
+        if(orbitWait&&!readiness.smokeMask){
+          smokeDynamicState={samples:0,writes:0,orbit:true};
+          readiness.smokeMask=winnerSmokeDynamicScaleMask(smoke,frameReceiver,smokeDynamicState);
+        }else if(!plan&&released?.returned&&!readiness.smokeMask){
           smokePenguinState={samples:0,writes:0};
           readiness.smokeMask=winnerSmokePenguinStaticMask(smoke,attachment.receiver,smokePenguinState);
         }else if(plan&&!readiness.smokeMask){
@@ -3003,8 +3076,8 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
             smokePenguinState={samples:0,writes:0};
             readiness.smokeMask=winnerSmokePenguinStaticMask(smoke,receiver,smokePenguinState);
           }else readiness.smokeMask=winnerSmokeReceiverMask(smoke,receiver);
-        }else if(plan&&smokeDynamicState&&readiness.smokeMask?.status==='applied'){
-          readiness.smokeMask=winnerSmokeDynamicScaleMask(smoke,anchor?.(),smokeDynamicState);
+        }else if((plan||smokeDynamicState?.orbit)&&smokeDynamicState&&readiness.smokeMask?.status==='applied'){
+          readiness.smokeMask=winnerSmokeDynamicScaleMask(smoke,smokeDynamicState.orbit?frameReceiver:anchor?.(),smokeDynamicState);
         }
         if(plan&&smokeNodState&&readiness.smokeMask?.mode==='dynamic-nod-timeline'&&readiness.smokeMask.status==='applied'&&readiness.smokeMask.samples>0){
           // Initial sample is created above. Subsequent RAFs use exact current transform.
@@ -3036,7 +3109,7 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
         }else if(readiness.smokeMask?.mode==='dynamic-nod-timeline'){
           winnerFoxActiveMedalLayer(medal,pet,!!(plan&&foxCarry&&!smokeDynamicState),readiness.smokeMask,anchor?.(),target,medalSize);
         }else if(readiness.smokeMask?.mode==='dynamic-scale-only'){
-          winnerFoxBreatheMedalLayer(medal,pet,!!(plan&&foxCarry&&smokeDynamicState),readiness.smokeMask,anchor?.(),smokeDynamicState,target,medalSize);
+          winnerFoxBreatheMedalLayer(medal,pet,!!(plan&&foxCarry&&smokeDynamicState),readiness.smokeMask,smokeDynamicState?.orbit?frameReceiver:anchor?.(),smokeDynamicState,target,medalSize);
         }else{
         winnerFoxMedalLayer(medal,pet,!!(plan&&foxCarry&&!smokeDynamicState),readiness.smokeMask,target,medalSize);
         }
@@ -3051,6 +3124,17 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
             attachment.liveSmoke=true;
 
           }else clearWinnerSmokeReceiverMask(smoke);
+        }
+        // Reuse the exact body-scale checks only for the decoded local Daisy.
+        if(daisy&&winnerSmokeWaitCandidate(b.daisy)){
+          daisySmoke??={daisy:true,samples:0,writes:0};
+          if(!daisySmoke.failed){
+            const result=winnerSmokeDynamicScaleMask(smoke,b.daisy,daisySmoke);
+            daisySmoke.failed=result.status!=='applied';
+          }
+        }else if(daisySmoke&&!daisySmoke.failed){
+          clearWinnerSmokeReceiverMask(smoke);
+          daisySmoke.failed=true;
         }
         // Cover the visitor before removal. Only the visitor disappears.
         visitor.hidden=u>=.42;
@@ -3068,7 +3152,10 @@ function startWinnerPeek({name,pet,effect,anchor,paint,still=false,senderSize=nu
   loadTimer=setTimeout(()=>{if(!stopped&&start===null){reduced=true;setup();}},2000);
   const shared=winnerSharedVisitAssets(pet,reduced);
   const gaitLoad=shared?shared.loaded:(travelGaits[pet]?winnerAssetReady('mascot-art/gait/'+pet+'.webp'):Promise.resolve(pet==='poke-smiley'));
-  Promise.all([winnerAssetReady(winnerAtlas),gaitLoad,specialPenguinGripAssetReady(pet,reduced),
+  let atlasDecoded=false;
+  const atlasLoad=winnerAssetReady(winnerAtlas);
+  atlasLoad.then(ready=>{atlasDecoded=ready;});
+  Promise.all([atlasLoad,gaitLoad,specialPenguinGripAssetReady(pet,reduced),
     shared?shared.gaitExact:Promise.resolve(false),shared?shared.reachReady:Promise.resolve(null)])
     .then(([a,g,c,exact,r])=>{
 
