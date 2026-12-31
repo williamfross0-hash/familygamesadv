@@ -1,7 +1,7 @@
 /* Viewer-local animation only. This code only accepts already painted faces. */
 (function(root){
   'use strict';
-  const speeds={walk:.12,swim:.19,fly:.28,hop:.16,float:.12,glide:.22};
+  const speeds={walk:.12,swim:.19,fly:.28,hop:.16,float:.12,glide:.22,roll:.15};
   const lanes=[.24,.5,.76];
   const rim=.30;
 
@@ -9,6 +9,14 @@
     let h=2166136261;
     for(const ch of key) h=Math.imul(h^ch.charCodeAt(0),16777619);
     return h>>>0;
+  }
+  // The source wheel radii are measured in a 256 px tile. Rolling art uses
+  // a fixed fraction of the card width so clipped copies share one phase.
+  const rollingScale=.42;
+  function rollingFrame(distance, art){
+    const circumference=2*Math.PI*(art.wheelRadius/256)*rollingScale;
+    const cycles=distance/circumference;
+    return Math.floor((cycles-Math.floor(cycles))*art.durations.length);
   }
   function newWorld(seed){
     let randomState=seed>>>0;
@@ -30,6 +38,8 @@
       const options=[...cards.keys()].filter(id=>id!==a.card);
       if(!options.length){a.next=null;return;}
       const room=options.filter(id=>lanes.some(y=>!occupancy(id,y,a)));
+      const straight=a.art.mode==='roll'?options.filter(id=>!occupancy(id,a.lane,a)):[];
+      if(straight.length){a.next=choose(straight);a.nextLane=a.lane;return;}
       a.next=choose(room.length?room:options);
       a.nextLane=choose(lanes.filter(y=>occupancy(a.next,y,a)===Math.min(...lanes.map(z=>occupancy(a.next,z,a)))));
     }
@@ -46,7 +56,7 @@
         if(actors.has(id))continue;
         const duration=1000/(speeds[art.mode]||speeds.glide)*(.92+.16*random());
         const a={id,art,card:id,previous:null,next:null,dir:random()<.5?-1:1,
-          lane:choose(lanes),duration,started:now-duration*(.13+.63*random()),born:now,phase:random()*1790};
+          lane:choose(lanes),distance:0,duration,started:now-duration*(.13+.63*random()),born:now,phase:random()*1790};
         actors.set(id,a);
         plan(a);
       }
@@ -59,6 +69,7 @@
         let skipped=0;
         while(a.next&&now-a.started>=a.duration&&skipped++<64){
           a.started+=a.duration;
+          a.distance+=1;
           a.previous=a.card;
           a.card=a.next;
           a.lane=a.nextLane;
@@ -76,7 +87,7 @@
         // Only the authored airborne poses travel along the flight arc.
         const spring=Math.max(0,Math.min(1,(time%580-135)/325));
         const uplift=a.art.mode==='hop'?.055*4*spring*(1-spring):0;
-        const add=(id,gx)=>{if(id)output.push({id,key:a.id,x:gx,y:y+bob*height-uplift,dir:a.dir,time,art:a.art});};
+        const add=(id,gx)=>{if(id)output.push({id,key:a.id,x:gx,y:y+bob*height-uplift,dir:a.dir,time,distance:a.distance+p,art:a.art});};
         add(a.card,x);
         // At the seam the same articulated pose is clipped on both cards.
         if(p>1-rim)add(a.next,x-a.dir);
@@ -105,7 +116,7 @@
     }
     return {setCards,frame};
   }
-  if(typeof module==='object'&&module.exports){module.exports={newWorld,hash};return;}
+  if(typeof module==='object'&&module.exports){module.exports={newWorld,hash,rollingFrame};return;}
 
   const library=new Map(root.FGWanderFaceArt.map(a=>[a.deck+'/'+a.rank,a]));
   const physicalBack='.back,.face-down,.card-back,.table-seat-card,.table-pile-back,[data-table-back],[data-face-down=true],[data-revealed=false]';
@@ -191,11 +202,15 @@
       const atlas=keepAtlas(a.art);
       if(!atlas.ready)continue;
       const t=(a.time*(r.table.id==='design-preview'&&a.art.mode!=='hop'?.72:1))%atlas.frames.at(-1);
-      let i=0;while(atlas.frames[i+1]<=t)i++;
+      let i=0;
+      const rolling=a.art.mode==='roll';
+      if(rolling)i=rollingFrame(a.distance,a.art);
+      else while(atlas.frames[i+1]<=t)i++;
+      const drawSize=rolling?w*rollingScale:s;
       context.save();
       context.translate(a.x*w,a.y*h);
       if(a.dir<0)context.scale(-1,1);
-      context.drawImage(atlas.img,(i%6)*96,Math.floor(i/6)*96,96,96,-s/2,-s/2,s,s);
+      context.drawImage(atlas.img,(i%6)*96,Math.floor(i/6)*96,96,96,-drawSize/2,-drawSize/2,drawSize,drawSize);
       context.restore();
     }
   }
