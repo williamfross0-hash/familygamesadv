@@ -135,10 +135,9 @@
       if(currentUI){currentUI.table.destroy();currentUI=null;}
       return previousRender(me);
     }
-    const parent=$('castle-table');
+    const parent=$('screen-game');
     const room=isHost?fgView(gameState.players.indexOf(me)):gameState.family;
     if(!room?.table?.jigsaw)return previousRender(me);
-    if(currentUI?.table.element.parentNode!==parent)parent.replaceChildren();
     return rules.render(parent,me,room);
   };
 })();
