@@ -122,7 +122,7 @@
   height:15%;width:78%;top:16%;left:14%;background:linear-gradient(#a78355,#58442c);border-radius:3px;
 }
 .mj-motion[data-mj-motion=winch] i:nth-child(2) {
-  width:22%;aspect-ratio:1;top:16%;left:39%;border:2px solid #4b4c43;border-radius:50%;
+  width:min(22%,36cqh);aspect-ratio:1;top:calc(23.5% - min(11cqw,18cqh));left:50%;translate:-50% 0;border:2px solid #4b4c43;border-radius:50%;
   background:repeating-conic-gradient(#676251 0 14deg,#b4aa87 14deg 30deg);
   animation-name:mj-drum;animation-duration:var(--mj-duration,8s);animation-iteration-count:infinite;
 }
