@@ -30,3 +30,11 @@
 }
 #screen-game:has(> .fg-jigsaw){width:100vw!important;max-width:none!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important}
 #screen-game:has(> .fg-jigsaw)>#meld-status-banner{display:none!important}
+#screen-game:has(> .fg-jigsaw){flex-direction:column!important;align-items:stretch!important}
+#screen-game > .fg-jigsaw{align-self:center;grid-template-columns:minmax(0,1fr)}
+#screen-game > .fg-jigsaw > .fg-jigsaw-area{inline-size:100%}
+@media (min-width:600px) and (max-width:820px) and (max-height:500px){
+ #screen-game > .fg-jigsaw .fg-jigsaw-controls select{min-width:7.4rem}
+ #screen-game > .fg-jigsaw .fg-jigsaw-controls button,
+ #screen-game > .fg-jigsaw .fg-jigsaw-controls select{font-size:.83rem;padding-inline:.35rem}
+}

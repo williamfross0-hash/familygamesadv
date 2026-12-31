@@ -128,12 +128,12 @@
       const j = Math.floor(rand() * (i + 1));
       [common[i], common[j]] = [common[j], common[i]];
     }
-    const spacingX = g.cellWidth + 2 * g.pad + 6;
-    const spacingY = g.cellHeight + 2 * g.pad + 6;
+    const spacingX = g.cellWidth + 2 * g.pad + 16;
+    const spacingY = g.cellHeight + 2 * g.pad + 16;
     const groups = common.map((slot,id) => {
       const p = g.pieces[id];
-      return {id, dx:Math.round(slot % COLUMNS * spacingX + g.pad - p.x),
-        dy:Math.round(Math.floor(slot / COLUMNS) * spacingY + g.pad - p.y),
+      return {id, dx:Math.round(slot % COLUMNS * spacingX + g.pad + 2 + rand() * 12 - p.x),
+        dy:Math.round(Math.floor(slot / COLUMNS) * spacingY + g.pad + 2 + rand() * 12 - p.y),
         pieces:[id], revision:0, z:id};
     });
     return {photo,width,height,seed:seed >>> 0,
