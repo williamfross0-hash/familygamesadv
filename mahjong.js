@@ -67,7 +67,7 @@
     const motion = make(surface,'div','','mj-motion');
     motion.dataset.mjMotion = theme[3];
     motion.setAttribute('aria-hidden','true');
-    const parts = {fan:7,ferry:3,print:4,fountain:5,winch:4};
+    const parts = {fan:7,ferry:3,print:2,fountain:5,winch:4};
     for (let i=0;i<parts[theme[3]];i++) {
       const part=make(motion,'i');
       part.style.setProperty('--part',String(i));
@@ -79,7 +79,7 @@
   }
 
   const visible = new IntersectionObserver((records) => {
-    for (const record of records) record.target.toggleAttribute('data-mj-moving',record.isIntersecting);
+    for (const record of records) record.target.toggleAttribute('data-mj-moving',record.isIntersecting && record.intersectionRatio >= .25);
   }, {threshold:.25});
   document.addEventListener('visibilitychange',()=>document.documentElement.toggleAttribute('data-mj-background',document.hidden));
   const watched = new Set();

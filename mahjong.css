@@ -52,7 +52,7 @@
 .fg-preview-piece-row .mj-tile {font-size:1.6rem}
 .mj-motion {
   position:absolute;top:13%;right:5%;width:clamp(62px,20%,160px);height:45%;overflow:hidden;
-  pointer-events:none;z-index:-1;opacity:.92;
+  pointer-events:none;z-index:-1;opacity:.92;container-type:size;
 }
 .mj-preview .mj-motion {height:65%;width:38%;max-width:none;right:10%}
 .mj-motion i {position:absolute;display:block}
@@ -67,34 +67,40 @@
   left:48%;bottom:12%;width:18%;height:75%;border-radius:60% 60% 15% 15%;
   transform-origin:50% 100%;--fan-angle:calc((var(--part) - 3)*18deg);
   background:repeating-linear-gradient(90deg,#b3834c 0 1px,#eacda2 2px 6px,#9f592e 7px 8px);
-  box-shadow:inset 0 -9px #634631;animation-name:mj-fan;animation-duration:8s;animation-iteration-count:infinite;
+  box-shadow:inset 0 -9px #634631;animation-name:mj-fan;animation-duration:var(--mj-duration,8s);animation-iteration-count:infinite;
 }
 @keyframes mj-fan {0%,16%,100% {rotate:0deg} 38%,73% {rotate:var(--fan-angle)}}
 
 /* The ferry crosses the water once, leaves a wake and re-enters after clearing shore. */
 .mj-motion[data-mj-motion=ferry] i:first-child {
   width:40%;height:26%;left:0;top:48%;border-radius:0 0 52% 40%;background:linear-gradient(white 35%,#d74528 37% 64%,#253035 65%);
-  animation-name:mj-ferry;animation-duration:10s;animation-iteration-count:infinite;
+  animation-name:mj-ferry;animation-duration:var(--mj-duration,10s);animation-iteration-count:infinite;
 }
 .mj-motion[data-mj-motion=ferry] i:first-child::before {
   content:"";left:27%;bottom:85%;width:53%;height:80%;background:repeating-linear-gradient(90deg,#edeee0 0 5px,#3e7585 5px 8px);border-top:4px solid #fff;
 }
 .mj-motion[data-mj-motion=ferry] i:nth-child(n+2) {
-  width:62%;height:3px;left:-48%;top:calc(47% + var(--part)*12%);border-radius:100%;background:#e6f7f582;
-  animation-name:mj-ferry;animation-duration:10s;animation-iteration-count:infinite;
+  width:46%;height:0;left:0;top:calc(49% + var(--part)*8%);
+  animation-name:mj-ferry;animation-duration:var(--mj-duration,10s);animation-iteration-count:infinite;
 }
+.mj-motion[data-mj-motion=ferry] i:nth-child(n+2)::after {
+  content:"";right:100%;width:65%;height:2px;border-radius:100%;background:#e6f7f582;
+}
+.mj-motion[data-mj-motion=ferry] i {animation-timing-function:linear}
 @keyframes mj-ferry {0%,13% {transform:translateX(-150%);opacity:0} 20% {opacity:1} 78% {opacity:1} 89%,100% {transform:translateX(260%);opacity:0}}
 
 /* A carved block presses onto cloth; the impression stays after the block lifts. */
 .mj-motion[data-mj-motion=print] i:first-child {
   width:38%;height:34%;left:31%;top:15%;border-radius:14%;background:linear-gradient(130deg,#d4a066,#59401f);
-  box-shadow:inset 0 -6px #341f16;animation-name:mj-print-block;animation-duration:7s;animation-iteration-count:infinite;
+  box-shadow:inset 0 -6px #341f16;animation-name:mj-print-block;animation-duration:var(--mj-duration,7s);animation-iteration-count:infinite;
 }
 .mj-motion[data-mj-motion=print] i:first-child::before {content:"";width:46%;height:34%;bottom:92%;left:27%;border-radius:45%;background:#86552f}
 .mj-motion[data-mj-motion=print] i:nth-child(n+2) {
-  width:18%;aspect-ratio:1;top:62%;left:calc(14% + var(--part)*18%);rotate:45deg;
-  background:repeating-linear-gradient(135deg,#ffc78a 0 2px,#883923 2px 4px);
-  animation-name:mj-print-ink;animation-duration:7s;animation-iteration-count:infinite;
+  width:auto;height:13%;aspect-ratio:2.4;top:75%;left:31%;
+  background:radial-gradient(ellipse,#eab17b 0 25%,transparent 26%),
+    repeating-conic-gradient(from 22deg,#cf8845 0 18deg,transparent 20deg 45deg);
+  border-radius:45%;
+  animation-name:mj-print-ink;animation-duration:var(--mj-duration,7s);animation-iteration-count:infinite;
 }
 @keyframes mj-print-block {0%,16%,100%{transform:translate(-45%,-40%)} 32%,40%{transform:translate(0,85%)} 56%,83%{transform:translate(42%,-40%)}}
 @keyframes mj-print-ink {0%,31%{opacity:0} 40%,90%{opacity:1} 100%{opacity:0}}
@@ -106,10 +112,10 @@
 }
 .mj-motion[data-mj-motion=fountain] i:nth-child(n+2) {
   left:48%;top:64%;width:4px;height:10px;border-radius:65% 45%;background:linear-gradient(#fbfffa,#7bcce2);
-  --jet:calc((var(--part) - 2.5)*29px);animation-name:mj-water;animation-duration:1.85s;animation-iteration-count:infinite;
+  --jet:calc((var(--part) - 2.5)*10cqw);animation-name:mj-water;animation-duration:var(--mj-duration,1.85s);animation-iteration-count:infinite;
   animation-delay:calc(var(--mj-offset,0s) + var(--part)*-.22s);
 }
-@keyframes mj-water {0%{transform:translate(0,0);opacity:0} 12%{opacity:1} 47%{transform:translate(calc(var(--jet)*.5),-35px)} 85%{transform:translate(var(--jet),7px);opacity:1} 100%{transform:translate(var(--jet),8px) scale(2,.13);opacity:0}}
+@keyframes mj-water {0%{transform:translate(0,0);opacity:0} 12%{opacity:1} 47%{transform:translate(calc(var(--jet)*.5),-34cqh)} 85%{transform:translate(var(--jet),6cqh);opacity:1} 100%{transform:translate(var(--jet),7cqh) scale(2,.13);opacity:0}}
 
 /* A driven drum winds a taut cable and lifts a wooden fish crate. */
 .mj-motion[data-mj-motion=winch] i:first-child {
@@ -118,20 +124,20 @@
 .mj-motion[data-mj-motion=winch] i:nth-child(2) {
   width:22%;aspect-ratio:1;top:0;left:38%;border:2px solid #4b4c43;border-radius:50%;
   background:repeating-conic-gradient(#676251 0 14deg,#b4aa87 14deg 30deg);
-  animation-name:mj-drum;animation-duration:8s;animation-iteration-count:infinite;
+  animation-name:mj-drum;animation-duration:var(--mj-duration,8s);animation-iteration-count:infinite;
 }
 .mj-motion[data-mj-motion=winch] i:nth-child(3) {
-  width:3px;height:57%;top:24%;left:48%;transform-origin:50% 0;background:#cfb68a;
-  animation-name:mj-cable;animation-duration:8s;animation-iteration-count:infinite;
+  width:2px;height:43%;top:24%;left:50%;margin-left:-1px;transform-origin:50% 0;background:#cfb68a;
+  animation-name:mj-cable;animation-duration:var(--mj-duration,8s);animation-iteration-count:infinite;
 }
 .mj-motion[data-mj-motion=winch] i:nth-child(4) {
   width:38%;height:24%;top:75%;left:30%;border:2px solid #4d321d;
   background:repeating-linear-gradient(0deg,#ac7641 0 4px,#604127 4px 6px);
-  animation-name:mj-crate;animation-duration:8s;animation-iteration-count:infinite;
+  animation-name:mj-crate;animation-duration:var(--mj-duration,8s);animation-iteration-count:infinite;
 }
 @keyframes mj-drum {0%,15%,100%{rotate:0deg}44%,68%{rotate:260deg}}
-@keyframes mj-cable {0%,15%,100%{scale:1 1}44%,68%{scale:1 .37}}
-@keyframes mj-crate {0%,15%,100%{translate:0 0}44%,68%{translate:0 -153%}}
+@keyframes mj-cable {0%,15%,100%{scale:1 1}44%,68%{scale:1 .3023255814}}
+@keyframes mj-crate {0%,15%,100%{translate:0 0}44%,68%{translate:0 -100%}}
 
 @media(max-width:740px) {
   .mj-surface {grid-template-areas:"roster" "center" "rivers";grid-template-columns:minmax(0,1fr)}
@@ -155,7 +161,6 @@ html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
 
 .mj-skin>.estate-swatch {position:relative;isolation:isolate;overflow:hidden}
 .mj-skin>.estate-swatch .mj-motion {width:90%;height:90%;min-width:0;top:5%;right:5%}
-.mj-motion i {animation-duration:var(--mj-duration)}
 
 /* Use the existing game header; Mahjong owns the full remaining tabletop. */
 #screen-game#screen-game:not(.hidden):has(.mj-table) {
@@ -203,7 +208,7 @@ html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
 
 /* Original raster props, individually cropped from an alpha atlas, share their
    pose pivots with the articulated CSS actions above. */
-.mj-preview .mj-motion {height:38%;top:4%;width:38%}
+.mj-preview .mj-motion {height:32%;top:4%;width:38%}
 .mj-motion[data-mj-motion=fan] i,
 .mj-motion[data-mj-motion=ferry] i:first-child,
 .mj-motion[data-mj-motion=print] i:first-child,
@@ -230,7 +235,7 @@ html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
   background-size:479.47% 208.65%;background-position:74.70% 57.56%;
 }
 .mj-motion[data-mj-motion=winch] i:nth-child(4) {
-  width:auto;height:30%;aspect-ratio:403/448;left:35%;top:67%;
+  width:auto;height:30%;aspect-ratio:403/448;left:50%;top:67%;transform:translateX(-50%);
   background-size:538.96% 161.61%;background-position:99.04% 47.10%;
 }
 .mj-motion[data-mj-motion=ferry] i:first-child::before,
@@ -246,4 +251,10 @@ html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
 .mj-skin .mj-tile:not(.mj-back) {
   background:linear-gradient(145deg,#fffcef,var(--mj-tile-face,#e1c9a5));
   box-shadow:inset 0 -.16em var(--mj-tile-edge,#25765a),0 .08em .07em #0008;
+}
+
+/* Covered scenes are paused even when their rectangles still intersect. */
+body:has(.board-look[open]) .mj-motion:not(.board-look .mj-motion) i,
+body:has(#modal-shop:not(.hidden):not([hidden])) .mj-table .mj-motion i {
+  animation-play-state:paused!important;
 }
