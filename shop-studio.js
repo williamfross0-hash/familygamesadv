@@ -545,12 +545,13 @@
        raw.width<220||raw.height<220||raw.width>8192||raw.height>8192||
        !Number.isFinite(raw.x)||!Number.isFinite(raw.y)||!validPeekSenderSize(raw.pet,raw.size))return null;
     const {x,y,pet,width,height,size,still}=raw;
+    const motion=['wait','active','still'].includes(raw.motion)?raw.motion:'wait';
     if(x<size/2-1||x>width-size/2+1||y<size/2-1||y>height-size/2+1)return null;
     const obstacles=Array.isArray(raw.obstacles)?raw.obstacles.slice(0,48).filter(r=>
       r&&[r.left,r.top,r.right,r.bottom].every(Number.isFinite)&&r.left>=0&&r.top>=0&&
       r.right<=width&&r.bottom<=height&&r.left<r.right&&r.top<r.bottom)
       .map(({left,top,right,bottom})=>({left,top,right,bottom})):[];
-    return {x,y,pet,width,height,size,still,obstacles};
+    return {x,y,pet,width,height,size,still,motion,obstacles};
   }
   function acceptsMirror(action){
     return !compactMascotsOff&&!document.hidden&&wallet[action.type==='poke'?'receivePokes':'receiveReactions']!==false;
@@ -658,11 +659,13 @@
   }
   function playDeparture(el,still,finish){
     if(!el||!el.isConnected||still){finish(acquireMirrorPortrait(el));return ()=>{};}
-    const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.5;
+    const r=el.getBoundingClientRect(),s=Math.max(62,Math.max(r.width,r.height)*1.85);
     const layer=node('div',null,'poke-layer fg-winner-peek fg-mirror-departure');
     const plume=node('span',null,'fg-winner-art');
-    layer.append(plume);document.body.append(layer);
-    Object.assign(plume.style,{width:s+'px',height:s+'px',transform:visitPose(r.x+r.width/2,r.y+r.height/2)});
+    const cloud=node('span',null,'fg-mirror-smoke-cloud');
+    layer.append(cloud,plume);document.body.append(layer);
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    for(const part of [cloud,plume])Object.assign(part.style,{width:s+'px',height:s+'px',transform:visitPose(x,y)});
     let frame,release=null;
     const hide=()=>{if(!release){release=acquireMirrorPortrait(el);finish(release);}};
     const hideTimer=setTimeout(hide,Math.floor(mirrorSmokeMs*.31));
@@ -671,6 +674,9 @@
       const u=Math.min(1,(now-start)/mirrorSmokeMs);
       winnerAtlasFrame(plume,winnerSmokeFrame(u));
       plume.style.opacity=String(Math.min(1,u*7,(1-u)*5));
+      // A soft expanding cloud covers the portrait even on a cold atlas load.
+      cloud.style.opacity=String(Math.min(.94,u*6,(1-u)*3.2));
+      cloud.style.transform=visitPose(x,y-s*u*.21,-13*u,.4+u);
       if(u>=.31)hide();
       if(u<1)frame=requestAnimationFrame(draw);else layer.remove();
     }
@@ -724,7 +730,7 @@
         scene.mount(residentLayer);
         residentLayer.style.zIndex='119';
         const resident=node('span',null,'seat-portrait fg-local-mascot');
-        resident.dataset.motion=data.still?'still':'wait';
+        resident.dataset.motion=data.still?'still':data.motion;
         paintMascot(resident,data.pet);
         Object.assign(resident.style,{width:data.size+'px',height:data.size+'px',transform:visitPose(data.x,data.y)});
         // Existing optical masks and effects measure the resident in scene px.
@@ -763,9 +769,9 @@
       let geometry=null;
       if(!outgoing&&acceptsMirror(m)){
         const pet=onePet(myPets()),el=localPortraits.get(pet),r=el?.getBoundingClientRect();
-        const size=localPokeSenderSize(pet);
+        const size=localPokeSenderSize(pet,true);
         if(el&&r&&size)geometry={pet,size,x:r.left+r.width/2,y:r.top+r.height/2,
-          width:innerWidth,height:innerHeight,still:mirrorStill(),
+          width:innerWidth,height:innerHeight,still:mirrorStill(),motion:el.dataset.motion,
           ...(m.effect==='cannon'?{obstacles:cannonObstacles(document.body.querySelector('.fg-mirror-plane')||document.createElement('div'),innerWidth,innerHeight).slice(0,48)}:{})};
       }
       if(outgoing||geometry){
@@ -814,7 +820,7 @@
     const players=opponents().filter(p=>!target.value||p.id===target.value);
     if(!players.length)return;
     const pet=onePet(myPets());
-    const senderSize=localPokeSenderSize(pet);
+    const senderSize=localPokeSenderSize(pet,true);
     const effect=animation.value;
     if(effect===rocketVisit.id&&!supportsRocket(players)){showToast('Select players with Rocket support.','info');return;}
     if(submitMirror('poke',pet,effect,players.map(p=>p.id),senderSize))return;
@@ -898,9 +904,10 @@
     const allowed=pet===defaultPet?[40,42]:knownPet(pet)?[80,84]:[];
     return allowed.includes(size)?size:null;
   }
-  function localPokeSenderSize(pet){
+  function localPokeSenderSize(pet,allowHeld=false){
     const item=localPortraits.get(pet);
-    if(!item?.isConnected||!item.getClientRects().length||getComputedStyle(item).visibility!=='visible')return null;
+    if(!item?.isConnected||!item.getClientRects().length||
+       (getComputedStyle(item).visibility!=='visible'&&!(allowHeld&&mirrorHold.has(item))))return null;
     const r=item.getBoundingClientRect();
     const n=Math.round(r.width);
     return Math.abs(r.width-n)<=.25&&Math.abs(r.height-n)<=.25?validPokeSenderSize(pet,n):null;
@@ -912,10 +919,7 @@
     return allowed.includes(size)?size:null;
   }
   function localPeekSender(){
-    const pet=onePet(myPets()),item=localPortraits.get(pet);
-    if(!item?.isConnected||!item.getClientRects().length||getComputedStyle(item).visibility!=='visible')return null;
-    const r=item.getBoundingClientRect(),n=Math.round(r.width);
-    const senderSize=Math.abs(r.width-n)<=.25&&Math.abs(r.height-n)<=.25?validPeekSenderSize(pet,n):null;
+    const pet=onePet(myPets()),senderSize=localPokeSenderSize(pet,true);
     return senderSize===null?null:{pet,senderSize};
   }
   function validatePeekSender(player,meta){
