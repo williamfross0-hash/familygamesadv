@@ -152,7 +152,9 @@
   function displayable(r){
     if(document.hidden||reduced.matches||!r.visible||!r.table)return false;
     const modal=topModal();
-    return !modal||modal.contains(r.card);
+    if(modal)return modal.contains(r.card);
+    const shop=document.getElementById('modal-shop');
+    return !shop||shop.hidden||shop.classList.contains('hidden')||!shop.offsetWidth;
   }
   function keepAtlas(art){
     let item=atlasCache.get(art.asset);
