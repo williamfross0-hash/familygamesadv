@@ -97,6 +97,7 @@ require('./shared-board-table.cjs');
 require('./stable-controls.cjs');
 
 require('./tile-undo-order.cjs');
+require('./tile-layout.cjs');
 
 require('./board-roll-pause.cjs');
 

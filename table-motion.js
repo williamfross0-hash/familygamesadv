@@ -162,11 +162,19 @@
     const stamp=[gameState.code,gameState.mode,gameState.roundNumber].join('/');
     if(hand!==stamp){reset();hand=stamp;}
     markPlays(root,gameState.mode);
-    const seen=new Map(), current=new Map();
+    const seen=new Map(), current=new Map(), placedTiles=new Set();
+    const directTileMode=['classic','twist','tournament','megawrap'].includes(gameState.mode);
+    const anchoredSets=directTileMode?new Set(gameState.board.filter(set=>set.tilePosition).map(set=>String(set.uid))):null;
     for(const el of root.querySelectorAll(selector)){
       if(root.id==='screen-game' && root.dataset.pieceType!=='tile' && el.closest('#board-sets-container,#player-rack'))continue;
       if(el.closest('.skipbo-history-detail,.skipbo-last,.result-detail,.shop-preview') || el.style.visibility==='hidden')continue;
-      const id=zone(el)+'/'+identity(el), n=seen.get(id)||0;
+      const piece=el.classList.contains('rummy-tile')&&el.dataset.piece;
+      const directTile=anchoredSets&&piece&&el.closest('#board-sets-container,#player-rack');
+      const [uid,placedId]=directTile?piece.split('/'):['',null];
+      // A drag or rejoin moves an existing tile. Do not replay the deal or
+      // suppress its hit box while the player is editing the next tile.
+      const id=directTile?'tile/'+(placedId||piece):zone(el)+'/'+identity(el), n=seen.get(id)||0;
+      if(placedId&&anchoredSets.has(uid))placedTiles.add(id+'#'+n);
       seen.set(id,n+1);
       current.set(id+'#'+n,el);
     }
@@ -180,6 +188,7 @@
     }
     queue=queue.filter(k=>pending.has(k));
     for(const [key,el] of current){
+      if(placedTiles.has(key)&&!pending.has(key))continue;
       if(!previous.has(key))queue.push(key);
       else if(!pending.has(key))continue;
       pending.set(key,el);

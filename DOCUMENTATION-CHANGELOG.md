@@ -14,3 +14,7 @@ Feature baseline `db59d4d53d95e7962ff12062d9ee5c0bd3a59dc0` and design record Ga
 ## Wandering face-card correction
 
 Traveling characters match their original portrait size for their set. Any other face-up card in the same set can receive them, even if its own artwork stays still.
+
+## Rummy Kube tile placement
+
+Updated the drag guide, in-game Help and PDF pages 8 and 88–90 for manual rack order, stable tabletop positions, group insertion, temporary tile holding and counting legal sets at End Turn.
