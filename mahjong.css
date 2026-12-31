@@ -200,3 +200,50 @@ html[data-mj-background] .mj-motion i {animation-play-state:paused!important}
   .mj-table>.mj-rack {grid-area:3/2;flex-wrap:wrap;align-content:end;margin:0}
   .mj-table>.mj-rack .mj-tile {width:calc((100% - 13px)/7);max-width:31px}
 }
+
+/* Original raster props, individually cropped from an alpha atlas, share their
+   pose pivots with the articulated CSS actions above. */
+.mj-preview .mj-motion {height:38%;top:4%;width:38%}
+.mj-motion[data-mj-motion=fan] i,
+.mj-motion[data-mj-motion=ferry] i:first-child,
+.mj-motion[data-mj-motion=print] i:first-child,
+.mj-motion[data-mj-motion=fountain] i:first-child,
+.mj-motion[data-mj-motion=winch] i:nth-child(4) {
+  background-image:url("mahjong-props.png?v=1");
+  background-repeat:no-repeat;background-color:transparent;
+  border:0;border-radius:0;box-shadow:none;
+}
+.mj-motion[data-mj-motion=fan] i {
+  width:auto;height:80%;aspect-ratio:190/569;left:42%;bottom:8%;
+  background-size:1143.16% 127.24%;background-position:2.92% 49.68%;transform-origin:50% 97%;
+}
+.mj-motion[data-mj-motion=ferry] i:first-child {
+  width:46%;height:auto;aspect-ratio:600/310;top:36%;
+  background-size:362% 233.55%;background-position:15.78% 42.75%;
+}
+.mj-motion[data-mj-motion=print] i:first-child {
+  width:auto;height:43%;aspect-ratio:408/540;top:6%;
+  background-size:532.35% 134.07%;background-position:48.41% 44.57%;
+}
+.mj-motion[data-mj-motion=fountain] i:first-child {
+  width:55%;height:auto;aspect-ratio:453/347;left:22.5%;bottom:10%;
+  background-size:479.47% 208.65%;background-position:74.70% 57.56%;
+}
+.mj-motion[data-mj-motion=winch] i:nth-child(4) {
+  width:auto;height:30%;aspect-ratio:403/448;left:35%;top:67%;
+  background-size:538.96% 161.61%;background-position:99.04% 47.10%;
+}
+.mj-motion[data-mj-motion=ferry] i:first-child::before,
+.mj-motion[data-mj-motion=print] i:first-child::before {content:none}
+.mj-table .mj-rack .mj-tile {height:52px}
+.mj-table .mj-actions button {min-height:50px}
+.mj-seat {align-content:center;grid-auto-rows:max-content;gap:.16rem}
+.mj-table>h3,#screen-game:has(.mj-table) #turn-status-text {text-align:center}
+.mj-skin[data-mj-theme="suzhou"],.mj-skin[data-mj-theme="marrakesh"] {--mj-tile-edge:#347760;--mj-tile-face:#e2ebd9}
+.mj-skin[data-mj-theme="isfahan"],.mj-skin[data-mj-theme="lisbon"],.mj-skin[data-mj-theme="kyoto"] {--mj-tile-edge:#254e7b;--mj-tile-face:#f4f4ee}
+.mj-skin[data-mj-theme="oaxaca"],.mj-skin[data-mj-theme="akan"],.mj-skin[data-mj-theme="jaipur"] {--mj-tile-edge:#9c542c;--mj-tile-face:#f9e7c2}
+.mj-skin[data-mj-theme="istanbul"],.mj-skin[data-mj-theme="bergen"] {--mj-tile-edge:#52686b;--mj-tile-face:#eee9de}
+.mj-skin .mj-tile:not(.mj-back) {
+  background:linear-gradient(145deg,#fffcef,var(--mj-tile-face,#e1c9a5));
+  box-shadow:inset 0 -.16em var(--mj-tile-edge,#25765a),0 .08em .07em #0008;
+}
