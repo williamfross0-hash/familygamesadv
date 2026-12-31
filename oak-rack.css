@@ -573,3 +573,10 @@
 /* An anchored set may extend into otherwise open felt beside the layout grid.
    The tabletop, rather than the automatic sets column, bounds manual moves. */
 #screen-game[data-piece-type="tile"] #tabletop-area #board-sets-container {overflow:visible!important}
+
+/* Offset each face without altering the measured opening layout or rack rows. */
+#screen-game[data-piece-type="tile"] #player-rack > .rummy-tile {
+  position:relative;
+  left:var(--rack-shift-x, auto);
+  top:var(--rack-shift-y, auto);
+}

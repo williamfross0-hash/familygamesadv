@@ -160,7 +160,7 @@
 
   board.setAttribute('role','region');
   board.setAttribute('aria-description','Drag any unselected table tile to reposition its set. Select a tile first to move it individually. Select one or more rack tiles, then press Enter or Space here to start a set.');
-  rack.setAttribute('aria-description','Tap tiles to select them. Drag to reorder your rack, drop on open tabletop space, or insert between tiles in a group. Hold to select a group. Return original tabletop tiles before ending the turn.');
+  rack.setAttribute('aria-description','Tap tiles to select them. Drag anywhere along the rack to keep a tile there, drop on open tabletop space, or insert between tiles in a group. Hold to select a group. Return original tabletop tiles before ending the turn.');
   let chosen=[], key=null, drag=null, gesture=null, blocked=null, blockUntil=0;
   const turnKey=()=>active() ? [gameState.code,gameState.tileRoundId,gameState.tilePlacementToken,gameState.turnIndex].join('|') : null;
   function clearSelection(){chosen=[];selectedTile=null;}
@@ -196,8 +196,145 @@
   function rackView(){
     return [...rack.querySelectorAll('.rummy-tile[data-piece]')];
   }
+  // Rack coordinates belong to this browser and player. They never enter
+  // the public layout or the network action.
+  let spatialScope=null, rackPositions=new Map(), pendingRackDrop=null;
+  let pendingRackTurn=null;
+  const spatialKey='family-games-rack-layout';
+  function syncRackScope(){
+    if(!tileGame()||gameState.status!=='playing'||!gameState.tileRoundId||!myPlayerId)return false;
+    const scope=JSON.stringify([gameState.code,gameState.tileRoundId,gameState.mode,myPlayerId]);
+    if(scope!==spatialScope){
+      spatialScope=scope;
+      rackPositions=new Map();
+      pendingRackDrop=null;
+      try{
+        const saved=JSON.parse(sessionStorage.getItem(spatialKey));
+        if(saved?.scope===scope)rackPositions=new Map(saved.positions);
+      }catch{}
+    }
+    return true;
+  }
+  function persistRackPositions(){
+    try{
+      sessionStorage.setItem(spatialKey,JSON.stringify({scope:spatialScope,positions:[...rackPositions]}));
+    }catch{}
+  }
+  function clearRackOffsets(){
+    for(const node of rackView()){
+      node.style.removeProperty('--rack-shift-x');
+      node.style.removeProperty('--rack-shift-y');
+    }
+  }
+  function rackGeometry(nodes){
+    const bounds=rack.getBoundingClientRect();
+    const zoom=rack.currentCSSZoom||bounds.width/rack.offsetWidth;
+    if(!zoom||!bounds.width||!nodes.length)return null;
+    const style=getComputedStyle(rack);
+    const left=rack.clientLeft+parseFloat(style.paddingLeft);
+    const right=rack.clientLeft+rack.clientWidth-parseFloat(style.paddingRight);
+    const tiles=nodes.map(node=>{
+      const rect=node.getBoundingClientRect();
+      return {node,id:node.dataset.piece,x:(rect.left-bounds.left)/zoom,
+        y:(rect.top-bounds.top)/zoom+rack.scrollTop,width:rect.width/zoom,height:rect.height/zoom,
+        scale:node.currentCSSZoom||rect.width/node.offsetWidth||zoom};
+    }).filter(tile=>tile.width&&tile.height);
+    const rows=[];
+    for(const y of tiles.map(tile=>tile.y).sort((a,b)=>a-b)){
+      if(!rows.length||y-rows.at(-1)>4)rows.push(y);
+    }
+    return {bounds,zoom,left,right,tiles,rows};
+  }
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  function rackCoordinate(x,row,width,{left,right}){
+    const travel=Math.max(0,right-left-width);
+    return {x:travel?clamp((x-left)/travel,0,1):0,row};
+  }
+  function rememberRackPositions(){
+    const g=rackGeometry(rackView());
+    if(!g)return;
+    for(const tile of g.tiles){
+      const rect=tile.node.getBoundingClientRect();
+      const x=(rect.left-g.bounds.left)/g.zoom;
+      const y=(rect.top-g.bounds.top)/g.zoom+rack.scrollTop;
+      const row=g.rows.reduce((best,value,i)=>Math.abs(value-y)<Math.abs(g.rows[best]-y)?i:best,0);
+      if(!rackPositions.has(tile.id))rackPositions.set(tile.id,rackCoordinate(x,row,tile.width,g));
+    }
+  }
+  function applyRackPositions(record=false){
+    clearRackOffsets();
+    if(!tileGame()||(!rackPositions.size&&!pendingRackDrop)||sortKind)return;
+    const g=rackGeometry(rackView());
+    if(!g?.rows.length)return;
+    const priority=new Set(pendingRackDrop?.keys()||[]);
+    const tiles=[...g.tiles].sort((a,b)=>
+      (priority.has(b.id)?2:rackPositions.has(b.id)?1:0)-(priority.has(a.id)?2:rackPositions.has(a.id)?1:0));
+    const occupied=g.rows.map(()=>[]);
+    const placements=new Map();
+    for(const tile of tiles){
+      const preferred=pendingRackDrop?.get(tile.id)||rackPositions.get(tile.id)||
+        rackCoordinate(tile.x,g.rows.findIndex(y=>Math.abs(y-tile.y)<5),tile.width,g);
+      const desired=g.left+preferred.x*Math.max(0,g.right-g.left-tile.width);
+      const desiredRow=clamp(preferred.row,0,g.rows.length-1);
+      let best=null;
+      occupied.forEach((intervals,row)=>{
+        let start=g.left;
+        for(const next of [...intervals,{left:g.right,right:g.right}]){
+          const end=next.left-tile.width;
+          if(start<=end){
+            const x=clamp(desired,start,end);
+            const score=Math.abs(row-desiredRow)*(g.right-g.left+1)+Math.abs(x-desired);
+            if(!best||score<best.score)best={x,row,score};
+          }
+          start=next.right;
+        }
+      });
+      // In a densely packed rack at a new viewport size, keep the ordinary
+      // rack visible if the old freeform arrangement cannot fit.
+      if(!best)return;
+      const intervals=occupied[best.row];
+      intervals.push({left:best.x,right:best.x+tile.width});
+      intervals.sort((a,b)=>a.left-b.left);
+      placements.set(tile,best);
+    }
+    let changed=false;
+    for(const [tile,{x,row}] of placements){
+      const scale=g.zoom/tile.scale;
+      tile.node.style.setProperty('--rack-shift-x',(x-tile.x)*scale+'px');
+      tile.node.style.setProperty('--rack-shift-y',(g.rows[row]-tile.y)*scale+'px');
+      if(record&&(!rackPositions.has(tile.id)||pendingRackDrop)){
+        rackPositions.set(tile.id,rackCoordinate(x,row,tile.width,g));
+        changed=true;
+      }
+    }
+    if(changed)persistRackPositions();
+  }
+  function arrangeRackDrop(ids,point){
+    if(!syncRackScope()||!point)return;
+    if(!rackPositions.size)rememberRackPositions();
+    const sample=rackView()[0]||board.querySelector('.rummy-tile');
+    const g=rackGeometry(rackView());
+    const rect=rack.getBoundingClientRect();
+    const zoom=g?.zoom||rack.currentCSSZoom||1;
+    const y=(point.y-rect.top)/zoom+rack.scrollTop;
+    const row=g?.rows.reduce((best,value,i)=>Math.abs(value-y)<Math.abs(g.rows[best]-y)?i:best,0)||0;
+    const style=getComputedStyle(rack);
+    const area=g||{left:rack.clientLeft+parseFloat(style.paddingLeft),
+      right:rack.clientLeft+rack.clientWidth-parseFloat(style.paddingRight)};
+    const width=(sample?.getBoundingClientRect().width||0)/zoom;
+    const start=clamp((point.x-rect.left)/zoom,area.left,Math.max(area.left,area.right-ids.length*width));
+    pendingRackTurn=turnKey();
+    pendingRackDrop=new Map(ids.map((id,i)=>[id,rackCoordinate(start+i*width,row,width,area)]));
+    // Returning tiles may be acknowledged asynchronously by the host.
+  }
+  function spatiallyOrderedRack(){
+    if(!rackPositions.size)return rackView();
+    return rackView().map(node=>({node,rect:node.getBoundingClientRect()}))
+      .sort((a,b)=>Math.abs(a.rect.top-b.rect.top)>4?a.rect.top-b.rect.top:a.rect.left-b.rect.left)
+      .map(({node})=>node);
+  }
   function saveRackOrder(nodes){
-    return {kind:sortKind, order:nodes.map(node=>({
+    return {kind:sortKind, positions:[...rackPositions], order:nodes.map(node=>({
       id:node.dataset.piece, margin:node.style.marginInlineStart
     })), sets:[...sortedSets.entries()].map(([id,ids])=>[id,[...ids]])};
   }
@@ -206,6 +343,8 @@
     const byId=new Map(nodes.map(node=>[node.dataset.piece,node]));
     if(byId.size!==nodes.length||snapshot.order.some(({id})=>!byId.has(id)))return false;
     sortKind=snapshot.kind;
+    rackPositions=new Map(snapshot.positions);
+    persistRackPositions();
     sortedSets.clear();
     for(const [id,ids] of snapshot.sets)sortedSets.set(id,[...ids]);
     for(const {id,margin} of snapshot.order){
@@ -238,6 +377,9 @@
   for(const [id,kind] of [['btn-sort-runs','run'],['btn-sort-groups','group']]){
     $(id)?.addEventListener('click',()=>{
       sortKind=kind;
+      rackPositions.clear();
+      pendingRackDrop=null;
+      persistRackPositions();
       if(rackUndo)rackUndo.pinned=null;
       clearSelection();
     },true);
@@ -317,7 +459,7 @@
   }
   function adjacentRackGroup(p){
     if(p.source!=='rack')return null;
-    const nodes=rackView(),index=nodes.findIndex(n=>n.dataset.piece===p.tileId);
+    const nodes=spatiallyOrderedRack(),index=nodes.findIndex(n=>n.dataset.piece===p.tileId);
     if(index<0)return null;
     const player=gameState.players[gameState.turnIndex];
     const byId=new Map(player.rack.map(t=>[t.id,t]));
@@ -327,7 +469,8 @@
       const n=nodes[i],t=byId.get(n?.dataset.piece);
       if(!n||!t||t.jokerType||t.number!==tile.number)return false;
       const b=n.getBoundingClientRect();
-      return b.width>0&&b.height>0&&Math.abs((r.top+r.height/2)-(b.top+b.height/2))<Math.min(r.height,b.height)/2;
+      return b.width>0&&b.height>0&&Math.abs((r.top+r.height/2)-(b.top+b.height/2))<Math.min(r.height,b.height)/2&&
+        Math.abs(r.left-b.left)<=Math.abs(i-index)*(Math.max(r.width,b.width)+6);
     };
     let first=index,last=index;
     while(first>0&&same(first-1))first--;
@@ -371,7 +514,7 @@
   }
   function beforeTile(container,p,x,y){
     const moving=new Set(p.tileIds||[p.tileId]);
-    const nodes=[...container.querySelectorAll('.rummy-tile[data-piece]')].map(node=>{
+    const nodes=(container===rack?spatiallyOrderedRack():[...container.querySelectorAll('.rummy-tile[data-piece]')]).map(node=>{
       const tile=payloadFrom(node);
       return {tile,rect:node.getBoundingClientRect()};
     }).filter(n=>n.tile&&!moving.has(n.tile.tileId)&&n.rect.width);
@@ -392,7 +535,8 @@
     if(!el||!p)return null;
     if(rack.contains(el)||rackArea?.contains(el)){
       if(el.closest('button')&&!el.closest('.rummy-tile'))return null;
-      return {type:'return_to_rack',beforeId:beforeTile(rack,p,x,y)};
+      return {type:'return_to_rack',beforeId:beforeTile(rack,p,x,y),
+        rackPoint:{x:x-(anchor?.x||0),y:y-(anchor?.y||0)}};
     }
     if(!tabletop.contains(el)||$('table-seats')?.contains(el)||$('castle-table')?.contains(el))return null;
     if(board.contains(el)){
@@ -418,10 +562,11 @@
     const kind={new_set:'table',move_to_set:'set',return_to_rack:'rack'}[target.type];
     if(!kind)return;
     const ids=p.tileIds?.length?p.tileIds:[p.tileId];
-    const rackOrder=kind==='rack'?rackView().map(n=>n.dataset.piece):undefined;
+    const rackOrder=kind==='rack'?spatiallyOrderedRack().map(n=>n.dataset.piece):undefined;
     // A manual drop switches the rack back to its explicit visual order.
     if(kind==='rack'){
       sortKind=null;sortedSets.clear();if(rackUndo)rackUndo.pinned=null;
+      arrangeRackDrop(ids,target.rackPoint);
     }
     clearSelection();
     sendAction({type:'edit_tile_layout',source:p.source,tileIds:ids,
@@ -632,6 +777,7 @@
   }
   const fitBeforePositioning = fitTabletopCards;
   fitTabletopCards = function() {
+    clearRackOffsets();
     const top = rack.scrollTop;
     rail.hidden = true;
     delete rackArea.dataset.rows;
@@ -640,6 +786,7 @@
     delete rack.dataset.measuring;
     if (tileGame() && rack.childElementCount > 14) { locateSets(); arrangeRack(top); alignLocalSeat(); }
     locateSets();
+    applyRackPositions();
   };
   new ResizeObserver(locateSets).observe(board);
   function anchorFor(tile,p,e){
@@ -807,9 +954,19 @@
   renderGameTable=function(...args){
     reconcile();
     const result=render.apply(this,args);
+    const currentRack=syncRackScope();
     layoutSortedRack();
     locateSets();
-    maintainUndoRackOrder();
+    if(currentRack){
+      // Wait for every returned tile to be present in the rendered rack.
+      const ids=new Set(rackView().map(node=>node.dataset.piece));
+      const drop=pendingRackTurn===turnKey()?pendingRackDrop:null;
+      pendingRackDrop=drop;
+      if(drop&&![...drop.keys()].every(id=>ids.has(id)))pendingRackDrop=null;
+      maintainUndoRackOrder();
+      applyRackPositions(true);
+      pendingRackDrop=drop&&!pendingRackDrop?drop:null;
+    }else maintainUndoRackOrder();
     updateTurnLabel();
     dockLocalSeat();
     board.tabIndex=active()?0:-1;
