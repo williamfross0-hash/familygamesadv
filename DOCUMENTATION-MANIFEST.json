@@ -1,0 +1,61 @@
+{
+  "edition": "6.0 Development",
+  "verifiedFeatureBase": "db59d4d53d95e7962ff12062d9ee5c0bd3a59dc0",
+  "gameRev": 793,
+  "selectorEntries": 81,
+  "pdfPages": 97,
+  "files": {
+    "Family-Games-Illustrated-Player-Guide.pdf": {
+      "bytes": 4485581,
+      "sha256": "ebc5376d03469d08a33b85cc871425e33baf0c07540f2ca3d9fb6fbe719b7ff4"
+    },
+    "README.md": {
+      "bytes": 949,
+      "sha256": "0e94b37a911670dc0ca5ee63364745084855ed5248a0132202b8a6945fcc0512"
+    },
+    "QUICK-START.md": {
+      "bytes": 1967,
+      "sha256": "cbc596ac8deb6e51605c71f0481d46e7f7370e384a40508e5b08c370a0a96e75"
+    },
+    "FAQ.md": {
+      "bytes": 3410,
+      "sha256": "a633b9b62bd825e3013e53727bea2de92b645b83813e4beef3e9b558035f6f8c"
+    },
+    "GAME-SELECTOR.md": {
+      "bytes": 2326,
+      "sha256": "81518efb53e33899f7b489b99162dcf4f9c96b15107fd8594024741ee95042a3"
+    },
+    "DOCUMENTATION-CHANGELOG.md": {
+      "bytes": 849,
+      "sha256": "644b21b42b8e928ea9baec1216d17429a5df61d62bb8b2820034c6d972a35194"
+    },
+    "DRAG-CONTROLS.md": {
+      "bytes": 7458,
+      "sha256": "0cba1953e9c986e6c54806b45481243d9d43046f17aa4960c18c14cbaad30d78"
+    },
+    "qa/release.md": {
+      "bytes": 9200,
+      "sha256": "22556e0b18e9d62ea6f17d7ce8b9b33edd7ad8913d44e98db776ffc65344bd72"
+    },
+    "game-help.js": {
+      "bytes": 35288,
+      "sha256": "0e3f66c80efaba3087e60def0f2e7050be0dc84b6b54f26e0ecc6c377f07ce55"
+    },
+    "family-tools.js": {
+      "bytes": 29437,
+      "sha256": "3716fccab03256bbe0732addd9a861b669abf9c64f7e6dd10edb8ac7cf826126"
+    },
+    "jigsaw-family.js": {
+      "bytes": 6963,
+      "sha256": "233947df5b125564554ee87e34387ca0dc2acbc205a1f6fa62a4178f3f89e4d7"
+    },
+    "unlock.js": {
+      "bytes": 28588,
+      "sha256": "e1f5861624061ecb3546128425702c6daf9bb33277889e666f11aabb29971eaa"
+    },
+    "index.html": {
+      "bytes": 2995,
+      "sha256": "336bdc633c15248edbe7a83b671236a5ef9572b60e1397988abf6884b7227c1d"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Documentation change log
+
+## Family Games DEV documentation refresh
+
+Feature baseline `db59d4d53d95e7962ff12062d9ee5c0bd3a59dc0` and design record GameRev v793.
+
+- Refreshed the Features, Controls, Jigsaw rules, Help downloads and Finder descriptions.
+- Added quick start and FAQ. Updated drag controls and the QA release checklist.
+- Retained the useful illustrated game chapters and Lantern pages. Updated the PDF’s DEV cover, feature pages, visit instructions and index. Added Jigsaw, animated cards and a complete selector index.
+- Documented the actual 81 selector entries, 13 Peek choices and 13 Poke effects, game-specific coin rules, device policy, and browser-local photo rotation.
+- Documented the exact Finish puzzle step for the Jigsaw host, including Solo.
+- Separated current DEV wandering-face behavior from production 7.0 Final.

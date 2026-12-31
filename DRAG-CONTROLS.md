@@ -46,3 +46,8 @@ Click or tap each item to select it. Tap again to remove it. Hold a highlighted 
 On your turn, drag an unselected tile in a table set to move that set in your own view. Select individual tiles first to edit a set. Only tiles played this turn can go back to your rack. Displayed card groups, domino chains and dice groups can also move on supported tables. Legal destinations take priority.
 
 When your tiles need another row, the rack rises into clear space. If a set blocks it, use the gold arrows or drag the gold scrollbar on the right. Play tiles to free space. On phones, rack and table tiles share the smaller size.
+
+
+## Jigsaw Puzzles
+
+Drag a single piece or connected group. Only pieces sharing an actual border snap, and the group stays aligned. Use **Fit** to see the whole table. Switch on **Pan** to move the view, and use **−** or **+** to zoom. Use **Reference** for a faint image of the completed puzzle. With the keyboard piece chooser, select a piece, move with the arrow keys, then press Enter to drop or Escape to cancel. When all 250 pieces join, the host selects **Finish puzzle**, including in Solo.
