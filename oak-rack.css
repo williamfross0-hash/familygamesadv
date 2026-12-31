@@ -556,3 +556,6 @@
 #rack-area .rack-scroll input::-moz-range-thumb {
   width:16px;height:13px;background:#ffcd32;border:2px solid #fff5bc;border-radius:5px;
 }
+
+/* A press is visible immediately, even before the input resolves to a drag. */
+#screen-game[data-piece-type=tile] .rummy-tile.direct-tile-pressed {outline:2px solid #ffdb88;outline-offset:-2px}
