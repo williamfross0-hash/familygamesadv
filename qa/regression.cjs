@@ -177,3 +177,5 @@ require('./visual-illusions.cjs');
 require('./jigsaw.cjs');
 
 require('./mascot-mirror.cjs');
+
+require('./wander-faces.cjs');
