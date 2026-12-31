@@ -179,6 +179,12 @@
     img.onload=()=>{item.ready=img.naturalWidth===576&&img.naturalHeight===96*Math.ceil(art.durations.length/6);wake();};
     img.onerror=()=>{item.failed=true;};
     img.src='wander-art/'+art.asset+'.webp?v=1';
+    if(art.stationary){
+      const still=new Image();
+      item.still=still;
+      still.onload=wake;
+      still.src='wander-art/'+art.stationary+'.webp?v=1';
+    }
     return item;
   }
   function draw(r,items,now){
@@ -198,6 +204,10 @@
     const context=c.getContext('2d');if(!context)return;
     context.clearRect(0,0,w,h);
     const s=Math.min(w*.60,h*.43);
+    if(origin.still?.naturalWidth){
+      const size=Math.min(w*.82,h*.65);
+      context.drawImage(origin.still,(w-size)/2,h*.81-size,size,size);
+    }
     for(const a of items){
       const atlas=keepAtlas(a.art);
       if(!atlas.ready)continue;
