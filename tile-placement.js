@@ -48,6 +48,8 @@
     const state=sanitize.apply(this,args);
     if(tileGame()){
       state.tilePlacementToken=gameState.tilePlacementToken;
+      // Guests use the public round identity to keep their private rack layout scoped.
+      state.tileRoundId=gameState.tileRoundId;
       state.turnPlacedTileIds=[...(gameState.turnPlacedTileIds||[])];
       // Explicitly carry the public layout even when the core serializer
       // only copies known set fields.

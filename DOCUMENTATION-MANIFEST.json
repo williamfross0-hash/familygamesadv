@@ -51,11 +51,11 @@
     },
     "unlock.js": {
       "bytes": 29994,
-      "sha256": "c50982c26594387704c3f97e9f9995f244b06b5b0cde5368845dee4b15f82ba0"
+      "sha256": "84f2a354bad6bfcbdcd00abcc2cbfa865ccfeb9bd676471c97ecc06e6686af15"
     },
     "index.html": {
       "bytes": 3149,
-      "sha256": "2cf3d058b6b98945ffa786b92bc9969e627ccd54c2592a63308e5119cec53d54"
+      "sha256": "d38331a04b5755b05af40da66902891b91cc7fc27efaffd68d4de93e274c613e"
     },
     "wander-face.js": {
       "bytes": 17883,
@@ -70,8 +70,8 @@
       "sha256": "3a5337351505982e962d968ca26136c88a6b71300b6188f7c02f8a3e921cdd20"
     },
     "tile-placement.js": {
-      "bytes": 64638,
-      "sha256": "476e70448cdc95319aa51f8d4a4b833a67fe464fed24fd9d637865bb0dd75f22"
+      "bytes": 64773,
+      "sha256": "ab2d0ab06326f993c39a7e433eaca71f57bf3a2358cbf8a81d4f535b54edfdab"
     },
     "tile-layout.js": {
       "bytes": 6268,
