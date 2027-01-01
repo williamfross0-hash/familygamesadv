@@ -1,8 +1,8 @@
-# Family Games DEV
+# Family Games
 
-[Play Family Games DEV](https://williamfross0-hash.github.io/familygamesadv/)
+[Play Family Games DEV](https://williamfross0-hash.github.io/familygamesadv/) · [Play Family Games 7.0 Final](https://williamfross0-hash.github.io/familyrummykube/)
 
-This site identifies itself as **6.0 Development**. The selector lists **81 entries**, including game variants, the five solo Wordverse modes, and The Lantern Chronicles. Choose an entry in Help to see its seats, walkthrough and Full rules.
+The DEV site identifies itself as **6.0 Development**. Production identifies itself as **7.0 Final**. The selector lists **81 entries**, including game variants, the five solo Wordverse modes, and The Lantern Chronicles. Choose an entry in Help to see its seats, walkthrough and Full rules.
 
 - [Quick start](QUICK-START.md)
 - [Frequently asked questions](FAQ.md)
