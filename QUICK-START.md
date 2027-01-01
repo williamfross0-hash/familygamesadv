@@ -24,4 +24,4 @@ The active player’s name lights up on each player’s table, including when a 
 
 To control incoming mascot activity, press **Mascots**. Green allows all; yellow allows only Peeks and Pokes; red blocks all incoming mascot activity. Press again to return to green. Your setting is saved. You can still send visits and use player chat.
 
-Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. End Turn counts valid sets in their existing order. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.
+Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. Moving a tile away leaves its space open. End Turn counts valid sets in their existing order. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.

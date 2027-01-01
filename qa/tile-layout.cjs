@@ -166,3 +166,19 @@ assert.deepEqual(Array.from(settlement.gameState.board,set=>names(set.tiles)),['
 assert.deepEqual(Array.from(settlement.gameState.board,set=>set.tilePosition.x),[.125,.375]);
 assert.equal(names(mixedActor.rack),'x');
 console.log('PASS only End Turn settles a mixed draft row while keeping valid spans in place.');
+
+// Removing an interior tile leaves both remaining portions anchored.
+const sourceRow=setup();
+const separated=transaction(sourceRow,{source:'board',sourceSetUids:[1],tileIds:['b'],
+  kind:'table',point,memberships:{1:{id:'a',point:sourceRow.board[0].tilePosition,
+    segments:[{id:'a',point:sourceRow.board[0].tilePosition},{id:'c',point:{x:.43,y:.22}}]}}});
+assert.deepEqual(separated.board.map(set=>names(set.tiles)),['a','cd','efg','b']);
+assert.deepEqual(separated.board.slice(0,2).map(set=>set.tilePosition.x),[.31,.43]);
+assert.equal(new Set(separated.board.map(set=>set.uid)).size,separated.board.length);
+console.log('PASS removing the middle leaves a gap and preserves both surviving anchors.');
+
+const {alignedEdge}=require('../tile-layout.js');
+assert.equal(alignedEdge([edgeTile],{left:143,right:183,top:100})?.side,'right');
+assert.equal(alignedEdge([edgeTile],{left:58,right:98,top:100})?.side,'left');
+assert.equal(alignedEdge([edgeTile],{left:143,right:183,top:125}),null);
+console.log('PASS an adjacent face snaps by its edge without needing to cover another tile.');

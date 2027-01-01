@@ -645,7 +645,7 @@
     return {x:clamp((x-(anchor?.x||0)+(anchor?.halfWidth||0))/innerWidth),
       y:clamp((y-(anchor?.y||0)+(anchor?.halfHeight||0))/innerHeight)};
   }
-  function tabletopDrop(x,y,p){
+  function tabletopDrop(x,y,p,anchor){
     const ids=p.tileIds||[p.tileId];
     const moving=new Set(ids);
     const sets=new Map(gameState.board.map(set=>[set.uid,set]));
@@ -655,7 +655,12 @@
       const rect=node.getBoundingClientRect();
       return rect.width?[{piece,rect}]:[];
     });
-    const edge=FGTileLayout.nearestEdge(tiles,x,y);
+    const width=2*(anchor?.halfWidth||0);
+    const leftX=x-(anchor?.x||0);
+    const placed=width?{left:leftX,right:leftX+ids.length*width+2*(ids.length-1),top:y-anchor.y}:null;
+    const beside=FGTileLayout.alignedEdge(tiles,placed);
+    const direct=FGTileLayout.nearestEdge(tiles,x,y);
+    const edge=direct?.covered?direct:beside||direct;
     if(!edge)return null;
     const {piece,rect}=edge.tile;
     const set=sets.get(piece.setUid);
@@ -682,9 +687,13 @@
     const coveredIndex=set.tiles.findIndex(tile=>tile.id===piece.tileId);
     const neighborhood=tiles.filter(tile=>tile.piece.setUid!==set.uid&&
       Math.abs(tile.rect.top-rect.top)<=rect.height*.15);
-    const joining=neighborhood.find(({rect:other})=>edge.side==='right'?
-      coveredIndex===set.tiles.length-1&&other.left>=rect.right-.5&&other.left-rect.right<=pitch*.24:
-      coveredIndex===0&&other.right<=rect.left+.5&&rect.left-other.right<=pitch*.24);
+    const gapToFill=edge===beside?pitch*ids.length:0;
+    const joining=neighborhood.find(({rect:other})=>{
+      const after=edge.side==='right';
+      const onBoundary=after?coveredIndex===set.tiles.length-1:coveredIndex===0;
+      const gap=after?other.left-rect.right:rect.left-other.right;
+      return onBoundary&&gap>=-.5&&Math.abs(gap-gapToFill)<=pitch*.24;
+    });
     const candidate=joining&&sets.get(joining.piece.setUid);
     const hasOpened=gameState.players[gameState.turnIndex]?.hasMelded;
     const drafts=new Set(gameState.turnPlacedTileIds||[]);
@@ -719,7 +728,7 @@
     }
     if(!allowedTurn||allowedTurn!==turnKey()||!tabletop.contains(el)||$('table-seats')?.contains(el)||$('castle-table')?.contains(el))return null;
     const point=pointAt(x,y,anchor);
-    if(dropping)return tabletopDrop(x,y,p)||{type:'new_set',point,
+    if(dropping)return tabletopDrop(x,y,p,anchor)||{type:'new_set',point,
       pitch:anchor?.halfWidth?(anchor.halfWidth*2+4*(board.currentCSSZoom||1))/innerWidth:undefined};
     if(board.contains(el)){
       const box=el.closest('#board-sets-container > div');
@@ -766,14 +775,18 @@
     const memberships={};
     if(p.source==='board'){
       const moved=new Set(ids);
+      const nodes=new Map([...board.querySelectorAll('.rummy-tile[data-piece]')]
+        .map(node=>[node.dataset.piece,node]));
       for(const uid of new Set(p.sourceSetUids||[p.setUid])){
         const set=gameState.board.find(value=>value.uid===uid);
-        const first=set?.tiles.find(tile=>!moved.has(tile.id));
-        if(!first||first.id===set.tiles[0].id)continue;
-        const node=[...board.querySelectorAll('.rummy-tile[data-piece]')]
-          .find(tile=>tile.dataset.piece===uid+'/'+first.id);
-        const r=node?.getBoundingClientRect();
-        if(r?.width)memberships[uid]={id:first.id,point:pointAt(r.left+r.width/2,r.top+r.height/2)};
+        if(!set)continue;
+        const starts=set.tiles.filter((tile,i)=>!moved.has(tile.id)&&
+          (!i||moved.has(set.tiles[i-1].id)));
+        const segments=starts.flatMap(tile=>{
+          const rect=nodes.get(uid+'/'+tile.id)?.getBoundingClientRect();
+          return rect?.width?[{id:tile.id,point:pointAt(rect.left+rect.width/2,rect.top+rect.height/2)}]:[];
+        });
+        if(segments.length)memberships[uid]={...segments[0],segments};
       }
     }
     clearSelection();

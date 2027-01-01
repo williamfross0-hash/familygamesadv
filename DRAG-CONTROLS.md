@@ -62,6 +62,6 @@ Drag a single piece or connected group. Only pieces sharing an actual border sna
 
 ### Linking tiles and ending your turn
 
-Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. End Turn counts valid sets in their existing order.
+Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. Moving a tile away leaves its space open. End Turn counts valid sets in their existing order.
 
 End Turn counts legal sets in place and returns unfinished tiles from your rack. If a rearrangement breaks a previously played set, its original table tiles are restored. The first-play minimum still applies. If nothing legal remains, draw as usual. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.

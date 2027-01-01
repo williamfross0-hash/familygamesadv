@@ -9,8 +9,6 @@
     const old=new Set(before.board.flatMap(set=>set.tiles.map(t=>t.id)));
     return rack.filter(t=>old.has(t.id));
   };
-  // Pick the closest physical edge of the tile under the pointer, or of a
-  // nearby tile. A generous cross-axis overlap is never used to jump rows.
   function validSpanAt(tiles,index,validate){
     if(index<0||index>=tiles.length)return null;
     for(let length=tiles.length;length>=3;length--){
@@ -22,6 +20,8 @@
     }
     return null;
   }
+  // Pick the closest physical edge of the tile under the pointer, or of a
+  // nearby tile. A generous cross-axis overlap is never used to jump rows.
   function nearestEdge(tiles,x,y){
     let best=null;
     for(const tile of tiles){
@@ -40,6 +40,22 @@
       }
     }
     return best;
+  }
+  // A drop beside a tile is measured edge-to-edge as well as by the pointer.
+  // This lets a tile fit back into a visible gap without covering a neighbor.
+  function alignedEdge(tiles,placed){
+    if(!placed)return null;
+    let nearest=null;
+    for(const tile of tiles){
+      const {left,right,top,width,height}=tile.rect;
+      if(Math.abs(placed.top-top)>height*.24)continue;
+      for(const [side,gap] of [['left',left-placed.right],['right',placed.left-right]]){
+        if(gap< -width*.2||gap>width*.2)continue;
+        const distance=Math.abs(gap);
+        if(!nearest||distance<nearest.distance)nearest={tile,side,distance};
+      }
+    }
+    return nearest;
   }
   function rearrange(state,action){
     const {board,rack,before,nextSetUid,hasMelded}=state;
@@ -81,17 +97,35 @@
     if(kind==='table'&&shift&&(!sets.has(shift.uid)||
         sets.get(shift.uid).tiles.some(tile=>moved.has(tile.id))))
       return invalid('That tabletop row changed. Try the drop again.');
-    const nextBoard=board.map(set=>{
+    let nextUid=nextSetUid;
+    const nextBoard=board.flatMap(set=>{
       if(kind==='table'&&shift?.uid===set.uid)return {...set,tilePosition:shift.point};
       if(source==='rack'||!set.tiles.some(tile=>moved.has(tile.id)))return set;
       const tiles=set.tiles.filter(tile=>!moved.has(tile.id));
       const anchor=memberships?.[set.uid];
+      // A tile dragged away leaves a physical gap. Each contiguous remainder
+      // keeps its first tile's current anchor. Within-row insertion may shift
+      // tiles to make room, so it keeps the original row together.
+      if(tiles.length&&Array.isArray(anchor?.segments)&&
+          (kind!=='set'||set.uid!==targetUid&&set.uid!==joinUid)){
+        const spans=[];
+        let span=null;
+        for(const tile of set.tiles){
+          if(moved.has(tile.id)){span=null;continue;}
+          if(!span){span=[];spans.push(span);}
+          span.push(tile);
+        }
+        const points=new Map(anchor.segments.map(segment=>[segment?.id,segment?.point]));
+        if(spans.length>1&&spans.every(span=>finitePoint(points.get(span[0].id)))){
+          return spans.map((span,index)=>({...set,uid:index?nextUid++:set.uid,tiles:span,
+            tilePosition:points.get(span[0].id)}));
+        }
+      }
       const keep=tiles.length&&tiles[0].id!==set.tiles[0].id&&
         anchor?.id===tiles[0].id&&finitePoint(anchor.point);
       return {...set,tiles,...(keep?{tilePosition:anchor.point}:{})};
     });
     let nextRack=source==='rack'?rackSource.filter(t=>!moved.has(t.id)):rackSource.slice();
-    let nextUid=nextSetUid;
     if(kind==='rack'){
       const index=beforeId==null?nextRack.length:nextRack.findIndex(t=>t.id===beforeId);
       if(index<0)return invalid('That spot on the rack changed. Try again.');
@@ -187,7 +221,7 @@
         set.tilePosition={...visible.tilePosition};
     }
   }
-  const api={rearrange,heldPieces,finitePoint,canLink,retainSetPositions,nearestEdge,splitDraftRows,validSpanAt};
+  const api={rearrange,heldPieces,finitePoint,canLink,retainSetPositions,nearestEdge,alignedEdge,splitDraftRows,validSpanAt};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.FGTileLayout=api;
 })(globalThis);
