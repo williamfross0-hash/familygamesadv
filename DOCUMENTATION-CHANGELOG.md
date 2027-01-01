@@ -42,3 +42,7 @@ Checked all 81 game entries and Help panels against the current menu and game gu
 ## Fixed Rummy Kube layout
 
 Updated Controls, Features, Quick Start, FAQ and pages 8 and 90 for equal-size tiles, a fixed rack and tabletop, the overflow rail and moving player names with their rack counts.
+
+## Rummy Kube draft cleanup and linking
+
+Updated in-game Help, Quick Start, FAQ, drag controls and illustrated guide pages 8, 88, 89 and 90 for automatic draft returns, nearby linking, single-tile detaching and long-press deselection.
