@@ -10,7 +10,7 @@
   let scope='',gesture=null,frame=0,blocked=null;
   const desktop=()=>innerWidth>=1024&&matchMedia('(pointer:fine)').matches;
   const rummyModes=new Set(['classic','twist','tournament','megawrap']);
-  const rummyView=()=>screen.dataset.pieceType==='tile'&&rummyModes.has(gameState?.mode);
+  const rummyView=()=>screen.dataset?.pieceType==='tile'&&rummyModes.has(gameState?.mode);
   const tileSeat=node=>node.matches('.table-seat')&&rummyView();
   const tileHeader=node=>tileSeat(node)?node.querySelector(':scope > .player-status-header:has(.table-seat-name):has(.status-deck.tile-deck)'):null;
   const canDrag=()=>desktop()||rummyView();
@@ -350,7 +350,7 @@
   function schedule(){if(!frame)frame=requestAnimationFrame(restore)}
   new MutationObserver(schedule).observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-current']});
   window.addEventListener('resize',schedule);
-  screen.querySelector('#tabletop-area')?.addEventListener('scroll',()=>{if(rummyView())schedule();},{passive:true});
+  screen.querySelector?.('#tabletop-area')?.addEventListener('scroll',()=>{if(rummyView())schedule();},{passive:true});
   if(typeof ResizeObserver!=='undefined'){
     const resize=new ResizeObserver(schedule);
     for(const node of [screen,document.getElementById('table-seats'),document.getElementById('rack-area'),document.getElementById('tabletop-area')])if(node)resize.observe(node);
