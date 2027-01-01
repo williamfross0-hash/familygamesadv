@@ -327,7 +327,7 @@
     const g=rackGeometry(rackView());
     if(!g?.rows.length||!rackPositions.size&&!pendingRackDrop&&!pendingDrawIds.size){
       fitRackWindow(g,oldScroll);
-      return;
+      return g;
     }
     const pending=pendingRackDrop;
     // Keep every surviving tile in its slot, whether it was dealt or moved.
@@ -395,6 +395,7 @@
     }
     fitRackWindow(g,oldScroll,placements);
     if(changed)persistRackPositions();
+    return g;
   }
   function rackSnap(ids,g,start,row,width){
     if(!g||!(width>0))return null;
@@ -1092,10 +1093,12 @@
   const hdDesktop=matchMedia('(min-width:1800px) and (min-height:900px) and (pointer:fine)');
   const fitBeforePositioning=fitTabletopCards;
   let viewLayout=null,viewRoom='',openingRackMargin=rackArea.style.marginBlockStart,openingRackLift=0;
+  let seatScale=null;
   const viewports=new Map();
   function releaseViewLayout(){
     if(!viewLayout)return;
     viewLayout=null;
+    seatScale=null;
     screen.removeAttribute('data-fg-rummy-layout');
     screen.removeAttribute('data-fg-rummy-two-seats');
     rackArea.removeAttribute('data-rack-expanded');
@@ -1303,7 +1306,7 @@
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+roster.clientWidth+'" height="'+roster.clientHeight+'"><polygon points="'+points.join(' ')+'" fill="none" stroke="#b1c7b6" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     roster.style.setProperty('--opponent-outline','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
   }
-  function alignLocalSeat(){
+  function alignLocalSeat(rackTileHeight){
     if(!dockedSeat?.isConnected||!rackArea)return;
     const seat=dockedSeat;
     seat.style.top='0px';
@@ -1313,20 +1316,27 @@
     const height=Math.max(0,...[...roster.querySelectorAll('.table-seat')].map(e=>e.offsetHeight));
     if(height)roster.style.setProperty('--fg-tile-seat-height',height+'px');
     outlineOpponents();
-    seat.style.gridColumnStart=matchMedia('(min-width: 1024px) and (min-height: 650px)').matches?'1':'auto';
-    const bottom=seat.getBoundingClientRect().bottom;
+    const desktop=matchMedia('(min-width: 1024px) and (min-height: 650px)').matches;
+    seat.style.gridColumnStart=desktop?'1':'auto';
     // Compact layouts keep every seat in the normal grid above the board.
-    if (!matchMedia('(min-width: 1024px) and (min-height: 650px)').matches) return;
-    const rackTile=rack.querySelector('.rummy-tile');
-    const reserved=(rackTile?.getBoundingClientRect().height||0)+4;
+    if(!desktop)return;
+    const bottom=seat.getBoundingClientRect().bottom;
+    const reserved=(rackTileHeight??rack.querySelector('.rummy-tile')?.getBoundingClientRect().height??0)+4;
     const available=rackArea.getBoundingClientRect().top+openingRackLift-bottom-reserved-4;
-    // Table zoom scales CSS offsets while DOM rectangles use viewport pixels.
-    seat.style.top='100px';
-    const scale=(seat.getBoundingClientRect().bottom-bottom)/100;
+    // Calibrate the CSS-to-viewport offset once per fixed viewport and seat zoom.
+    // The seat can be rebuilt on a drop without changing that conversion.
+    const zoom=seat.currentCSSZoom;
+    const scope=Number.isFinite(zoom)&&viewLayout?viewLayout+'/'+zoom:null;
+    let scale=scope&&seatScale?.scope===scope?seatScale.value:0;
+    if(!scale){
+      seat.style.top='100px';
+      scale=(seat.getBoundingClientRect().bottom-bottom)/100;
+      if(scope&&scale>0)seatScale={scope,value:scale};
+    }
     // Its natural grid row is below all opponents, even on a crowded table.
     seat.style.top=Math.max(0,available/(scale||1))+'px';
   }
-  function dockLocalSeat(){
+  function dockLocalSeat(rackTileHeight){
     if(!roster||!tileGame()){board.style.marginInlineStart='';dockedSeat=null;return;}
     const marker=[...roster.querySelectorAll('[data-back-owner]')].find(el=>el.dataset.backOwner===String(myPlayerId));
     dockedSeat=marker?.closest('.table-seat');
@@ -1335,10 +1345,10 @@
     dockedSeat.style.order='1';
     dockedSeat.style.position='relative';
     roster.style.overflow='visible';
-    alignLocalSeat();
+    alignLocalSeat(rackTileHeight);
   }
   if(roster&&rackArea){
-    const observer=new ResizeObserver(alignLocalSeat);
+    const observer=new ResizeObserver(()=>alignLocalSeat());
     for(const el of [roster,tabletop,rackArea])observer.observe(el);
   }
   const turnLabel=document.createElement('span');
@@ -1375,6 +1385,7 @@
     const result=render.apply(this,args);
     layoutSortedRack();
     locateSets();
+    let rackTileHeight;
     if(currentRack){
       // Wait for every returned tile to be present in the rendered rack.
       const nodes=rackView(),ids=new Set(nodes.map(node=>node.dataset.piece));
@@ -1394,7 +1405,9 @@
         sortRequested=false;
       }
       maintainUndoRackOrder();
-      applyRackPositions(true,savedRackScroll);
+      const measured=applyRackPositions(true,savedRackScroll);
+      const first=measured?.tiles[0];
+      if(first&&first.node===rack.querySelector('.rummy-tile'))rackTileHeight=first.height*measured.zoom;
       pendingRackDrop=drop&&!pendingRackDrop?drop:null;
       previousRack={ids:currentIds};
     }else{
@@ -1402,7 +1415,7 @@
       maintainUndoRackOrder();
     }
     updateTurnLabel();
-    dockLocalSeat();
+    dockLocalSeat(rackTileHeight);
     board.tabIndex=active()?0:-1;
     paintSelection();
     return result;
