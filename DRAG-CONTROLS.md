@@ -1,5 +1,13 @@
 # Family Games direct manipulation — development
 
+Pick up a movable piece at the point you hold it. Selected pieces keep their spacing as you lift them. Press Escape to cancel an active drag before releasing.
+
+In the line domino games, drop on a matching chain end. The held tile turns to show which end will connect. You can also choose a tile and use the Left or Right action.
+
+In Scrabble, move draft tiles back to your rack before Play. A draft that fits the rules shows its point value beside Play.
+
+On a compact screen, open Table tools for Voice, Mute, Peek, Poke and incoming Mascots. Shop, Chat, Help and Leave stay in the header.
+
 Direct drag is a gesture alternative to an existing legal action, not an override of the game rules. Invalid tabletop drops and out-of-turn plays do not commit moves. Arranging your own rack is available between turns. A committed trick, discard, chess/checkers move or domino placement cannot be taken back. Existing click/keyboard controls remain as accessible alternatives.
 
 - In Rummy Kube, short-click to toggle one tile. Long-click a selected tile to drag the selection, including a draft selection. Long-click a tile in a run or group to move that set.

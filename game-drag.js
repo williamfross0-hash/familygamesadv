@@ -98,16 +98,17 @@ const FGDrag=(()=>{
   }
   function restoreCards(){
     arrangeFrame=0;refreshScope();
-    const screen=gameScreen(),bounds=freeBounds();
+    const screen=gameScreen();
     if(!screen)return;
     if(!placements.size){for(const node of screen.querySelectorAll('[data-fg-free-card]'))node.removeAttribute('data-fg-free-card');return;}
+    const bounds=freeBounds();
     for(const node of screen.querySelectorAll(faceCards)){
       const point=desktop()&&bounds&&(handDock()?.contains(node)||sources.has(node))?placements.get(cardKey(node)):null;
       if(point)positionCard(node,point,bounds);
       else if(node.hasAttribute('data-fg-free-card'))node.removeAttribute('data-fg-free-card');
     }
   }
-  function scheduleCards(){if(!arrangeFrame)arrangeFrame=requestAnimationFrame(restoreCards);}
+  function scheduleCards(){if(placements.size&&!arrangeFrame)arrangeFrame=requestAnimationFrame(restoreCards);}
   const screen=gameScreen();
   if(screen)new MutationObserver(scheduleCards).observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
   window.addEventListener('resize',scheduleCards);
@@ -250,7 +251,7 @@ const FGDrag=(()=>{
   }
   function restore() {
     frame = 0;
-    if (!gameState || !area.clientHeight || table.hidden) return;
+    if (!saved.size || !gameState || table.hidden || !area.clientHeight) return;
     const id = [gameState.code, gameState.mode, gameState.roundNumber, gameState.family?.id].join('/');
     if (id !== round) {
       saved.clear();
@@ -263,7 +264,7 @@ const FGDrag=(()=>{
     }
   }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(restore);
+    if (saved.size && !frame) frame = requestAnimationFrame(restore);
   }
   new MutationObserver(schedule).observe(table, {childList:true, subtree:true});
   new ResizeObserver(schedule).observe(area);

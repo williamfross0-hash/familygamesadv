@@ -1,5 +1,7 @@
 # Family Games FAQ
 
+On a compact screen, open Table tools for Voice, Mute, Peek, Poke and incoming Mascots. Shop, Chat, Help and Leave stay in the header.
+
 ## Which version does this cover?
 
 The menu labels are **6.0 Development** on DEV and **7.0 Final** on production. This guide covers the current shared game features. Open Help in the build you are playing for current controls and rules.

@@ -1,45 +1,45 @@
 {
   "edition": "6.0 Development",
-  "verifiedFeatureBase": "c14bad2f3001e6907d4033f8511d505e26d496dc",
+  "verifiedFeatureBase": "4e84acafd71b712c7842c95a0bff3707ade292cf",
   "gameRev": 803,
   "selectorEntries": 81,
   "pdfPages": 97,
   "files": {
     "Family-Games-Illustrated-Player-Guide.pdf": {
-      "bytes": 6470845,
-      "sha256": "8fd13ae84ff5a485343c43457124161d347b134b73fab45a893a5ee194ab124e"
+      "bytes": 6683926,
+      "sha256": "0b9ad29bb36001b538498e8699666e53089ae7584ba78bac1add2742725d635f"
     },
     "README.md": {
       "bytes": 1238,
       "sha256": "d081a6b1eeb0ace7967d468c9c82460c1581a06828faf08c9ff0e6b55455902e"
     },
     "QUICK-START.md": {
-      "bytes": 3602,
-      "sha256": "f8a14e66b9364fb6e3df37f7fdd0bafe3870fb02ef9a981f75fa65de89ad017e"
+      "bytes": 3738,
+      "sha256": "3a449a34afa111055e605e6751ccb9709b0cc64eea5cb665c404a4a19af16f43"
     },
     "FAQ.md": {
-      "bytes": 5317,
-      "sha256": "6ba761cc257b7a0389d520e7226f0cb49065bba477140374ac65a79179e1d370"
+      "bytes": 5453,
+      "sha256": "bf30be078aaaaf2f2d768136a165d82367eb8177830849ce3062cf4dbf41ae19"
     },
     "GAME-SELECTOR.md": {
       "bytes": 2698,
       "sha256": "5c4a371bd574473e9a27b1d33a3dd75db26b627875d0a6a59ed58d6b620909ec"
     },
     "DOCUMENTATION-CHANGELOG.md": {
-      "bytes": 3008,
-      "sha256": "a1561e408461babad71058ffd561cc7b29f5b3073f88bfeec566af471d546548"
+      "bytes": 3637,
+      "sha256": "79eb9c17d3333ba349e1a96d25a55d797cb95164b1a9ff2b3cfd8ca647797690"
     },
     "DRAG-CONTROLS.md": {
-      "bytes": 9796,
-      "sha256": "06740c26284f78300291308a2876ea1ab07143f5668866a7bee396db2784c116"
+      "bytes": 10387,
+      "sha256": "4c188e9054e4528217ce90ee13831be7cf00eb193bf2b1028c9a70f96ae3a1fc"
     },
     "qa/release.md": {
       "bytes": 9257,
       "sha256": "ba226fe7af9bfbdcb9a0b3544d683efaf52c6cc781e7160ad5707be95d5c27e2"
     },
     "game-help.js": {
-      "bytes": 37436,
-      "sha256": "50085c5d94d73b79b5a090951b1414c8934465f56d19774cb3943e4eeecdcda4"
+      "bytes": 38215,
+      "sha256": "bdbd80d9016858a7dc96c950ae76051665724757d319b1aa3a4b70bdc080f4d9"
     },
     "family-tools.js": {
       "bytes": 29475,

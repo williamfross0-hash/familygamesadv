@@ -1,5 +1,7 @@
 # Family Games quick start
 
+On a compact screen, open Table tools for Voice, Mute, Peek, Poke and incoming Mascots. Shop, Chat, Help and Leave stay in the header.
+
 Family Games shows **6.0 Development** on DEV and **7.0 Final** on production.
 
 1. Open [Family Games DEV](https://williamfross0-hash.github.io/familygamesadv/) or [Family Games 7.0 Final](https://williamfross0-hash.github.io/familyrummykube/) and enter the family access code. Use the same profile address on each device to load saved coins, purchases and settings.

@@ -58,3 +58,13 @@ Updated the tile controls and illustrated guide for individual toggles, held set
 ## Fixed Rummy Kube tabletop
 
 The tabletop stays fixed while the rack grows into clear space, then returns to its starting height. Tile size stays constant.
+
+## Shared tabletop and compact tools
+
+On a compact screen, open Table tools for Voice, Mute, Peek, Poke and incoming Mascots. Shop, Chat, Help and Leave stay in the header.
+
+Pick up a movable piece at the point you hold it. Selected pieces keep their spacing as you lift them. Press Escape to cancel an active drag before releasing.
+
+In the line domino games, drop on a matching chain end. The held tile turns to show which end will connect. You can also choose a tile and use the Left or Right action.
+
+In Scrabble, move draft tiles back to your rack before Play. A draft that fits the rules shows its point value beside Play.
