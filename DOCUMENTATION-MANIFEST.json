@@ -1,45 +1,45 @@
 {
   "edition": "6.0 Development",
-  "verifiedFeatureBase": "59c96720be4d6adf2dc98818f1c1106b6223f86c",
+  "verifiedFeatureBase": "1c6c72e04ba6e107a7badbb1fca8343ad2610b2d",
   "gameRev": 803,
   "selectorEntries": 81,
   "pdfPages": 97,
   "files": {
     "Family-Games-Illustrated-Player-Guide.pdf": {
-      "bytes": 5634445,
-      "sha256": "22b63db0171261bf929a4cabb03df866f4afcc8aa9f6e2717aae8f73a7339e77"
+      "bytes": 5887361,
+      "sha256": "5aab4fe6d142a40e8e8c46e6030fadc7e5e2282de24634864d41ce556d4f841b"
     },
     "README.md": {
-      "bytes": 949,
-      "sha256": "0e94b37a911670dc0ca5ee63364745084855ed5248a0132202b8a6945fcc0512"
+      "bytes": 1104,
+      "sha256": "fbdcbaa4517fede8429bbf8632d1a56478fd1752c4afc470cb9fd1215e9cea35"
     },
     "QUICK-START.md": {
-      "bytes": 2048,
-      "sha256": "b3eb2dcc7ef2bed974e366364465bef42ebe0565ebef0825399743601342ff26"
+      "bytes": 2859,
+      "sha256": "c5f72fe78c56e39770ab93fe8adf7d9ac41c03fb16474d39342b97163022d8e1"
     },
     "FAQ.md": {
-      "bytes": 3663,
-      "sha256": "f92f4424388bfc2602adf7f6ee488a89b9e602320e29fa1e6a63e055b9f24180"
+      "bytes": 4146,
+      "sha256": "4d87b0e726186e95b608418f6f934808ae2fba2af16292d0f95bde642a052a13"
     },
     "GAME-SELECTOR.md": {
-      "bytes": 2326,
-      "sha256": "81518efb53e33899f7b489b99162dcf4f9c96b15107fd8594024741ee95042a3"
+      "bytes": 2580,
+      "sha256": "026016e4e9c4bfa76a31d553a0108593f3cb2964b95e07fca961f0e184218882"
     },
     "DOCUMENTATION-CHANGELOG.md": {
-      "bytes": 1818,
-      "sha256": "cdb18dfd5f1d7882e6d3e2260f7eac181710d1f1dd08c6c8d0152833422f3b9f"
+      "bytes": 2136,
+      "sha256": "6004e75eff0091568669ec98729a2248f0585632d34666f66ce21f221af875ad"
     },
     "DRAG-CONTROLS.md": {
-      "bytes": 8439,
-      "sha256": "077158bd1cf11186cb748cf0bb6c217a59f26b3bab5399afc731c10f11e8a20b"
+      "bytes": 8734,
+      "sha256": "269e7e76cb206ee19aca6f773a95ffe16ce93ead93e2160b26d39b3ca08b57e3"
     },
     "qa/release.md": {
       "bytes": 9257,
       "sha256": "ba226fe7af9bfbdcb9a0b3544d683efaf52c6cc781e7160ad5707be95d5c27e2"
     },
     "game-help.js": {
-      "bytes": 36636,
-      "sha256": "46bbffeee74e0ccf5f45cf484b7a704948b3e762a760ed6b91783090f6694fd1"
+      "bytes": 37255,
+      "sha256": "370a9fb455de2113836065da251c6a860ceec9aca3309a1bf18df14a20d93544"
     },
     "family-tools.js": {
       "bytes": 29437,
@@ -50,12 +50,12 @@
       "sha256": "233947df5b125564554ee87e34387ca0dc2acbc205a1f6fa62a4178f3f89e4d7"
     },
     "unlock.js": {
-      "bytes": 29326,
-      "sha256": "c7f62e44042d3be5be7bef64d6dd7a9f24301f5b40406643f93805dd6083304d"
+      "bytes": 29494,
+      "sha256": "1b81910599cf4a0373361f80cfffa14c33e549ec209f93ea334246ee43267e8b"
     },
     "index.html": {
       "bytes": 3123,
-      "sha256": "21036ec2d4950e59ed8007a27fc14bdfb02d1e1bdd551309d48d02842a9eaf1c"
+      "sha256": "2700e6609a1fca14003812fe7b4c4529fb3cf5b8a31f270c3dc14c614e788cac"
     },
     "wander-face.js": {
       "bytes": 17883,
