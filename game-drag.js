@@ -249,14 +249,17 @@ const FGDrag=(()=>{
     box.style.translate = (x - rect.left) / zoom + 'px ' + (y - rect.top) / zoom + 'px';
     box.toggleAttribute('data-fg-free-group',boundsElement()!==area);
   }
-  function restore() {
-    frame = 0;
-    if (!saved.size || !gameState || table.hidden || !area.clientHeight) return;
+  function refreshRound() {
     const id = [gameState.code, gameState.mode, gameState.roundNumber, gameState.family?.id].join('/');
     if (id !== round) {
       saved.clear();
       round = id;
     }
+  }
+  function restore() {
+    frame = 0;
+    if (!saved.size || !gameState || table.hidden || !area.clientHeight) return;
+    refreshRound();
     if (!saved.size) return;
     for (const box of table.querySelectorAll(selector)) {
       const point = saved.get(origin(box));
@@ -333,6 +336,7 @@ const FGDrag=(()=>{
       if (r.width && r.height && rect.left < r.right && rect.right > r.left &&
           rect.top < r.bottom && rect.bottom > r.top) return cancel();
     }
+    refreshRound();
     saved.set(origin(box),point);
     box.classList.remove('moving-table-group');
     drag = null;
