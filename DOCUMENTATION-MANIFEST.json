@@ -50,12 +50,12 @@
       "sha256": "233947df5b125564554ee87e34387ca0dc2acbc205a1f6fa62a4178f3f89e4d7"
     },
     "unlock.js": {
-      "bytes": 29301,
-      "sha256": "6f9a3e2ad2a0e4f1143436cdd8907d845cba41619da8fd8ecfc2caaa6a7dd578"
+      "bytes": 29326,
+      "sha256": "c7f62e44042d3be5be7bef64d6dd7a9f24301f5b40406643f93805dd6083304d"
     },
     "index.html": {
       "bytes": 3123,
-      "sha256": "1feb497afd66aade883df8afc581f7f5f91a587797d85cbec2608f9a30df068d"
+      "sha256": "21036ec2d4950e59ed8007a27fc14bdfb02d1e1bdd551309d48d02842a9eaf1c"
     },
     "wander-face.js": {
       "bytes": 17883,
