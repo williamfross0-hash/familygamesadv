@@ -8,6 +8,45 @@
   const collectionIds=Array.from(photoById.keys());
   const cycleKey='fg-jigsaw-photo-cycle-1';
   let currentUI=null;
+  let tableReady,tableLoadError,loadingNotice;
+  function loadTable(){
+    if(window.FGJigsawTable)return Promise.resolve();
+    if(!tableReady)tableReady=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='jigsaw-table.js?v=250b-visible1';
+      script.onload=()=>window.FGJigsawTable?resolve():reject(Error('Puzzle table could not load'));
+      script.onerror=()=>reject(Error('Puzzle table could not load'));
+      document.head.append(script);
+    });
+    return tableReady;
+  }
+  function showTableLoading(parent){
+    if(loadingNotice?.isConnected)return;
+    loadingNotice=document.createElement('div');
+    loadingNotice.className='fg-jigsaw-load';
+    loadingNotice.setAttribute('role','status');
+    parent.append(loadingNotice);
+    const notice=loadingNotice;
+    const retry=()=>{
+      notice.textContent='Loading puzzle table…';
+      tableLoadError=null;
+      loadTable().then(()=>{
+        notice.remove();
+        if(inPuzzle())renderCurrentScreen();
+      },error=>{
+        tableReady=null;
+        tableLoadError=error;
+        if(notice.isConnected)showError();
+      });
+    };
+    const showError=()=>{
+      notice.textContent=tableLoadError.message+' ';
+      const button=document.createElement('button');
+      button.type='button';button.textContent='Try again';button.onclick=retry;
+      notice.append(button);
+    };
+    if(tableLoadError)showError();else retry();
+  }
   let geometryKey=null;
   let currentGeometry=null;
   const lastInbound=new Map();
@@ -108,6 +147,7 @@
     canAct() {return false;},
     moves() {},
     render(parent,me,view) {
+      if(!window.FGJigsawTable){showTableLoading(parent);return;}
       const round=[gameState.code,view.id,myPlayerId,isHost].join('/');
       if(currentUI?.round!==round) {
         currentUI?.layout.disconnect();
@@ -144,6 +184,7 @@
   const previousRender=renderFamily;
   renderFamily=function(me) {
     if(gameState?.mode!==id || !me) {
+      loadingNotice?.remove();
       if(currentUI){currentUI.layout.disconnect();currentUI.table.destroy();currentUI=null;$('screen-game').classList.remove('fg-jigsaw-active');}
       return previousRender(me);
     }

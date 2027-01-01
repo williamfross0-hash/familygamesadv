@@ -9,6 +9,7 @@ const FGDrag=(()=>{
   /* Broad tabletop regions accept drops without a full-area outline; precise destinations still show feedback. */
   .fg-drop-ready:not(:is(#tabletop-area,#castle-table,#board-sets-container,.castle-pile-summary,[aria-label="Staged cards"],[aria-label="Cards staged for play"])){outline:2px solid #ffdc78!important;outline-offset:-2px}
   .fg-drag-ghost{position:fixed;z-index:10000;pointer-events:none!important;display:flex;gap:3px;opacity:.9;left:0;top:0;filter:drop-shadow(0 4px 5px #0009)}
+  .fg-drag-ghost .fg-domino-reversed>.pip-half:first-child{order:1}
   .fg-drag-ghost *{pointer-events:none!important;animation:none!important}
   .fg-drag-ghost .strategy-cell{background:none!important;border-color:transparent!important;box-shadow:none!important}
   .fg-drag-ghost .strategy-cell::before,.fg-drag-ghost .strategy-cell::after,.fg-drag-ghost .strategy-cell [aria-hidden=true]:not(.strategy-artwork){display:none!important}
@@ -20,8 +21,8 @@ const FGDrag=(()=>{
     #screen-game [data-fg-free-group]{position:relative;z-index:24!important}
   }
   `;document.head.append(style);
-  function bind(el,resolve,commit,group=()=>[el],cancel=null){
-    if(!el)return;el.dataset.fgDrag='';el.draggable=false;sources.set(el,{resolve,commit,group,cancel});
+  function bind(el,resolve,commit,group=()=>[el],cancel=null,preview=null){
+    if(!el)return;el.dataset.fgDrag='';el.draggable=false;sources.set(el,{resolve,commit,group,cancel,preview});
   }
   function clear(){
     if(!gesture)return;
@@ -156,12 +157,13 @@ const FGDrag=(()=>{
     if(!g.frame)g.frame=requestAnimationFrame(()=>{
       g.frame=0;
       if(gesture!==g||!valid(g)){if(gesture===g)clear();return;}
-      const t=g.config.resolve(targetAt(g.pointerX,g.pointerY));
+      const t=g.config.resolve(targetAt(g.pointerX,g.pointerY),g.pointerX);
       g.ghost.style.transform='translate3d('+(g.pointerX-g.grabX)+'px,'+(g.pointerY-g.grabY)+'px,0)';
       if(t!==g.target){
         g.target?.classList.remove('fg-drop-ready');
         g.target=t;
         t?.classList.add('fg-drop-ready');
+        g.config.preview?.(g.ghost,t);
       }
     });
   },{capture:true,passive:false});
@@ -170,7 +172,7 @@ const FGDrag=(()=>{
     if(g.cancelled){
       clear();e.preventDefault();block={until:performance.now()+400,x:e.clientX,y:e.clientY};return;
     }
-    const moved=!!g.ghost,t=moved&&valid(g)?g.config.resolve(targetAt(e.clientX,e.clientY)):null;
+    const moved=!!g.ghost,t=moved&&valid(g)?g.config.resolve(targetAt(e.clientX,e.clientY),e.clientX):null;
     const cancel=!moved&&g.config.cancel&&valid(g)&&performance.now()-g.started>=500;
     clear();if(!moved&&!cancel)return;e.preventDefault();block={until:performance.now()+400,x:e.clientX,y:e.clientY};
     if(cancel)g.config.cancel();

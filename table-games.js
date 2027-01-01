@@ -172,8 +172,9 @@ function paintDomino(el, tile, player) {
     $('turn-status-text').textContent=(active?'Your turn':gameState.players[gameState.turnIndex].name)+' · '+g.phase;
     const submit=i=>sendAction({type:'familyMove',round:g.id,turn:g.turn,choice:i});
     const board=cardElement(table,'div','','extra-board');
+    let chain;
     if (rules.pips) {
-      const chain = cardElement(table, 'div', '', 'domino-chain');
+      chain = cardElement(table, 'div', '', 'domino-chain');
       board.before(chain);
       if (rules.renderBranches) rules.renderBranches(chain,g,submit);
       else for (const [j,tile] of g.table.chain.entries()) {
@@ -271,10 +272,22 @@ function paintDomino(el, tile, player) {
       if(active && i>=0){el.onclick=()=>submit(i);el.title=g.choices[i].label;}
       if(active&&i>=0&&(rules.domino||['sequence','kingscorners'].includes(gameState.mode))){
         const legal=g.choices.filter(m=>m.card===c.id&&m.target!=null);
-        if(legal.length)FGDrag.bind(el,hit=>{
+        const oneTileEnd=(hit,x)=>{
+          const piece=hit.closest('.domino-piece');
+          if(!piece||piece.parentElement!==chain)return null;
+          const rect=piece.getBoundingClientRect();
+          return x<rect.left+rect.width/2?'left':'right';
+        };
+        if(legal.length)FGDrag.bind(el,(hit,x)=>{
           if(!hit||!table.contains(hit))return null;
           const cell=hit.closest('[data-drop-target]');
           if(cell)return legal.some(m=>String(m.target)===cell.dataset.dropTarget)?cell:null;
+          if(rules.lineEnds){
+            if(!g.table.chain.length)return legal.some(m=>m.target==='start')?table:null;
+            if(g.table.chain.length!==1)return null;
+            const end=oneTileEnd(hit,x);
+            return legal.some(m=>m.target===end)?board.querySelector('[data-drop-target="'+end+'"]'):null;
+          }
           if(rules.pips){
             const branch=hit.closest('.chicken-arm');
             if(branch&&legal.some(m=>String(m.target)===branch.dataset.dropTarget))return branch;
@@ -285,7 +298,11 @@ function paintDomino(el, tile, player) {
         },hit=>{
           const target=hit.dataset.dropTarget,choice=g.choices.findIndex(m=>m.card===c.id&&m.target!=null&&(target!=null?String(m.target)===target:legal.length===1&&m.target===legal[0].target));
           if(choice>=0)submit(choice);
-        });
+        },()=>[el],null,rules.lineEnds?(ghost,target)=>{
+          const end=target?.dataset.dropTarget;
+          const flip=end==='left'?c.b!==g.table.chain[0].a:end==='right'?c.a!==g.table.chain.at(-1).b:false;
+          ghost.firstElementChild?.classList.toggle('fg-domino-reversed',flip);
+        }:null);
       }
 
     }
@@ -647,7 +664,7 @@ function paintDomino(el, tile, player) {
   }
 
   const lineGame = {
-    name:'Draw Dominoes', min:2, max:4, deck:28, domino:true, pips:true,
+    name:'Draw Dominoes', min:2, max:4, deck:28, domino:true, pips:true, lineEnds:true,
     description:'Match dots at either end. First to 100 wins.',
     help:[
       ['Start', 'Two players get 7 tiles each. With 3 or 4 players, take 5 each. The rest form the draw pile (boneyard).'],

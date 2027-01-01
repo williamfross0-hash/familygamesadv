@@ -142,15 +142,15 @@
         sendAction({type:'tableStage', round:v.id, turn:v.turn, items});
         if (!isHost) redraw();
       }
-      function draftWord(){
+      function draftWord(notify=true){
         if(!draft.size)return;
         const indexes=[...draft.keys()].sort((a,b)=>a-b);
         const step=indexes.length>1?(indexes.every(i=>(i/15|0)===(indexes[0]/15|0))?1:indexes.every(i=>i%15===indexes[0]%15)?15:0):d;
-        if(!step)return showToast('Place the tiles in one row or column.','warn');
+        if(!step){if(notify)showToast('Place the tiles in one row or column.','warn');return;}
         const c=i=>draft.get(i)?.letter||v.table.board[i];
         let first=indexes[0];while(c(next(first,-step)))first=next(first,-step);
         const path=[];for(let i=first;i>=0&&c(i);i=next(i,step))path.push(i);
-        if(!indexes.every(i=>path.includes(i)))return showToast('Fill every gap in the word.','warn');
+        if(!indexes.every(i=>path.includes(i))){if(notify)showToast('Fill every gap in the word.','warn');return;}
         return {start:first,d:step,word:path.map(i=>c(i).toUpperCase()).join('')};
       }
       let rack;
@@ -161,7 +161,8 @@
         const preview = v.tableStage?.letters?.[i];
         const staged = mine ? draft.get(i) : preview ? {letter:preview} : null;
         if(c||staged)tile(b,c||staged.letter);else b.textContent=i===112?'★':premiums[i];
-        b.disabled=!mine;b.classList.toggle('chosen',i===start||!!staged);b.onclick=()=>{start=i;redraw();};
+        b.disabled=!mine;b.classList.toggle('chosen',i===start||!!staged);
+        if(staged)b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/[^ ]+$/,staged.letter+' · draft'));b.onclick=()=>{start=i;redraw();};
         if(mine&&staged)b.onclick=()=>boardPicks.toggle(i,b);
         if(mine&&staged)FGDrag.bind(b,el=>{
           if(rack?.contains(el))return rack;
@@ -190,7 +191,14 @@
           shareDraft();
         },()=>exchange.has(i)?[...exchange].map(j=>nodes.get(j)).filter(Boolean):[b],()=>{exchange.clear();redraw();});
       });
-      if(mine){const form=cardElement(controls,'form','','word-form');const direction=cardElement(form,'button',d===1?'Across →':'Down ↓');direction.type='button';direction.onclick=()=>{d=d===1?15:1;redraw();};
+      if(mine){
+        if(draft.size){
+          const move=draftWord(false),score=move&&evaluate(v.table.board,v.letters,move.start,move.d,move.word,v.table.opening)?.score;
+          const draftLabel=draft.size===1?'1 draft tile':draft.size+' draft tiles';
+          const feedback=cardElement(controls,'small',score==null?draftLabel+' · Play to check':draftLabel+' · '+move.word+' · '+score+' points');
+          feedback.setAttribute('role','status');
+        }
+        const form=cardElement(controls,'form','','word-form');const direction=cardElement(form,'button',d===1?'Across →':'Down ↓');direction.type='button';direction.onclick=()=>{d=d===1?15:1;redraw();};
         const input=cardElement(form,'input');input.placeholder='Complete word';input.setAttribute('aria-label','Complete word');input.maxLength=15;input.value=word;input.disabled=draft.size>0;input.oninput=()=>{word=input.value;};
         const submit=cardElement(form,'button','Play');submit.type='submit';form.onsubmit=e=>{e.preventDefault();const move=draft.size?draftWord():{start,d,word:word.trim().toUpperCase()};if(!move)return;if(move.start<0)return showToast('Select the first square of the word.','warn');sendAction({type:'wordPlay',round:v.id,turn:v.turn,...move});};
         const mask=[...exchange].reduce((m,i)=>m|(1<<i),0);for(const [label,value] of [['Exchange',mask||-1],['Pass',0]]){const b=cardElement(form,'button',label);b.type='button';const choice=v.choices.findIndex(m=>m.target===value);b.disabled=choice<0||draft.size>0;b.onclick=()=>sendAction({type:'familyMove',round:v.id,turn:v.turn,choice});}
