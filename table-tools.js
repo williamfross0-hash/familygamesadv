@@ -26,7 +26,8 @@
   menu.setAttribute('popover','auto');
   menu.setAttribute('aria-label','Table tools');
   chat.before(button);
-  document.body.append(menu);
+  // Keep the original controls inside the header for game-specific layout rules.
+  chat.parentElement.append(menu);
   const style=document.createElement('style');
   style.textContent=`
     #screen-game .fg-table-tools-button{flex:none;min-height:44px;white-space:nowrap}
