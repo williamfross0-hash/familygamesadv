@@ -238,10 +238,10 @@ const FGDrag=(()=>{
     const index = [...table.querySelectorAll(group)].indexOf(box);
     return group + '/' + (box.dataset.dropTarget ?? first ?? index);
   }
-  function apply(box, point) {
+  function apply(box, point, measuredBounds = null) {
     box.style.translate = '';
     const rect = box.getBoundingClientRect();
-    const bounds = boundsElement().getBoundingClientRect();
+    const bounds = measuredBounds || boundsElement().getBoundingClientRect();
     if (!rect.width || !bounds.width) return;
     const x = bounds.left + point.x * Math.max(0, bounds.width - rect.width);
     const y = bounds.top + point.y * Math.max(0, bounds.height - rect.height);
@@ -303,7 +303,7 @@ const FGDrag=(()=>{
       x:clamp((event.clientX-drag.dx-bounds.left)/Math.max(1,bounds.width-rect.width)),
       y:clamp((event.clientY-drag.dy-bounds.top)/Math.max(1,bounds.height-rect.height))
     };
-    apply(box, drag.point);
+    apply(box, drag.point, bounds);
     event.preventDefault();
   }, {capture:true,passive:false});
   table.addEventListener('table-arrange', event => {
