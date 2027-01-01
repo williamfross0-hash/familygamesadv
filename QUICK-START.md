@@ -18,7 +18,7 @@ For screen layouts, use desktop or a modern phone viewport at least **390 × 720
 
 ## At the table
 
-Arrange your own rack at any time. Drag tiles to the far ends or leave gaps. An End Turn draw fills the leftmost space big enough for a tile. Tabletop moves still follow the turn and meld rules. Valid runs and groups stay put and count at End Turn.
+Arrange your own rack at any time. Drag tiles to the far ends or leave gaps. An End Turn draw fills the leftmost space big enough for a tile. Tabletop moves still follow the turn and meld rules. Valid runs and groups stay put and count at End Turn. Extra rack rows use the gold arrows or scrollbar on the right. The rack and playing area stay in place. Drag a player’s name or rack count to move the pair.
 
 The active player’s name lights up on each player’s table, including when a bot takes its turn. Games and phases with no single active player, such as Jigsaw Puzzles, have no turn highlight.
 

@@ -196,7 +196,9 @@ window.addEventListener('DOMContentLoaded', () => {
       cardElement(intro,'h4','What the tile panel says');
       cardElement(intro,'p',"A short click selects a single tile. Multiple single tiles can be selected allowing them to be dragged as a group, whether a valid set or not, by long clicking a selected tile. Groups and runs can be dragged by long clicking on one of the sets tiles.");
       cardElement(intro,'h4','Making room on the rack');
-      cardElement(intro,'p','When your tiles need another row, the rack rises into clear space. If a set blocks it, use the gold arrows or drag the gold scrollbar on the right. Play tiles to free space. On phones, rack and table tiles share the smaller size.');
+      cardElement(intro,'p','Extra rack rows use the gold arrows or scrollbar on the right. The rack and playing area stay in place. The table and tile size stay fixed during play. The rack and table use the same tile size. HD and larger desktop screens use the same size in CSS pixels. The layout fits again when you resize or rotate the screen.');
+      cardElement(intro,'h4','Move player status in Rummy Kube');
+      cardElement(intro,'p',"Drag a player’s name or rack-count icon to move both together. This works for your own status and opponents. Double-click either part to reset its position. Your placements are visible only on your screen.");
       cardElement(intro,'h4','The Lantern Chronicles');
       cardElement(intro,'p','Open the Field folio for Truth and witness statements. Open Party for voice with another human. Use Game saves or Alt+S for checkpoints. See pages 91–92 of the guide.');
       mascotHelp(intro);

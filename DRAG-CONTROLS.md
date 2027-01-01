@@ -47,7 +47,9 @@ In Rummy Kube, select and arrange your own rack at any time, including while ano
 
 Displayed card groups, domino chains and dice groups can also move on supported tables.
 
-When your tiles need another row, the rack rises into clear space. If a set blocks it, use the gold arrows or drag the gold scrollbar on the right. Play tiles to free space. On phones, rack and table tiles share the smaller size.
+Extra rack rows use the gold arrows or scrollbar on the right. The rack and playing area stay in place. The table and tile size stay fixed during play. The rack and table use the same tile size. HD and larger desktop screens use the same size in CSS pixels. The layout fits again when you resize or rotate the screen.
+
+Drag a player’s name or rack-count icon to move both together. This works for your own status and opponents. Double-click either part to reset its position. Your placements are visible only on your screen.
 
 
 ## Jigsaw Puzzles

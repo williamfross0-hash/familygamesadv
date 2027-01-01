@@ -23,14 +23,13 @@
   const active=()=>tileGame()&&gameState.status==='playing'&&!gameState.tableWait&&
     !isHostDisconnected&&gameState.players[gameState.turnIndex]?.id===myPlayerId;
   const tabletop=$('tabletop-area'),board=$('board-sets-container'),rack=$('player-rack'),
-    rackArea=$('rack-area');
+    rackArea=$('rack-area'),screen=$('screen-game');
   if(!tabletop||!board||!rack)return;
   const rackGuide=document.createElement('p');
   rackGuide.id='tile-rack-gesture-guide';
   rackGuide.hidden=true;
   rackGuide.textContent='A short click selects a single tile. Multiple single tiles can be selected allowing them to be dragged as a group, whether a valid set or not, by long clicking a selected tile. Groups and runs can be dragged by long clicking on one of the sets tiles.';
   rack.before(rackGuide);
-  const desktopRack=matchMedia('(min-width:1024px) and (min-height:768px)');
   function updateGuideRoom(){
     const style=getComputedStyle(rackGuide);
     const height=rackGuide.hidden?0:rackGuide.offsetHeight+
@@ -38,7 +37,6 @@
     const room=height+'px';
     if(rackArea.style.getPropertyValue('--rack-guide-room')===room)return;
     rackArea.style.setProperty('--rack-guide-room',room);
-    if(desktopRack.matches&&tileGame()&&gameState.status==='playing')fitTabletopCards();
   }
   new ResizeObserver(updateGuideRoom).observe(rackGuide);
   // A token protects a delayed group message from applying in a later turn.
@@ -297,7 +295,6 @@
       (priority.has(b.id)?2:rackPositions.has(b.id)?1:0)-(priority.has(a.id)?2:rackPositions.has(a.id)?1:0));
     const occupied=g.rows.map(()=>[]);
     const placements=new Map();
-    let extraRow=false;
     for(const tile of tiles){
       const drawn=pendingDrawIds.has(tile.id);
       const preferred=pendingRackDrop?.get(tile.id)||(drawn?{x:0,row:0}:rackPositions.get(tile.id))||
@@ -325,7 +322,6 @@
         best={x:g.left,row:g.rows.length};
         g.rows.push(g.rows.at(-1)+step);
         occupied.push([]);
-        extraRow=true;
       }
       const intervals=occupied[best.row];
       intervals.push({left:best.x,right:best.x+tile.width});
@@ -343,13 +339,7 @@
         changed=true;
       }
     }
-    if(extraRow&&rack.scrollHeight>rack.clientHeight+1){
-      const area=rackArea.getBoundingClientRect(),scale=rackArea.currentCSSZoom||1;
-      rackArea.style.setProperty('--tray-height',area.height/scale+'px');
-      rackArea.style.setProperty('--row-window',g.bounds.height/g.zoom+'px');
-      rackArea.dataset.rows='scroll';
-      showRackRail(rack.scrollTop);
-    }
+    if(viewLayout)refreshRackRail(rack.scrollTop);
     if(changed)persistRackPositions();
   }
   function arrangeRackDrop(ids,point){
@@ -808,66 +798,79 @@
   let rowStep = 0;
   rail.firstElementChild.onclick = () => rack.scrollBy(0,-rowStep);
   rail.lastElementChild.onclick = () => rack.scrollBy(0,rowStep);
-  function showRackRail(oldTop){
-    const height=rack.getBoundingClientRect().height;
-    rackArea.style.setProperty('--rail-height',height/(rackArea.currentCSSZoom||1)+'px');
-    rail.hidden=false;
-    thumb.max=rack.scrollHeight-rack.clientHeight;
-    rack.scrollTop=oldTop;
+  function refreshRackRail(oldTop){
+    const max=Math.max(0,rack.scrollHeight-rack.clientHeight);
+    rail.hidden=max<=1;
+    thumb.max=max;
+    rack.scrollTop=Math.min(oldTop,max);
     thumb.value=rack.scrollTop;
   }
 
-  function arrangeRack(oldTop) {
-    const tile = rack.querySelector('.rummy-tile');
-    if (!tile || !rack.clientWidth) return;
-    const bounds = el => el.getBoundingClientRect();
-    const base = bounds(rackArea).height;
-    const windowHeight = bounds(rack).height;
-    const zoom = rack.currentCSSZoom || bounds(rack).width / rack.offsetWidth;
-    const scale = rackArea.currentCSSZoom || bounds(rackArea).width / rackArea.offsetWidth;
-    const tileHeight = parseFloat(getComputedStyle(tile).height) *
-      (tile.currentCSSZoom || bounds(tile).width / parseFloat(getComputedStyle(tile).width));
-    rowStep = tileHeight / zoom + 2;
-    const size = extra => {
-      rackArea.style.setProperty('--tray-height', (base + extra) / scale + 'px');
-      rackArea.style.setProperty('--row-window', (windowHeight + extra) / zoom + 'px');
-    };
-    size(0);
-    rackArea.dataset.rows = 'fit';
-    if (rack.scrollHeight <= rack.clientHeight + 1) {
-      if (rack.lastElementChild.offsetTop === tile.offsetTop)
-        delete rackArea.dataset.rows;
-      return;
-    }
-    const extra = Math.ceil(rowStep * zoom);
-    const floor = bounds(board).bottom - extra - 4;
-    const space = bounds(board).height > extra + tileHeight + 8 &&
-      [...board.children].every(box => !box.querySelector('.rummy-tile') || bounds(box).bottom <= floor);
-    if (space) {
-      size(extra);
-      alignLocalSeat();
-      if (tabletop.scrollHeight > tabletop.clientHeight + 1 || board.scrollHeight > board.clientHeight + 1 ||
-          [...board.children].some(box => bounds(box).bottom > bounds(board).bottom + 1))
-        size(0);
-    }
-    if (rack.scrollHeight > rack.clientHeight + 1) {
-      rackArea.dataset.rows = 'scroll';
-      showRackRail(oldTop);
-    }
-  }
-  const fitBeforePositioning = fitTabletopCards;
-  fitTabletopCards = function() {
-    clearRackOffsets();
-    const top = rack.scrollTop;
-    rail.hidden = true;
+  // Fit once for the viewport, then leave the physical surfaces alone. An
+  // intentional browser resize or display magnification change starts a new fit.
+  const hdDesktop=matchMedia('(min-width:1800px) and (min-height:900px) and (pointer:fine)');
+  const fitBeforePositioning=fitTabletopCards;
+  let viewLayout=null;
+  function releaseViewLayout(){
+    if(!viewLayout)return;
+    viewLayout=null;
+    screen.removeAttribute('data-fg-rummy-layout');
+    for(const key of ['--fg-rummy-card-scale','--fg-rummy-layout-zoom','--fg-rummy-header-height'])
+      screen.style.removeProperty(key);
     delete rackArea.dataset.rows;
-    if(tileGame())rack.style.setProperty('--normal-rack-end',getComputedStyle(rack).paddingRight);
-    if (tileGame() && rack.childElementCount > 14) rack.dataset.measuring = '';
-    fitBeforePositioning();
-    delete rack.dataset.measuring;
-    if (tileGame() && rack.childElementCount > 14) { locateSets(); arrangeRack(top); alignLocalSeat(); }
+    rackArea.style.removeProperty('--tray-height');
+    rackArea.style.removeProperty('--row-window');
+    rackArea.style.removeProperty('--rail-height');
+    rail.hidden=true;
+  }
+  function establishViewLayout(key){
+    const sample=rack.querySelector('.rummy-tile');
+    if(!sample||!rack.clientWidth||!rack.clientHeight)return;
+    const fixed=hdDesktop.matches&&!screen.hasAttribute('data-fg-display-fit');
+    const scale=Number(screen.style.getPropertyValue('--table-card-scale'))||1;
+    const layout=Number(screen.style.getPropertyValue('--layout-zoom'))||1;
+    const shared=Math.min(Number(rack.style.getPropertyValue('--rack-fit'))||1,
+      Number(board.style.getPropertyValue('--set-fit'))||1);
+    // The existing 1920×1080 opening size is 2 × 1.014 tile zoom.
+    screen.style.setProperty('--fg-rummy-card-scale',fixed?1.014/(screen.currentCSSZoom||1):scale);
+    screen.style.setProperty('--fg-rummy-layout-zoom',fixed?'1':layout);
+    screen.setAttribute('data-fg-rummy-layout','');
+    rack.style.setProperty('--rack-fit',fixed?'1':shared);
+    board.style.setProperty('--set-fit',fixed?'1':shared);
+    const header=screen.querySelector(':scope > header');
+    if(header){
+      const height=header.getBoundingClientRect().height/(header.currentCSSZoom||1);
+      screen.style.setProperty('--fg-rummy-header-height',height+'px');
+    }
+    const areaHeight=rackArea.getBoundingClientRect().height/(rackArea.currentCSSZoom||1);
+    const rackHeight=rack.getBoundingClientRect().height/(rack.currentCSSZoom||1);
+    rackArea.style.setProperty('--tray-height',areaHeight+'px');
+    rackArea.style.setProperty('--row-window',rackHeight+'px');
+    rackArea.style.setProperty('--rail-height',rack.getBoundingClientRect().height/(rackArea.currentCSSZoom||1)+'px');
+    rackArea.dataset.rows='fixed';
+    viewLayout=key;
+  }
+  fitTabletopCards=function(...args){
+    if(!tileGame()||!['playing','round_end'].includes(gameState.status)||
+      screen.dataset.pieceType!=='tile'||!tabletop.clientWidth){
+      releaseViewLayout();
+      return fitBeforePositioning.apply(this,args);
+    }
+    const key=[gameState.code,gameState.mode,innerWidth,innerHeight,
+      devicePixelRatio,screen.currentCSSZoom||1].join('/');
+    clearRackOffsets();
+    const oldTop=rack.scrollTop;
+    if(viewLayout!==key){
+      releaseViewLayout();
+      updateGuideRoom();
+      fitBeforePositioning.apply(this,args);
+      establishViewLayout(key);
+    }
+    const tile=rack.querySelector('.rummy-tile');
+    if(tile)rowStep=tile.getBoundingClientRect().height/(rack.currentCSSZoom||1)+2;
     locateSets();
     applyRackPositions();
+    if(viewLayout)refreshRackRail(oldTop);
   };
   new ResizeObserver(locateSets).observe(board);
   function anchorFor(tile,p,e){
@@ -1033,12 +1036,14 @@
     if(!rackArea)return;
     rackArea.toggleAttribute('data-tile-turn-label',!!tileGame());
     const mine=!!active();
-    turnLabel.hidden=!mine;
-    turnLabel.textContent=mine?'It’s your turn!':'';
+    turnLabel.hidden=!tileGame();
+    turnLabel.style.visibility=mine?'':'hidden';
+    if(tileGame())turnLabel.textContent='It’s your turn!';
   }
   const render=renderGameTable;
   renderGameTable=function(...args){
-    rackGuide.hidden=!tileGame()||gameState.status!=='playing';
+    rackGuide.hidden=!tileGame()||!['playing','round_end'].includes(gameState.status);
+    if(rackGuide.hidden)releaseViewLayout();
     reconcile();
     const currentRack=syncRackScope();
     const currentIds=new Set((ownRack()||[]).map(tile=>tile.id));

@@ -506,8 +506,6 @@
   #screen-game[data-piece-type="tile"] #tabletop-area #board-sets-container {grid-area:sets;min-width:0;min-height:0}
 }
 
-/* Measure the opening hand before laying out extra rows. */
-#screen-game[data-piece-type="tile"] #player-rack[data-measuring] > :nth-child(n+15) { display:none }
 #screen-game[data-piece-type="tile"] #rack-area[data-rows] {
   position:relative;
   box-sizing:border-box;
@@ -533,7 +531,6 @@
 }
 #screen-game[data-piece-type="tile"] #rack-area[data-rows] #player-rack::-webkit-scrollbar {display:none}
 #screen-game[data-piece-type="tile"] #rack-area[data-rows] #player-rack > .rummy-tile {scroll-snap-align:start}
-#screen-game[data-piece-type="tile"] #rack-area[data-rows="scroll"] #player-rack {padding-right:var(--normal-rack-end, 4px)}
 #rack-area .rack-scroll {
   position:absolute;right:5px;bottom:5px;z-index:3;
   box-sizing:border-box;width:27px;height:var(--rail-height);
@@ -598,4 +595,18 @@
   #screen-game[data-piece-type="tile"] #rack-area:not([data-rows]) {
     height:calc(16% + var(--rack-selection-room, 0px) + var(--rack-guide-room, 0px));
   }
+}
+
+/* Protect the opening geometry while hand/board counts change. The rail has
+   its own gutter, so appearing or disappearing never repacks the rack. */
+#screen-game[data-piece-type="tile"][data-fg-rummy-layout]{
+  --table-card-scale:var(--fg-rummy-card-scale)!important;
+  --layout-zoom:var(--fg-rummy-layout-zoom)!important;
+}
+#screen-game[data-piece-type="tile"][data-fg-rummy-layout] > header{
+  block-size:var(--fg-rummy-header-height);
+  flex:none;
+}
+#screen-game[data-piece-type="tile"] #player-rack{
+  margin-inline-end:29px;
 }
