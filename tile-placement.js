@@ -794,6 +794,9 @@
       return;
     }
     if(!active())return;
+    // Capture the natural deal before its first tile leaves the rack. The
+    // underlying flex rack would otherwise close the newly created gap.
+    if(p.source==='rack'&&syncRackScope()&&!rackPositions.size)rememberRackPositions();
     // A tabletop edit continues through the host's turn and ownership checks.
     // A manual drop switches the rack back to its explicit visual order.
     if(kind==='rack'){
@@ -884,7 +887,10 @@
     const tile=e.target.closest('.rummy-tile[data-piece]'),p=payloadFrom(tile);
     if(p&&(p.source==='rack'||active())){
       e.preventDefault();e.stopImmediatePropagation();
-      if(e.detail&&performance.now()<blockUntil&&(blocked?.id===tile.dataset.piece||
+      // Some touch browsers generate a compatibility click with detail 0.
+      // Keyboard activation has no pointer type or touch source.
+      const pointerClick=e.detail||e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents;
+      if(pointerClick&&performance.now()<blockUntil&&(blocked?.id===tile.dataset.piece||
         Math.hypot(e.clientX-blocked?.x,e.clientY-blocked?.y)<12))return;
       select(p);return;
     }
