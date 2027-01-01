@@ -526,11 +526,10 @@
   overflow:hidden auto;
   overscroll-behavior:contain;
   scrollbar-width:none;
-  scroll-snap-type:y proximity;
+  overflow-anchor:none;
   scroll-padding-top:4px;
 }
 #screen-game[data-piece-type="tile"] #rack-area[data-rows] #player-rack::-webkit-scrollbar {display:none}
-#screen-game[data-piece-type="tile"] #rack-area[data-rows] #player-rack > .rummy-tile {scroll-snap-align:start}
 #rack-area .rack-scroll {
   position:absolute;right:5px;bottom:5px;z-index:3;
   box-sizing:border-box;width:27px;height:var(--rail-height);
@@ -677,4 +676,9 @@
     grid-row:auto!important;
     align-self:start;
   }
+}
+
+#screen-game[data-piece-type="tile"] #player-rack[data-rack-measure] > .rummy-tile{
+  transform:none!important;
+  transition:none!important;
 }

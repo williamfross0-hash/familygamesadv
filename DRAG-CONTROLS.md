@@ -59,3 +59,9 @@ Drag a single piece or connected group. Only pieces sharing an actual border sna
 ### Bottom-panel wording
 
 > A short click selects a single tile. Multiple single tiles can be selected allowing them to be dragged as a group, whether a valid set or not, by long clicking a selected tile. Groups and runs can be dragged by long clicking on one of the sets tiles.
+
+### Linking tiles and ending your turn
+
+Drop compatible tiles close together to link them, even before a run or group is complete. Short-click a linked tile to move it on its own. Drop it back in a compatible spot to relink it. A second long press in place deselects the group.
+
+End Turn counts legal sets in place and returns unfinished tiles from your rack. If a rearrangement breaks a previously played set, its original table tiles are restored. The first-play minimum still applies. If nothing legal remains, draw as usual. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.
