@@ -239,7 +239,7 @@
   };
   A.register('qwirkle',{name:'Qwirkle',set:'Ebony & Enamel',min:2,max:4,pick:'Tile to place',
     help:[['Object and opening','Build intersecting lines with 108 tiles, three copies of each of 36 designs. Draw six. The player with the largest opening set starts and must lay that many different tiles in a line.'],
-    ['Place tiles','Choose a tile, then a marked square. All tiles you add in a turn must share one continuous row or column. Every line must share one color or one shape, with no duplicate design. After the opening, connect to the board. Undo the last tile or finish your turn to draw back to six.'],
+    ['Place tiles','Choose a tile, then a marked square. Drag a selected group along a clear direction, or choose Across or Down with Direction. All tiles you add in a turn must share one continuous row or column. Every line must share one color or one shape, with no duplicate design. After the opening, connect to the board. Undo the last tile or finish your turn to draw back to six.'],
     ['Score','Each line you create or extend scores one per tile, including old tiles. Count a crossing line separately. A six-tile Qwirkle adds six more points.'],
     ['Exchange and finish','Instead of playing, select tiles for exchange, then confirm. Draw replacements before returning the old tiles. With an empty bag, the first to empty their rack earns six bonus points. Highest score wins. If all players pass with an empty bag, score the current board.']],
     start(g){g.bag=A.mix(Array.from({length:108},(_,i)=>i%36));g.racks=gameState.players.map(()=>g.bag.splice(-6));const sizes=g.racks.map(opening);
@@ -279,18 +279,52 @@
       const board=A.grid(stage,v.table.cells,side?[...new Set(v.choices.filter(c=>typeof c.target==='string'&&c.target.includes(',')).map(c=>c.target))]:sites,(b,i)=>{b.textContent=shapes[i%6];b.classList.add('at-gem');b.style.color=A.colors[i/6|0];b.title=label(i);b.setAttribute('aria-label',label(i));if(side)b.style.fontSize='var(--qwirkle-tile-glyph,calc(64cqw / var(--cols)))';},pick);
       if(!side)return;
       const rack=A.el(side,'div','','at-q-rack');rack.style.cssText="display:flex;flex-wrap:wrap;gap:4px";
-      const chosen=[];let direction=1;
+      const chosen=[];let direction=0;
       const buttons=v.rack.map((i,j)=>{const b=A.el(rack,'button',shapes[i%6],'at-cell at-gem');b.type='button';b.style.color=A.colors[i/6|0];b.title=label(i);b.setAttribute('aria-label',label(i)+' tile '+(j+1));return b;});
-      const modes=A.el(side,'div','','at-controls'),axis=A.el(modes,'button','Direction: →','castle-action');
-      axis.onclick=()=>{direction=direction===1?2:1;axis.textContent=direction===1?'Direction: →':'Direction: ↓';};
+      const modes=A.el(side,'div','','at-controls');
+      const directionLabels=['Direction: Auto','Direction: Across →','Direction: Down ↓'];
+      const axis=A.el(modes,'button',directionLabels[0],'castle-action');
+      axis.type='button';
+      axis.title='Auto follows a clear drag. Choose Across or Down to set the direction for a tap or drag.';
+      axis.onclick=()=>{direction=(direction+1)%directionLabels.length;axis.textContent=directionLabels[direction];};
       const refresh=()=>buttons.forEach((b,j)=>{b.toggleAttribute('data-fg-selected',chosen.includes(j));b.setAttribute('aria-pressed',String(chosen.includes(j)));});
       const legal=v.choices.filter(c=>typeof c.target==='string'&&c.target.includes(','));
       function resolve(hit,ids){const cell=hit?.closest('.at-cell');return cell&&stage.contains(cell)&&legal.some(c=>c.target===cell.dataset.coordinate&&c.label===label(v.rack[ids[0]]))?cell:null;}
-      function send(cell,ids){sendAction({type:'qwirkleGroup',round:v.id,turn:v.turn,tiles:ids.map(j=>v.rack[j]),start:cell.dataset.coordinate,direction});}
+      function draftFits(start,ids,axis){
+        const table={...v.table,cells:{...v.table.cells},pending:[...v.table.pending]};
+        let cell=start;
+        for(const i of ids){
+          const value=v.rack[i];
+          if(!A.frontier(table.cells).includes(cell)||!fits(table,cell,value))return false;
+          table.cells[cell]=value;table.pending.push(cell);
+          if(i!==ids.at(-1)){
+            do{cell=A.neighbor(cell,axis);}while(cell in table.cells);
+          }
+        }
+        return true;
+      }
+      function lineDirection(cell,ids,dx=0,dy=0){
+        if(ids.length===1)return direction||1;
+        const start=cell.dataset.coordinate;
+        if(direction)return draftFits(start,ids,direction)?direction:0;
+        const across=Math.abs(dx),down=Math.abs(dy);
+        const preferred=down>=24&&down>across*1.35?2:1;
+        const axes=(Math.max(across,down)>=24&&Math.abs(across-down)>0.35*Math.min(across,down))
+          ? [preferred,3-preferred] : [1,2];
+        return axes.find(axis=>draftFits(start,ids,axis))||0;
+      }
+      function send(cell,ids,dx,dy){
+        const axis=lineDirection(cell,ids,dx,dy);
+        if(axis)sendAction({type:'qwirkleGroup',round:v.id,turn:v.turn,tiles:ids.map(j=>v.rack[j]),start:cell.dataset.coordinate,direction:axis});
+      }
       buttons.forEach((b,j)=>{
         b.disabled=!legal.length;
         b.onclick=()=>{const i=chosen.indexOf(j);if(i>=0)chosen.splice(i,1);else chosen.push(j);refresh();};
-        if(!b.disabled)FGDrag.bind(b,hit=>resolve(hit,chosen.includes(j)?chosen:[j]),cell=>send(cell,chosen.includes(j)?chosen:[j]),()=>chosen.includes(j)?chosen.map(i=>buttons[i]):[b],()=>{chosen.length=0;refresh();});
+        const moving=()=>chosen.includes(j)?chosen:[j];
+        if(!b.disabled)FGDrag.bind(b,(hit,x,dx,dy)=>{
+          const ids=moving(),cell=resolve(hit,ids);
+          return cell&&lineDirection(cell,ids,dx,dy)?cell:null;
+        },(cell,dx,dy)=>send(cell,moving(),dx,dy),()=>moving().map(i=>buttons[i]),()=>{chosen.length=0;refresh();});
       });
       for(const cell of stage.querySelectorAll('.at-cell'))if(legal.some(c=>c.target===cell.dataset.coordinate)){
         const old=cell.onclick;cell.disabled=false;cell.onclick=()=>{if(chosen.length){if(resolve(cell,chosen))send(cell,chosen);}else old?.();};
