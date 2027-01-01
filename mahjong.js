@@ -197,7 +197,11 @@
         bin.type='button';
         const heading=make(bin,'small',winds[(i-table.dealer+4)%4]+' · '+tiles.length);
         heading.title=gameState.players[i].name+' discards';
-        row(bin,tiles.slice(-6));
+        const recent = row(bin,tiles.slice(-6));
+        if(table.offer?.from===i && tiles.at(-1)===table.offer.tile){
+          recent.lastElementChild.classList.add('mj-offered-tile');
+          recent.lastElementChild.setAttribute('aria-label',M.tileName(table.offer.tile)+' · offered for claim');
+        }
         bin.setAttribute('aria-label','See '+gameState.players[i].name+' discards ('+tiles.length+')');
         bin.onclick=()=>{
           const dialog=make(document.body,'dialog','','mj-river-dialog');
@@ -212,15 +216,26 @@
         };
       });
       const controls=make(panel,'section','','mj-actions');
-      const target=make(controls,'button',table.offer?'Offered · '+M.tileName(table.offer.tile):'Discard selected tile','mj-drop');
-      target.type='button';target.disabled=true;
+      let target;
+      if(table.offer){
+        const offered=make(controls,'div','','mj-offer');
+        offered.setAttribute('role','status');
+        const face=tile(offered,table.offer.tile);
+        face.setAttribute('aria-hidden','true');
+        const caption=make(offered,'div');
+        make(caption,'strong',M.tileName(table.offer.tile));
+        make(caption,'small',gameState.players[table.offer.from].name+' discarded');
+      }else{
+        target=make(controls,'button','Discard selected tile','mj-drop');
+        target.type='button';target.disabled=true;
+      }
       const submit=(i)=>sendAction({type:'familyMove',round:view.id,turn:view.turn,choice:i});
       const rack=make(panel,'div','','mj-tiles mj-rack');
       let selected=null;
       for(const value of view.mahjongRack||[]){
         const option=view.choices.findIndex((choice)=>choice.target==='discard:'+value);
         const item=tile(rack,value,option<0?'span':'button');
-        if(option<0)continue;
+        if(option<0||!target)continue;
         item.setAttribute('aria-pressed','false');
         item.onclick=()=>{
           selected?.node.setAttribute('aria-pressed','false');
@@ -233,11 +248,12 @@
           selected={node:item,option};
         });
       }
-      target.onclick=()=>{if(selected)submit(selected.option)};
+      if(target)target.onclick=()=>{if(selected)submit(selected.option)};
       view.choices.forEach((choice,index)=>{
         if(choice.target.startsWith('discard:'))return;
         const btn=make(controls,'button',choice.label,'castle-action');
         btn.type='button';btn.onclick=()=>submit(index);
+        if(table.offer&&choice.target==='pass')btn.classList.add('mj-claim-pass');
       });
       const guidance=table.result?'Hand complete':(view.choices.length?'Your turn':gameState.players[active].name)+' · '+view.phase;
       $('turn-status-text').textContent=guidance;
