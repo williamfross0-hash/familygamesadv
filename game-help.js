@@ -157,7 +157,7 @@ window.addEventListener('DOMContentLoaded', () => {
   ["Rocket Launcher", "Launch a cartoon rocket across the table. The choice is available when all selected human recipients support it."],
   ["What both screens show", "Before the visit begins, only the chosen sender mascot vanishes in a puff of smoke at its original spot. The sender sees a mirrored visit that uses the recipient mascot’s position and the same entry edge. Other equipped mascots stay where they were. When the visit ends, the sender mascot returns to its original spot."],
   ["Timing and motion", "After the smoke, the travel and action length depend on the effect. The caption appears after the action. The reduced-motion setting keeps the visit readable with still poses."],
-  ["Block Popups", "Open Block Popups. Check Block incoming Pokes or Block incoming Peeks to stop that type immediately. Clear a box to receive it again. You can still send both. Your profile remembers the settings."],
+  ["Incoming mascots", "Press Mascots to cycle through three settings. Green All allows Peeks, Pokes and mascot comments. Yellow Visits allows Peeks and Pokes only. Red Blocked stops all incoming mascot activity. Another press returns to Green. The setting is saved. You can still send Peeks and Pokes and use player chat. Compact layouts may stay send-only."],
   ["Winner medals", "Open Scrapbook to replay an earned medal. In the seven-second winner scene the medal rises first. Confetti, petals or balloons in their themed scenes start at 0.65 seconds and clear before the scene closes."],
   [
     "Seat mascots",

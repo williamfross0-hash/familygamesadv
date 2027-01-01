@@ -14,7 +14,7 @@ Latest production acceptance: [December 18 free Smiley and two-human multiplayer
 
 - Send Peek and Poke in a private human QA room with one and multiple equipped mascots. Check the selected original disappears in smoke before the action, mirrored target and entry agree, other mascots stay visible and the original returns to its exact spot. Check free Smiley when no mascot is equipped.
 - Cover 13 Peek phrases and 13 Poke effects, including Rocket Launcher where all selected recipients support it. Verify recipients, reduced motion, interruption and phone layout. For You!!! delivers a drink and HUG delivers roses.
-- In Block Popups, test each incoming type. Verify the other type and outgoing visits still work. Compact reactions are a separate receiving-only path.
+- Cycle incoming Mascots through green All, yellow Visits and red Blocked, then back to green. Check the saved setting, comments, directed and All visits, compact send-only behavior, and ordinary player chat.
 - Run `node qa/pokes.cjs` when modifying the effect registry. Verify Controls, Features, PDF links and the Qwirkle practice link against the deployed ADV build.
 
 | Game | Rules / edition | Solo bots | Min seats | Max seats | Phone | Shop | Help | WAN | Final scoring |

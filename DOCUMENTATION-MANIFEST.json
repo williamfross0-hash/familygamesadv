@@ -1,13 +1,13 @@
 {
   "edition": "6.0 Development",
-  "verifiedFeatureBase": "706243757970b744deb2b7f4dcb4567344166b49",
-  "gameRev": 801,
+  "verifiedFeatureBase": "59c96720be4d6adf2dc98818f1c1106b6223f86c",
+  "gameRev": 803,
   "selectorEntries": 81,
   "pdfPages": 97,
   "files": {
     "Family-Games-Illustrated-Player-Guide.pdf": {
-      "bytes": 5196330,
-      "sha256": "a7401e0c39eea4baa77eccd422b5029d83dbd73ab83dd1f928254dbf76957b71"
+      "bytes": 5634445,
+      "sha256": "22b63db0171261bf929a4cabb03df866f4afcc8aa9f6e2717aae8f73a7339e77"
     },
     "README.md": {
       "bytes": 949,
@@ -18,28 +18,28 @@
       "sha256": "b3eb2dcc7ef2bed974e366364465bef42ebe0565ebef0825399743601342ff26"
     },
     "FAQ.md": {
-      "bytes": 3514,
-      "sha256": "a72aef085d0bcdc7025199b64d9676b8bbb3a0b785a88ea08814258b513959c4"
+      "bytes": 3663,
+      "sha256": "f92f4424388bfc2602adf7f6ee488a89b9e602320e29fa1e6a63e055b9f24180"
     },
     "GAME-SELECTOR.md": {
       "bytes": 2326,
       "sha256": "81518efb53e33899f7b489b99162dcf4f9c96b15107fd8594024741ee95042a3"
     },
     "DOCUMENTATION-CHANGELOG.md": {
-      "bytes": 1680,
-      "sha256": "bc63b878fe2873be532eb75b0143af36709dd36fe91a66de95a74bf3e3689bb5"
+      "bytes": 1818,
+      "sha256": "cdb18dfd5f1d7882e6d3e2260f7eac181710d1f1dd08c6c8d0152833422f3b9f"
     },
     "DRAG-CONTROLS.md": {
       "bytes": 8439,
       "sha256": "077158bd1cf11186cb748cf0bb6c217a59f26b3bab5399afc731c10f11e8a20b"
     },
     "qa/release.md": {
-      "bytes": 9200,
-      "sha256": "22556e0b18e9d62ea6f17d7ce8b9b33edd7ad8913d44e98db776ffc65344bd72"
+      "bytes": 9257,
+      "sha256": "ba226fe7af9bfbdcb9a0b3544d683efaf52c6cc781e7160ad5707be95d5c27e2"
     },
     "game-help.js": {
-      "bytes": 36493,
-      "sha256": "bc094484bd9d8ac221faae7cfd36c78f4bfb46593e15ca774262d2ea0dd528db"
+      "bytes": 36636,
+      "sha256": "46bbffeee74e0ccf5f45cf484b7a704948b3e762a760ed6b91783090f6694fd1"
     },
     "family-tools.js": {
       "bytes": 29437,
@@ -50,12 +50,12 @@
       "sha256": "233947df5b125564554ee87e34387ca0dc2acbc205a1f6fa62a4178f3f89e4d7"
     },
     "unlock.js": {
-      "bytes": 29212,
-      "sha256": "d782cc662b2fb5fc1e1b0ec2bce780a15b50c27c4bf6757cdc4d3a78592a20cf"
+      "bytes": 29301,
+      "sha256": "6f9a3e2ad2a0e4f1143436cdd8907d845cba41619da8fd8ecfc2caaa6a7dd578"
     },
     "index.html": {
-      "bytes": 3106,
-      "sha256": "877d48ee7b3c4316321f28f9fbf03e835883e547e0ebc17621e454807e34ad5b"
+      "bytes": 3123,
+      "sha256": "1feb497afd66aade883df8afc581f7f5f91a587797d85cbec2608f9a30df068d"
     },
     "wander-face.js": {
       "bytes": 17883,
@@ -92,6 +92,18 @@
     "easy-play.js": {
       "bytes": 9761,
       "sha256": "f76ebf3475cc6649e8d2f47a4337050655bf6a14c384a09ca4b1bf82befe74d7"
+    },
+    "shop-studio.js": {
+      "bytes": 73322,
+      "sha256": "0a7a0941d02ff596e4b8ff7da7914fee0a6b869b97331e67c164a01bee8da244"
+    },
+    "shop-studio.css": {
+      "bytes": 39936,
+      "sha256": "9d50c57d01b3e9d6a3159cbee9ba3c90e6718d995338492099925381e9fec6aa"
+    },
+    "table-social.js": {
+      "bytes": 11906,
+      "sha256": "cf18921d91df60465a414df4a694dd6452c2af261b7f0790675a8e5051feac9f"
     }
   }
 }

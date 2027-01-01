@@ -14,7 +14,7 @@ The browser that selects the photo draws randomly from 50 scenic pictures, witho
 
 ## What happens when I send a Peek or Poke?
 
-Pick one human opponent or All. One chosen sender mascot vanishes from its original spot in smoke before the visit. The sender and recipient see the interaction using the recipient mascot’s location and corresponding entry edge. The sender mascot returns to its original spot at the end. Other equipped mascots stay put. Human recipients can block incoming Peeks or Pokes separately in **Block Popups**. Compact chat reactions are separate.
+Pick one human opponent or All. One chosen sender mascot vanishes from its original spot in smoke before the visit. The sender and recipient see the interaction using the recipient mascot’s location and corresponding entry edge. The sender mascot returns to its original spot at the end. Other equipped mascots stay put. The **Mascots** button cycles through green All (visits and mascot comments), yellow Visits (Peeks and Pokes only), and red Blocked (no incoming mascot activity). The setting is saved and outgoing visits and player chat still work. Compact chat reactions are separate.
 
 There are 13 Peek choices and 13 Poke effects. Rocket Launcher requires compatible recipients. For You!!! delivers a drink and HUG delivers flowers. The timing varies by effect.
 
