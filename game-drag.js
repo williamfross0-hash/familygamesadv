@@ -9,6 +9,9 @@ const FGDrag=(()=>{
   /* Broad tabletop regions accept drops without a full-area outline; precise destinations still show feedback. */
   .fg-drop-ready:not(:is(#tabletop-area,#castle-table,#board-sets-container,.castle-pile-summary,[aria-label="Staged cards"],[aria-label="Cards staged for play"])){outline:2px solid #ffdc78!important;outline-offset:-2px}
   .fg-drag-ghost{position:fixed;z-index:10000;pointer-events:none!important;display:flex;gap:3px;opacity:.9;left:0;top:0;filter:drop-shadow(0 4px 5px #0009)}
+  .fg-drag-ghost .domino-piece.pip-face{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .fg-drag-ghost .domino-piece.pip-face>.pip-half{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));place-items:center;padding:6%}
+  .fg-drag-ghost .domino-pip{width:70%;aspect-ratio:1;height:auto;border-radius:50%;background:#252830;border:1px solid #fff9e6}
   .fg-drag-ghost .fg-domino-reversed>.pip-half:first-child{order:1}
   .fg-drag-ghost *{pointer-events:none!important;animation:none!important}
   .fg-drag-ghost .strategy-cell{background:none!important;border-color:transparent!important;box-shadow:none!important}

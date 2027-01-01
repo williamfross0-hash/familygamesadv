@@ -32,7 +32,7 @@
       tableLoadError=null;
       loadTable().then(()=>{
         notice.remove();
-        if(inPuzzle())renderCurrentScreen();
+        if(loadingNotice===notice&&inPuzzle())renderCurrentScreen();
       },error=>{
         tableReady=null;
         tableLoadError=error;
