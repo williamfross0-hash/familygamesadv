@@ -137,3 +137,32 @@ assert.deepEqual(recognized.board.map(set=>names(set.tiles)),['abc','x','def']);
 assert.deepEqual(recognized.board.map(set=>set.tilePosition.x),[.125,.3125,.375]);
 assert.equal(recognized.nextSetUid,4);
 console.log('PASS nearest edges, horizontal and vertical insertion, and rule recognition in the player’s unchanged row order.');
+
+
+// Holding a tile finds a legal contiguous span within a longer draft,
+// while a short selection can still act on any individual face.
+const {validSpanAt}=require('../tile-layout.js');
+assert.deepEqual(validSpanAt(row,1,valid),{start:0,end:3});
+assert.deepEqual(validSpanAt(row,5,valid),{start:4,end:7});
+assert.equal(validSpanAt(row,3,valid),null);
+assert.equal(validSpanAt(row,8,valid),null);
+const freeRow=transaction(setup(),{source:'rack',kind:'table',tileIds:['j','i','k'],
+  point,pitch:.0625});
+assert.equal(freeRow.board.at(-1).tilePitch,.0625);
+assert.equal(names(freeRow.board.at(-1).tiles),'jik');
+console.log('PASS hold finds only a valid consecutive span, and free drafts retain their visual order.');
+
+// The same draft row stays intact during edits. Settlement retains its
+// independent legal spans in place and returns its one unfinished tile.
+const mixedRow={uid:12,tiles:row,tilePosition:{x:.125,y:.25},tilePitch:.0625};
+const settlement=vm.createContext({window:{FGTileLayout:{heldPieces,splitDraftRows}},turnSnapshot:{board:[],rack:row},
+  gameState:{mode:'classic',board:[mixedRow],turnPlacedTileIds:row.map(t=>t.id),nextSetUid:13},
+  validateSet:valid,GAME_MODES:{classic:{initialMeld:30}}});
+vm.runInContext(source.slice(a,b),settlement);
+const mixedActor={rack:[],hasMelded:true};
+assert.equal(names(settlement.gameState.board[0].tiles),'abcxdef');
+assert.equal(settlement.window.settleTileDraftsForEndTurn(mixedActor),false);
+assert.deepEqual(Array.from(settlement.gameState.board,set=>names(set.tiles)),['abc','def']);
+assert.deepEqual(Array.from(settlement.gameState.board,set=>set.tilePosition.x),[.125,.375]);
+assert.equal(names(mixedActor.rack),'x');
+console.log('PASS only End Turn settles a mixed draft row while keeping valid spans in place.');

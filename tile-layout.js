@@ -11,6 +11,17 @@
   };
   // Pick the closest physical edge of the tile under the pointer, or of a
   // nearby tile. A generous cross-axis overlap is never used to jump rows.
+  function validSpanAt(tiles,index,validate){
+    if(index<0||index>=tiles.length)return null;
+    for(let length=tiles.length;length>=3;length--){
+      for(let start=Math.max(0,index-length+1);start<=Math.min(index,tiles.length-length);start++){
+        const end=start+length;
+        const candidate=tiles.slice(start,end);
+        if(candidate.every(Boolean)&&validate(candidate).valid)return {start,end};
+      }
+    }
+    return null;
+  }
   function nearestEdge(tiles,x,y){
     let best=null;
     for(const tile of tiles){
@@ -97,6 +108,8 @@
       if(neighbor)nextBoard.splice(nextBoard.indexOf(neighbor),1);
     }else{
       const value={uid:oldSet?.uid??nextUid++,tiles,tilePosition:{x:point.x,y:point.y}};
+      const rowPitch=Number.isFinite(pitch)&&pitch>0&&pitch<=.25?pitch:oldSet?.tilePitch;
+      if(rowPitch)value.tilePitch=rowPitch;
       if(oldSet)nextBoard[nextBoard.findIndex(set=>set.uid===oldSet.uid)]=value;
       else nextBoard.push(value);
     }
@@ -174,7 +187,7 @@
         set.tilePosition={...visible.tilePosition};
     }
   }
-  const api={rearrange,heldPieces,finitePoint,canLink,retainSetPositions,nearestEdge,splitDraftRows};
+  const api={rearrange,heldPieces,finitePoint,canLink,retainSetPositions,nearestEdge,splitDraftRows,validSpanAt};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.FGTileLayout=api;
 })(globalThis);

@@ -40,6 +40,6 @@ Choose **How to Play & Modes** or **Help** in play, then choose **Illustrated Pl
 
 [Quick start](QUICK-START.md) · [Illustrated guide](Family-Games-Illustrated-Player-Guide.pdf)
 
-Drop compatible tiles close together to link them, even before a run or group is complete. Short-click a linked tile to move it on its own. Drop it back in a compatible spot to relink it. A second long press in place deselects the group. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.
+Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. End Turn counts valid sets in their existing order. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.
 
 Named game, Help and Shop choices are listed alphabetically. Shop still lets you filter to Owned or Equipped.
