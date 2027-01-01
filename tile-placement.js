@@ -783,7 +783,38 @@
       positions.push([box,(x/zoom)+'px '+(y/zoom)+'px']);
     }
     for(const [box,translate] of positions)box.style.translate=translate;
+    refreshTableRail();
   }
+  const tableRail=document.createElement('div');
+  tableRail.className='rummy-table-scroll';
+  tableRail.hidden=true;
+  for(const [sign,label,symbol] of [[-1,'Scroll tabletop up','▲'],[1,'Scroll tabletop down','▼']]){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=symbol;
+    button.setAttribute('aria-label',label);
+    button.setAttribute('aria-controls',tabletop.id);
+    button.onclick=()=>tabletop.scrollBy(0,sign*Math.max(32,tabletop.clientHeight*.65));
+    tableRail.append(button);
+  }
+  screen.append(tableRail);
+  function refreshTableRail(){
+    const max=tabletop.scrollHeight-tabletop.clientHeight;
+    tableRail.hidden=!viewLayout||max<=2;
+    if(tableRail.hidden)return;
+    const r=tabletop.getBoundingClientRect(),viewport=screen.getBoundingClientRect();
+    tableRail.style.top=((r.top+r.height/2-viewport.top)/(screen.currentCSSZoom||1))+'px';
+    tableRail.firstElementChild.disabled=tabletop.scrollTop<=1;
+    tableRail.lastElementChild.disabled=tabletop.scrollTop>=max-1;
+  }
+  let tableScrollFrame=0;
+  tabletop.addEventListener('scroll',()=>{
+    if(!viewLayout||tableScrollFrame)return;
+    tableScrollFrame=requestAnimationFrame(()=>{
+      tableScrollFrame=0;
+      locateSets();
+    });
+  },{passive:true});
   // Keep a persistent thumb even on platforms that auto-hide native scrollbars.
   const rail = document.createElement('div');
   rail.className = 'rack-scroll';
@@ -823,6 +854,7 @@
     rackArea.style.removeProperty('--row-window');
     rackArea.style.removeProperty('--rail-height');
     rail.hidden=true;
+    tableRail.hidden=true;
   }
   function establishViewLayout(key){
     let sizing=viewports.get(key);

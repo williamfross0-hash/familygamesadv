@@ -38,8 +38,7 @@
       translate:var(--fg-status-x,0px) var(--fg-status-y,0px)!important;
       z-index:65;overflow:visible;pointer-events:none;
     }
-    #screen-game#screen-game[data-piece-type="tile"] #table-seats[data-fg-status-path],
-    #screen-game#screen-game[data-piece-type="tile"] #tabletop-area[data-fg-status-path]{
+    #screen-game#screen-game[data-piece-type="tile"] #table-seats[data-fg-status-path]{
       overflow:visible;
     }
     #screen-game #table-seats .table-seat:has([data-fg-rummy-status][data-fg-status-free]){
@@ -110,7 +109,7 @@
     return kind+'/ordinal/'+seats().filter(n=>n.matches(kind)).indexOf(node);
   }
   function bounds(){
-    const r=screen.getBoundingClientRect();
+    const r=(rummyView()?screen.querySelector('#tabletop-area'):screen).getBoundingClientRect();
     return {left:Math.max(0,r.left),top:Math.max(0,r.top),right:Math.min(innerWidth,r.right),bottom:Math.min(innerHeight,r.bottom)};
   }
   function clamp(v,min,max){return Math.max(min,Math.min(Math.max(min,max),v))}
@@ -351,6 +350,7 @@
   function schedule(){if(!frame)frame=requestAnimationFrame(restore)}
   new MutationObserver(schedule).observe(screen,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-current']});
   window.addEventListener('resize',schedule);
+  screen.querySelector('#tabletop-area')?.addEventListener('scroll',()=>{if(rummyView())schedule();},{passive:true});
   if(typeof ResizeObserver!=='undefined'){
     const resize=new ResizeObserver(schedule);
     for(const node of [screen,document.getElementById('table-seats'),document.getElementById('rack-area'),document.getElementById('tabletop-area')])if(node)resize.observe(node);

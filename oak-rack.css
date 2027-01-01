@@ -611,6 +611,34 @@
   margin-inline-end:29px;
 }
 
+#screen-game#screen-game[data-piece-type="tile"][data-fg-rummy-layout] #tabletop-area{
+  overflow:hidden auto!important;
+  overflow-anchor:none;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+#screen-game .rummy-table-scroll{
+  position:absolute;
+  right:5px;
+  transform:translateY(-50%);
+  z-index:66;
+  display:grid;
+  border:1px solid #e7c780;
+  border-radius:6px;
+  background:#193c32;
+  overflow:hidden;
+}
+#screen-game .rummy-table-scroll[hidden]{display:none}
+#screen-game .rummy-table-scroll button{
+  min-width:26px;
+  min-height:26px;
+  color:#fff4cd;
+  background:transparent;
+  line-height:1;
+  touch-action:manipulation;
+}
+#screen-game .rummy-table-scroll button:disabled{opacity:.35}
+
 /* Reserve actual name/count columns on short landscape screens. A min-content
    roster track can collapse to just one letter even when eight seats exist. */
 @media (max-width:1023px) and (max-height:500px) and (orientation:landscape){

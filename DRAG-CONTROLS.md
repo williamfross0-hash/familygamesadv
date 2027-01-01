@@ -47,7 +47,7 @@ In Rummy Kube, select and arrange your own rack at any time, including while ano
 
 Displayed card groups, domino chains and dice groups can also move on supported tables.
 
-Extra rack rows use the gold arrows or scrollbar on the right. The rack and playing area stay in place. The table and tile size stay fixed during play. The rack and table use the same tile size. HD and larger desktop screens use the same size in CSS pixels. The layout fits again when you resize or rotate the screen.
+Extra rack rows use the gold arrows or scrollbar on the right. The rack and playing area stay in place. If the tabletop fills up, scroll it or use its arrows to reach other sets. The table and tile size stay fixed during play. The rack and table use the same tile size. HD and larger desktop screens use the same size in CSS pixels. The layout fits again when you resize or rotate the screen.
 
 Drag a player’s name or rack-count icon to move both together. This works for your own status and opponents. Double-click either part to reset its position. Your placements are visible only on your screen.
 
