@@ -212,14 +212,14 @@
 }
 /* Keep game rails and the 60-space board independent of pawn button height. */
 @media(min-width:720px) and (min-height:390px) and (max-height:550px) and (orientation:landscape){
- #screen-game#screen-game[data-piece-type="sorry"] #card-hand-dock:not([hidden]){
+ #screen-game#screen-game:not([data-piece-type="tile"])[data-piece-type="sorry"] #card-hand-dock:not([hidden]){
   grid-column:1/-1!important;grid-row:2/-1!important;height:100%!important;max-height:100%!important;
   .classic-rail-controls>strong:first-child:has(+ h3 + strong){display:none!important}
   .classic-actions select{font-size:12px!important;line-height:15px!important;min-height:44px!important;padding:2px!important}
  }
 }
 @media(min-width:390px) and (max-width:820px) and (orientation:portrait),(min-width:720px) and (min-height:390px) and (max-height:550px) and (orientation:landscape){
- #screen-game#screen-game[data-piece-type="sorry"] .map-sorry{
+ #screen-game#screen-game:not([data-piece-type="tile"])[data-piece-type="sorry"] .map-sorry{
  grid-template:repeat(16,minmax(0,1fr))/repeat(16,minmax(0,1fr))!important;
  .classic-space:not([data-ed-track]):not([data-ed-own]){transform:translateY(100%)}
  [data-ed-own="-1"]{grid-area:2/6/8/13!important;display:grid!important;grid-template-columns:15px 44px 44px;grid-template-rows:44px 44px;align-content:center;justify-content:center;gap:1px;padding:0!important}
