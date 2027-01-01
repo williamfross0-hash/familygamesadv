@@ -810,7 +810,8 @@
   // intentional browser resize or display magnification change starts a new fit.
   const hdDesktop=matchMedia('(min-width:1800px) and (min-height:900px) and (pointer:fine)');
   const fitBeforePositioning=fitTabletopCards;
-  let viewLayout=null;
+  let viewLayout=null,viewRoom='';
+  const viewports=new Map();
   function releaseViewLayout(){
     if(!viewLayout)return;
     viewLayout=null;
@@ -824,29 +825,37 @@
     rail.hidden=true;
   }
   function establishViewLayout(key){
-    const sample=rack.querySelector('.rummy-tile');
-    if(!sample||!rack.clientWidth||!rack.clientHeight)return;
-    const fixed=hdDesktop.matches&&!screen.hasAttribute('data-fg-display-fit');
-    const scale=Number(screen.style.getPropertyValue('--table-card-scale'))||1;
-    const layout=Number(screen.style.getPropertyValue('--layout-zoom'))||1;
-    const shared=Math.min(Number(rack.style.getPropertyValue('--rack-fit'))||1,
-      Number(board.style.getPropertyValue('--set-fit'))||1);
-    // The existing 1920×1080 opening size is 2 × 1.014 tile zoom.
-    screen.style.setProperty('--fg-rummy-card-scale',fixed?1.014/(screen.currentCSSZoom||1):scale);
-    screen.style.setProperty('--fg-rummy-layout-zoom',fixed?'1':layout);
-    screen.setAttribute('data-fg-rummy-layout','');
-    rack.style.setProperty('--rack-fit',fixed?'1':shared);
-    board.style.setProperty('--set-fit',fixed?'1':shared);
-    const header=screen.querySelector(':scope > header');
-    if(header){
-      const height=header.getBoundingClientRect().height/(header.currentCSSZoom||1);
-      screen.style.setProperty('--fg-rummy-header-height',height+'px');
+    let sizing=viewports.get(key);
+    if(!sizing){
+      const sample=rack.querySelector('.rummy-tile');
+      if(!sample||!rack.clientWidth||!rack.clientHeight)return;
+      const fixed=hdDesktop.matches&&!screen.hasAttribute('data-fg-display-fit');
+      const scale=Number(screen.style.getPropertyValue('--table-card-scale'))||1;
+      const layout=Number(screen.style.getPropertyValue('--layout-zoom'))||1;
+      const shared=Math.min(Number(rack.style.getPropertyValue('--rack-fit'))||1,
+        Number(board.style.getPropertyValue('--set-fit'))||1);
+      // The existing 1920×1080 opening size is 2 × 1.014 tile zoom.
+      sizing={scale:fixed?1.014/(screen.currentCSSZoom||1):scale,
+        layout:fixed?1:layout,fit:fixed?1:shared};
     }
-    const areaHeight=rackArea.getBoundingClientRect().height/(rackArea.currentCSSZoom||1);
-    const rackHeight=rack.getBoundingClientRect().height/(rack.currentCSSZoom||1);
-    rackArea.style.setProperty('--tray-height',areaHeight+'px');
-    rackArea.style.setProperty('--row-window',rackHeight+'px');
-    rackArea.style.setProperty('--rail-height',rack.getBoundingClientRect().height/(rackArea.currentCSSZoom||1)+'px');
+    screen.style.setProperty('--fg-rummy-card-scale',sizing.scale);
+    screen.style.setProperty('--fg-rummy-layout-zoom',sizing.layout);
+    screen.setAttribute('data-fg-rummy-layout',innerWidth+'x'+innerHeight);
+    rack.style.setProperty('--rack-fit',sizing.fit);
+    board.style.setProperty('--set-fit',sizing.fit);
+    if(!viewports.has(key)){
+      const header=screen.querySelector(':scope > header');
+      sizing.header=header?header.getBoundingClientRect().height/(header.currentCSSZoom||1):0;
+      sizing.area=rackArea.getBoundingClientRect().height/(rackArea.currentCSSZoom||1);
+      sizing.rack=rack.getBoundingClientRect().height/(rack.currentCSSZoom||1);
+      sizing.rail=rack.getBoundingClientRect().height/(rackArea.currentCSSZoom||1);
+      if(viewports.size>=5)viewports.delete(viewports.keys().next().value);
+      viewports.set(key,sizing);
+    }
+    if(sizing.header)screen.style.setProperty('--fg-rummy-header-height',sizing.header+'px');
+    rackArea.style.setProperty('--tray-height',sizing.area+'px');
+    rackArea.style.setProperty('--row-window',sizing.rack+'px');
+    rackArea.style.setProperty('--rail-height',sizing.rail+'px');
     rackArea.dataset.rows='fixed';
     viewLayout=key;
   }
@@ -854,16 +863,20 @@
     if(!tileGame()||!['playing','round_end'].includes(gameState.status)||
       screen.dataset.pieceType!=='tile'||!tabletop.clientWidth){
       releaseViewLayout();
+      viewports.clear();
+      viewRoom='';
       return fitBeforePositioning.apply(this,args);
     }
-    const key=[gameState.code,gameState.mode,innerWidth,innerHeight,
+    const room=gameState.code+'/'+gameState.mode;
+    if(viewRoom!==room){viewports.clear();viewRoom=room;}
+    const key=[room,innerWidth,innerHeight,
       devicePixelRatio,screen.currentCSSZoom||1].join('/');
     clearRackOffsets();
     const oldTop=rack.scrollTop;
     if(viewLayout!==key){
       releaseViewLayout();
       updateGuideRoom();
-      fitBeforePositioning.apply(this,args);
+      if(!viewports.has(key))fitBeforePositioning.apply(this,args);
       establishViewLayout(key);
     }
     const tile=rack.querySelector('.rummy-tile');
@@ -872,6 +885,14 @@
     applyRackPositions();
     if(viewLayout)refreshRackRail(oldTop);
   };
+  let resizeFrame=0;
+  window.addEventListener('resize',()=>{
+    if(!viewLayout||resizeFrame)return;
+    resizeFrame=requestAnimationFrame(()=>{
+      resizeFrame=0;
+      fitTabletopCards();
+    });
+  },{passive:true});
   new ResizeObserver(locateSets).observe(board);
   function anchorFor(tile,p,e){
     const rect=tile.getBoundingClientRect();

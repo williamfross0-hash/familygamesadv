@@ -70,8 +70,8 @@
       "sha256": "3a5337351505982e962d968ca26136c88a6b71300b6188f7c02f8a3e921cdd20"
     },
     "tile-placement.js": {
-      "bytes": 54530,
-      "sha256": "14c267daeeddd3f76b13bb6cc197b6d94bd0eb9bef22e4e83dc9bf23564dbb3a"
+      "bytes": 55294,
+      "sha256": "ef9d4e9712f470226ac479e3fd4ea683ef5a4d8506c84884acc3622047fd4097"
     },
     "tile-layout.js": {
       "bytes": 4234,
@@ -82,8 +82,8 @@
       "sha256": "38046754e3f4ec48d629da5337dc50d0b75b1058465b3b2200c4250110a92d01"
     },
     "oak-rack.css": {
-      "bytes": 25917,
-      "sha256": "e064fe7fa246c97b7a1c2b44d30ba00460c5683274e5ab3d78d2830c72e88fa6"
+      "bytes": 27710,
+      "sha256": "8d71a0b017a5d696d62c321fe9c6780ffd4e02576e9367d7b81e79aaf200949f"
     },
     "table-motion.js": {
       "bytes": 11761,
