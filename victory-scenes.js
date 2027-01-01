@@ -18,7 +18,14 @@
   const riseSeconds = 0.65;
   const effectEnd = 6.45;
   const art = new Image();
-  art.src = 'award-art.webp';
+  function prepareAwardArt(){
+    if(!art.hasAttribute('src'))art.src='award-art.webp';
+  }
+  const previousScreen=renderCurrentScreen;
+  renderCurrentScreen=function(...args){
+    if(gameState?.status==='playing')prepareAwardArt();
+    return previousScreen.apply(this,args);
+  };
   function sprite(c, tile, x, y, size) {
     if (!art.complete || !art.naturalWidth) return;
     c.drawImage(art, tile % 2 * 384, Math.floor(tile / 2) * 384, 384, 384,
@@ -347,6 +354,7 @@
   window.drawBirthdayFireworks=(ctx,w,h,t)=>fireworks(ctx,w,h,t,false);
   let closeActive;
   celebrateGameWin=function(){
+    prepareAwardArt();
     const key='victory-scene-next';
     const saved=window.familyProfile?.read(key);
     const index=Number.isInteger(saved)&&saved>=0&&saved<scenes.length?saved:Math.floor(Math.random()*scenes.length);

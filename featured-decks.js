@@ -57,11 +57,11 @@
     });
   }
 
-  function artwork(deck, group, number) {
+  function artwork(deck, group, number, loadPhoto = true) {
     const id = deck + '-' + group + '-' + number;
     if (deck === 'good-pictures' || deck === 'christmas-2010') {
       const file = deck === 'good-pictures' ? 'framed-'+group+'-'+String(number).padStart(2,'0') : group;
-      photoPack(deck+'/'+file);
+      if(loadPhoto)photoPack(deck+'/'+file);
     } else if (!pictures.has(id)) {
       const path = root + deck + '/' + group;
       const still = path + '-stills.svg#r' + number;
@@ -94,13 +94,13 @@
   };
 
   const journeyGroups = ['clubs', 'spades', 'diamonds', 'hearts'];
-  function backArtwork(id, index) {
+  function backArtwork(id, index, loadPhoto = true) {
     if (id === 'a-journey') {
       const group = journeyGroups[index % journeyGroups.length];
-      const photo = artwork('good-pictures', group, Math.floor(index / journeyGroups.length) + 1);
+      const photo = artwork('good-pictures', group, Math.floor(index / journeyGroups.length) + 1, loadPhoto);
       return 'url("deck-art/featured/journey-frames.svg#r'+(index+1)+'"), '+photo;
     }
-    return artwork(id, 'back', index + 1);
+    return artwork(id, 'back', index + 1, loadPhoto);
   }
 
   const familyChristmas = 'christmas-2010';
@@ -115,8 +115,12 @@
       paintScene(card, index) { card.style.setProperty('--card-back', backArtwork(id, index)); }
     });
   }
+  let buildingShop=false;
   const previousBack = cardBackArt;
-  cardBackArt = item => backs.has(item.id) ? backArtwork(item.id, 0) : previousBack(item);
+  cardBackArt = item => backs.has(item.id) ? backArtwork(item.id, 0, !buildingShop) : previousBack(item);
+  window.FGLoadFeaturedBackSwatch=id=>{
+    if(backs.has(id))backArtwork(id,0);
+  };
 
   function transferJourney(saved) {
     if (!saved.ownedCardFaces?.includes('good-pictures')) return saved;
@@ -154,6 +158,8 @@
     grantFamilyChristmas(wallet);
     const owned = new Set(wallet.ownedCardBacks);
     SHOP_CARD_BACKS.sort((a,b) => Number(owned.has(b.id)) - Number(owned.has(a.id)));
-    return previousShop.apply(this,args);
+    buildingShop=true;
+    try{return previousShop.apply(this,args);}
+    finally{buildingShop=false;}
   };
 })();

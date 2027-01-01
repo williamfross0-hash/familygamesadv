@@ -8,8 +8,11 @@ const FGDrag=(()=>{
   [data-fg-drag]:active{cursor:grabbing}
   /* Broad tabletop regions accept drops without a full-area outline; precise destinations still show feedback. */
   .fg-drop-ready:not(:is(#tabletop-area,#castle-table,#board-sets-container,.castle-pile-summary,[aria-label="Staged cards"],[aria-label="Cards staged for play"])){outline:2px solid #ffdc78!important;outline-offset:-2px}
-  .fg-drag-ghost{position:fixed;z-index:10000;pointer-events:none!important;display:flex;gap:3px;opacity:.9;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 5px #0009)}
+  .fg-drag-ghost{position:fixed;z-index:10000;pointer-events:none!important;display:flex;gap:3px;opacity:.9;left:0;top:0;filter:drop-shadow(0 4px 5px #0009)}
   .fg-drag-ghost *{pointer-events:none!important;animation:none!important}
+  .fg-drag-ghost .strategy-cell{background:none!important;border-color:transparent!important;box-shadow:none!important}
+  .fg-drag-ghost .strategy-cell::before,.fg-drag-ghost .strategy-cell::after,.fg-drag-ghost .strategy-cell [aria-hidden=true]:not(.strategy-artwork){display:none!important}
+  [data-fg-lifted]:not(.strategy-cell),[data-fg-lifted].strategy-cell>.strategy-artwork{opacity:.26}
   [data-fg-selected]{outline:2px solid #ffdc78!important;outline-offset:-2px}
   @media(min-width:1024px) and (pointer:fine){
     #screen-game#screen-game:has([data-fg-free-card], [data-fg-free-group]) :is(#card-hand-dock#card-hand-dock,#tabletop-area#tabletop-area){overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;z-index:auto!important}
@@ -20,7 +23,14 @@ const FGDrag=(()=>{
   function bind(el,resolve,commit,group=()=>[el],cancel=null){
     if(!el)return;el.dataset.fgDrag='';el.draggable=false;sources.set(el,{resolve,commit,group,cancel});
   }
-  function clear(){if(!gesture)return;gesture.ghost?.remove();gesture.target?.classList.remove('fg-drop-ready');gesture=null;}
+  function clear(){
+    if(!gesture)return;
+    cancelAnimationFrame(gesture.frame);
+    gesture.ghost?.remove();
+    gesture.nodes?.forEach(node=>node.removeAttribute('data-fg-lifted'));
+    gesture.target?.classList.remove('fg-drop-ready');
+    gesture=null;
+  }
   function live(){return (gameState?.status==='playing'||gameState?.mode==='solitaire')&&!isHostDisconnected&&!gameState.tableWait;}
   const faceCards='button.castle-card:not(.back),button.uno-card:not(.back),button.skipbo-card:not(.back),button.special-face:not(.back),button.num-card:not(.back)';
   const desktop=()=>innerWidth>=1024&&matchMedia('(pointer:fine)').matches;
@@ -58,21 +68,27 @@ const FGDrag=(()=>{
     node.style.setProperty('--fg-free-y',(y-r.top)/zoom+'px');
     node.setAttribute('data-fg-free-card','');
   }
-  function arrangeCards(nodes,x,y){
+  function arrangeCards(g,x,y){
     if(!desktop())return false;
-    const bounds=freeBounds();if(!bounds)return false;
-    const unique=[...new Set(nodes)].filter(n=>n.isConnected&&n.matches(faceCards)&&gameScreen()?.contains(n));
-    if(!unique.length||unique.length!==nodes.length)return false;
+    const bounds=freeBounds();
+    if(!bounds)return false;
+    const nodes=g.nodes;
+    if(!nodes.length||nodes.some(n=>!n.isConnected||!n.matches(faceCards)||!gameScreen()?.contains(n)))return false;
     refreshScope();
-    const rects=unique.map(n=>n.getBoundingClientRect()),width=rects.reduce((sum,r)=>sum+r.width,0)+3*(unique.length-1);
-    const height=Math.max(...rects.map(r=>r.height)),available=bounds.right-bounds.left;
-    const step=unique.length>1?Math.min(1,Math.max(0,(available-rects.at(-1).width)/Math.max(1,width-rects.at(-1).width))):1;
-    const used=unique.length>1?(width-rects.at(-1).width)*step+rects.at(-1).width:width;
-    let left=Math.max(bounds.left,Math.min(bounds.right-used,x-used/2));
-    const top=Math.max(bounds.top,Math.min(bounds.bottom-height,y-height/2));
-    unique.forEach((node,i)=>{
-      const r=rects[i],point={x:Math.max(0,Math.min(1,(left-bounds.left)/Math.max(1,available-r.width))),y:Math.max(0,Math.min(1,(top-bounds.top)/Math.max(1,bounds.bottom-bounds.top-r.height)))};
-      placements.set(cardKey(node),point);positionCard(node,point,bounds);left+=(r.width+3)*step;
+    const rects=g.bounds;
+    const left=Math.min(...rects.map(r=>r.left)),right=Math.max(...rects.map(r=>r.right));
+    const top=Math.min(...rects.map(r=>r.top)),bottom=Math.max(...rects.map(r=>r.bottom));
+    const width=bounds.right-bounds.left,height=bounds.bottom-bounds.top;
+    const shiftX=Math.max(bounds.left-left,Math.min(bounds.right-right,x-g.x));
+    const shiftY=Math.max(bounds.top-top,Math.min(bounds.bottom-bottom,y-g.y));
+    nodes.forEach((node,i)=>{
+      const r=rects[i];
+      const point={
+        x:Math.max(0,Math.min(1,(r.left+shiftX-bounds.left)/Math.max(1,width-r.width))),
+        y:Math.max(0,Math.min(1,(r.top+shiftY-bounds.top)/Math.max(1,height-r.height)))
+      };
+      placements.set(cardKey(node),point);
+      positionCard(node,point,bounds);
     });
     return true;
   }
@@ -106,40 +122,75 @@ const FGDrag=(()=>{
   },true);
   function valid(g){return live()&&g.el.isConnected&&g.mode===gameState.mode&&g.code===gameState.code;}
   document.addEventListener('pointermove',e=>{
-    const g=gesture;if(!g||g.id!==e.pointerId)return;
+    const g=gesture;if(!g||g.id!==e.pointerId||g.cancelled)return;
     if(!valid(g)){clear();return;}
     if(!g.ghost&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;
     if(!g.ghost){
       const ghost=document.createElement('div');ghost.className='fg-drag-ghost';ghost.setAttribute('aria-hidden','true');
       g.nodes=g.config.group().filter(node=>node?.isConnected);
-      for(const node of g.nodes){
-        const clone=node.cloneNode(true),r=node.getBoundingClientRect();clone.removeAttribute('id');clone.removeAttribute('data-incoming');clone.removeAttribute('data-fg-free-card');
-        clone.style.cssText+=';width:'+r.width+'px;height:'+r.height+'px;flex:none;';ghost.append(clone);
+      const origin=g.el.getBoundingClientRect();
+      ghost.style.width=origin.width+'px';
+      ghost.style.height=origin.height+'px';
+      g.grabX=g.x-origin.left;
+      g.grabY=g.y-origin.top;
+      const bounds=g.bounds=g.nodes.map(node=>node.getBoundingClientRect());
+      for(const [index,node] of g.nodes.entries()){
+        const clone=node.cloneNode(true),r=bounds[index];
+        clone.removeAttribute('id');clone.removeAttribute('data-incoming');clone.removeAttribute('data-fg-free-card');
+        clone.style.cssText+=';position:absolute;inset:auto;margin:0;translate:none;left:'+(r.left-origin.left)+'px;top:'+(r.top-origin.top)+'px;width:'+r.width+'px;height:'+r.height+'px;flex:none;';
+        ghost.append(clone);
+        if(node.matches('.strategy-cell')){
+          const art=node.querySelector('.strategy-artwork');
+          const copy=clone.querySelector('.strategy-artwork');
+          if(art&&copy)copy.style.backgroundImage=getComputedStyle(art).backgroundImage;
+        }
+        node.setAttribute('data-fg-lifted','');
       }
+      ghost.style.transform='translate3d('+(e.clientX-g.grabX)+'px,'+(e.clientY-g.grabY)+'px,0)';
       document.body.append(ghost);g.ghost=ghost;
       try{g.el.setPointerCapture(e.pointerId)}catch{}
     }
-    e.preventDefault();g.ghost.style.left=e.clientX+'px';g.ghost.style.top=e.clientY+'px';
-    const t=g.config.resolve(targetAt(e.clientX,e.clientY));if(t!==g.target){g.target?.classList.remove('fg-drop-ready');g.target=t;t?.classList.add('fg-drop-ready');}
+    e.preventDefault();
+    g.pointerX=e.clientX;
+    g.pointerY=e.clientY;
+    if(!g.frame)g.frame=requestAnimationFrame(()=>{
+      g.frame=0;
+      if(gesture!==g||!valid(g)){if(gesture===g)clear();return;}
+      const t=g.config.resolve(targetAt(g.pointerX,g.pointerY));
+      g.ghost.style.transform='translate3d('+(g.pointerX-g.grabX)+'px,'+(g.pointerY-g.grabY)+'px,0)';
+      if(t!==g.target){
+        g.target?.classList.remove('fg-drop-ready');
+        g.target=t;
+        t?.classList.add('fg-drop-ready');
+      }
+    });
   },{capture:true,passive:false});
   document.addEventListener('pointerup',e=>{
     const g=gesture;if(!g||g.id!==e.pointerId)return;
+    if(g.cancelled){
+      clear();e.preventDefault();block={until:performance.now()+400,x:e.clientX,y:e.clientY};return;
+    }
     const moved=!!g.ghost,t=moved&&valid(g)?g.config.resolve(targetAt(e.clientX,e.clientY)):null;
     const cancel=!moved&&g.config.cancel&&valid(g)&&performance.now()-g.started>=500;
     clear();if(!moved&&!cancel)return;e.preventDefault();block={until:performance.now()+400,x:e.clientX,y:e.clientY};
     if(cancel)g.config.cancel();
     else if(t){for(const n of g.nodes||[])if(n.hasAttribute('data-fg-free-card'))forgetCard(n);g.config.commit(t);}
-    else if (moved && valid(g)&&!arrangeCards(g.nodes||[g.el],e.clientX,e.clientY)) {
+    else if (moved && valid(g)&&!arrangeCards(g,e.clientX,e.clientY)) {
       g.el.dispatchEvent(new CustomEvent('table-arrange', {bubbles:true,
         detail:{x:e.clientX, y:e.clientY, startX:g.x, startY:g.y}}));
     }
   },true);
-  document.addEventListener('contextmenu',e=>{if(gesture?.config.cancel&&gesture.el.contains(e.target))e.preventDefault();},true);
+  document.addEventListener('contextmenu',e=>{if(gesture?.config?.cancel&&gesture.el.contains(e.target))e.preventDefault();},true);
   window.addEventListener('blur',clear);
   document.addEventListener('pointercancel',clear,true);
   document.addEventListener('dragstart',e=>{if(source(e.target))e.preventDefault();},true);
   document.addEventListener('click',e=>{if(block&&e.detail&&performance.now()<block.until&&Math.hypot(e.clientX-block.x,e.clientY-block.y)<20){e.preventDefault();e.stopImmediatePropagation();block=null;}},true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')clear();},true);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||!gesture?.ghost)return;
+    const interrupted=gesture;
+    clear();
+    gesture={id:interrupted.id,cancelled:true};
+  },true);
   const within=(el,region)=>el&&region?.contains(el)?region:null;
   // Private draft selections. Keys are game-owned card IDs or board coordinates.
   function selection(limit=Infinity){
