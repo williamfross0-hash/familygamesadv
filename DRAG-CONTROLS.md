@@ -73,3 +73,9 @@ Drag a single piece or connected group. Only pieces sharing an actual border sna
 Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. Moving a tile away leaves its space open. End Turn counts valid sets in their existing order.
 
 End Turn counts legal sets in place and returns unfinished tiles from your rack. If a rearrangement breaks a previously played set, its original table tiles are restored. The first-play minimum still applies. If nothing legal remains, draw as usual. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.
+
+## Turn controls and feedback
+
+- **Qwirkle** — Select tiles, then drag the group along a clear direction onto a marked square. Use Direction to choose Across or Down for a tap or drag.
+- **Rummy Kube** — When End Turn returns draft tiles, a receipt tells you how many sets counted and how many tiles went back to your rack.
+- **Monopoly** — During an auction, look by Bid and Pass for the lot, the leading bid and the price of the next bid.

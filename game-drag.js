@@ -161,7 +161,7 @@ const FGDrag=(()=>{
     if(!g.frame)g.frame=requestAnimationFrame(()=>{
       g.frame=0;
       if(gesture!==g||!valid(g)){if(gesture===g)clear();return;}
-      const t=g.config.resolve(targetAt(g.pointerX,g.pointerY),g.pointerX);
+      const t=g.config.resolve(targetAt(g.pointerX,g.pointerY),g.pointerX,g.pointerX-g.x,g.pointerY-g.y);
       g.ghost.style.transform='translate3d('+(g.pointerX-g.grabX)+'px,'+(g.pointerY-g.grabY)+'px,0)';
       if(t!==g.target){
         g.target?.classList.remove('fg-drop-ready');
@@ -176,11 +176,11 @@ const FGDrag=(()=>{
     if(g.cancelled){
       clear();e.preventDefault();block={until:performance.now()+400,x:e.clientX,y:e.clientY};return;
     }
-    const moved=!!g.ghost,t=moved&&valid(g)?g.config.resolve(targetAt(e.clientX,e.clientY),e.clientX):null;
+    const moved=!!g.ghost,t=moved&&valid(g)?g.config.resolve(targetAt(e.clientX,e.clientY),e.clientX,e.clientX-g.x,e.clientY-g.y):null;
     const cancel=!moved&&g.config.cancel&&valid(g)&&performance.now()-g.started>=500;
     clear();if(!moved&&!cancel)return;e.preventDefault();block={until:performance.now()+400,x:e.clientX,y:e.clientY};
     if(cancel)g.config.cancel();
-    else if(t){for(const n of g.nodes||[])if(n.hasAttribute('data-fg-free-card'))forgetCard(n);g.config.commit(t);}
+    else if(t){for(const n of g.nodes||[])if(n.hasAttribute('data-fg-free-card'))forgetCard(n);g.config.commit(t,e.clientX-g.x,e.clientY-g.y);}
     else if (moved && valid(g)&&!arrangeCards(g,e.clientX,e.clientY)) {
       g.el.dispatchEvent(new CustomEvent('table-arrange', {bubbles:true,
         detail:{x:e.clientX, y:e.clientY, startX:g.x, startY:g.y}}));

@@ -336,14 +336,24 @@
     }
     const side=cardElement(layout,'div','','estate-side');
     if(!motion.pending&&t.card){const event=cardElement(side,'div','','estate-event');cardElement(event,'b',t.card.deck);cardElement(event,'span',t.card.label);}
-    if(!motion.pending&&v.note)cardElement(side,'p',v.note);
+    if(!motion.pending&&v.note&&!t.auction)cardElement(side,'p',v.note);
     if(t.debt){const note=cardElement(side,'p','Amount due · $'+t.debt.amount);note.dataset.cashCompactSummary='Due $'+t.debt.amount;}
-    if(t.auction){const note=cardElement(side,'p','Auction · '+streets[t.auction.lot]+' · $'+t.auction.bid);note.dataset.cashCompactSummary=streets[t.auction.lot]+' · $'+t.auction.bid;}
+    // Auction context stays with the decision controls, including in compact action sheets.
     if(!diceLane)diceLane=cardElement(center,'div','','estate-lane');else center.append(diceLane);
     const diceLocked=showDice(diceLane,t,v.id);requestAnimationFrame(fitCrowdedDice);
     motion.arm();
     const controls=cardPanel(root,v.phase==='Choose your piece'?'Choose your playing piece':phase+' · '+player(actor).name);
-    skin(controls,theme);const actions=cardElement(controls,'div','','castle-row estate-actions');
+    skin(controls,theme);
+    if(t.auction){
+      // The live turn status already identifies the auction and actor.
+      controls.querySelector(':scope > h3')?.remove();
+      const auction=t.auction;
+      const context=cardElement(controls,'p','','estate-auction-context');
+      cardElement(context,'strong',streets[auction.lot]);
+      cardElement(context,'span',auction.leader===null?'No bids yet':'$'+auction.bid+' · '+player(auction.leader).name+' leads');
+      cardElement(context,'span','Next bid $'+(auction.bid+10));
+    }
+    const actions=cardElement(controls,'div','','castle-row estate-actions');
     const submit=i=>sendAction({type:'familyMove',round:v.id,turn:v.turn,choice:i});
     if(v.phase==='Choose your piece'){
       deed.remove();

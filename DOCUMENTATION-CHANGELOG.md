@@ -68,3 +68,9 @@ Pick up a movable piece at the point you hold it. Selected pieces keep their spa
 In the line domino games, drop on a matching chain end. The held tile turns to show which end will connect. You can also choose a tile and use the Left or Right action.
 
 In Scrabble, move draft tiles back to your rack before Play. A draft that fits the rules shows its point value beside Play.
+
+## Turn controls and feedback
+
+- **Qwirkle** — Select tiles, then drag the group along a clear direction onto a marked square. Use Direction to choose Across or Down for a tap or drag.
+- **Rummy Kube** — When End Turn returns draft tiles, a receipt tells you how many sets counted and how many tiles went back to your rack.
+- **Monopoly** — During an auction, look by Bid and Pass for the lot, the leading bid and the price of the next bid.
