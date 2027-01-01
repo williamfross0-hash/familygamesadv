@@ -261,3 +261,12 @@ body:has(#modal-shop:not(.hidden):not([hidden])) .mj-table .mj-motion i {
 @media (max-height:500px) and (orientation:landscape) {
   .mj-table .mj-motion {top:29%;height:47%}
 }
+
+/* The current claim repeats the offered tile next to the decision controls. */
+.mj-table .mj-offer {display:flex;align-items:center;gap:.4rem;min-width:0;padding:.2rem .45rem;border:1px solid #fce18b;border-radius:.4rem;background:#173437;color:#fff1c4;text-align:start}
+.mj-table .mj-offer .mj-tile {flex:none;font-size:1.03rem}
+.mj-table .mj-offer strong,.mj-table .mj-offer small {display:block;line-height:1.15;overflow-wrap:anywhere}
+.mj-table .mj-offer strong {font-size:.86rem}
+.mj-table .mj-offer small {font-size:.7rem}
+.mj-river .mj-offered-tile {outline:2px solid #ffdd73;outline-offset:-2px}
+.mj-table .mj-actions .mj-claim-pass {background:#233d39;color:#fff4d2;border:1px solid #a5baae}
