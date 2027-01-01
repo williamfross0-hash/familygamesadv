@@ -96,20 +96,9 @@
   flip.onclick=()=>{showBack=!showBack;render()};
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{if (!dialog.open) felt.replaceChildren()});
-  const pendingSwatches=new WeakMap();
-  const swatchVisibility=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      const activate=pendingSwatches.get(entry.target);
-      const showing=entry.isIntersecting&&entry.intersectionRect.width&&entry.intersectionRect.height;
-      if(!activate||(!showing&&entry.target.isConnected))continue;
-      swatchVisibility.unobserve(entry.target);
-      pendingSwatches.delete(entry.target);
-      if(entry.target.isConnected&&showing)activate();
-    }
-  });
   const previous=renderShopModal;
   renderShopModal=function(){
-    swatchVisibility.disconnect();
+    window.FGResetFeaturedBackSwatches?.();
     previous();
     for(const img of document.querySelectorAll('#shop-cardfaces-grid img[data-native-url]'))window.FGFrameMotion?.setTempo(img,'thumb');
     for(const source of document.querySelectorAll('#shop-cardfaces-grid source[data-insect-rank]'))source.srcset='living-actions/native/insect-'+source.dataset.insectRank+'-thumb.webp';
@@ -129,38 +118,30 @@
         if(group==='backs'){
           const item=items[i], kind=item.id.match(/^studio-(frog|toast|post)$/)?.[1];
           const name=kind&&kind+'-back-1', swatch=row.querySelector('.card-back-swatch');
-          if(!swatch)return;
-          const initialImage=swatch.style.backgroundImage;
-          if(initialImage.includes('url('))swatch.style.backgroundImage='none';
-          const activate=()=>{
-            if(initialImage.includes('url(')&&swatch.style.backgroundImage==='none'){
-              swatch.style.backgroundImage=initialImage;
-            }
-            window.FGLoadFeaturedBackSwatch?.(item.id);
+          if(swatch){
+            window.FGWatchFeaturedBackSwatch?.(swatch,item.id);
             window.FGLegacyBackMotion?.mount(swatch,item.id,0,true);
-            if(item.id==='mythic-dragon'&&window.FGCurious&&!swatch.querySelector(':scope > .fg-curious-back')){
-              // Public scene zero (A), never a hidden card value. Keep the existing
-              // swatch image as a fallback until the portrait atlas is ready.
-              swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
-              const slot=document.createElement('span');slot.className='fg-curious-back';
-              swatch.append(slot);
-              window.FGCurious.mount(slot,'dragon','A',{onReady:canvas=>{
-                if(canvas.parentNode!==swatch||!canvas.getContext('2d'))return;
-                canvas.setAttribute('aria-label',item.name+' card back');
-                swatch.style.backgroundImage='radial-gradient(ellipse,#604630,#281c14)';
-              }});
-            }
-            if(window.FGFrameMotion?.nativeInfo[name]){
-              swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
-              swatch.style.backgroundImage='url("deck-art/studio/'+kind+'/b1.webp")';
-              const im=document.createElement('img');im.className='fg-living-back';
-              im.alt=item.name+' card back';im.src='deck-art/studio/'+kind+'/b1.webp';
-              im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit';
-              swatch.append(im);window.FGFrameMotion.mount(im,name,'authored back scene',{back:true});
-            }
-          };
-          pendingSwatches.set(swatch,activate);
-          swatchVisibility.observe(swatch);
+          }
+          if(swatch&&item.id==='mythic-dragon'&&window.FGCurious&&!swatch.querySelector(':scope > .fg-curious-back')){
+            // Public scene zero (A), never a hidden card value. Keep the existing
+            // swatch image as a fallback until the portrait atlas is ready.
+            swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
+            const slot=document.createElement('span');slot.className='fg-curious-back';
+            swatch.append(slot);
+            window.FGCurious.mount(slot,'dragon','A',{onReady:canvas=>{
+              if(canvas.parentNode!==swatch||!canvas.getContext('2d'))return;
+              canvas.setAttribute('aria-label',item.name+' card back');
+              swatch.style.backgroundImage='radial-gradient(ellipse,#604630,#281c14)';
+            }});
+          }
+          if(swatch&&window.FGFrameMotion?.nativeInfo[name]){
+            swatch.style.position='relative';swatch.style.overflow='hidden';swatch.style.isolation='isolate';
+            swatch.style.backgroundImage='url("deck-art/studio/'+kind+'/b1.webp")';
+            const im=document.createElement('img');im.className='fg-living-back';
+            im.alt=item.name+' card back';im.src='deck-art/studio/'+kind+'/b1.webp';
+            im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;border-radius:inherit';
+            swatch.append(im);window.FGFrameMotion.mount(im,name,'authored back scene',{back:true});
+          }
         }
       });
     }

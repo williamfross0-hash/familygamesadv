@@ -118,8 +118,23 @@
   let buildingShop=false;
   const previousBack = cardBackArt;
   cardBackArt = item => backs.has(item.id) ? backArtwork(item.id, 0, !buildingShop) : previousBack(item);
-  window.FGLoadFeaturedBackSwatch=id=>{
-    if(backs.has(id))backArtwork(id,0);
+  let shopPreviewObserver;
+  const pendingSwatches=new WeakMap();
+  window.FGResetFeaturedBackSwatches=()=>shopPreviewObserver?.disconnect();
+  window.FGWatchFeaturedBackSwatch=(swatch,id)=>{
+    if(id!=='a-journey'&&id!==familyChristmas)return;
+    if(typeof IntersectionObserver!=='function'){backArtwork(id,0);return;}
+    if(!shopPreviewObserver)shopPreviewObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting||!entry.intersectionRect.width||!entry.intersectionRect.height)continue;
+        const deck=pendingSwatches.get(entry.target);
+        shopPreviewObserver.unobserve(entry.target);
+        pendingSwatches.delete(entry.target);
+        if(deck&&entry.target.isConnected)backArtwork(deck,0);
+      }
+    });
+    pendingSwatches.set(swatch,id);
+    shopPreviewObserver.observe(swatch);
   };
 
   function transferJourney(saved) {
