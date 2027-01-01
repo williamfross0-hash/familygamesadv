@@ -7,7 +7,7 @@
   "files": {
     "Family-Games-Illustrated-Player-Guide.pdf": {
       "bytes": 6470845,
-      "sha256": "c9f47bc5c561026f087e646582fe94166aa230c952938c3713b31e384bf082e9"
+      "sha256": "8fd13ae84ff5a485343c43457124161d347b134b73fab45a893a5ee194ab124e"
     },
     "README.md": {
       "bytes": 1238,
@@ -70,8 +70,8 @@
       "sha256": "3a5337351505982e962d968ca26136c88a6b71300b6188f7c02f8a3e921cdd20"
     },
     "tile-placement.js": {
-      "bytes": 68571,
-      "sha256": "cce41b32597c09f415e071a7647dd4bf5e8a6b5a96d6c83e1498b63ee389f65a"
+      "bytes": 69689,
+      "sha256": "8c49c2a46ec851cfba413dc9082ff0b350133e587611161c2b831ad022e78f80"
     },
     "tile-layout.js": {
       "bytes": 11561,
