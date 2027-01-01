@@ -688,6 +688,11 @@
    @media(orientation:portrait){grid-template-rows:minmax(0,1fr) 393px!important}
    @media(orientation:landscape){grid-template-columns:82px minmax(176px,1fr) 338px!important}
   }
+  @media(orientation:portrait){
+   .at-ticket:has(.at-controls>button:nth-child(4):last-child):has(.ed-tray):not(:has(.ed-tray button:enabled)) .fg-board-table{
+    grid-template-rows:minmax(0,1fr) 393px!important
+   }
+  }
   .at-ticket{
    .at-side>p:not(:first-of-type){font-size:11px!important;line-height:1.1!important}
    .at-side,.at-head,.at-head h3,.at-side p,.action-prompt{padding:0!important;margin:0!important}
