@@ -115,11 +115,6 @@
         gameState.nextSetUid=edit.nextSetUid;
         gameState.turnPlacedTileIds=edit.placed;
         player.rack=edit.rack;
-        if(action.kind==='set'&&action.tileIds.length===1){
-          const target=gameState.board.find(set=>set.uid===action.targetUid);
-          const id=action.tileIds[0];
-          if(target?.tiles[0]?.id===id||target?.tiles.at(-1)?.id===id)splitDuplicateRun(target,id);
-        }
         broadcastState();
         return;
       }
@@ -322,12 +317,12 @@
     const g=rackGeometry(rackView());
     if(!g?.rows.length)return;
     const pending=pendingRackDrop;
-    // Reserve other manually placed tiles before applying the current drag.
-    // System tiles then fill available spaces from left to right, row by row.
-    const rank=id=>pending?.has(id)?1:rackPositions.get(id)?.manual?0:2;
-    const compact=g.tiles.some(tile=>rank(tile.id)<2);
-    const tiles=[...g.tiles].sort((a,b)=>rank(a.id)-rank(b.id)||
-      Number(pendingDrawIds.has(a.id))-Number(pendingDrawIds.has(b.id)));
+    // Keep every surviving tile in its slot, whether it was dealt or moved.
+    // Only a new draw or the tiles in the current drag need a new slot.
+    const stationary=g.tiles.filter(tile=>!pending?.has(tile.id)&&!pendingDrawIds.has(tile.id));
+    const moving=g.tiles.filter(tile=>pending?.has(tile.id));
+    const drawn=g.tiles.filter(tile=>pendingDrawIds.has(tile.id)&&!pending?.has(tile.id));
+    const tiles=[...stationary,...moving,...drawn];
     const occupied=g.rows.map(()=>[]);
     const placements=new Map();
     const step=g.step;
@@ -343,7 +338,7 @@
       const drawn=pendingDrawIds.has(tile.id);
       const preferred=intent||(drawn?{x:0,row:0}:rackPositions.get(tile.id))||
         rackCoordinate(tile.x,g.rows.reduce((best,y,i)=>Math.abs(y-tile.y)<Math.abs(g.rows[best]-tile.y)?i:best,0),tile.width,g);
-      const firstFree=!manual&&(compact||drawn);
+      const firstFree=drawn&&!intent;
       const desired=g.left+(firstFree?0:preferred.x)*Math.max(0,g.right-g.left-tile.width);
       const desiredRow=firstFree?0:clamp(preferred.row,0,g.tiles.length);
       extendRows(desiredRow);
@@ -629,14 +624,17 @@
       return {...p,tileIds:[...selectedTile.tileIds],sourceSetUids:[...selectedTile.sourceSetUids]};
     if(p?.source!=='rack')return p;
     const ids=chosen.includes(p.tileId)?chosen:null;
-    return ids?{...p,tileIds:[...ids]}:p;
+    if(!ids||ids.length<2)return p;
+    const selected=new Set(ids);
+    const ordered=spatiallyOrderedRack().map(node=>node.dataset.piece).filter(id=>selected.has(id));
+    return ordered.length===ids.length?{...p,tileIds:ordered}:p;
   }
   function select(p){
     if(!p||(p.source==='rack'?!canArrangeRack():!active()))return;
     reconcile();longSelection=null;
     if(p.source==='rack'){
-      if(!chosen.includes(p.tileId)&&holdSet(p)){
-        const group=holdSet(p);
+      const group=!chosen.includes(p.tileId)&&holdSet(p);
+      if(group){
         if(!rackLinks.some(link=>link.includes(p.tileId)))rackLinks.push(group);
         removeRackLinks([p.tileId]);
         rackDetached.add(p.tileId);
@@ -679,52 +677,95 @@
     return {x:clamp((x-(anchor?.x||0)+(anchor?.halfWidth||0))/innerWidth),
       y:clamp((y-(anchor?.y||0)+(anchor?.halfHeight||0))/innerHeight)};
   }
+  function tabletopDrop(x,y,p){
+    const ids=p.tileIds||[p.tileId];
+    const moving=new Set(ids);
+    const sets=new Map(gameState.board.map(set=>[set.uid,set]));
+    const tiles=[...board.querySelectorAll('.rummy-tile[data-piece]')].flatMap(node=>{
+      const piece=payloadFrom(node);
+      if(!piece||moving.has(piece.tileId))return [];
+      const rect=node.getBoundingClientRect();
+      return rect.width?[{piece,rect}]:[];
+    });
+    const edge=FGTileLayout.nearestEdge(tiles,x,y);
+    if(!edge)return null;
+    const {piece,rect}=edge.tile;
+    const set=sets.get(piece.setUid);
+    if(!set)return null;
+    const box=tiles.filter(tile=>tile.piece.setUid===set.uid);
+    const centerX=rect.left+rect.width/2, centerY=rect.top+rect.height/2;
+    const zoom=board.currentCSSZoom||1;
+    const pitch=box.length>1?Math.abs(box[1].rect.left-box[0].rect.left):rect.width+4*zoom;
+    if(edge.side==='top'||edge.side==='bottom'){
+      const index=Math.max(0,ids.indexOf(p.tileId));
+      const below=edge.side==='bottom';
+      const step=rect.height+4*zoom;
+      const across=tiles.find(({piece:other,rect:r})=>other.setUid!==set.uid&&
+        Math.min(r.right,rect.right)-Math.max(r.left,rect.left)>rect.width*.6&&
+        (below?r.top>=rect.bottom-.5&&r.top-rect.bottom<=step*.2:
+          r.bottom<=rect.top+.5&&rect.top-r.bottom<=step*.2));
+      const shiftUid=across&&(below?across.piece.setUid:set.uid);
+      const lower=shiftUid&&tiles.find(tile=>tile.piece.setUid===shiftUid)?.rect;
+      const space=lower&&lower.bottom+step<=tabletop.getBoundingClientRect().bottom;
+      const shift=space?{uid:shiftUid,point:pointAt(lower.left+lower.width/2,lower.top+lower.height/2+step)}:null;
+      return {type:'new_set',point:pointAt(centerX-index*pitch,
+        centerY+(below?step:shift?0:-step)),shift};
+    }
+    const coveredIndex=set.tiles.findIndex(tile=>tile.id===piece.tileId);
+    const neighborhood=tiles.filter(tile=>tile.piece.setUid!==set.uid&&
+      Math.abs(tile.rect.top-rect.top)<=rect.height*.15);
+    const joining=neighborhood.find(({rect:other})=>edge.side==='right'?
+      coveredIndex===set.tiles.length-1&&other.left>=rect.right-.5&&other.left-rect.right<=pitch*.24:
+      coveredIndex===0&&other.right<=rect.left+.5&&rect.left-other.right<=pitch*.24);
+    const candidate=joining&&sets.get(joining.piece.setUid);
+    const canJoin=gameState.players[gameState.turnIndex]?.hasMelded;
+    const adjacent=canJoin?candidate:null;
+    const left=adjacent&&edge.side==='left'?adjacent:set;
+    const right=adjacent&&left===set?adjacent:adjacent?set:null;
+    const rowSets=right?[left,right]:[left];
+    const remain=rowSets.flatMap(item=>item.tiles.filter(tile=>!moving.has(tile.id)));
+    const tileIndex=remain.findIndex(tile=>tile.id===piece.tileId);
+    if(tileIndex<0)return null;
+    const index=tileIndex+(edge.side==='right'?1:0);
+    const before=remain[index];
+    const position=i=>pointAt(centerX+i*pitch,centerY);
+    const newLeft=index===0?position(-ids.length):null;
+    const from=p.source==='rack'?ownRack():gameState.board.flatMap(set=>set.tiles);
+    const byId=new Map(from.map(tile=>[tile.id,tile]));
+    const dragged=ids.map(id=>byId.get(id));
+    const row=[...remain.slice(0,index),...dragged,...remain.slice(index)];
+    const original=tiles.find(tile=>tile.piece.tileId===remain[0]?.id)?.rect;
+    const rowAnchor=original&&pointAt(original.left+original.width/2,original.top+original.height/2);
+    // Before a player's opening meld, a public group can still be used as a
+    // physical alignment guide without changing its tile membership.
+    const committed=!canJoin&&rowSets.some(item=>
+      item.tiles.some(tile=>!gameState.turnPlacedTileIds?.includes(tile.id)));
+    if((index===0||index===remain.length)&&(committed||!compatible(row))){
+      if(adjacent){
+        return {type:'move_to_set',targetSetUid:left.uid,joinUid:right.uid,beforeId:before?.id??null,
+          point:newLeft||rowAnchor,pitch:pitch/innerWidth};
+      }
+      return {type:'new_set',point:newLeft||position(1)};
+    }
+    return {type:'move_to_set',targetSetUid:left.uid,joinUid:right?.uid,beforeId:before?.id??null,
+      point:newLeft||rowAnchor,pitch:pitch/innerWidth};
+  }
   function destination(el,x,y,p,anchor=null,allowedTurn=turnKey(),dropping=false){
     if(!el||!p)return null;
     if(rack.contains(el)||rackArea?.contains(el)){
       if(p.source!=='rack'&&(!allowedTurn||allowedTurn!==turnKey()))return null;
       if(el.closest('button')&&!el.closest('.rummy-tile'))return null;
-      return {type:'return_to_rack',beforeId:p.source==='board'?beforeTile(rack,p,x,y):null,
+      return {type:'return_to_rack',
         rackPoint:{x:x-(anchor?.x||0),y:y-(anchor?.y||0)}};
     }
     if(!allowedTurn||allowedTurn!==turnKey()||!tabletop.contains(el)||$('table-seats')?.contains(el)||$('castle-table')?.contains(el))return null;
     const point=pointAt(x,y,anchor);
-    if(dropping){
-      const moving=new Set(p.tileIds||[p.tileId]);
-      const byId=new Map((p.source==='rack'?ownRack():gameState.board.flatMap(set=>set.tiles)).map(tile=>[tile.id,tile]));
-      const dragged=[...moving].map(id=>byId.get(id));
-      let snap=null;
-      for(const box of board.querySelectorAll('#board-sets-container > div')){
-        const nodes=[...box.querySelectorAll('.rummy-tile[data-piece]')];
-        const owner=payloadFrom(nodes[0]);
-        const set=gameState.board.find(value=>value.uid===owner?.setUid);
-        if(!set)continue;
-        const remain=set.tiles.filter(tile=>!moving.has(tile.id));
-        if(!remain.length)continue;
-        for(let index=0;index<=remain.length;index++){
-          const before=remain[index],after=remain[index-1];
-          const node=nodes.find(item=>payloadFrom(item)?.tileId===(before||after).id);
-          const r=node?.getBoundingClientRect();
-          if(!r?.width||y<r.top-r.height*.12||y>r.bottom+r.height*.12)continue;
-          const edge=before?r.left:r.right;
-          const distance=Math.abs(x-edge);
-          if(distance>r.width*.7||snap&&distance>=snap.distance)continue;
-          if(compatible([...remain.slice(0,index),...dragged,...remain.slice(index)]))
-            snap={type:'move_to_set',targetSetUid:set.uid,beforeId:before?.id??null,distance,
-              point:index===0?pointAt(r.left-(dragged.length-.5)*(r.width+4),r.top+r.height/2):undefined};
-        }
-      }
-      if(snap)return snap;
-      return {type:'new_set',point};
-    }
+    if(dropping)return tabletopDrop(x,y,p)||{type:'new_set',point};
     if(board.contains(el)){
       const box=el.closest('#board-sets-container > div');
       const tiles=[...box?.querySelectorAll('.rummy-tile[data-piece]')||[]];
       const target=payloadFrom(tiles[0]);
-      const hit=tiles.some(tile=>{
-        const r=tile.getBoundingClientRect();
-        return x>=r.left-2&&x<=r.right+2&&y>=r.top-2&&y<=r.bottom+2;
-      });
+      const hit=!!el.closest('.rummy-tile[data-piece]');
       const sameGroup=p.whole&&p.setUid===target?.setUid;
       if(target&&(hit||el.closest('button[data-insert]'))&&!sameGroup){
         const button=el.closest('button[data-insert]');
@@ -754,7 +795,6 @@
     }
     if(!active())return;
     // A tabletop edit continues through the host's turn and ownership checks.
-    const rackOrder=kind==='rack'?spatiallyOrderedRack().map(n=>n.dataset.piece):undefined;
     // A manual drop switches the rack back to its explicit visual order.
     if(kind==='rack'){
       sortKind=null;sortedSets.clear();if(rackUndo)rackUndo.pinned=null;
@@ -775,20 +815,22 @@
     }
     clearSelection();
     sendAction({type:'edit_tile_layout',source:p.source,tileIds:ids,
-      sourceSetUids:p.sourceSetUids||ids.map(()=>p.setUid),kind,targetUid:target.targetSetUid,
-      beforeId:target.beforeId,point:target.point,rackOrder,memberships,turnToken:gameState.tilePlacementToken});
+      sourceSetUids:p.sourceSetUids||ids.map(()=>p.setUid),kind,targetUid:target.targetSetUid,joinUid:target.joinUid,
+      beforeId:target.beforeId,point:target.point,pitch:target.pitch,shift:target.shift,memberships,turnToken:gameState.tilePlacementToken});
     paintSelection();
   }
-  function clearHighlight(){
-    board.classList.remove('direct-placement-ready');
-    rack.classList.remove('direct-rack-target');
-    board.querySelectorAll('.direct-placement-target').forEach(e=>e.classList.remove('direct-placement-target'));
-  }
+  let highlightType=null,highlightBox=null;
+  function clearHighlight(){highlight(null,null);}
   function highlight(el,d){
-    clearHighlight();if(!d)return;
-    if(d.type==='new_set')board.classList.add('direct-placement-ready');
-    if(d.type==='move_to_set')el.closest('#board-sets-container > div')?.classList.add('direct-placement-target');
-    if(d.type==='return_to_rack')rack.classList.add('direct-rack-target');
+    const type=d?.type??null;
+    const box=type==='move_to_set'?el?.closest('#board-sets-container > div'):null;
+    if(type===highlightType&&box===highlightBox)return;
+    board.classList.toggle('direct-placement-ready',type==='new_set');
+    rack.classList.toggle('direct-rack-target',type==='return_to_rack');
+    highlightBox?.classList.remove('direct-placement-target');
+    box?.classList.add('direct-placement-target');
+    highlightType=type;
+    highlightBox=box;
   }
   function ghostFor(tile,p){
     const group=document.createElement('div');group.className='tile-group-ghost';
@@ -908,7 +950,7 @@
     const note=rackArea.querySelector(':scope > .action-prompt');
     if(note && note.textContent!==status.textContent)note.textContent=status.textContent;
   }
-  function cleanTouch(){clearTimeout(gesture?.holdTimer);gesture?.ghost?.remove();gesture?.tile?.classList.remove('direct-tile-pressed');gesture=null;clearHighlight();}
+  function cleanTouch(){clearTimeout(gesture?.holdTimer);cancelAnimationFrame(gesture?.frame);gesture?.ghost?.remove();gesture?.tile?.classList.remove('direct-tile-pressed');gesture=null;clearHighlight();}
   // Anchor to the viewport so turn labels and rack heights cannot shift the
   // tile. Fit only the visible tile bounds into each viewer's tabletop.
   function locateSets(){
@@ -1143,13 +1185,24 @@
         rackView().find(node=>node.dataset.piece===gesture.payload.tileId);
       if(!source){cleanTouch();return;}
       const g=ghostFor(source,gesture.payload);
-      g.style.transform='translate(-'+gesture.anchor.x+'px,-'+gesture.anchor.y+'px)';
+      g.style.left='0';
+      g.style.top='0';
+      g.style.willChange='transform';
       document.body.appendChild(g);gesture.ghost=g;
     }
     e.preventDefault();
-    gesture.ghost.style.left=e.clientX+'px';gesture.ghost.style.top=e.clientY+'px';
-    const el=document.elementFromPoint(e.clientX,e.clientY);
-    highlight(el,destination(el,e.clientX,e.clientY,gesture.payload,gesture.anchor,gesture.turn));
+    const press=gesture;
+    press.pointer={x:e.clientX,y:e.clientY};
+    if(press.frame)return;
+    press.frame=requestAnimationFrame(()=>{
+      press.frame=0;
+      if(gesture!==press)return;
+      const {x,y}=press.pointer;
+      const el=document.elementFromPoint(x,y);
+      highlight(el,destination(el,x,y,press.payload,press.anchor,press.turn));
+      press.ghost.style.transform='translate3d('+(x-press.anchor.x)+'px,'+
+        (y-press.anchor.y)+'px,0)';
+    });
   },{capture:true,passive:false});
   document.addEventListener('pointerup',e=>{
     if(!gesture||gesture.id!==e.pointerId)return;

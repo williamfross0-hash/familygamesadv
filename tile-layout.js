@@ -9,14 +9,36 @@
     const old=new Set(before.board.flatMap(set=>set.tiles.map(t=>t.id)));
     return rack.filter(t=>old.has(t.id));
   };
+  // Pick the closest physical edge of the tile under the pointer, or of a
+  // nearby tile. A generous cross-axis overlap is never used to jump rows.
+  function nearestEdge(tiles,x,y){
+    let best=null;
+    for(const tile of tiles){
+      const {left,right,top,bottom,width,height}=tile.rect;
+      const covered=x>=left&&x<=right&&y>=top&&y<=bottom;
+      if(!covered&&(x<left-width*.24||x>right+width*.24||
+          y<top-height*.18||y>bottom+height*.18))continue;
+      const horizontal=y>=top&&y<=bottom;
+      const vertical=x>=left&&x<=right;
+      const edges=[];
+      if(horizontal)edges.push(['left',Math.abs(x-left)],['right',Math.abs(x-right)]);
+      if(vertical)edges.push(['top',Math.abs(y-top)],['bottom',Math.abs(y-bottom)]);
+      for(const [side,distance] of edges){
+        if(!best||covered&&!best.covered||covered===best.covered&&distance<best.distance)
+          best={tile,side,distance,covered};
+      }
+    }
+    return best;
+  }
   function rearrange(state,action){
     const {board,rack,before,nextSetUid,hasMelded}=state;
-    const {tileIds:ids,source,sourceSetUids,kind,targetUid,beforeId,point,rackOrder,memberships}=action;
+    const {tileIds:ids,source,sourceSetUids,kind,targetUid,joinUid,beforeId,point,pitch,shift,rackOrder,memberships}=action;
     if(!before||!Array.isArray(ids)||!ids.length||ids.length>128||
         ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length||
         !['rack','board'].includes(source)||!['rack','table','set'].includes(kind))
       return invalid('That tile selection is no longer available.');
-    if(kind==='table'&&!finitePoint(point))return invalid('Drop the tiles within the tabletop.');
+    if(kind==='table'&&(!finitePoint(point)||shift&&!finitePoint(shift.point)))
+      return invalid('Drop the tiles within the tabletop.');
     const racks=new Map(rack.map(tile=>[tile.id,tile]));
     const sets=new Map(board.map(set=>[set.uid,set]));
     const moved=new Set(ids);
@@ -24,7 +46,9 @@
       return invalid('That table selection changed. Select the tiles again.');
     const tiles=ids.map((id,i)=>source==='rack'?racks.get(id):sets.get(sourceSetUids[i])?.tiles.find(t=>t.id===id));
     if(tiles.some(t=>!t))return invalid('That selection changed. Select the tiles again.');
-    if(kind==='set'&&!sets.has(targetUid))return invalid('That group is no longer on the tabletop.');
+    if(kind==='set'&&(!sets.has(targetUid)||
+        joinUid!=null&&(joinUid===targetUid||!sets.has(joinUid))))
+      return invalid('That group is no longer on the tabletop.');
 
     const initialBoard=new Set(before.board.flatMap(set=>set.tiles.map(tile=>tile.id)));
     const initialRack=new Set(before.rack.map(tile=>tile.id));
@@ -33,7 +57,8 @@
     const oldSet=completeSource?sets.get(sourceSetUids[0]):null;
     const onlyPosition=oldSet?.tiles.every((tile,i)=>tile.id===ids[i]);
     if(!hasMelded&&!onlyPosition&&(ids.some(id=>initialBoard.has(id))||
-        (kind==='set'&&sets.get(targetUid).tiles.some(tile=>initialBoard.has(tile.id)))))
+        (kind==='set'&&(sets.get(targetUid).tiles.some(tile=>initialBoard.has(tile.id))||
+          joinUid!=null&&sets.get(joinUid).tiles.some(tile=>initialBoard.has(tile.id))))))
       return invalid('Complete your initial meld before changing an existing tabletop group.');
 
     let rackSource=rack;
@@ -42,7 +67,11 @@
         rackOrder.some(id=>!racks.has(id)))return invalid('Your rack changed. Select the tiles again.');
       rackSource=rackOrder.map(id=>racks.get(id));
     }
+    if(kind==='table'&&shift&&(!sets.has(shift.uid)||
+        sets.get(shift.uid).tiles.some(tile=>moved.has(tile.id))))
+      return invalid('That tabletop row changed. Try the drop again.');
     const nextBoard=board.map(set=>{
+      if(kind==='table'&&shift?.uid===set.uid)return {...set,tilePosition:shift.point};
       if(source==='rack'||!set.tiles.some(tile=>moved.has(tile.id)))return set;
       const tiles=set.tiles.filter(tile=>!moved.has(tile.id));
       const anchor=memberships?.[set.uid];
@@ -58,10 +87,14 @@
       nextRack=insert(nextRack,tiles,index);
     }else if(kind==='set'){
       const i=nextBoard.findIndex(set=>set.uid===targetUid), target=nextBoard[i];
-      const index=beforeId==null?target.tiles.length:target.tiles.findIndex(t=>t.id===beforeId);
+      const neighbor=joinUid==null?null:nextBoard.find(set=>set.uid===joinUid);
+      const row=neighbor?[...target.tiles,...neighbor.tiles]:target.tiles;
+      const index=beforeId==null?row.length:row.findIndex(t=>t.id===beforeId);
       if(index<0)return invalid('That group changed. Select the tiles again.');
-      nextBoard[i]={...target,tiles:insert(target.tiles,tiles,index),
-        ...(index===0&&finitePoint(point)?{tilePosition:point}:{})};
+      nextBoard[i]={...target,tiles:insert(row,tiles,index),
+        ...((index===0||pitch)&&finitePoint(point)?{tilePosition:point}:{}),
+        ...(Number.isFinite(pitch)&&pitch>0&&pitch<=.25?{tilePitch:pitch}:{})};
+      if(neighbor)nextBoard.splice(nextBoard.indexOf(neighbor),1);
     }else{
       const value={uid:oldSet?.uid??nextUid++,tiles,tilePosition:{x:point.x,y:point.y}};
       if(oldSet)nextBoard[nextBoard.findIndex(set=>set.uid===oldSet.uid)]=value;
@@ -95,6 +128,40 @@
     }
     return false;
   }
+  // An inserted tile can leave two runs or groups in one visual row. Keep
+  // valid consecutive spans in the player's order and preserve their anchors.
+  function splitDraftRows(board,nextUid,validate){
+    const result=[];
+    for(const set of board){
+      const {tiles,tilePitch,tilePosition}=set;
+      if(!tilePitch||!finitePoint(tilePosition)||validate(tiles).valid){
+        result.push(set);
+        continue;
+      }
+      const spans=[{count:0,end:tiles.length}];
+      spans[tiles.length]={count:0,end:tiles.length};
+      for(let start=tiles.length-1;start>=0;start--){
+        let best={count:spans[start+1].count,end:start+1};
+        for(let end=start+3;end<=tiles.length;end++){
+          const size=end-start;
+          const count=size+spans[end].count;
+          if(count>=best.count&&validate(tiles.slice(start,end)).valid)best={count,end};
+        }
+        spans[start]=best;
+      }
+      if(!spans[0].count){
+        result.push(set);
+        continue;
+      }
+      for(let start=0;start<tiles.length;){
+        const {end}=spans[start];
+        result.push({...set,uid:start?nextUid++:set.uid,tiles:tiles.slice(start,end),
+          tilePosition:{x:Math.min(1,tilePosition.x+tilePitch*start),y:tilePosition.y}});
+        start=end;
+      }
+    }
+    return {board:result,nextSetUid:nextUid};
+  }
   // The normal draw restores the turn snapshot. Keep purely spatial edits
   // while leaving its original tile memberships in charge of the rollback.
   function retainSetPositions(original, current){
@@ -107,7 +174,7 @@
         set.tilePosition={...visible.tilePosition};
     }
   }
-  const api={rearrange,heldPieces,finitePoint,canLink,retainSetPositions};
+  const api={rearrange,heldPieces,finitePoint,canLink,retainSetPositions,nearestEdge,splitDraftRows};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.FGTileLayout=api;
 })(globalThis);

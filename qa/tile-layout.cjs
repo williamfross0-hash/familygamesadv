@@ -109,3 +109,31 @@ assert.equal(names(retained.tiles),'ijk');
 assert.equal(names(player.rack),'lmno');
 assert.deepEqual(Array.from(context.gameState.turnPlacedTileIds),['i','j','k']);
 console.log('PASS exact insertion order, shared anchors, original-tile holding, opening restrictions, conservation and timeout recovery of independent valid sets.');
+
+const {nearestEdge,splitDraftRows}=require('../tile-layout.js');
+const edgeTile={rect:{left:100,right:140,top:100,bottom:150,width:40,height:50}};
+for(const [x,y,side] of [[101,125,'left'],[138,125,'right'],[120,102,'top'],[120,148,'bottom'],[146,125,'right']]){
+  assert.equal(nearestEdge([edgeTile],x,y)?.side,side);
+}
+assert.equal(nearestEdge([edgeTile],170,125),null);
+const sideBySide=transaction(setup(),{
+  source:'rack',tileIds:['i'],kind:'set',targetUid:1,joinUid:2,beforeId:'e',
+  pitch:.04,point
+});
+assert.deepEqual(sideBySide.board.map(set=>names(set.tiles)),['abcdiefg']);
+const stacked=transaction(setup(),{
+  source:'rack',tileIds:['i'],kind:'table',point,shift:{uid:2,point:{x:.64,y:.54}}
+});
+assert.deepEqual(stacked.board[0].tilePosition,{x:.31,y:.22});
+assert.deepEqual(stacked.board[1].tilePosition,{x:.64,y:.54});
+assert.equal(names(stacked.board.at(-1).tiles),'i');
+const row=[
+  {id:'a',number:3,color:'red'},{id:'b',number:4,color:'red'},{id:'c',number:5,color:'red'},
+  {id:'x',number:2,color:'blue'},
+  {id:'d',number:9,color:'black'},{id:'e',number:9,color:'orange'},{id:'f',number:9,color:'red'}
+];
+const recognized=splitDraftRows([{uid:1,tiles:row,tilePosition:{x:.125,y:.25},tilePitch:.0625}],2,valid);
+assert.deepEqual(recognized.board.map(set=>names(set.tiles)),['abc','x','def']);
+assert.deepEqual(recognized.board.map(set=>set.tilePosition.x),[.125,.3125,.375]);
+assert.equal(recognized.nextSetUid,4);
+console.log('PASS nearest edges, horizontal and vertical insertion, and rule recognition in the player’s unchanged row order.');
