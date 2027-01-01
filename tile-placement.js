@@ -309,9 +309,12 @@
   }
   function applyRackPositions(record=false,oldScroll=rack.scrollTop){
     clearRackOffsets();
-    if(!tileGame()||(!rackPositions.size&&!pendingRackDrop&&!pendingDrawIds.size))return;
+    if(!tileGame())return;
     const g=rackGeometry(rackView());
-    if(!g?.rows.length)return;
+    if(!g?.rows.length||!rackPositions.size&&!pendingRackDrop&&!pendingDrawIds.size){
+      fitRackWindow(g,oldScroll);
+      return;
+    }
     const pending=pendingRackDrop;
     // Keep every surviving tile in its slot, whether it was dealt or moved.
     // Only a new draw or the tiles in the current drag need a new slot.
@@ -376,7 +379,7 @@
         pendingDrawIds.delete(tile.id);
       }
     }
-    if(viewLayout)refreshRackRail(oldScroll);
+    fitRackWindow(g,oldScroll,placements);
     if(changed)persistRackPositions();
   }
   function rackSnap(ids,g,start,row,width){
@@ -921,7 +924,7 @@
     }
     const status=$('turn-status-text');
     let hint=status.dataset.turnHint;
-    if(hint?.includes('red sets'))hint='Check the marked drafts. End Turn keeps valid sets and returns unfinished rack tiles.';
+    if(/red sets?/i.test(hint||''))hint='Check the marked drafts. End Turn keeps valid sets and returns unfinished rack tiles.';
     if(tableIds.size>1)hint=tableIds.size+' tiles selected — drag to your rack, an open spot, or another group.';
     else if(chosen.length>1)hint=chosen.length+' tiles selected — hold and drag any selected tile onto the table, or use a set’s + button.';
     else if(show)hint='Tap open table space to start a set, or a set’s "+" to place your selection.';
@@ -997,16 +1000,55 @@
   rackArea.append(rail);
   const thumb = rail.querySelector('input');
   thumb.oninput = () => { rack.scrollTop = Number(thumb.value); };
-  rack.addEventListener('scroll', () => { thumb.value = rack.scrollTop; }, {passive:true});
-  let rowStep = 0;
-  rail.firstElementChild.onclick = () => rack.scrollBy(0,-rowStep);
-  rail.lastElementChild.onclick = () => rack.scrollBy(0,rowStep);
-  function refreshRackRail(oldTop){
-    const max=Math.max(0,rack.scrollHeight-rack.clientHeight);
-    rail.hidden=max<=1;
-    thumb.max=max;
-    rack.scrollTop=Math.min(oldTop,max);
+  let rowStep=0,rackScrollMax=0;
+  function scrollRack(top){
+    const position=clamp(top,0,rackScrollMax);
+    if(Math.abs(rack.scrollTop-position)>.5)rack.scrollTop=position;
     thumb.value=rack.scrollTop;
+    rail.firstElementChild.disabled=rack.scrollTop<=1;
+    rail.lastElementChild.disabled=rack.scrollTop>=rackScrollMax-1;
+  }
+  rack.addEventListener('scroll',()=>scrollRack(rack.scrollTop),{passive:true});
+  rail.firstElementChild.onclick=()=>scrollRack(rack.scrollTop-rowStep);
+  rail.lastElementChild.onclick=()=>scrollRack(rack.scrollTop+rowStep);
+  function fitRackWindow(geometry,oldTop,placements){
+    if(!viewLayout)return;
+    const sizing=viewports.get(viewLayout);
+    if(!sizing)return;
+    const rackZoom=rack.currentCSSZoom||1;
+    const trayZoom=rackArea.currentCSSZoom||1;
+    const style=getComputedStyle(rack);
+    const inset=(parseFloat(style.paddingBottom)||0)+(parseFloat(style.borderBottomWidth)||0);
+    if(geometry){
+      sizing.firstRow=geometry.rows[0]+geometry.tiles[0].height+inset;
+      rowStep=geometry.step;
+    }
+    const firstRow=sizing.firstRow||sizing.rack;
+    // The browser's scrollHeight counts original flex slots even after their
+    // tiles were shifted. Only occupied visual rows determine the window.
+    const measure=geometry?geometry.tiles.reduce((bottom,tile)=>{
+      const placement=placements?.get(tile);
+      const top=placement?geometry.rows[placement.row]:tile.y;
+      return Math.max(bottom,top+tile.height);
+    },0)+inset:0;
+    const content=Math.max(firstRow,measure);
+    const height=Math.min(sizing.rack,Math.ceil(content));
+    const trayHeight=sizing.area+(height-sizing.rack)*rackZoom/trayZoom;
+    const setMetric=(name,pixels)=>{
+      const value=pixels+'px';
+      if(rackArea.style.getPropertyValue(name)!==value)rackArea.style.setProperty(name,value);
+    };
+    setMetric('--tray-height',trayHeight);
+    setMetric('--row-window',height);
+    setMetric('--rail-height',height*rackZoom/trayZoom);
+    rackScrollMax=Math.max(0,Math.ceil(content)-height);
+    const overflowing=rackScrollMax>1;
+    if(!overflowing)rackScrollMax=0;
+    const overflow=overflowing?'auto':'hidden';
+    if(rack.style.overflowY!==overflow)rack.style.overflowY=overflow;
+    rail.hidden=!overflowing;
+    thumb.max=rackScrollMax;
+    scrollRack(oldTop);
   }
 
   // Fit once for the viewport, then leave the physical surfaces alone. An
@@ -1026,6 +1068,8 @@
     rackArea.style.removeProperty('--row-window');
     rackArea.style.removeProperty('--rail-height');
     rail.hidden=true;
+    rackScrollMax=0;
+    rack.style.removeProperty('overflow-y');
     tableRail.hidden=true;
   }
   function establishViewLayout(key){
@@ -1084,10 +1128,9 @@
       establishViewLayout(key);
     }
     const tile=rack.querySelector('.rummy-tile');
-    if(tile)rowStep=tile.getBoundingClientRect().height/(rack.currentCSSZoom||1)+2;
-    locateSets();
+    if(tile&&!rowStep)rowStep=tile.getBoundingClientRect().height/(rack.currentCSSZoom||1)+2;
     applyRackPositions(false,oldTop);
-    if(viewLayout)refreshRackRail(oldTop);
+    locateSets();
   };
   let resizeFrame=0;
   window.addEventListener('resize',()=>{
@@ -1285,7 +1328,6 @@
     const savedRackScroll=rack.scrollTop;
     const result=render.apply(this,args);
     layoutSortedRack();
-    locateSets();
     if(currentRack){
       // Wait for every returned tile to be present in the rendered rack.
       const nodes=rackView(),ids=new Set(nodes.map(node=>node.dataset.piece));
@@ -1312,6 +1354,7 @@
       previousRack=null;
       maintainUndoRackOrder();
     }
+    locateSets();
     updateTurnLabel();
     dockLocalSeat();
     board.tabIndex=active()?0:-1;
