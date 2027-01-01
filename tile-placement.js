@@ -113,11 +113,21 @@
        gameState.players[gameState.turnIndex]?.id===playerId){
       const player=gameState.players[gameState.turnIndex];
       if(action?.type==='end_turn'&&!gameState.tableWait){
+        const draftIds=new Set(gameState.turnPlacedTileIds||[]);
+        const seat=gameState.turnIndex, round=gameState.roundNumber;
         const draftsRequireDraw=window.settleTileDraftsForEndTurn(player);
-        if(draftsRequireDraw||!gameState.turnPlacedTileIds?.length){
+        if(draftsRequireDraw||!gameState.turnPlacedTileIds?.length)
           FGTileLayout.retainSetPositions(turnSnapshot?.board,gameState.board);
-          if(draftsRequireDraw)return apply.call(this,playerId,{type:'draw_tile'});
+        const result=draftsRequireDraw?apply.call(this,playerId,{type:'draw_tile'}):apply.apply(this,arguments);
+        if(draftIds.size&&(gameState.turnIndex!==seat||gameState.roundNumber!==round||gameState.status!=='playing')){
+          const returned=player.rack.filter(tile=>draftIds.has(tile.id)).length;
+          if(returned){
+            const counted=draftsRequireDraw?0:gameState.board.filter(set=>set.tiles.some(tile=>draftIds.has(tile.id))).length;
+            const summary=counted?counted+' '+(counted===1?'set':'sets')+' counted.':'No sets counted.';
+            sendToastToPlayer(playerId,summary+' '+returned+' '+(returned===1?'tile':'tiles')+' returned to your rack.','info');
+          }
         }
+        return result;
       }
       if(action?.type==='edit_tile_layout'){
         if(gameState.tableWait||!gameState.tilePlacementToken||action.turnToken!==gameState.tilePlacementToken)
