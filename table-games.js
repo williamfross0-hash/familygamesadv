@@ -327,8 +327,11 @@ function paintDomino(el, tile, player) {
     }
     const actions=cardElement(hand,'div','','castle-row');
     g.choices.forEach((m,i)=>{
-      if(m.card!=null || m.target!=null || !active)return;
-      cardElement(actions,'button',m.label,'castle-action').onclick=()=>submit(i);
+      const branch=gameState.mode==='chickenfoot'&&m.card==null&&typeof m.target==='number';
+      if(!active||m.card!=null||(m.target!=null&&!branch))return;
+      const action=cardElement(actions,'button',m.label,'castle-action');
+      if(branch)action.classList.add('chicken-branch-action');
+      action.onclick=()=>submit(i);
     });
   };
 })();
@@ -939,9 +942,9 @@ function chickenFootLayout(t) {
     moves(g,seat,rack,add) {
       const ends=openArms(g.public);
       const matches=tile=>ends.filter(end=>tile.a===end.pip || tile.b===end.pip);
-      if(g.selected!==null) {
-        const tile=rack.find(t=>t.id===g.selected);
-        for(const end of matches(tile)) add('Choose branch '+(end.key+1),()=>play(g,seat,rack,tile,end),1,null,end.key);
+      const selected=rack.find(tile=>tile.id===g.selected);
+      if(selected) {
+        for(const end of matches(selected)) add('Choose branch '+(end.key+1),()=>play(g,seat,rack,selected,end),1,null,end.key);
         add('Cancel',()=>{g.selected=null;g.phase='Match an open end';},-1);
         return;
       }
@@ -989,11 +992,14 @@ function chickenFootLayout(t) {
       const extent=n=>({x:Math.abs(Math.cos(n.angle*Math.PI/180))+.5*Math.abs(Math.sin(n.angle*Math.PI/180)),y:Math.abs(Math.sin(n.angle*Math.PI/180))+.5*Math.abs(Math.cos(n.angle*Math.PI/180))});
       const minX=Math.min(...nodes.map(n=>n.x-extent(n).x)),maxX=Math.max(...nodes.map(n=>n.x+extent(n).x));
       const minY=Math.min(...nodes.map(n=>n.y-extent(n).y)),maxY=Math.max(...nodes.map(n=>n.y+extent(n).y));
-      const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
       chain.style.setProperty('--foot-width',String(maxX-minX));
       chain.style.setProperty('--foot-height',String(maxY-minY));
+      chain.style.setProperty('--foot-min-x',String(minX));
+      chain.style.setProperty('--foot-max-x',String(maxX));
+      chain.style.setProperty('--foot-min-y',String(minY));
+      chain.style.setProperty('--foot-max-y',String(maxY));
       const position=(el,n)=>{
-        el.style.setProperty('--foot-x',String(n.x-midX));el.style.setProperty('--foot-y',String(n.y-midY));
+        el.style.setProperty('--foot-x',String(n.x));el.style.setProperty('--foot-y',String(n.y));
         el.style.setProperty('--foot-angle',n.angle+'deg');
       };
       for(const n of nodes)if(n.gap){

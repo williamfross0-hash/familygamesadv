@@ -459,7 +459,7 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   --foot-unit:min(calc((100cqw - 12px) / var(--foot-width)),calc((100cqh - 12px) / var(--foot-height)),calc(1.75rem * 2 * var(--domino-fit,1)));
 }
 #screen-game .chicken-branches > :is(.chicken-table-tile,.chicken-toe-slot,.chicken-link) {
-  position:absolute;left:calc(50% + var(--foot-x) * var(--foot-unit));top:calc(50% + var(--foot-y) * var(--foot-unit));
+  position:absolute;left:calc(var(--foot-anchor-x,50%) + var(--foot-x) * var(--foot-unit));top:calc(var(--foot-anchor-y,50%) + var(--foot-y) * var(--foot-unit));
   transform:translate(-50%,-50%) rotate(var(--foot-angle));margin:0;zoom:1!important;
   box-sizing:border-box;width:calc(2 * var(--foot-unit));height:var(--foot-unit);
 }
@@ -1227,6 +1227,22 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 .domino-draw-ready{position:relative;outline:2px solid #ffdc78;outline-offset:-2px}
 .domino-stock-hit{position:absolute;inset:0;padding:0;border:0;background:transparent;cursor:pointer}
 .domino-stock-hit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Keep the existing scale unless a grown Chicken Foot tree exceeds its board. */
+#screen-game#screen-game[data-piece-type="chickenfoot"] #castle-table > .fg-domino-table > .chicken-branches{
+  --foot-unit:min(calc((100cqw - 12px) / var(--foot-width)),calc((100cqh - 12px) / var(--foot-height)),calc(1.75rem * 2 * var(--domino-fit,1)));
+  --foot-anchor-x:clamp(calc(6px - var(--foot-min-x) * var(--foot-unit)),50%,calc(100% - 6px - var(--foot-max-x) * var(--foot-unit)));
+  --foot-anchor-y:clamp(calc(6px - var(--foot-min-y) * var(--foot-unit)),50%,calc(100% - 6px - var(--foot-max-y) * var(--foot-unit)));
+}
+@media(orientation:landscape) and (max-width:950px) and (max-height:430px){
+  #screen-game#screen-game[data-piece-type="chickenfoot"] #castle-table > .fg-domino-table > .chicken-branches{
+    min-height:clamp(20dvh,calc(var(--foot-height) * var(--chicken-safe-unit,20px) + 12px),190px);
+  }
+}
+#screen-game#screen-game[data-piece-type="chickenfoot"] #card-hand-dock .chicken-branch-action{
+  min-height:51px!important;
+  min-width:51px!important;
+}
 /* Anchor the opener while there is room on both sides. When a later run
    reaches either edge the line can shift or use its ordinary wrap. */
 @media(min-width:951px) and (min-height:750px),(max-width:600px) and (min-height:551px),(orientation:landscape) and (max-width:950px) and (max-height:430px){
