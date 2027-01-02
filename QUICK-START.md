@@ -12,7 +12,7 @@ Family Games shows **6.0 Development** on DEV and **7.0 Final** on production.
 
 ## Three useful first choices
 
-- **Jigsaw Puzzles** supports one to eight people. Build a scenic photo from 100 pieces. Use **Fit**, **Pan** and **Reference**. The host clicks **Finish puzzle** after all pieces join, including in Solo. New Jigsaws have 100 pieces directly on the tabletop. Right-click to rotate 90°, or select a piece and use **Rotate 90°**. Aligned matching pieces snap together on release. **Hint** lights up a dragged piece over its match for 60 seconds.
+- **Jigsaw Puzzles** supports one to eight people. Build a scenic photo from 100 pieces. Drag pieces to matching edges and release to join. Right-click a piece to rotate 90° clockwise, or touch and hold it on a phone. Hint lights up a compatible dragged piece for 60 seconds. The host selects **Finish puzzle** after all pieces join, including in Solo.
 - **Mahjong** uses four seats. Add bots to fill empty seats. See the Family rules in Help for claims, flowers, winds and scoring.
 - **Choose a card game** such as Go Fish. In **Shop → Card backs**, preview 13 animated Visual Illusion backs. Some animated face decks let characters move at their original portrait size onto any face-up card in the same set, including cards with still artwork.
 
