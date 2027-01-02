@@ -129,6 +129,7 @@ function paintDomino(el, tile, player) {
     }
     if(rules.domino) {
       table.classList.add('fg-domino-table');
+      if(rules.lineEnds)table.classList.add('fg-line-domino-table');
       seats.classList.add('domino-seats');
       seats.dataset.seatCount=String(gameState.players.length);
       if (gameState.players.length <= 4) seats.classList.add('draw-domino-seats');
@@ -177,9 +178,19 @@ function paintDomino(el, tile, player) {
       chain = cardElement(table, 'div', '', 'domino-chain');
       board.before(chain);
       if (rules.renderBranches) rules.renderBranches(chain,g,submit);
-      else for (const [j,tile] of g.table.chain.entries()) {
-        const piece=cardElement(chain,'span','','domino-piece');paintDomino(piece,tile,gameState.players[tile.seat]);
-        if(g.table.chain.length>1&&(j===0||j===g.table.chain.length-1))piece.dataset.dropTarget=j===0?'left':'right';
+      else {
+        if(rules.lineEnds&&g.table.openingTile!=null){
+          const anchor=g.table.chain.findIndex(({a,b})=>Math.min(a,b)*7+Math.max(a,b)===g.table.openingTile);
+          if(anchor>=0){
+            chain.classList.add('anchored-domino-line');
+            chain.style.setProperty('--line-anchor',String(anchor));
+            chain.style.setProperty('--line-count',String(g.table.chain.length));
+          }
+        }
+        for (const [j,tile] of g.table.chain.entries()) {
+          const piece=cardElement(chain,'span','','domino-piece');paintDomino(piece,tile,gameState.players[tile.seat]);
+          if(g.table.chain.length>1&&(j===0||j===g.table.chain.length-1))piece.dataset.dropTarget=j===0?'left':'right';
+        }
       }
     }
     if(rules.renderBoard) rules.renderBoard(board,g);
@@ -643,6 +654,7 @@ function paintDomino(el, tile, player) {
     let {a, b} = tile;
     if ((end === 'left' && b !== chain[0].a) || (end === 'right' && a !== chain.at(-1).b)) [a,b] = [b,a];
     const played = {a,b,seat};
+    if (!chain.length) g.public.openingTile = tile.id;
     if (end === 'left') chain.unshift(played);
     else chain.push(played);
     fgRemove(rack,[tile]);

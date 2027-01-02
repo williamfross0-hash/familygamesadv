@@ -1227,3 +1227,23 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 .domino-draw-ready{position:relative;outline:2px solid #ffdc78;outline-offset:-2px}
 .domino-stock-hit{position:absolute;inset:0;padding:0;border:0;background:transparent;cursor:pointer}
 .domino-stock-hit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Anchor the opener while there is room on both sides. When a later run
+   reaches either edge the line can shift or use its ordinary wrap. */
+@media(min-width:951px) and (min-height:750px),(max-width:600px) and (min-height:551px),(orientation:landscape) and (max-width:950px) and (max-height:430px){
+  #screen-game #castle-table > .fg-domino-table > .domino-chain.anchored-domino-line:not(.chicken-branches):not(:empty){
+    --line-piece-width:calc(3.4rem * 2 * var(--domino-fit,1));
+    --line-left:calc(50% - .5 * var(--line-piece-width) - var(--line-anchor) * (var(--line-piece-width) + 2px));
+    --line-extent:calc(var(--line-count) * (var(--line-piece-width) + 2px) - 2px);
+    margin-inline-start:clamp(0px,var(--line-left),max(0px,calc(100% - var(--line-extent))));
+    margin-inline-end:auto;
+  }
+}
+
+/* The compact dock owns its own controls. Keep the line table over the
+   full left column when the control row appears or disappears. */
+@media(orientation:landscape) and (max-width:950px) and (max-height:430px){
+  #screen-game#screen-game:has(.fg-line-domino-table) > #tabletop-area{
+    grid-column:1;
+    grid-row:2 / 4;
+  }
+}
