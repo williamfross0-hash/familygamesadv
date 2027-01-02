@@ -25,7 +25,6 @@
   function mount(parent, options) {
     const rootEl=create('section','fg-jigsaw');
     const head=create('header','fg-jigsaw-header');
-    const controls=create('div','fg-jigsaw-controls');
     const photoLabel=create('strong','fg-jigsaw-photo');
     head.append(photoLabel);
     if (options.canChoose) {
@@ -45,47 +44,22 @@
     sourcePanel.append(create('summary','','Photo credit'),create('div',''));
     head.append(status,sourcePanel);
     const canvas=create('canvas','fg-jigsaw-canvas');
-    canvas.tabIndex=0;
-    canvas.setAttribute('aria-label','Jigsaw pieces. Drag to move. Right-click a piece to rotate it. Use the arrow keys to move a selected piece, R to rotate it, and Enter to drop.');
+    canvas.setAttribute('aria-label','Jigsaw pieces. Drag to move. Right-click or touch and hold a piece to rotate it.');
     const area=create('div','fg-jigsaw-area');
     const matchHint=create('div','fg-jigsaw-match');
     matchHint.setAttribute('role','status');
     area.append(canvas,matchHint);
-    const groupSelect=create('select','fg-jigsaw-pick');
-    groupSelect.setAttribute('aria-label','Select a puzzle piece for keyboard movement');
     const ctx=canvas.getContext('2d');
     const hitCtx=document.createElement('canvas').getContext('2d');
-    let state=null,scene=null,artwork=null,parts=[],pickPaths=[],paintFrame=null,drag=null,keyboard=null;
-    let identity=null,zoom=0.45,offset=[0,0],pan=false,showGuide=false,loading=false,pixelRatio=1;
-    let selected=null, sortedGroups=[],groupsById=new Map(),groupsByPiece=new Map(),groupListKey='';
-    let width=0,height=0,assetError=false,hintUntil=0,hintTimer=0;
-    const getView=()=>[offset[0],offset[1]];
-
-    function button(label, fn, accessible=label) {
-      const el=create('button','',label);
-      el.type='button';
-      el.setAttribute('aria-label',accessible);
-      el.addEventListener('click',fn);
-      controls.append(el);
-      return el;
-    }
-    const panButton=button('Pan',()=>{
-      pan=!pan;
-      panButton.setAttribute('aria-pressed',String(pan));
-      canvas.classList.toggle('is-panning',pan);
-    });
-    panButton.setAttribute('aria-pressed','false');
-    button('−',()=>centerZoom(.8),'Zoom out');
-    button('+',()=>centerZoom(1.25),'Zoom in');
-    button('Fit',()=>fit(),'Fit all pieces');
-    const reference=button('Reference',()=>{
-      showGuide=!showGuide;
-      reference.setAttribute('aria-pressed',String(showGuide));
-      schedulePaint();
-    },'Show or hide reference photo');
-    reference.setAttribute('aria-pressed','false');
-    const rotateButton=button('Rotate 90°',()=>rotate(groupsById.get(selected)));
-    const hintButton=button('Hint',()=>{
+    let state=null,scene=null,artwork=null,parts=[],pickPaths=[],paintFrame=null,drag=null;
+    let identity=null,zoom=.45,offset=[0,0],loading=false,pixelRatio=1;
+    let sortedGroups=[],groupsById=new Map(),width=0,height=0,assetError=false;
+    let hintUntil=0,hintTimer=0,touchRotatedAt=-Infinity;
+    const hintButton=create('button','fg-jigsaw-hint','Hint');
+    hintButton.type='button';
+    hintButton.setAttribute('aria-label','Activate matching hints for 60 seconds');
+    hintButton.setAttribute('aria-pressed','false');
+    hintButton.addEventListener('click',()=>{
       if (!state || state.finished) return;
       clearTimeout(hintTimer);
       hintUntil=performance.now()+60000;
@@ -93,8 +67,8 @@
       hintButton.setAttribute('aria-pressed','true');
       hintTimer=setTimeout(clearHint,60000);
       schedulePaint();
-    },'Activate matching hints for 60 seconds');
-    hintButton.setAttribute('aria-pressed','false');
+    });
+    head.insertBefore(hintButton,sourcePanel);
 
     function clearHint() {
       clearTimeout(hintTimer);
@@ -106,80 +80,34 @@
     }
 
     function rotate(group) {
-      if (!group || !state || state.finished || loading || drag || E.countFor(state)!==E.COUNT) return;
-      selected=group.id;
-      keyboard=null;
+      if (!group || !state || state.finished || loading || E.countFor(state)!==E.COUNT) return;
       options.drop({type:'rotate',id:group.id,revision:group.revision});
       schedulePaint();
     }
-    button('Help',()=>{
-      const dialog=create('dialog','fg-jigsaw-help');
-      dialog.append(create('h2','','How to play'),
-        create('p','','Drag pieces next to matching edges. They snap together when aligned and dropped. Joined pieces move as one group.'),
-        create('p','','Right-click a piece or use Rotate 90° to turn it clockwise. Hint lights up a dragged piece over a matching piece for 60 seconds.'),
-        create('p','','Use Fit to see all the pieces or Pan to move around the table. For keyboard play, select a piece, use the arrow keys to move it, R to rotate, Enter to drop or Escape to cancel.'));
-      const close=create('button','','Close');
-      close.type='button';close.onclick=()=>dialog.close();
-      dialog.append(close);
-      dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-      rootEl.append(dialog);dialog.showModal();
-    });
-    controls.append(groupSelect);
-    groupSelect.addEventListener('change',()=>{
-      const group=groupsByPiece.get(Number(groupSelect.value));
-      if (!group || groupSelect.value==='')return;
-      selected=group.id; keyboard=null;
-      const piece=scene.pieces[Number(groupSelect.value)];
-      const [x,y]=E.quarterTurn(piece.x+scene.cellWidth/2,piece.y+scene.cellHeight/2,group.rotation||0);
-      offset=[width/2-(x+group.dx)*zoom,height/2-(y+group.dy)*zoom];
-      canvas.focus();schedulePaint();
-    });
-    rootEl.append(head,controls,area);
+
+    rootEl.append(head,area);
     parent.append(rootEl);
 
     function dimensions() {
-      width=canvas.clientWidth;
-      height=canvas.clientHeight;
-      pixelRatio=Math.min(2,root.devicePixelRatio||1);
-      if (!width || !height)return;
-      canvas.width=Math.round(width*pixelRatio);
-      canvas.height=Math.round(height*pixelRatio);
-      clampView();
-      schedulePaint();
+      const nextWidth=canvas.clientWidth,nextHeight=canvas.clientHeight;
+      const nextRatio=Math.min(2,root.devicePixelRatio||1);
+      if (!nextWidth || !nextHeight)return;
+      if (nextWidth!==width || nextHeight!==height || nextRatio!==pixelRatio){
+        width=nextWidth;height=nextHeight;pixelRatio=nextRatio;
+        canvas.width=Math.round(width*pixelRatio);
+        canvas.height=Math.round(height*pixelRatio);
+        clearDrag();
+      }
+      fit();
     }
     const ro=new ResizeObserver(dimensions);
     ro.observe(canvas);
 
-    function clampView() {
-      if (!state)return;
-      const guard=25;
-      offset=offset.map((axis,i)=>{
-        const windowSize=i===0?width:height;
-        const world=state.extent[i]*zoom;
-        return world<=windowSize-12 ? (windowSize-world)/2
-          : Math.min(guard,Math.max(windowSize-world-guard,axis));
-      });
-    }
-
     function fit() {
-      if (!state || !width || !height)return;
-      zoom=Math.min((width-18)/state.extent[0],(height-18)/state.extent[1],1.2);
-      offset=[(width-state.extent[0]*zoom)/2,(height-state.extent[1]*zoom)/2];
-      schedulePaint();
-    }
-
-    function centerZoom(factor) {
-      if (!state)return;
-      zoomAt(factor,width/2,height/2);
-    }
-
-    function zoomAt(factor,x,y) {
-      const floor=Math.min((width-18)/state.extent[0],(height-18)/state.extent[1],.9);
-      const next=Math.min(4,Math.max(floor,zoom*factor));
-      const ratio=next/zoom;
-      offset=[x-(x-offset[0])*ratio,y-(y-offset[1])*ratio];
-      zoom=next;
-      clampView();
+      if (state && width && height){
+        zoom=Math.min((width-18)/state.extent[0],(height-18)/state.extent[1],1.2);
+        offset=[(width-state.extent[0]*zoom)/2,(height-state.extent[1]*zoom)/2];
+      }
       schedulePaint();
     }
 
@@ -257,8 +185,6 @@
     }
 
     function paint() {
-      const canRotate=!!state&&!state.finished&&!loading&&groupsById.has(selected);
-      if(rotateButton.disabled===canRotate)rotateButton.disabled=!canRotate;
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,width,height);
       if (!state || !artwork || loading || assetError) {
@@ -277,11 +203,6 @@
       }
       ctx.translate(...offset);
       ctx.scale(zoom,zoom);
-      if (showGuide) {
-        ctx.save();ctx.globalAlpha=.25;
-        ctx.drawImage(artwork,(state.extent[0]-scene.width)/2,(state.extent[1]-scene.height)/2,scene.width,scene.height);
-        ctx.restore();
-      }
       // Keep drawing order and full-resolution bitmaps. Extra backing pixels
       // at the edges preserve image filtering where a tile enters the viewport.
       const bleed=2/(zoom*pixelRatio);
@@ -289,10 +210,10 @@
         left:-offset[0]/zoom-bleed,top:-offset[1]/zoom-bleed,
         right:(width-offset[0])/zoom+bleed,bottom:(height-offset[1])/zoom+bleed
       };
-      const active=drag?.group ? drag : keyboard;
+      const active=drag;
       for (const group of sortedGroups) {
         if (group.id === active?.group.id)continue;
-        drawGroup(group,group.dx,group.dy,group.id===selected,viewport);
+        drawGroup(group,group.dx,group.dy,false,viewport);
       }
       const moved=active&&(active.dx!==active.group.dx||active.dy!==active.group.dy);
       const fit=moved?E.findFit(state.groups,scene,active.group,active.dx,active.dy):null;
@@ -335,7 +256,7 @@
       const nextIdentity=next ? [next.photo,next.seed,next.width,next.height,E.countFor(next)].join('/') : null;
       if (identity!==nextIdentity) {
         identity=nextIdentity;
-        selected=null;drag=null;keyboard=null;clearHint();
+        clearDrag();clearHint();
         if (next) {
           scene=E.geometry(next.width,next.height,next.seed,E.countFor(next));
           photoLabel.textContent=options.photos.find(photo=>photo.id===next.photo)?.title||'Jigsaw puzzle';
@@ -344,25 +265,9 @@
       }
       sortedGroups=(next?.groups||[]).slice().sort((a,b)=>a.z-b.z);
       groupsById=new Map(sortedGroups.map(group=>[group.id,group]));
-      groupsByPiece=new Map(sortedGroups.flatMap(group=>group.pieces.map(id=>[id,group])));
-      for (const active of [drag,keyboard]) {
-        if (active?.group && groupsById.get(active.group.id)?.revision!==active.group.revision) {
-          if (active===drag)drag=null;
-          else keyboard=null;
-        }
-      }
-      const firstLabel='Choose a piece';
-      const ids=sortedGroups.map(group=>group.id).sort((a,b)=>a-b);
-      const key=ids.join(',');
-      if (key!==groupListKey) {
-        groupListKey=key;
-        groupSelect.replaceChildren(new Option(firstLabel,''),
-          ...ids.map(id=>new Option('Piece '+(id+1),String(id))));
-      }
+      if(drag && groupsById.get(drag.group.id)?.revision!==drag.group.revision)clearDrag();
       record.hidden=!options.finish||!next?.finished;
       const count=next?E.countFor(next):E.COUNT;
-      rotateButton.hidden=count!==E.COUNT;
-      rotateButton.disabled=!next||next.finished;
       hintButton.disabled=!next||next.finished;
       const message=next ? next.finished ? 'Puzzle complete · all '+count+' pieces joined'
         : (count-next.groups.length)+' of '+(count-1)+' joins · '+next.groups.length+' groups'
@@ -395,77 +300,68 @@
         options.drop({type:'drop',id:active.group.id,revision:active.group.revision,dx,dy});
       }
     }
+    function clearDrag() {
+      const active=drag;
+      if(!active)return;
+      clearTimeout(active.hold);
+      drag=null;
+      if(canvas.hasPointerCapture(active.pointer))canvas.releasePointerCapture(active.pointer);
+    }
+
     canvas.addEventListener('pointerdown',event=>{
       if (!artwork || !state || state.finished || drag || event.button!==0) return;
-      let [px,py,x,y]=coords(event);
-      const group=pan?null:hit(x,y);
-      keyboard=null;
-      if (group) {
-        selected=group.id;
-        drag={pointer:event.pointerId,group,x,y,dx:group.dx,dy:group.dy};
-      } else drag={pointer:event.pointerId,px,py,offset:getView()};
+      const [, , x,y]=coords(event);
+      const group=hit(x,y);
+      if(!group)return;
+      const active=drag={pointer:event.pointerId,group,x,y,dx:group.dx,dy:group.dy,moved:false,hold:0};
+      if(event.pointerType==='touch' && E.countFor(state)===E.COUNT){
+        active.hold=setTimeout(()=>{
+          if(drag!==active||active.moved)return;
+          touchRotatedAt=performance.now();
+          clearDrag();
+          rotate(group);
+        },500);
+      }
       canvas.setPointerCapture(event.pointerId);
-      canvas.focus();
       schedulePaint();
     });
     canvas.addEventListener('pointermove',event=>{
-      if (drag?.pointer!==event.pointerId)return;
-      const [px,py,x,y]=coords(event);
-      if (drag.group) {
-        drag.pointerX=x;
-        drag.pointerY=y;
-        [drag.dx,drag.dy]=E.bounded(drag.group,scene,state.extent,
-          drag.group.dx+x-drag.x,drag.group.dy+y-drag.y);
-      } else {
-        offset=[drag.offset[0]+px-drag.px,drag.offset[1]+py-drag.py];
-        clampView();
-      }
+      const active=drag;
+      if (active?.pointer!==event.pointerId)return;
+      const [, , x,y]=coords(event);
+      if(!active.moved && Math.hypot(x-active.x,y-active.y)*zoom<4)return;
+      active.moved=true;
+      clearTimeout(active.hold);
+      active.pointerX=x;active.pointerY=y;
+      [active.dx,active.dy]=E.bounded(active.group,scene,state.extent,
+        active.group.dx+x-active.x,active.group.dy+y-active.y);
       schedulePaint();
     });
     canvas.addEventListener('pointerup',event=>{
       const active=drag;
       if (active?.pointer!==event.pointerId)return;
-      drag=null;
-      if (active.group)finish(active);
+      clearDrag();
+      if (active.moved)finish(active);
       schedulePaint();
     });
-    for(const name of ['pointercancel','lostpointercapture']) canvas.addEventListener(name,event=>{
-      if(drag?.pointer===event.pointerId){drag=null;schedulePaint();}
+    for(const name of ['pointercancel','lostpointercapture'])canvas.addEventListener(name,event=>{
+      if(drag?.pointer===event.pointerId){clearDrag();schedulePaint();}
     });
     canvas.addEventListener('contextmenu',event=>{
       if (!state || state.finished || !artwork) return;
       event.preventDefault();
+      if(drag || performance.now()-touchRotatedAt<850)return;
       const [, , x,y]=coords(event);
       rotate(hit(x,y));
     });
-    canvas.addEventListener('wheel',event=>{
-      if (!state)return;
-      event.preventDefault();
-      const [px,py]=coords(event);
-      zoomAt(event.deltaY>0?.85:1.18,px,py);
-    },{passive:false});
-    canvas.addEventListener('keydown',event=>{
-      if (!state || state.finished || !artwork)return;
-      if (event.key.toLowerCase()==='r') {event.preventDefault();rotate(groupsById.get(selected));return;}
-      if (event.key==='Escape') {keyboard=null;drag=null;schedulePaint();return;}
-      if (event.key==='Enter' && keyboard) {const active=keyboard;keyboard=null;finish(active);schedulePaint();return;}
-      const moves={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
-      const direction=moves[event.key];
-      if (!direction)return;
-      event.preventDefault();
-      const group=groupsById.get(selected);
-      if (!group) {
-        offset=[offset[0]-direction[0]*30,offset[1]-direction[1]*30];
-        clampView();schedulePaint();return;
-      }
-      if (!keyboard)keyboard={group,dx:group.dx,dy:group.dy};
-      const step=event.shiftKey?10:2;
-      [keyboard.dx,keyboard.dy]=E.bounded(group,scene,state.extent,
-        keyboard.dx+direction[0]*step,keyboard.dy+direction[1]*step);
-      schedulePaint();
-    });
     dimensions();
-    return {element:rootEl,update,destroy(){ro.disconnect();clearTimeout(hintTimer);if(paintFrame!==null)cancelAnimationFrame(paintFrame);rootEl.remove();}};
+    return {element:rootEl,update,destroy(){
+      ro.disconnect();
+      clearDrag();
+      clearTimeout(hintTimer);
+      if(paintFrame!==null)cancelAnimationFrame(paintFrame);
+      rootEl.remove();
+    }};
   }
 
   root.FGJigsawTable={mount};

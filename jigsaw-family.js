@@ -13,7 +13,7 @@
     if(window.FGJigsawTable)return Promise.resolve();
     if(!tableReady)tableReady=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='jigsaw-table.js?v=100-tabletop1';
+      script.src='jigsaw-table.js?v=100-direct2';
       script.onload=()=>window.FGJigsawTable?resolve():reject(Error('Puzzle table could not load'));
       script.onerror=()=>reject(Error('Puzzle table could not load'));
       document.head.append(script);
@@ -130,12 +130,10 @@
     rules:'Drag each piece near an adjoining edge and drop to join. Make one group of all 100 pieces.',
     help:[
       ['Start a puzzle','Play Solo, or host a room and invite other people. The browser choosing the picture randomly cycles through all 50 before repeating. Everyone at the table gets the same picture.'],
-      ['Move and join','Rotate a piece 90° clockwise by right-clicking it or selecting it and choosing Rotate 90°. Line up matching edges and release to snap them together. Connected pieces drag as one group.'],
+      ['Move and join','Rotate a piece 90° clockwise by right-clicking it, or touching and holding it on a phone. Line up matching edges and release to snap them together. Connected pieces drag as one group.'],
       ['Hint','Tap Hint for 60 seconds of help. A dragged piece lights up when it matches the piece below it.'],
-      ['Find pieces','Use Fit to see the whole table, Pan to move the view, and + or − to change the scale. Reference shows the complete image faintly.'],
       ['Photo credit','Open Photo credit to see the photographer, source and license.'],
       ['Finish the puzzle','When all 100 pieces form one group, the host selects Finish puzzle to record the result for the table. If you play Solo, you are the host.'],
-      ['Keyboard controls','Choose a piece in the control list. Move it with the arrow keys, press R to rotate, Enter to drop or Escape to cancel.'],
       ['Play together','Everyone can move different pieces at the same time. If another player changes a group while you are moving it, the host keeps the first accepted move.'],
     ],
     start(g) {
