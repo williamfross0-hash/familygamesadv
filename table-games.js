@@ -56,6 +56,65 @@ function tableDeal(g,count) {
 }
 function tableNext(seat) { gameState.turnIndex=fgNext(seat); }
 function tableWin(g,seat,reason) { fgFinish(g,fgZeros().map((_,i)=>Number(i===seat)),true,reason); }
+// Fold the line at the edge of the compact board while keeping the opening
+// domino in a fixed slot. Both ends may grow without rebasing the other end.
+const compactDominoSurface=matchMedia('(orientation:landscape) and (max-width:950px) and (max-height:430px)');
+function fitCompactDominoLine(chain,anchor){
+  chain.classList.remove('compact-domino-fold-ready');
+  if(!compactDominoSurface.matches){
+    chain.classList.remove('compact-domino-fold');
+    return;
+  }
+  chain.classList.add('compact-domino-fold');
+  requestAnimationFrame(()=>{
+    if(!chain.isConnected||!compactDominoSurface.matches)return;
+    const tiles=[...chain.children];
+    const bounds=chain.getBoundingClientRect(),tile=tiles[0]?.getBoundingClientRect();
+    const scale=chain.currentCSSZoom||1;
+    const tileScale=tiles[0]?.currentCSSZoom||scale;
+    if(!tile?.width||!bounds.height){chain.classList.remove('compact-domino-fold');return;}
+    const gap=2*scale,stepX=tile.width+gap,stepY=tile.height+gap;
+    const columns=Math.floor((bounds.width+gap)/stepX),rows=Math.floor((bounds.height+gap)/stepY);
+    const centerColumn=Math.floor((columns-1)/2),centerRow=Math.floor((rows-1)/2);
+    const slots=tiles.map((_,index)=>{
+      const offset=centerColumn+index-anchor;
+      const row=Math.floor(offset/columns),indexInRow=offset-row*columns;
+      const reverse=row%2!==0;
+      // On a two-row table each end enters the spare row from its own edge.
+      // Use the ordinary crowded fallback only when the ends meet or pass it.
+      const placedRow=rows===2?Math.abs(row):row+centerRow;
+      return [placedRow,reverse?columns-1-indexInRow:indexInRow,reverse];
+    });
+    const occupied=new Set(slots.map(([row,column])=>row*columns+column));
+    if(columns<2||rows<2||occupied.size!==tiles.length||slots.some(([row])=>row<0||row>=rows)){
+      chain.classList.remove('compact-domino-fold');
+      return;
+    }
+    const insetX=(bounds.width-columns*stepX+gap)/2;
+    const insetY=(bounds.height-rows*stepY+gap)/2;
+    tiles.forEach((node,index)=>{
+      const [row,column,reverse]=slots[index];
+      node.style.setProperty('--line-x',(insetX+column*stepX)/tileScale+'px');
+      node.style.setProperty('--line-y',(insetY+row*stepY)/tileScale+'px');
+      node.classList.toggle('compact-domino-return',reverse);
+    });
+    chain.classList.add('compact-domino-fold-ready');
+  });
+}
+
+let compactDominoResize=0;
+function refreshCompactDominoLine(){
+  if(compactDominoResize)return;
+  compactDominoResize=requestAnimationFrame(()=>{
+    compactDominoResize=0;
+    const chain=$('castle-table')?.querySelector('.anchored-domino-line');
+    if(chain&&gameState?.status==='playing')fitCompactDominoLine(chain,Number(chain.style.getPropertyValue('--line-anchor')));
+  });
+}
+window.addEventListener('resize',refreshCompactDominoLine);
+const compactDominoTabletop=$('tabletop-area');
+if(compactDominoTabletop)new ResizeObserver(refreshCompactDominoLine).observe(compactDominoTabletop);
+
 function dominoStyle(player) {
   const owner = player.isBot ? gameState.players.find(p => p.isHost) : player;
   const id = owner?.id === myPlayerId ? wallet.equippedTiles : owner?.tileStyleId;
@@ -190,6 +249,9 @@ function paintDomino(el, tile, player) {
         for (const [j,tile] of g.table.chain.entries()) {
           const piece=cardElement(chain,'span','','domino-piece');paintDomino(piece,tile,gameState.players[tile.seat]);
           if(g.table.chain.length>1&&(j===0||j===g.table.chain.length-1))piece.dataset.dropTarget=j===0?'left':'right';
+        }
+        if(chain.classList.contains('anchored-domino-line')){
+          fitCompactDominoLine(chain,Number(chain.style.getPropertyValue('--line-anchor')));
         }
       }
     }
