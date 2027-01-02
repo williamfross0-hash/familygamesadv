@@ -13,7 +13,7 @@
     if(window.FGJigsawTable)return Promise.resolve();
     if(!tableReady)tableReady=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='jigsaw-table.js?v=100-direct2';
+      script.src='jigsaw-table.js?v=100-direct2-rotate-note1';
       script.onload=()=>window.FGJigsawTable?resolve():reject(Error('Puzzle table could not load'));
       script.onerror=()=>reject(Error('Puzzle table could not load'));
       document.head.append(script);

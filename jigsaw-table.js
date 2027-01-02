@@ -42,7 +42,9 @@
     status.setAttribute('role','status');
     const sourcePanel=create('details','fg-jigsaw-credit');
     sourcePanel.append(create('summary','','Photo credit'),create('div',''));
-    head.append(status,sourcePanel);
+    const rotateNote=create('small','fg-jigsaw-rotate-note','Right-click a piece to rotate it 90°. On touch, press and hold.');
+    rotateNote.hidden=true;
+    head.append(status,sourcePanel,rotateNote);
     const canvas=create('canvas','fg-jigsaw-canvas');
     canvas.setAttribute('aria-label','Jigsaw pieces. Drag to move. Right-click or touch and hold a piece to rotate it.');
     const area=create('div','fg-jigsaw-area');
@@ -269,6 +271,7 @@
       record.hidden=!options.finish||!next?.finished;
       const count=next?E.countFor(next):E.COUNT;
       hintButton.disabled=!next||next.finished;
+      rotateNote.hidden=!next||next.finished||count!==E.COUNT;
       const message=next ? next.finished ? 'Puzzle complete · all '+count+' pieces joined'
         : (count-next.groups.length)+' of '+(count-1)+' joins · '+next.groups.length+' groups'
         : 'Waiting for a puzzle photo';
