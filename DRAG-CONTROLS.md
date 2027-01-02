@@ -81,3 +81,5 @@ End Turn counts legal sets in place and returns unfinished tiles from your rack.
 - **Monopoly** — During an auction, look by Bid and Pass for the lot, the leading bid and the price of the next bid.
 
 **Catan location chooser.** Choose a piece, then use Choose location to pick a marked junction, road or hex by number. Select Place to commit the move.
+
+**Jigsaw fit cue.** While you move a piece or group, a mint outline and “Fits here. Drop to join.” show where a matching neighbor will connect. Drop to join the pieces.

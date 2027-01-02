@@ -48,7 +48,9 @@
     canvas.tabIndex=0;
     canvas.setAttribute('aria-label','Jigsaw pieces. Drag a piece, or select one and use the arrow keys. Enter drops it. Use Pan to move the table.');
     const area=create('div','fg-jigsaw-area');
-    area.append(canvas);
+    const matchHint=create('div','fg-jigsaw-match');
+    matchHint.setAttribute('role','status');
+    area.append(canvas,matchHint);
     const groupSelect=create('select','fg-jigsaw-pick');
     groupSelect.setAttribute('aria-label','Select a puzzle piece for keyboard movement');
     const ctx=canvas.getContext('2d');
@@ -84,7 +86,7 @@
     reference.setAttribute('aria-pressed','false');
     button('Help',()=>{
       const dialog=create('dialog','fg-jigsaw-help');
-      dialog.append(create('h2','','How to play'),create('p','','Drag a piece to its matching neighbor. Let go near the matching edge to join them. Joined pieces move together.'),
+      dialog.append(create('h2','','How to play'),create('p','','Drag a piece to its matching neighbor. When Fits here appears, let go to join them. Joined pieces move together.'),
         create('p','','Choose Pan to move the table, or use Fit to find all the pieces. Zoom in for detail. For keyboard play, choose a piece, use the arrow keys, and press Enter to drop. Press Escape to cancel.'));
       const close=create('button','','Close');
       close.type='button';close.onclick=()=>dialog.close();
@@ -208,16 +210,38 @@
       }
     }
 
+    function showMatch(active,viewport) {
+      const moved=active&&(active.dx!==active.group.dx||active.dy!==active.group.dy);
+      const fit=moved?E.findFit(state.groups,scene,active.group,active.dx,active.dy):null;
+      const message=fit?'Fits here. Drop to join.':'';
+      if(matchHint.textContent!==message)matchHint.textContent=message;
+      if(!fit)return;
+      ctx.save();
+      ctx.translate(fit.dx,fit.dy);
+      ctx.strokeStyle='#99ffd4';
+      ctx.lineWidth=2/zoom;
+      ctx.setLineDash([4/zoom,3/zoom]);
+      for(const id of active.group.pieces){
+        const part=parts[id],p=scene.pieces[id];
+        const left=p.x+fit.dx-scene.pad,top=p.y+fit.dy-scene.pad;
+        if(left<=viewport.right&&top<=viewport.bottom&&left+part.width>=viewport.left&&top+part.height>=viewport.top)
+          ctx.stroke(pickPaths[id]);
+      }
+      ctx.restore();
+    }
+
     function paint() {
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,width,height);
       if (!state || !artwork || loading || assetError) {
+        showMatch(null);
         ctx.font='16px system-ui';ctx.fillStyle='#f0ead7';ctx.textAlign='center';
         ctx.fillText(assetError?'Photo could not load. Reopen the table to retry.':
           loading?'Loading photo and 250 pieces…':'The host can choose a puzzle photo.',width/2,height/2);
         return;
       }
       if (state.finished) {
+        showMatch(null);
         const f=Math.min((width-28)/scene.width,(height-28)/scene.height);
         const w=scene.width*f,h=scene.height*f;
         ctx.drawImage(artwork,(width-w)/2,(height-h)/2,w,h);
@@ -243,6 +267,7 @@
         drawGroup(group,group.dx,group.dy,group.id===selected,viewport);
       }
       if (active)drawGroup(active.group,active.dx,active.dy,true,viewport);
+      showMatch(active,viewport);
     }
 
     function load(next) {

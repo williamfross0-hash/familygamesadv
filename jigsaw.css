@@ -39,3 +39,7 @@ body > .fg-jigsaw .fg-jigsaw-header{padding-inline-start:42px}
  body > .fg-jigsaw .fg-jigsaw-header{font-size:.83rem}
  .fg-jigsaw-photo{max-width:28%}
 }
+
+.fg-jigsaw-area{position:relative}
+.fg-jigsaw-match{position:absolute;inset:0.4rem auto auto 0.4rem;max-width:calc(100% - 0.8rem);padding:0.25rem 0.45rem;border-radius:0.35rem;background:#123a2c;color:#ceffe9;font-size:.85rem;pointer-events:none}
+.fg-jigsaw-match:empty{padding:0}

@@ -158,6 +158,22 @@
       Math.min(maxY,Math.max(minY,Math.round(dy)))];
   }
 
+  function findFit(groups, scene, current, dx, dy) {
+    const adjacent = new Set(current.pieces.flatMap(id => scene.pieces[id].neighbors));
+    const threshold = scene.unit * .23;
+    let nearest = null;
+    let nearestDistance = Infinity;
+    for (const group of groups) {
+      if (group.id === current.id || !group.pieces.some(id => adjacent.has(id))) continue;
+      const distance = Math.hypot(group.dx-dx,group.dy-dy);
+      if (distance <= threshold && (distance < nearestDistance ||
+          (distance === nearestDistance && group.id < nearest.id))) {
+        nearest=group; nearestDistance=distance;
+      }
+    }
+    return nearest;
+  }
+
   function applyDrop(state, scene, action) {
     if (!action || action.type !== 'drop' || state.finished ||
         !Number.isSafeInteger(action.id) || !Number.isSafeInteger(action.revision) ||
@@ -166,18 +182,7 @@
     if (!current || current.revision !== action.revision) return {ok:false,state};
 
     const [dx,dy] = bounded(current,scene,state.extent,action.dx,action.dy);
-    const adjacent = new Set(current.pieces.flatMap(id => scene.pieces[id].neighbors));
-    const threshold = scene.unit * .23;
-    let nearest = null;
-    let nearestDistance = Infinity;
-    for (const group of state.groups) {
-      if (group.id === current.id || !group.pieces.some(id => adjacent.has(id))) continue;
-      const distance = Math.hypot(group.dx-dx,group.dy-dy);
-      if (distance <= threshold && (distance < nearestDistance ||
-          (distance === nearestDistance && group.id < nearest.id))) {
-        nearest=group; nearestDistance=distance;
-      }
-    }
+    const nearest = findFit(state.groups,scene,current,dx,dy);
 
     const sequence = state.sequence + 1;
     let next = {...current,dx,dy,z:sequence,revision:sequence};
@@ -206,5 +211,5 @@
     return {ok:true,joined:retired.size-1,state:{...state,sequence,groups,finished:next.pieces.length===COUNT}};
   }
 
-  return {COUNT,COLUMNS,ROWS,geometry,create,applyDrop,bounded,nextPhoto};
+  return {COUNT,COLUMNS,ROWS,geometry,create,applyDrop,findFit,bounded,nextPhoto};
 });

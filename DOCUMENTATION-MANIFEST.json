@@ -6,8 +6,8 @@
   "pdfPages": 97,
   "files": {
     "Family-Games-Illustrated-Player-Guide.pdf": {
-      "bytes": 7324766,
-      "sha256": "facdb59f5f952643f0430cd1cb51b83072d7ad6815867f0101b7d146eeafcdb4"
+      "bytes": 7537950,
+      "sha256": "b670eba3d6e91e9c13e110a1b08f4d1e7a35d5e9f80474da98553b5e1e6b7b74"
     },
     "README.md": {
       "bytes": 1238,
@@ -26,12 +26,12 @@
       "sha256": "5c4a371bd574473e9a27b1d33a3dd75db26b627875d0a6a59ed58d6b620909ec"
     },
     "DOCUMENTATION-CHANGELOG.md": {
-      "bytes": 4426,
-      "sha256": "757ecb9139c2f673a0387dd98613d848e47dd5e5f92050c0296e95192e63b03c"
+      "bytes": 4600,
+      "sha256": "c2e4a432bb6da67694e5cdcf5a7a12727cee2b4af7180d2bae75edd967cf72ad"
     },
     "DRAG-CONTROLS.md": {
-      "bytes": 10988,
-      "sha256": "30d63b55857d330bec69dcd8a8cbe9013e4da4482c0ca5d0b9595a717588b42b"
+      "bytes": 11162,
+      "sha256": "5cb856c52dbf64b49e6c3457c67703534aefb613396a0fcb91be4caaa416b924"
     },
     "qa/release.md": {
       "bytes": 9257,
