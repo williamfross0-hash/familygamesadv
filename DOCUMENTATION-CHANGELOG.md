@@ -83,4 +83,4 @@ In Scrabble, move draft tiles back to your rack before Play. A draft that fits t
 
 Pure White and Pure Black are free in Shop → Tile styles. Both are already available to every player. Choose Equip to use either solid face in Classic, Twist, Tournament or Mega Wrap.
 
-If no tile matches, tap the highlighted boneyard when drawing is allowed. Use the displayed Pass or Mark train and pass when you cannot draw. When Bergen has only two reserved tiles left, the boneyard stays inactive. Choose Pass if no tile fits. Tap the highlighted boneyard if you have no match. If your one draw still does not fit, choose Pass.
+If no tile matches, tap the highlighted boneyard when drawing is allowed. Use the displayed Pass or Mark train and pass when you cannot draw. When Bergen has only two reserved tiles left, the boneyard stays inactive. Choose Pass if no tile fits. Tap a highlighted end or choose its branch button if the tree is crowded. If your one draw still does not fit, choose Pass.

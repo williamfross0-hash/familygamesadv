@@ -84,4 +84,4 @@ End Turn counts legal sets in place and returns unfinished tiles from your rack.
 
 **Jigsaw fit cue.** While you move a piece or group, a mint outline and “Fits here. Drop to join.” show where a matching neighbor will connect. Drop to join the pieces.
 
-If no tile matches, tap the highlighted boneyard when drawing is allowed. Use the displayed Pass or Mark train and pass when you cannot draw. When Bergen has only two reserved tiles left, the boneyard stays inactive. Choose Pass if no tile fits. Tap the highlighted boneyard if you have no match. If your one draw still does not fit, choose Pass.
+If no tile matches, tap the highlighted boneyard when drawing is allowed. Use the displayed Pass or Mark train and pass when you cannot draw. When Bergen has only two reserved tiles left, the boneyard stays inactive. Choose Pass if no tile fits. Tap a highlighted end or choose its branch button if the tree is crowded. If your one draw still does not fit, choose Pass.

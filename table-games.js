@@ -316,8 +316,11 @@ function paintDomino(el, tile, player) {
     }
     const actions=cardElement(hand,'div','','castle-row');
     g.choices.forEach((m,i)=>{
-      if(m.card!=null || m.target!=null || !active)return;
-      cardElement(actions,'button',m.label,'castle-action').onclick=()=>submit(i);
+      const branch=gameState.mode==='chickenfoot'&&m.card==null&&typeof m.target==='number';
+      if(!active||m.card!=null||(m.target!=null&&!branch))return;
+      const action=cardElement(actions,'button',m.label,'castle-action');
+      if(branch)action.classList.add('chicken-branch-action');
+      action.onclick=()=>submit(i);
     });
   };
 })();
