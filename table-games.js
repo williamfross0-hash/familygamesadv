@@ -58,7 +58,7 @@ function tableNext(seat) { gameState.turnIndex=fgNext(seat); }
 function tableWin(g,seat,reason) { fgFinish(g,fgZeros().map((_,i)=>Number(i===seat)),true,reason); }
 // Fold the line at the edge of the compact board while keeping the opening
 // domino in a fixed slot. Both ends may grow without rebasing the other end.
-const compactDominoSurface=typeof matchMedia==='function'?matchMedia('(orientation:landscape) and (max-width:950px) and (max-height:430px)'):null;
+const compactDominoSurface=typeof matchMedia==='function'?matchMedia('(orientation:landscape) and (max-width:950px) and (max-height:430px), (orientation:portrait) and (max-width:600px) and (min-height:551px)'):null;
 function fitCompactDominoLine(chain,anchor){
   if(gameState?.mode!=='drawdominoes')return;
   chain.classList.remove('compact-domino-fold-ready');
@@ -82,8 +82,13 @@ function fitCompactDominoLine(chain,anchor){
     chain.classList.add('compact-domino-fold');
     const bounds=chain.getBoundingClientRect();
     const stepX=tile.width+gap,stepY=tile.height+gap;
-    const columns=Math.floor((bounds.width+gap)/stepX),rows=Math.floor((bounds.height+gap)/stepY);
-    const centerColumn=Math.floor((columns-1)/2),centerRow=Math.floor((rows-1)/2);
+    const portrait=window.innerHeight>window.innerWidth;
+    // Zoomed layout dimensions are rounded independently to subpixel units.
+    // Count a portrait row when only a subpixel rounding remainder is missing.
+    const tolerance=portrait?1/32:0;
+    const columns=Math.floor((bounds.width+gap+tolerance)/stepX);
+    const rows=Math.floor((bounds.height+gap+tolerance)/stepY);
+    const centerColumn=portrait?0:Math.floor((columns-1)/2),centerRow=Math.floor((rows-1)/2);
     const slots=tiles.map((_,index)=>{
       const offset=centerColumn+index-anchor;
       const row=Math.floor(offset/columns),indexInRow=offset-row*columns;
@@ -99,7 +104,7 @@ function fitCompactDominoLine(chain,anchor){
       return;
     }
     const insetX=(bounds.width-columns*stepX+gap)/2;
-    const insetY=(bounds.height-rows*stepY+gap)/2;
+    const insetY=Math.max(0,(bounds.height-rows*stepY+gap)/2);
     tiles.forEach((node,index)=>{
       const [row,column,reverse]=slots[index];
       node.style.setProperty('--line-x',(insetX+column*stepX)/tileScale+'px');

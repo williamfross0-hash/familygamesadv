@@ -1264,7 +1264,7 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
   }
 }
 
-@media(orientation:landscape) and (max-width:950px) and (max-height:430px){
+@media(orientation:landscape) and (max-width:950px) and (max-height:430px), (orientation:portrait) and (max-width:600px) and (min-height:551px){
   #screen-game #castle-table > .fg-line-domino-table:has(> .compact-domino-fold){
     display:flex!important;flex-direction:column;
   }
@@ -1279,4 +1279,14 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
     translate:var(--line-x) var(--line-y);
   }
   #screen-game .compact-domino-fold-ready > .compact-domino-return > .pip-half:first-child{order:1}
+}
+
+@media(orientation:portrait) and (max-width:600px) and (min-height:551px){
+  #screen-game #castle-table > .fg-domino-table > .domino-chain.compact-domino-fold:not(:empty){
+    --compact-line-two-rows:calc(1.75rem * 6 * var(--domino-fit,1) + 4px);
+    flex:none;
+    height:var(--compact-line-two-rows);
+    margin-inline:0!important;
+    margin-block:auto;
+  }
 }
