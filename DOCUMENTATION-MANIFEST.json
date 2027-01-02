@@ -1,21 +1,21 @@
 {
   "edition": "6.0 Development",
-  "verifiedFeatureBase": "f32e5202cc6860604f414f618d86c29babaa8e81",
+  "verifiedFeatureBase": "a67cf77e7dea1a5400818f803117d8c16c4281e9",
   "gameRev": 819,
   "selectorEntries": 81,
   "pdfPages": 97,
   "files": {
     "Family-Games-Illustrated-Player-Guide.pdf": {
-      "bytes": 7111559,
-      "sha256": "97703fb6023412819cc93a2affb24ed0bdd7c430df81adcc100e3a4ebf32d28e"
+      "bytes": 7324766,
+      "sha256": "facdb59f5f952643f0430cd1cb51b83072d7ad6815867f0101b7d146eeafcdb4"
     },
     "README.md": {
       "bytes": 1238,
       "sha256": "d081a6b1eeb0ace7967d468c9c82460c1581a06828faf08c9ff0e6b55455902e"
     },
     "QUICK-START.md": {
-      "bytes": 3738,
-      "sha256": "3a449a34afa111055e605e6751ccb9709b0cc64eea5cb665c404a4a19af16f43"
+      "bytes": 3926,
+      "sha256": "a2cc4e65b521773a4f73bd7a0e41c6b6d1478df029c16adad21d26841faf9fb7"
     },
     "FAQ.md": {
       "bytes": 5453,
@@ -26,8 +26,8 @@
       "sha256": "5c4a371bd574473e9a27b1d33a3dd75db26b627875d0a6a59ed58d6b620909ec"
     },
     "DOCUMENTATION-CHANGELOG.md": {
-      "bytes": 4238,
-      "sha256": "f3cdb2a1f10355cc16309ef8676404f16dedd524ce0898a5ae31e1561db16dcf"
+      "bytes": 4426,
+      "sha256": "757ecb9139c2f673a0387dd98613d848e47dd5e5f92050c0296e95192e63b03c"
     },
     "DRAG-CONTROLS.md": {
       "bytes": 10988,

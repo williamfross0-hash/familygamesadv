@@ -17,3 +17,10 @@
  #btn-open-shop-home>span>span:first-child{font-size:12px}
 }
 @media(max-width:355px){#btn-open-shop-home strong svg{display:none}#btn-open-shop-home>span{font-size:10px}}
+
+.practice-first-move{margin:.65rem 0;padding:.55rem .7rem;border:1px solid #d4bb79;border-radius:.45rem;background:#164438}
+.practice-first-move h3{margin:0;color:#ffe2a1;font-size:1rem}
+.practice-first-move p{margin:.4rem 0}
+.practice-decision{display:flex;flex-wrap:wrap;gap:.35rem}
+.practice-decision button{min-height:44px}
+.practice-first-move [role=status]:empty{margin:0}
