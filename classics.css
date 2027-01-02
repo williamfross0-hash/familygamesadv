@@ -275,3 +275,12 @@
 .classic-panel[data-house-edition] :is(.map-sorry,.island){background:var(--estate-scene) center/100% 100%;border-radius:5px}
 .classic-panel[data-house-edition][data-edition-mode=labyrinth] .classic-grid[data-mode=labyrinth]{background:var(--estate-scene) center/100% 100%;border:5px solid #9d946a;border-radius:6px}
 .classic-panel[data-house-edition][data-edition-mode=azul] .map-azul{background:var(--estate-scene) center/100% 100%;border:4px solid #c3ab6e;border-radius:4px}
+
+.ed-choose-location {min-height:44px}
+.ed-location-dialog {max-width:min(22rem,92vw);padding:.9rem;border:1px solid #ceb78b;border-radius:.65rem;background:#153632;color:#fff5da}
+.ed-location-dialog::backdrop {background:#061412bb}
+.ed-location-dialog h3 {margin:0 0 .7rem}
+.ed-location-label {display:grid;gap:.25rem}
+.ed-location-dialog select,.ed-location-dialog button {min-height:44px;max-width:100%}
+.ed-location-dialog select {padding:.3rem .4rem;color:#fff5da;background:#193e38;border:1px solid #b8bca0;border-radius:.4rem}
+.ed-location-actions {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.6rem}

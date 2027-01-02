@@ -310,8 +310,44 @@ function direct(panel,t,s,v){
   });
   let selected=null;
   const submit=i=>sendAction({type:"familyMove",round:v.id,turn:v.turn,choice:i});
-  function clear(){groups.forEach((map,src)=>{src.removeAttribute("data-fg-selected");map.forEach((_,n)=>n.classList.remove("ed-ready"));});selected=null;}
-  function select(src){if(selected===src){clear();return;}clear();selected=src;src.dataset.fgSelected="";groups.get(src).forEach((ix,n)=>{if(ix.length===1)n.classList.add("ed-ready");});}
+  const locationButton=id==="catan"&&groups.size
+    ? A.el(tray,"button","Choose location","castle-action ed-choose-location") : null;
+  if(locationButton){
+    locationButton.type="button";locationButton.hidden=true;
+    locationButton.setAttribute("aria-haspopup","dialog");
+    locationButton.onclick=()=>{
+      const options=[...(groups.get(selected)||new Map())]
+        .filter(([,choices])=>choices.length===1);
+      if(!options.length)return;
+      const dialog=A.el(panel,"dialog","","ed-location-dialog");
+      dialog.setAttribute("aria-label","Choose a legal location");
+      const form=A.el(dialog,"form");form.method="dialog";
+      A.el(form,"h3","Choose a legal location");
+      const label=A.el(form,"label","Location number","ed-location-label");
+      const list=A.el(label,"select");list.required=true;
+      const empty=A.el(list,"option","Choose a marked location");empty.value="";
+      for(const [node,[i]] of options){
+        const option=A.el(list,"option",node.title||v.choices[i].label);
+        option.value=String(i);
+      }
+      const row=A.el(form,"div","","ed-location-actions");
+      const confirm=A.el(row,"button","Place","castle-action");confirm.type="submit";confirm.disabled=true;
+      const cancel=A.el(row,"button","Cancel","castle-action");cancel.type="button";
+      list.onchange=()=>{confirm.disabled=list.value==="";};
+      cancel.onclick=()=>dialog.close();
+      form.onsubmit=event=>{
+        event.preventDefault();
+        if(list.value==="")return;
+        const i=Number(list.value);
+        if(!options.some(([,choices])=>choices[0]===i))return;
+        dialog.close();submit(i);
+      };
+      dialog.onclose=()=>{dialog.remove();if(locationButton.isConnected)locationButton.focus();};
+      dialog.showModal();list.focus();
+    };
+  }
+  function clear(){if(locationButton)locationButton.hidden=true;groups.forEach((map,src)=>{src.removeAttribute("data-fg-selected");map.forEach((_,n)=>n.classList.remove("ed-ready"));});selected=null;}
+  function select(src){if(selected===src){clear();return;}clear();selected=src;src.dataset.fgSelected="";groups.get(src).forEach((ix,n)=>{if(ix.length===1)n.classList.add("ed-ready");});if(locationButton)locationButton.hidden=![...groups.get(src).values()].some(ix=>ix.length===1);}
   const targets=new Set();
   groups.forEach((map,src)=>{
     map.forEach((ix,to)=>{if(ix.length===1){handled.add(ix[0]);targets.add(to);}});

@@ -50,7 +50,7 @@ const familyEditions={
     "max": 4,
     "description": "Trade with the bank at 4:1. Inventories are public. Only settlements and cities count toward ten points. Seven discards randomly.",
     "rules": [
-      "Family island edition. Place two starting settlements and adjoining roads in snake order. Your second settlement collects resources from adjacent land. Junctions are numbered on the island.",
+      "Family island edition. Place two starting settlements and adjoining roads in snake order. Your second settlement collects resources from adjacent land. Junctions are numbered on the island. Choose a piece, then use Choose location to pick a marked junction, road or hex by number. Select Place to commit the move.",
       "Roll two dice. Adjacent settlements produce one resource and cities produce two. A seven moves the robber and steals one resource from a neighboring opponent. Hands over seven discard half at random.",
       "Build roads with brick and timber. Settlements also cost wool and grain. Cities cost two grain and three ore. Trade four matching resources for one at the bank. First to ten settlement and city points wins. This edition uses open resource inventories and bank trading."
     ]
@@ -58,7 +58,7 @@ const familyEditions={
 };
 
 function editionScript(path){
- return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=path+(path==='edition-render.js'?'?v=alphabetical1-clue-art1-physical-sorry596-azul597':path==='edition-rules/clue.js'?'?v=clue-art1':path==='edition-rules/catan.js'?'?v=turn-handoff1-physical':'?v=drag2');script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Could not load table'))};document.head.append(script)});
+ return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=path+(path==='edition-render.js'?'?v=alphabetical1-catan-location1-clue-art1-physical-sorry596-azul597':path==='edition-rules/clue.js'?'?v=clue-art1':path==='edition-rules/catan.js'?'?v=turn-handoff1-physical':'?v=drag2');script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Could not load table'))};document.head.append(script)});
 }
 function loadEdition(id){
  if(!familyEditions[id]||editionReady.has(id))return Promise.resolve();
