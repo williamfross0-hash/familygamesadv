@@ -12,7 +12,7 @@ Yes. Play Solitaire, choose a solo Wordverse mode, assemble a Jigsaw, or fill su
 
 ## How are Jigsaw pictures chosen and how do we finish?
 
-The browser that selects the photo draws randomly from 50 scenic pictures, without repeats until its cycle is used. Other players use the host’s photo and shared puzzle. Clearing browser site data resets that browser’s cycle. Drop a piece near a piece that shares its edge. Joined groups move together. Use **Fit**, **Pan**, **−/+**, **Reference** and **Photo credit**. After all 250 pieces are joined, the host selects **Finish puzzle**, including in Solo.
+The browser that selects the photo draws randomly from 50 scenic pictures, without repeats until its cycle is used. Other players use the host’s photo and shared puzzle. Clearing browser site data resets that browser’s cycle. Drop a piece near a piece that shares its edge. Joined groups move together. Use **Fit**, **Pan**, **−/+**, **Reference** and **Photo credit**. After all 100 pieces are joined, the host selects **Finish puzzle**, including in Solo. New Jigsaws have 100 pieces directly on the tabletop. Right-click to rotate 90°, or select a piece and use **Rotate 90°**. Aligned matching pieces snap together on release. **Hint** lights up a dragged piece over its match for 60 seconds.
 
 ## What happens when I send a Peek or Poke?
 

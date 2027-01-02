@@ -12,4 +12,4 @@ The DEV site identifies itself as **6.0 Development**. Production identifies its
 - [Documentation change log](DOCUMENTATION-CHANGELOG.md)
 - [DEV release checklist](qa/release.md)
 
-The guide covers Mahjong’s ten table themes, 50 scenic 250-piece Jigsaws, 13 animated Visual Illusion card backs, original-size wandering face-card characters, turn highlights, full-length private tile racks, and the three incoming mascot settings for mirrored Peeks, Pokes and comments. The shared guide identifies DEV 6.0 Development and production 7.0 Final. Production has its own publication history.
+The guide covers Mahjong’s ten table themes, 50 scenic 100-piece Jigsaws, 13 animated Visual Illusion card backs, original-size wandering face-card characters, turn highlights, full-length private tile racks, and the three incoming mascot settings for mirrored Peeks, Pokes and comments. The shared guide identifies DEV 6.0 Development and production 7.0 Final. Production has its own publication history.

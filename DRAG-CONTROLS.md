@@ -62,7 +62,7 @@ Drag a player’s name or rack-count icon to move both together. This works for 
 
 ## Jigsaw Puzzles
 
-Drag a single piece or connected group. Only pieces sharing an actual border snap, and the group stays aligned. Use **Fit** to see the whole table. Switch on **Pan** to move the view, and use **−** or **+** to zoom. Use **Reference** for a faint image of the completed puzzle. With the keyboard piece chooser, select a piece, move with the arrow keys, then press Enter to drop or Escape to cancel. When all 250 pieces join, the host selects **Finish puzzle**, including in Solo.
+Drag a single piece or connected group. Only pieces sharing an actual border snap, and the group stays aligned. Use **Fit** to see the whole table. Switch on **Pan** to move the view, and use **−** or **+** to zoom. Use **Reference** for a faint image of the completed puzzle. With the keyboard piece chooser, select a piece, move with the arrow keys, then press Enter to drop or Escape to cancel. When all 100 pieces join, the host selects **Finish puzzle**, including in Solo.
 
 ### Bottom-panel wording
 
@@ -82,6 +82,6 @@ End Turn counts legal sets in place and returns unfinished tiles from your rack.
 
 **Catan location chooser.** Choose a piece, then use Choose location to pick a marked junction, road or hex by number. Select Place to commit the move.
 
-**Jigsaw fit cue.** While you move a piece or group, a mint outline and “Fits here. Drop to join.” show where a matching neighbor will connect. Drop to join the pieces.
+New Jigsaws have 100 pieces directly on the tabletop. Right-click to rotate 90°, or select a piece and use **Rotate 90°**. Aligned matching pieces snap together on release. **Hint** lights up a dragged piece over its match for 60 seconds.
 
 If no tile matches, tap the highlighted boneyard when drawing is allowed. Use the displayed Pass or Mark train and pass when you cannot draw. When Bergen has only two reserved tiles left, the boneyard stays inactive. Choose Pass if no tile fits. Tap the highlighted boneyard if you have no match. If your one draw still does not fit, choose Pass.
