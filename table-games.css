@@ -1202,3 +1202,23 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
    row-gap:0!important;
  }
 }
+
+/* Oh Hell's bidding dock has room when the prompt and Sort share one row. */
+#screen-game[data-piece-type="ohhell"] #card-hand-dock .stable-card-panel:has(>.dock-controls .castle-action) {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:.15rem .35rem;
+}
+#screen-game[data-piece-type="ohhell"] #card-hand-dock .stable-card-panel:has(>.dock-controls .castle-action)>h3 {
+  grid-column:1;grid-row:1;min-width:0;margin:0;
+}
+#screen-game[data-piece-type="ohhell"] #card-hand-dock .stable-card-panel:has(>.dock-controls .castle-action)>.fg-hand-sorts {
+  grid-column:2;grid-row:1;margin:0;justify-self:end;
+}
+#screen-game[data-piece-type="ohhell"] #card-hand-dock .stable-card-panel:has(>.dock-controls .castle-action)>.dock-cards {
+  grid-column:1/-1;grid-row:2;margin-block:0 !important;
+}
+#screen-game[data-piece-type="ohhell"] #card-hand-dock .stable-card-panel:has(>.dock-controls .castle-action)>.dock-controls {
+  grid-column:1/-1;grid-row:3;margin:0;min-width:0;
+}
