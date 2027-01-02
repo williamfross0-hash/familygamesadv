@@ -84,9 +84,63 @@
     }
     seats.onchange=time.onchange=learning.onchange=draw;if(room)refreshFinder=draw;draw();
   }
+  const dominoLesson={
+    bergen:['Match a chain end. The last two boneyard tiles are reserved.','Nothing fits. The boneyard has exactly two tiles left.','Pass','Bergen keeps the final two tiles in the boneyard.'],
+    blockdominoes:['Match a chain end. If nothing fits, pass.','Neither end matches your rack.','Pass','Block Dominoes has no boneyard draw.'],
+    chickenfoot:['Fill an open branch on a required double before playing elsewhere.','No branch fits, and you have already drawn once this turn.','Pass','If your one draw still cannot play, pass.'],
+    drawdominoes:['Match either open end. Draw from the boneyard if needed.','Nothing fits, and the boneyard still has tiles.','Draw one domino','Draw and check the ends again. Pass only when you cannot play or draw.'],
+    fivesandthrees:['Match an end. Totals divisible by three or five score.','Nothing fits, and the boneyard still has tiles.','Draw one domino','A scoring opportunity does not change the blocked-turn rule. Draw a domino first.'],
+    mexicantrain:['Match an eligible train. A double must be covered before playing elsewhere.','Nothing fits after your one draw.','Mark train and pass','Your train opens to other players when you are blocked after drawing.'],
+    muggins:['Match an end. Open ends adding to a multiple of five score.','Nothing fits, and the boneyard still has tiles.','Draw one domino','Draw a tile and check the open ends again.'],
+  };
+  const firstMoveNotes={
+    azul:'Tap a factory color, then a pattern line that accepts it. The Floor is available when you cannot fit tiles.',
+    battleship:'Open Target sea and tap a square you have not tried. Use My fleet to inspect your automatically placed ships.',
+    bridge:'Make an offered bid or pass. When card play begins, the first card establishes the led suit.',
+    catan:'Select Settlement, then a marked junction. Choose location also offers the numbered legal targets.',
+    classic:'Select a valid run or group and move it to an open area. Your opening must meet the point minimum.',
+    codenames:'If you give clues, enter one word and a count. If you guess, tap a word only after the clue appears.',
+    euchre:'Choose an offered response to the upcard. Once a trick begins, play an offered card from your hand.',
+    germanwhist:'Play an offered card to the current trick. A led suit limits which cards can follow.',
+    hearts:'Select the three cards you want to pass and confirm when the direction is shown. Wait for the opening lead before playing to a trick.',
+    jigsaw:'Find two neighboring edges and drag one piece toward the other. Drop when they line up. Fit brings your pieces back into view.',
+    knockoutwhist:'Lead or follow with an offered card. The public trick shows the cards already played.',
+    mahjong:'Draw when it is your turn, then select and discard a tile. During a claim, check the offered tile beside the claim choices.',
+    megawrap:'Choose a valid group or run. A same-color run may wrap from thirteen to one.',
+    monopoly:'Pick your piece, then roll on your turn. When a deed goes to auction, check its name and the next bid beside Bid and Pass.',
+    ohhell:'Confirm an offered trick-count bid before play. Track how many tricks you take against that bid.',
+    pinochle:'Bid or pass when prompted. Confirm your selected pass cards before moving on to meld and play.',
+    qwirkle:'Select matching tiles, then drag in a clear direction onto a marked square. Choose Across or Down if you want to set the direction yourself.',
+    scrabble:'Move letters onto the board to start a draft. Check the word and points before you press Play.',
+    spades:'Bid your expected tricks. During play, follow the led suit when you can.',
+    ticket:'Keep the required starting tickets. Then choose a legal card draw or route action for your turn.',
+    tournament:'Build your opening from your own tiles and meet the 40-point requirement before rearranging public sets.',
+    twist:'Start with valid groups or runs. Check any special joker restrictions before you end the turn.',
+    uno:'Play a card matching the color or symbol. If the game offers Draw one, you may use it instead.',
+    yahtzee:'Roll the dice, then tap any dice you want to keep. Choose a scoring category when you are ready to end the turn.'
+  };
+  function firstMove(mode){
+    const lesson=dominoLesson[mode],tip=lesson?.[0]||firstMoveNotes[mode];
+    if(!tip)return;
+    const section=make('section');section.className='practice-first-move';
+    section.append(make('h3','First move'),make('p',tip));
+    if(lesson){
+      const [,question,correct,answer]=lesson;
+      const prompt=make('p',question),row=make('div'),feedback=make('p');
+      row.className='practice-decision';feedback.setAttribute('role','status');
+      const choices=['Draw one domino','Pass'];
+      if(correct==='Mark train and pass')choices[1]=correct;
+      for(const choice of choices)row.append(button(choice,()=>{
+        feedback.textContent=choice===correct?answer:'Try again. '+tip;
+      }));
+      section.append(prompt,row,feedback);
+    }
+    modal.append(section);
+  }
   function guide(mode){
     if(mode==='lantern-chronicles'){open('The Lantern Chronicles');modal.append(make('p','Select an adventure. Play solo, choose up to seven bots, or host a multiplayer race and share the room code. First to the story’s goal wins.'));lanternHelp(modal);return;}
     open('Practice · '+GAME_MODES[mode].name);
+    firstMove(mode);
     for(const step of familyTurnGuides[mode]||[GAME_MODES[mode].desc])modal.append(make('p',step));
     if(mode==='go'){
       modal.append(make('p','Try a capture. White is in the upper-left corner. Black already blocks its right side. Tap its last open side.'));
@@ -394,7 +448,7 @@
     installTableHistory();
     link('btn-claim-daily','Coin statement',statement);
     for(const where of ['home','lobby']){link('btn-show-rules-'+where,'Find a game',finder);link('btn-show-rules-'+where,'Show me how',()=>guide(inLobby()?gameState.mode:$('select-game-mode').value));}
-    const panel=$('help-panel-howto');panel.append(make('h4','Practice, voting and coins'),make('p','Choose Show me how for a practice table. In the lobby, Find a game filters by seats, time and learning curve. Vote for a favorite, or change your vote before the host chooses. In Shop → Coins, Coin statement lists the last 150 transactions.'));
+    const panel=$('help-panel-howto');panel.append(make('h4','Practice, voting and coins'),make('p','Choose Show me how for a practice table. In Show me how, look for First move. It gives you a starting action for the selected game. Domino games let you practice what to do when none of your tiles fit. In the lobby, Find a game filters by seats, time and learning curve. Vote for a favorite, or change your vote before the host chooses. In Shop → Coins, Coin statement lists the last 150 transactions.'));
     if(window.practiceStore){
       const mode=new URLSearchParams(location.search).get('practice');if(!Object.hasOwn(GAME_MODES,mode))return;
       $('select-game-mode').value=mode;$('input-player-name').value='Practice player';

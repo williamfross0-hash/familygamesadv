@@ -76,3 +76,5 @@ In Scrabble, move draft tiles back to your rack before Play. A draft that fits t
 - **Monopoly** — During an auction, look by Bid and Pass for the lot, the leading bid and the price of the next bid.
 
 **Catan location chooser.** Choose a piece, then use Choose location to pick a marked junction, road or hex by number. Select Place to commit the move.
+
+**Practice first moves.** In Show me how, look for First move. It gives you a starting action for the selected game. Domino games let you practice what to do when none of your tiles fit.
