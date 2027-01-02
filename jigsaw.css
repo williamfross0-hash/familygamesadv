@@ -9,7 +9,7 @@
 .fg-jigsaw-credit{position:relative;margin-left:auto}
 .fg-jigsaw-credit div{max-width:min(88vw,24rem);position:absolute;z-index:5;right:0;background:#14292d;padding:.6rem;border-radius:.45rem;min-width:16rem}
 .fg-jigsaw-credit a{color:#f9d693;text-decoration:underline}
-.fg-jigsaw-area{min-height:0;min-width:0;background:radial-gradient(ellipse at 45% 46%,#25474b,#10282b 76%);box-shadow:inset 0 0 0 1px #486367;border-radius:.55rem;overflow:hidden}
+.fg-jigsaw-area{min-height:0;min-width:0;background:transparent;overflow:hidden}
 .fg-jigsaw-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .fg-jigsaw-canvas:active,.fg-jigsaw-canvas.is-panning:active{cursor:grabbing}
 .fg-jigsaw-controls select{min-width:10rem;max-width:min(46vw,18rem)}

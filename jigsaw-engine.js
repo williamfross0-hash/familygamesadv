@@ -6,9 +6,20 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const COLUMNS = 25;
+  const COLUMNS = 10;
   const ROWS = 10;
   const COUNT = COLUMNS * ROWS;
+  const LEGACY_COUNT = 250;
+  const countFor = state => state.count ?? LEGACY_COUNT;
+
+  function quarterTurn(x, y, rotation = 0) {
+    switch (rotation) {
+      case 1: return [-y, x];
+      case 2: return [-x, -y];
+      case 3: return [y, -x];
+      default: return [x, y];
+    }
+  }
 
   function randomGenerator(seed) {
     let state = (seed >>> 0) || 0xd3a2646c;
@@ -52,46 +63,49 @@
     return result.reverse();
   }
 
-  function geometry(width, height, seed) {
+  function geometry(width, height, seed, count = COUNT) {
+    if (count !== COUNT && count !== LEGACY_COUNT) throw new RangeError('Invalid puzzle size.');
+    const columns = count === LEGACY_COUNT ? 25 : COLUMNS;
+    const rows = ROWS;
     if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
         width < 25 || height < 10 || width > 20000 || height > 20000) {
       throw new RangeError('Invalid image dimensions.');
     }
     const rand = randomGenerator(seed);
-    const w = width / COLUMNS, h = height / ROWS, unit = Math.min(w, h);
+    const w = width / columns, h = height / rows, unit = Math.min(w, h);
     const node = (x, y) => [x * w, y * h];
     const horizontal = new Map(), vertical = new Map();
     const edge = (a, b, interior, length) => makeEdge(a, b,
       interior ? (rand() < .5 ? -1 : 1) : 0, (rand() - .5) * .12,
       (.21 + rand() * .11) * unit / length);
-    for (let y = 0; y <= ROWS; y++) {
-      for (let x = 0; x < COLUMNS; x++) {
-        horizontal.set(y * COLUMNS + x, edge(node(x, y), node(x + 1, y), y > 0 && y < ROWS, w));
+    for (let y = 0; y <= rows; y++) {
+      for (let x = 0; x < columns; x++) {
+        horizontal.set(y * columns + x, edge(node(x, y), node(x + 1, y), y > 0 && y < rows, w));
       }
     }
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x <= COLUMNS; x++) {
-        vertical.set(y * (COLUMNS + 1) + x, edge(node(x, y), node(x, y + 1), x > 0 && x < COLUMNS, h));
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x <= columns; x++) {
+        vertical.set(y * (columns + 1) + x, edge(node(x, y), node(x, y + 1), x > 0 && x < columns, h));
       }
     }
     function build(id) {
-      const x = id % COLUMNS, y = Math.floor(id / COLUMNS);
+      const x = id % columns, y = Math.floor(id / columns);
       const start = node(x, y);
       const edges = [
-        horizontal.get(y * COLUMNS + x),
-        vertical.get(y * (COLUMNS + 1) + x + 1),
-        reverseEdge(node(x, y + 1), horizontal.get((y + 1) * COLUMNS + x)),
-        reverseEdge(start, vertical.get(y * (COLUMNS + 1) + x)),
+        horizontal.get(y * columns + x),
+        vertical.get(y * (columns + 1) + x + 1),
+        reverseEdge(node(x, y + 1), horizontal.get((y + 1) * columns + x)),
+        reverseEdge(start, vertical.get(y * (columns + 1) + x)),
       ];
       const neighbors = [];
       if (x > 0) neighbors.push(id - 1);
-      if (x + 1 < COLUMNS) neighbors.push(id + 1);
-      if (y > 0) neighbors.push(id - COLUMNS);
-      if (y + 1 < ROWS) neighbors.push(id + COLUMNS);
+      if (x + 1 < columns) neighbors.push(id + 1);
+      if (y > 0) neighbors.push(id - columns);
+      if (y + 1 < rows) neighbors.push(id + columns);
       return {id, x: start[0], y: start[1], start, edges, neighbors};
     }
     return {width,height,cellWidth:w,cellHeight:h,unit,pad:Math.ceil(unit * .42) + 2,
-      pieces:Array.from({length:COUNT},(_, id) => build(id))};
+      pieces:Array.from({length:count},(_, id) => build(id))};
   }
 
   // Keep the drawn IDs as well as the queue, so catalog changes cannot return
@@ -123,31 +137,41 @@
   function create(photo, width, height, seed) {
     const g = geometry(width, height, seed);
     const rand = randomGenerator((seed ^ 0x9a3f2175) >>> 0);
-    const common = Array.from({length:COUNT},(_, id) => id);
-    for (let i = common.length - 1; i > 0; i--) {
+    const scatterColumns = 12, scatterRows = 9;
+    const slots = Array.from({length:scatterColumns * scatterRows},(_, id) => id);
+    for (let i = slots.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      [common[i], common[j]] = [common[j], common[i]];
+      [slots[i], slots[j]] = [slots[j], slots[i]];
     }
-    const spacingX = g.cellWidth + 2 * g.pad + 16;
-    const spacingY = g.cellHeight + 2 * g.pad + 16;
-    const groups = common.map((slot,id) => {
+    const spacing = Math.ceil(Math.max(g.cellWidth, g.cellHeight) + 2 * g.pad + 14);
+    const groups = slots.slice(0, COUNT).map((slot,id) => {
       const p = g.pieces[id];
-      return {id, dx:Math.round(slot % COLUMNS * spacingX + g.pad + 2 + rand() * 12 - p.x),
-        dy:Math.round(Math.floor(slot / COLUMNS) * spacingY + g.pad + 2 + rand() * 12 - p.y),
-        pieces:[id], revision:0, z:id};
+      const rotation = Math.floor(rand() * 4);
+      const [cx,cy] = quarterTurn(p.x + g.cellWidth / 2, p.y + g.cellHeight / 2, rotation);
+      const x = (slot % scatterColumns + .5 + (rand() - .5) * .13) * spacing;
+      const y = (Math.floor(slot / scatterColumns) + .5 + (rand() - .5) * .13) * spacing;
+      return {id, rotation, dx:Math.round(x - cx), dy:Math.round(y - cy), pieces:[id], revision:0, z:id};
     });
-    return {photo,width,height,seed:seed >>> 0,
-      extent:[Math.ceil(COLUMNS * spacingX),Math.ceil(ROWS * spacingY)],
-      sequence:COUNT, finished:false, groups};
+    const extent = [scatterColumns * spacing, scatterRows * spacing];
+    for (const group of groups) [group.dx, group.dy] = bounded(group,g,extent,group.dx,group.dy);
+    return {photo,width,height,seed:seed >>> 0,count:COUNT,extent,
+      sequence:COUNT,finished:false,groups};
+  }
+
+  function artworkBounds(group, scene, rotation = group.rotation || 0) {
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for (const id of group.pieces) {
+      const {x,y}=scene.pieces[id];
+      const [left,top]=quarterTurn(x,y,rotation);
+      const [right,bottom]=quarterTurn(x+scene.cellWidth,y+scene.cellHeight,rotation);
+      minX=Math.min(minX,left,right); minY=Math.min(minY,top,bottom);
+      maxX=Math.max(maxX,left,right); maxY=Math.max(maxY,top,bottom);
+    }
+    return [minX,maxX,minY,maxY];
   }
 
   function legalRange(group, scene, extent) {
-    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-    for (const id of group.pieces) {
-      const part=scene.pieces[id];
-      minX=Math.min(minX,part.x); minY=Math.min(minY,part.y);
-      maxX=Math.max(maxX,part.x+scene.cellWidth); maxY=Math.max(maxY,part.y+scene.cellHeight);
-    }
+    const [minX,maxX,minY,maxY]=artworkBounds(group,scene);
     return [Math.ceil(scene.pad-minX),Math.floor(extent[0]-scene.pad-maxX),
       Math.ceil(scene.pad-minY),Math.floor(extent[1]-scene.pad-maxY)];
   }
@@ -158,13 +182,20 @@
       Math.min(maxY,Math.max(minY,Math.round(dy)))];
   }
 
+  function canJoin(scene, current, target) {
+    if (!target || target.id === current.id || (target.rotation || 0) !== (current.rotation || 0)) return false;
+    const targetIds = new Set(target.pieces);
+    return current.pieces.some(id => scene.pieces[id].neighbors.some(other => targetIds.has(other)));
+  }
+
   function findFit(groups, scene, current, dx, dy) {
     const adjacent = new Set(current.pieces.flatMap(id => scene.pieces[id].neighbors));
     const threshold = scene.unit * .23;
     let nearest = null;
     let nearestDistance = Infinity;
     for (const group of groups) {
-      if (group.id === current.id || !group.pieces.some(id => adjacent.has(id))) continue;
+      if (group.id === current.id || (group.rotation || 0) !== (current.rotation || 0) ||
+          !group.pieces.some(id => adjacent.has(id))) continue;
       const distance = Math.hypot(group.dx-dx,group.dy-dy);
       if (distance <= threshold && (distance < nearestDistance ||
           (distance === nearestDistance && group.id < nearest.id))) {
@@ -175,21 +206,32 @@
   }
 
   function applyDrop(state, scene, action) {
-    if (!action || action.type !== 'drop' || state.finished ||
-        !Number.isSafeInteger(action.id) || !Number.isSafeInteger(action.revision) ||
-        !Number.isFinite(action.dx) || !Number.isFinite(action.dy)) return {ok:false,state};
+    if (!action || state.finished || !Number.isSafeInteger(action.id) ||
+        !Number.isSafeInteger(action.revision)) return {ok:false,state};
     const current = state.groups.find(group => group.id === action.id);
     if (!current || current.revision !== action.revision) return {ok:false,state};
 
-    const [dx,dy] = bounded(current,scene,state.extent,action.dx,action.dy);
-    const nearest = findFit(state.groups,scene,current,dx,dy);
+    let dx,dy,rotation=current.rotation || 0;
+    if (action.type === 'rotate' && countFor(state) === COUNT) {
+      const [left,right,top,bottom] = artworkBounds(current,scene,0);
+      const x = (left + right) / 2, y = (top + bottom) / 2;
+      const [oldX,oldY] = quarterTurn(x,y,rotation);
+      rotation = (rotation + 1) % 4;
+      const [nextX,nextY] = quarterTurn(x,y,rotation);
+      [dx,dy] = [current.dx + oldX - nextX,current.dy + oldY - nextY];
+    } else if (action.type === 'drop' && Number.isFinite(action.dx) && Number.isFinite(action.dy)) {
+      [dx,dy] = [action.dx,action.dy];
+    } else return {ok:false,state};
+    const rotated = {...current,rotation};
+    [dx,dy] = bounded(rotated,scene,state.extent,dx,dy);
+    const nearest = findFit(state.groups,scene,rotated,dx,dy);
 
     const sequence = state.sequence + 1;
-    let next = {...current,dx,dy,z:sequence,revision:sequence};
+    let next = {...rotated,dx,dy,z:sequence,revision:sequence};
     const retired = new Set([current.id]);
     if (nearest) {
       retired.add(nearest.id);
-      next={id:nearest.id,dx:nearest.dx,dy:nearest.dy,z:sequence,revision:sequence,
+      next={id:nearest.id,rotation,dx:nearest.dx,dy:nearest.dy,z:sequence,revision:sequence,
         pieces:[...nearest.pieces,...current.pieces].sort((a,b)=>a-b)};
       // Any further groups must already be at this exact aligned translation.
       let changed = true;
@@ -197,7 +239,8 @@
         changed=false;
         const around = new Set(next.pieces.flatMap(id => scene.pieces[id].neighbors));
         for (const candidate of state.groups) {
-          if (retired.has(candidate.id) || candidate.dx!==next.dx || candidate.dy!==next.dy ||
+          if (retired.has(candidate.id) || (candidate.rotation || 0)!==rotation ||
+              candidate.dx!==next.dx || candidate.dy!==next.dy ||
               !candidate.pieces.some(id=>around.has(id))) continue;
           retired.add(candidate.id);
           next.pieces.push(...candidate.pieces);
@@ -208,8 +251,8 @@
     }
     const groups = state.groups.filter(group => !retired.has(group.id));
     groups.push(next);
-    return {ok:true,joined:retired.size-1,state:{...state,sequence,groups,finished:next.pieces.length===COUNT}};
+    return {ok:true,joined:retired.size-1,state:{...state,sequence,groups,finished:next.pieces.length===countFor(state)}};
   }
 
-  return {COUNT,COLUMNS,ROWS,geometry,create,applyDrop,findFit,bounded,nextPhoto};
+  return {COUNT,geometry,create,applyDrop,findFit,bounded,nextPhoto,quarterTurn,canJoin,countFor};
 });

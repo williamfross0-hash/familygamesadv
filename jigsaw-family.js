@@ -13,7 +13,7 @@
     if(window.FGJigsawTable)return Promise.resolve();
     if(!tableReady)tableReady=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='jigsaw-table.js?v=jigsaw-fit1-250b-visible1';
+      script.src='jigsaw-table.js?v=100-tabletop1';
       script.onload=()=>window.FGJigsawTable?resolve():reject(Error('Puzzle table could not load'));
       script.onerror=()=>reject(Error('Puzzle table could not load'));
       document.head.append(script);
@@ -62,10 +62,10 @@
   }
 
   function geometryFor(state) {
-    const key=[state.photo,state.seed,state.width,state.height].join('/');
+    const key=[state.photo,state.seed,state.width,state.height,E.countFor(state)].join('/');
     if(key!==geometryKey) {
       geometryKey=key;
-      currentGeometry=E.geometry(state.width,state.height,state.seed);
+      currentGeometry=E.geometry(state.width,state.height,state.seed,E.countFor(state));
     }
     return currentGeometry;
   }
@@ -108,7 +108,7 @@
     family.jigsawRecorded=true;
     const winners=gameState.players.flatMap((player,index)=>player.isBot?[]:[index]);
     fgFinish(family,gameState.players.map(player=>Number(!player.isBot)),true,
-      'All 250 puzzle pieces assembled together',false,winners);
+      'All '+E.countFor(family.public.jigsaw)+' puzzle pieces assembled together',false,winners);
     if (!isOfflineMode)broadcastState();
   }
 
@@ -126,15 +126,16 @@
 
   const rules={
     name:'Jigsaw Puzzles',min:1,max:8,deck:0,
-    description:'Put together a random scenic photograph in 250 interlocking pieces. Play alone or collaborate at the same table.',
-    rules:'Drag each piece near an adjoining edge and drop to join. Make one group of all 250 pieces.',
+    description:'Put together a random scenic photograph in 100 interlocking pieces. Play alone or collaborate at the same table.',
+    rules:'Drag each piece near an adjoining edge and drop to join. Make one group of all 100 pieces.',
     help:[
       ['Start a puzzle','Play Solo, or host a room and invite other people. The browser choosing the picture randomly cycles through all 50 before repeating. Everyone at the table gets the same picture.'],
-      ['Move and join','Drop a piece near an adjoining piece. Only pieces that share a border join. Connected pieces drag as one group.'],
+      ['Move and join','Rotate a piece 90° clockwise by right-clicking it or selecting it and choosing Rotate 90°. Line up matching edges and release to snap them together. Connected pieces drag as one group.'],
+      ['Hint','Tap Hint for 60 seconds of help. A dragged piece lights up when it matches the piece below it.'],
       ['Find pieces','Use Fit to see the whole table, Pan to move the view, and + or − to change the scale. Reference shows the complete image faintly.'],
       ['Photo credit','Open Photo credit to see the photographer, source and license.'],
-      ['Finish the puzzle','When all 250 pieces form one group, the host selects Finish puzzle to record the result for the table. If you play Solo, you are the host.'],
-      ['Keyboard controls','Choose a piece in the control list. Move it with the arrow keys and press Enter to drop or Escape to cancel.'],
+      ['Finish the puzzle','When all 100 pieces form one group, the host selects Finish puzzle to record the result for the table. If you play Solo, you are the host.'],
+      ['Keyboard controls','Choose a piece in the control list. Move it with the arrow keys, press R to rotate, Enter to drop or Escape to cancel.'],
       ['Play together','Everyone can move different pieces at the same time. If another player changes a group while you are moving it, the host keeps the first accepted move.'],
     ],
     start(g) {
