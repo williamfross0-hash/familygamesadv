@@ -60,6 +60,7 @@ function tableWin(g,seat,reason) { fgFinish(g,fgZeros().map((_,i)=>Number(i===se
 // domino in a fixed slot. Both ends may grow without rebasing the other end.
 const compactDominoSurface=typeof matchMedia==='function'?matchMedia('(orientation:landscape) and (max-width:950px) and (max-height:430px)'):null;
 function fitCompactDominoLine(chain,anchor){
+  if(gameState?.mode!=='drawdominoes')return;
   chain.classList.remove('compact-domino-fold-ready');
   if(!compactDominoSurface?.matches){
     chain.classList.remove('compact-domino-fold');
