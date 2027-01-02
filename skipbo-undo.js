@@ -103,7 +103,7 @@
     if (sorts) {
       sorts.style.display = 'flex';
       sorts.style.flexWrap = 'wrap';
-      button.style.flex = '1 1 0';
+      button.style.flex = matchMedia('(max-width: 950px)').matches ? '1 1 0' : '0 0 auto';
     }
   }
 
