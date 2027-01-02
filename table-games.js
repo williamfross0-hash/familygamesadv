@@ -930,9 +930,9 @@ function chickenFootLayout(t) {
     moves(g,seat,rack,add) {
       const ends=openArms(g.public);
       const matches=tile=>ends.filter(end=>tile.a===end.pip || tile.b===end.pip);
-      if(g.selected!==null) {
-        const tile=rack.find(t=>t.id===g.selected);
-        for(const end of matches(tile)) add('Choose branch '+(end.key+1),()=>play(g,seat,rack,tile,end),1,null,end.key);
+      const selected=rack.find(tile=>tile.id===g.selected);
+      if(selected) {
+        for(const end of matches(selected)) add('Choose branch '+(end.key+1),()=>play(g,seat,rack,selected,end),1,null,end.key);
         add('Cancel',()=>{g.selected=null;g.phase='Match an open end';},-1);
         return;
       }
