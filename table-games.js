@@ -58,15 +58,15 @@ function tableNext(seat) { gameState.turnIndex=fgNext(seat); }
 function tableWin(g,seat,reason) { fgFinish(g,fgZeros().map((_,i)=>Number(i===seat)),true,reason); }
 // Fold the line at the edge of the compact board while keeping the opening
 // domino in a fixed slot. Both ends may grow without rebasing the other end.
-const compactDominoSurface=matchMedia('(orientation:landscape) and (max-width:950px) and (max-height:430px)');
+const compactDominoSurface=typeof matchMedia==='function'?matchMedia('(orientation:landscape) and (max-width:950px) and (max-height:430px)'):null;
 function fitCompactDominoLine(chain,anchor){
   chain.classList.remove('compact-domino-fold-ready');
-  if(!compactDominoSurface.matches){
+  if(!compactDominoSurface?.matches){
     chain.classList.remove('compact-domino-fold');
     return;
   }
   requestAnimationFrame(()=>{
-    if(!chain.isConnected||!compactDominoSurface.matches)return;
+    if(!chain.isConnected||!compactDominoSurface?.matches)return;
     const tiles=[...chain.children];
     const tile=tiles[0]?.getBoundingClientRect();
     const scale=chain.currentCSSZoom||1;
@@ -118,9 +118,11 @@ function refreshCompactDominoLine(){
     if(chain&&gameState?.status==='playing')fitCompactDominoLine(chain,Number(chain.style.getPropertyValue('--line-anchor')));
   });
 }
-window.addEventListener('resize',refreshCompactDominoLine);
-const compactDominoTabletop=$('tabletop-area');
-if(compactDominoTabletop)new ResizeObserver(refreshCompactDominoLine).observe(compactDominoTabletop);
+if(compactDominoSurface){
+  window.addEventListener('resize',refreshCompactDominoLine);
+  const tabletop=$('tabletop-area');
+  if(tabletop&&typeof ResizeObserver==='function')new ResizeObserver(refreshCompactDominoLine).observe(tabletop);
+}
 
 function dominoStyle(player) {
   const owner = player.isBot ? gameState.players.find(p => p.isHost) : player;
