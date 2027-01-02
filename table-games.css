@@ -1265,18 +1265,45 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 }
 
 @media(orientation:landscape) and (max-width:950px) and (max-height:430px){
-  #screen-game #castle-table > .fg-line-domino-table:has(> .compact-domino-fold){
+  #screen-game #castle-table > .fg-line-domino-table:has(> .compact-domino-fold[data-fold-orientation="landscape"]){
     display:flex!important;flex-direction:column;
   }
-  #screen-game #castle-table > .fg-domino-table > .domino-chain.compact-domino-fold:not(:empty){
+  #screen-game #castle-table > .fg-domino-table > .domino-chain.compact-domino-fold[data-fold-orientation="landscape"]:not(:empty){
     --compact-line-two-rows:calc(1.75rem * 4 * var(--domino-fit,1) + 3px);
     position:relative;flex:1 0 var(--compact-line-two-rows);align-self:stretch;
     min-height:var(--compact-line-two-rows)!important;
     width:100%!important;margin:0;justify-content:flex-start;
   }
-  #screen-game .compact-domino-fold-ready > .domino-piece{
+  #screen-game .compact-domino-fold-ready[data-fold-orientation="landscape"] > .domino-piece{
     position:absolute;left:0;top:0;
     translate:var(--line-x) var(--line-y);
   }
-  #screen-game .compact-domino-fold-ready > .compact-domino-return > .pip-half:first-child{order:1}
+  #screen-game .compact-domino-fold-ready[data-fold-orientation="landscape"] > .compact-domino-return > .pip-half:first-child{order:1}
+}
+
+@media(orientation:portrait) and (max-width:600px) and (min-height:551px){
+  #screen-game #castle-table > .fg-line-domino-table:has(> .compact-domino-fold[data-fold-orientation="portrait"]){
+    display:flex!important;flex-direction:column;
+  }
+  #screen-game #castle-table > .fg-domino-table > .domino-chain.compact-domino-fold[data-fold-orientation="portrait"]:not(:empty){
+    --compact-line-two-rows:calc(1.75rem * 4 * var(--domino-fit,1) + 3px);
+    position:relative;flex:1 0 var(--compact-line-two-rows);align-self:stretch;
+    min-height:var(--compact-line-two-rows)!important;
+    width:100%!important;margin:0;justify-content:flex-start;
+  }
+  #screen-game .compact-domino-fold-ready[data-fold-orientation="portrait"] > .domino-piece{
+    position:absolute;left:0;top:0;
+    translate:var(--line-x) var(--line-y);
+  }
+  #screen-game .compact-domino-fold-ready[data-fold-orientation="portrait"] > .compact-domino-return > .pip-half:first-child{order:1}
+}
+
+@media(orientation:portrait) and (max-width:600px) and (min-height:551px){
+  #screen-game #castle-table > .fg-domino-table > .domino-chain.compact-domino-fold[data-fold-orientation="portrait"]:not(:empty){
+    --compact-line-two-rows:calc(1.75rem * 6 * var(--domino-fit,1) + 4px);
+    flex:none;
+    height:var(--compact-line-two-rows);
+    margin-inline:0!important;
+    margin-block:auto;
+  }
 }
