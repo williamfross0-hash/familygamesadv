@@ -65,15 +65,22 @@ function fitCompactDominoLine(chain,anchor){
     chain.classList.remove('compact-domino-fold');
     return;
   }
-  chain.classList.add('compact-domino-fold');
   requestAnimationFrame(()=>{
     if(!chain.isConnected||!compactDominoSurface.matches)return;
     const tiles=[...chain.children];
-    const bounds=chain.getBoundingClientRect(),tile=tiles[0]?.getBoundingClientRect();
+    const tile=tiles[0]?.getBoundingClientRect();
     const scale=chain.currentCSSZoom||1;
     const tileScale=tiles[0]?.currentCSSZoom||scale;
-    if(!tile?.width||!bounds.height){chain.classList.remove('compact-domino-fold');return;}
-    const gap=2*scale,stepX=tile.width+gap,stepY=tile.height+gap;
+    const parent=chain.parentElement,parentStyle=getComputedStyle(parent);
+    const innerWidth=parent.clientWidth-parseFloat(parentStyle.paddingLeft)-parseFloat(parentStyle.paddingRight);
+    const gap=2*scale;
+    if(!tile?.width||tiles.length*(tile.width+gap)-gap<=innerWidth*(parent.currentCSSZoom||scale)){
+      chain.classList.remove('compact-domino-fold');
+      return;
+    }
+    chain.classList.add('compact-domino-fold');
+    const bounds=chain.getBoundingClientRect();
+    const stepX=tile.width+gap,stepY=tile.height+gap;
     const columns=Math.floor((bounds.width+gap)/stepX),rows=Math.floor((bounds.height+gap)/stepY);
     const centerColumn=Math.floor((columns-1)/2),centerRow=Math.floor((rows-1)/2);
     const slots=tiles.map((_,index)=>{
