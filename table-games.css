@@ -1222,3 +1222,8 @@ button.extra-cell,button.domino-piece{outline:2px solid #ffdb73;cursor:pointer}
 #screen-game[data-piece-type="ohhell"] #card-hand-dock .stable-card-panel:has(>.dock-controls .castle-action)>.dock-controls {
   grid-column:1/-1;grid-row:3;margin:0;min-width:0;
 }
+
+/* Put the draw action on the existing pile without changing its footprint. */
+.domino-draw-ready{position:relative;outline:2px solid #ffdc78;outline-offset:-2px}
+.domino-stock-hit{position:absolute;inset:0;padding:0;border:0;background:transparent;cursor:pointer}
+.domino-stock-hit:focus-visible{outline:2px solid #fff;outline-offset:2px}

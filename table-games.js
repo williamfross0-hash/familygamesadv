@@ -218,6 +218,14 @@ function paintDomino(el, tile, player) {
         pile.style.background=dominoStyle(me);
         pile.dataset.stack=count===0?'empty':count===1?'single':'many';
         pile.setAttribute('aria-label',count+' face-down dominoes available');
+        const draw=active&&count>0?g.choices.findIndex(move=>move.label==='Draw one domino'):-1;
+        if(draw>=0){
+          node.classList.add('domino-draw-ready');
+          const drawButton=cardElement(node,'button','','domino-stock-hit');
+          drawButton.type='button';
+          drawButton.setAttribute('aria-label','Draw one domino from the boneyard. '+count+' available.');
+          drawButton.onclick=()=>submit(draw);
+        }
       }
       paintExtraCardPile(node,gameState.mode,label,g);
       if(active && i>=0){node.onclick=()=>submit(i);node.title=g.choices[i].label;}

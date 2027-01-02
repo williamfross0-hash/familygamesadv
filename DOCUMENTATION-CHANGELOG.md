@@ -82,3 +82,5 @@ In Scrabble, move draft tiles back to your rack before Play. A draft that fits t
 **Jigsaw fit cue.** While you move a piece or group, a mint outline and “Fits here. Drop to join.” show where a matching neighbor will connect. Drop to join the pieces.
 
 Pure White and Pure Black are free in Shop → Tile styles. Both are already available to every player. Choose Equip to use either solid face in Classic, Twist, Tournament or Mega Wrap.
+
+If no tile matches, tap the highlighted boneyard when drawing is allowed. Use the displayed Pass or Mark train and pass when you cannot draw. When Bergen has only two reserved tiles left, the boneyard stays inactive. Choose Pass if no tile fits. Tap the highlighted boneyard if you have no match. If your one draw still does not fit, choose Pass.
