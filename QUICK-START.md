@@ -29,3 +29,5 @@ To control incoming mascot activity, press **Mascots**. Green allows all; yellow
 Short-click to toggle one tile. Hold a selected tile to move the selection. Hold a tile in a consecutive run or group to move the set. Nearby drops snap into place. Moving a tile away leaves its space open. End Turn counts valid sets in their existing order. Tiles you placed stay put. New draws and returned draft tiles fill the leftmost available gaps.
 
 **Practice first moves.** In Show me how, look for First move. It gives you a starting action for the selected game. Domino games let you practice what to do when none of your tiles fit.
+
+Pure White and Pure Black are free in Shop → Tile styles. Both are already available to every player. Choose Equip to use either solid face in Classic, Twist, Tournament or Mega Wrap.

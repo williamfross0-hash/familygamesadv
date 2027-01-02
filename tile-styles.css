@@ -224,3 +224,41 @@ body:is([data-tile-motion="illustrated"],[data-tile-motion="static-gradient"]) .
  }
  }
 }
+
+/* Solid Rummy Kube tile faces leave geometry and piece identities untouched. */
+body[data-solid-tile-finish] .rummy-tile,
+[data-tile-preview^="solid-"] {
+  text-shadow:none;
+}
+body[data-solid-tile-finish] .rummy-tile :is(span,.joker-mirror,.joker-color-change) {
+  text-shadow:none;
+}
+body[data-solid-tile-finish="solid-white"] .rummy-tile,
+[data-tile-preview="solid-white"] {
+  background:#fff;
+  -webkit-text-stroke:.08em #fff;
+}
+body[data-solid-tile-finish="solid-white"] .rummy-tile span {
+  -webkit-text-stroke:.08em #fff;
+}
+body[data-solid-tile-finish="solid-white"] :is(.rummy-tile.tile-orange,.rummy-tile .tile-orange) {
+  color:#e8bb00 !important;
+  -webkit-text-stroke:.10em #4a3400;
+}
+body[data-solid-tile-finish="solid-black"] .rummy-tile,
+[data-tile-preview="solid-black"] {
+  background:#000;
+  color:#ff718a;
+  -webkit-text-stroke:.08em #000;
+}
+body[data-solid-tile-finish="solid-black"] .rummy-tile span {
+  -webkit-text-stroke:.08em #000;
+}
+body[data-solid-tile-finish="solid-black"] :is(.rummy-tile.tile-red,.rummy-tile .tile-red) {color:#ff718a !important}
+body[data-solid-tile-finish="solid-black"] :is(.rummy-tile.tile-blue,.rummy-tile .tile-blue) {color:#79afff !important}
+body[data-solid-tile-finish="solid-black"] :is(.rummy-tile.tile-black,.rummy-tile .tile-black) {
+  color:#101014 !important;
+  -webkit-text-stroke:.14em #fff;
+}
+body[data-solid-tile-finish="solid-black"] :is(.rummy-tile.tile-orange,.rummy-tile .tile-orange) {color:#ffe04b !important}
+body[data-solid-tile-finish="solid-black"] .rummy-tile :is(.joker-mirror,.joker-color-change,[class*="text-stone"]) {color:#f4f4f4}

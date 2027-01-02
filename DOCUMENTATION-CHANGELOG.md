@@ -80,3 +80,5 @@ In Scrabble, move draft tiles back to your rack before Play. A draft that fits t
 **Practice first moves.** In Show me how, look for First move. It gives you a starting action for the selected game. Domino games let you practice what to do when none of your tiles fit.
 
 **Jigsaw fit cue.** While you move a piece or group, a mint outline and “Fits here. Drop to join.” show where a matching neighbor will connect. Drop to join the pieces.
+
+Pure White and Pure Black are free in Shop → Tile styles. Both are already available to every player. Choose Equip to use either solid face in Classic, Twist, Tournament or Mega Wrap.

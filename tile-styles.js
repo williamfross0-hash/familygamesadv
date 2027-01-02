@@ -15,6 +15,26 @@
     SHOP_TILES.push({id,name,cost:300,texture:true,tileMotion:'illustrated',
       preview:"url('tile-art/scenes/"+id+".webp') center / cover no-repeat"});
   }
+  const freeStyles = [
+    {id:'pure-white', name:'Pure White', preview:'#ffffff', tileMotion:'solid-white'},
+    {id:'pure-black', name:'Pure Black', preview:'#000000', tileMotion:'solid-black'}
+  ];
+  for (const style of freeStyles) {
+    SHOP_TILES.push({...style,cost:0,texture:true,sparkle:false});
+  }
+
+  function grantFreeStyles(profile) {
+    const owned = profile.ownedTiles || [];
+    if (freeStyles.some(style => !owned.includes(style.id))) {
+      profile.ownedTiles = [...new Set([...owned,...freeStyles.map(style => style.id)])];
+    }
+    return profile;
+  }
+  const load = loadWallet;
+  loadWallet = function(...args) {
+    return grantFreeStyles(load.apply(this,args));
+  };
+  grantFreeStyles(wallet);
 })();
 
 // Rack counts are public. Share only the selected catalog ID for each seat.
@@ -80,6 +100,9 @@
   const apply = applyCosmetics;
   applyCosmetics = function() {
     apply();
+    const finish = catalog.get(equippedId())?.tileMotion;
+    if (finish === 'solid-white' || finish === 'solid-black') document.body.dataset.solidTileFinish = finish;
+    else delete document.body.dataset.solidTileFinish;
     if (!gameState) return;
     const me = getPlayerById(myPlayerId);
     if (!me) return;
